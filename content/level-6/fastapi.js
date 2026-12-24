@@ -804,6 +804,14 @@ registerChapter({
             {
               "q": "Why check audience when the signature verifies?",
               "a": "One issuer can serve many APIs. A correctly signed access token intended for another service must not grant access to this one."
+            },
+            {
+              "q": "Why pin algorithms=['RS256'] instead of trusting the token's own alg header?",
+              "a": "Never trust the unverified JWT header. Attackers have exploited alg='none' or algorithm confusion (signing with an RSA public key using HS256) when servers do not restrict allowed algorithms."
+            },
+            {
+              "q": "How do authentication (401) and authorization / RBAC (403) differ in a multi-tenant AI API?",
+              "a": "401 means missing, expired, or invalid credentials (who are you?). 403 means valid identity that lacks the required scope, role, or tenant ownership for that document or tool (you cannot do this)."
             }
           ]
         },

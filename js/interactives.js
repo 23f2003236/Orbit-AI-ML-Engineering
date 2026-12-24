@@ -166,3 +166,26 @@ maps['deploy:1']=[
  ['Check the path to the replica','Compare Service selectors, endpoint readiness, port mappings, proxy timeouts and actual client traffic. A direct call bypasses several layers.','k8s:4'],
  'A 100 ms server measurement and a 2 s client timeout can coexist when waiting happens in an upstream queue. Correlate the same request before comparing clocks.'
 ];
+Object.assign(demos,{
+ promptcacheAI:['How much does prefix caching cut input spend?','Cache hit rate',0,100,5,75,'%',hit=>{
+  const uncached=300, shared=240, dynamic=60;
+  const eff=dynamic+(shared*(1-hit/100))+(shared*(hit/100)*0.1);
+  const save=(100*(uncached-eff)/uncached).toFixed(1);
+  return [[['Uncached units',uncached,300],['With prefix cache',eff.toFixed(1),300],['Input savings',save+'%',100]],'Assume 2,400 shared system/tool prefix tokens and 600 dynamic query tokens per request, with cached reads priced at 10%. Putting dynamic timestamps before the prefix drops hit rate to 0%.'];
+ }],
+ vramAI:['Will this model fit in GPU VRAM?','Bits per weight',4,16,4,8,'-bit',bits=>{
+  const params=32, weights=params*bits/8, kv=8.5, overhead=2.5, total=weights+kv+overhead;
+  return [[['Weights (32B)',weights.toFixed(1)+' GB',80],['KV + overhead',(kv+overhead).toFixed(1)+' GB',80],['Total VRAM',total.toFixed(1)+' GB',80]],total<=24?'Fits a single 24 GB GPU.':total<=48?'Fits a 48 GB GPU (L40S/A40).':total<=80?'Fits a single 80 GB A100/H100.':'Exceeds 80 GB — needs tensor parallelism or 4-bit quantization.'];
+ }],
+ judgeAI:['When does a lenient judge hide regressions?','Judge false-approval rate',0,60,5,20,'%',fp=>{
+  const pos=70, neg=30, tp=68, tn=Math.round(neg*(1-fp/100)), fpc=neg-tn, fn=pos-tp;
+  const acc=((tp+tn)/100), pe=((tp+fpc)*(tp+fn)+(tn+fn)*(tn+fpc))/10000;
+  const kappa=((acc-pe)/(1-pe||1)).toFixed(2);
+  return [[['Raw agreement',(100*acc).toFixed(1)+'%',100],['Cohen kappa',kappa,1],['Missed unsafe',fpc+' of 30',30]],'On 70 valid and 30 unsafe outputs, raw agreement looks high even when '+fpc+' unsafe outputs pass. Track Cohen kappa and false-approval rate separately.'];
+ }],
+ chunkAI:['Balance chunk size against context precision','Chunk tokens',128,1024,64,384,'',size=>{
+  const doc=3200, overlap=Math.min(64,Math.floor(size/4)), step=size-overlap;
+  const chunks=Math.ceil((doc-overlap)/step), stored=chunks*size;
+  return [[['Chunks produced',chunks,35],['Indexed tokens',stored,5000],['Overlap share',(100*overlap/size).toFixed(1)+'%',25]],'A 3,200-token document with '+overlap+'-token overlap yields '+chunks+' chunks. Smaller chunks sharpen retrieval precision; larger chunks keep cross-sentence context intact.'];
+ }]
+});

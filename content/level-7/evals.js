@@ -285,6 +285,14 @@ registerChapter({
             {
               "q": "How can an automated judge mislead you?",
               "a": "Position, verbosity and model-family preferences can distort scores. Blind candidates, swap order and compare against human labels."
+            },
+            {
+              "q": "Why prefer Cohen's kappa over raw percent agreement when validating an LLM judge?",
+              "a": "On imbalanced datasets (e.g. 90% valid, 10% bad), a rubber-stamp judge that approves everything scores 90% raw agreement while missing 100% of failures. Kappa adjusts for agreement by chance."
+            },
+            {
+              "q": "Why should the judge prompt use binary or checklist criteria instead of a 1–5 Likert scale?",
+              "a": "1–5 boundaries drift silently across model updates and judge prompt edits; explicit binary criteria yield reproducible pass/fail diagnostics."
             }
           ]
         },

@@ -73,5 +73,7 @@ function theme(c){
 }
 
 
-Object.assign(uiPaths,{craft:uiPaths.book,desk:uiPaths.search,operator:uiPaths.agents,relay:uiPaths.path,ship:uiPaths.cube,start:uiPaths.path,machine:uiPaths.layers,firstai:uiPaths.beaker,engineering:uiPaths.book,services:uiPaths.rest,modelops:uiPaths.llm,retrievalstudio:uiPaths.search,agentsstudio:uiPaths.agents,opsstudio:uiPaths.bars,delivery:uiPaths.cube,productstudio:uiPaths.layers});
-Object.assign(chapterBrands,{engineering:'python',services:'fastapi',retrievalstudio:'si-qdrant',delivery:'docker'});
+Object.assign(uiPaths,{craft:uiPaths.book,desk:uiPaths.search,operator:uiPaths.agents,relay:uiPaths.path,ship:uiPaths.cube,start:uiPaths.path,machine:uiPaths.layers,firstai:uiPaths.beaker,engineering:uiPaths.book,services:uiPaths.rest,modelops:uiPaths.llm,retrievalstudio:uiPaths.search,agentsstudio:uiPaths.agents,opsstudio:uiPaths.bars,delivery:uiPaths.cube,productstudio:uiPaths.layers,jsonschemas:uiPaths.code,sklearn:uiPaths.ml,llmapis:uiPaths.rest,apps:uiPaths.panel,llmoops:uiPaths.evals});
+Object.assign(chapterBrands,{engineering:'python',services:'fastapi',retrievalstudio:'si-qdrant',delivery:'docker',sklearn:'scikitlearn',apps:'streamlit',llmapis:'ai-openai'});
+Object.assign(brandsByTopic,{'jsonschemas:0':'python','apps:2':'ai-gradio-color','llmapis:0':'ai-openai ai-claude-color ai-gemini-color','llmoops:2':'ragas'});
+Object.assign(colorMap,{jsonschemas:'#65adff',sklearn:'#ffaf64',llmapis:'#fb7185',apps:'#fb923c',llmoops:'#b9a2ff'});

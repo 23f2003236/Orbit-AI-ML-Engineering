@@ -298,6 +298,14 @@ registerChapter({
             {
               "q": "How is continuous batching different?",
               "a": "Requests can enter during ongoing decoding as slots free up. This reduces idle slots while requiring fair scheduling."
+            },
+            {
+              "q": "What does chunked prefill prevent in a continuous-batching engine like vLLM?",
+              "a": "Without chunked prefill, one 8,000-token incoming prompt hogs the GPU compute pass and freezes token decode for every active streaming user. Chunking mixes prefill slices with decode steps."
+            },
+            {
+              "q": "When does prefix caching (or RadixAttention) reduce TTFT dramatically?",
+              "a": "When many requests share an identical system prompt, tool definitions, or few-shot block at position 0, letting the engine reuse precomputed KV blocks instead of re-running prefill."
             }
           ]
         },

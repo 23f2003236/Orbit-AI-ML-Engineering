@@ -771,6 +771,14 @@ registerChapter({
             {
               "q": "Why can a Python import pass in the builder and fail in the final image?",
               "a": "A native shared library might exist only in the builder. Test the final stage itself and supply required runtime libraries explicitly."
+            },
+            {
+              "q": "Why add .git, .env, __pycache__ and local model caches to .dockerignore?",
+              "a": "Without .dockerignore, docker build sends the entire context—leaking secrets or gigabytes of caches into image layers and busting Docker layer caching on every git commit."
+            },
+            {
+              "q": "Why run container processes as a non-root USER (e.g. 10001:10001) and handle SIGTERM cleanly?",
+              "a": "Non-root limits container-escape blast radius if a dependency is compromised, while exec-form CMD/ENTRYPOINT ensures Kubernetes SIGTERM reaches uvicorn directly instead of being swallowed by a shell."
             }
           ]
         },
