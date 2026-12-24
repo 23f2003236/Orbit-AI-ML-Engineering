@@ -61,7 +61,7 @@ function library(tab){
   let body='<div class="tools">'+Object.keys(names).map(x=>'<button data-library="'+x+'" class="'+(x===tab?'primary':'')+'">'+names[x]+(state[x]?' · '+ready.filter(k=>state[x][k]).length:'')+'</button>').join('')+'</div>';
   if(tab==='projects'||tab==='labs')body+=qwNav()+'<div class="tools"><button data-studio>10 portfolio briefs and timed practice</button><button data-fieldkit>Field kit ↓</button></div>';
   if(tab==='maps'){body+=mapLibrary()}else if(tab==='projects'){
-    body+='<p>One project for each level. Try the brief first, then check the runnable reference and explain your design choices.</p>';
+    body+='<h3>Integrated field projects</h3>'+['desk:0','operator:0','relay:0'].map(buttonList).join('')+'<div class="tools"><button data-visit="ship:1">Release rehearsal</button></div><p>One project for each level. Try the brief first, then check the runnable reference and explain your design choices.</p>';
     Object.entries(PROJECTS).forEach(([id,p])=>{const lv=lvOf(byId(id));body+='<button class="rowlink" style="--acc:'+lv.color+'" data-project="'+id+'"><small>'+lv.num+'</small><span>'+esc(p.title)+'</span><em>'+esc(p.tags)+'</em>↗</button>'});
   }else if(tab==='labs'){
     body+='<p>Each lab starts with a small problem. Follow the diagram, predict the result, run the Python file and change one assumption.</p>';

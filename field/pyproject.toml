@@ -1,0 +1,16 @@
+[project]
+name = "orbitdesk"
+version = "4.0.0"
+requires-python = ">=3.13,<3.14"
+dependencies = ["fastapi>=0.129,<1","uvicorn>=0.40,<1","pydantic>=2.11,<3","httpx>=0.28,<0.30","pytest>=8,<10"]
+
+[project.optional-dependencies]
+data = ["sqlalchemy>=2.0,<2.1","alembic>=1.14,<2","redis>=5,<7","celery>=5.4,<6","psycopg[binary]>=3.2,<4","qdrant-client>=1.19,<2","scikit-learn>=1.7,<2","pymupdf>=1.26","python-docx>=1.2"]
+ops = ["mcp>=1.12,<2","opentelemetry-sdk>=1.30,<2","prometheus-client>=0.22,<1"]
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.pytest.ini_options]
+pythonpath = ["src"]

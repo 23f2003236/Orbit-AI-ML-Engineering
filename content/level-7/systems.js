@@ -126,29 +126,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Treat a cache key as a claim that two requests are equivalent. Here it includes principal, tenant, source revision, model and exact question. Extend it with locale, prompt and tool versions where relevant. A distributed implementation must reserve credits atomically before fan-out and reconcile usage even on cancellation."
-        },
-        {
-          "field": "routes",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.routes"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"A local request budget. Meter both provisional charges and actual work.\"\"\"\nfrom dataclasses import dataclass\n@dataclass\nclass Budget:\n    left:int\n    def run(self,first,second,q):\n        if self.left<1:return \"queue\"\n        self.left-=1\n        value=first(q)\n        if value is not None:return value\n        if self.left<5:return \"review\"\n        self.left-=5\n        return second(q)\ndef cache_key(owner,principal,rev,model,question):\n    return owner,principal,rev,model,question\nif __name__==\"__main__\":\n    b=Budget(7)\n    for q in [\"easy\",\"hard\",\"hard\"]:\n        print(b.run(lambda x:\"cheap\" if x==\"easy\" else None,lambda x:\"large\",q),b.left)",
-          "lang": "python",
-          "label": "orbitdesk/routes.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "An API response never arrives. Can the gateway immediately refund all reserved tokens?",
-          "solution": "Not safely without the provider’s usage semantics. Mark it pending, reconcile later and avoid retry storms that double spend."
+          "task": "A model fits at startup but fails at four parallel requests. What can change while weights stay fixed?",
+          "solution": "Measure KV cache, activation workspace and allocator overhead as context and concurrency grow. Cap admitted tokens and measure again."
         },
         {
           "bridge": "modelops:1",
@@ -295,29 +277,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Compare the three release decisions. A revision mismatch invalidates the draft even when the user is unchanged. The event serializer admits a small outcome vocabulary. Check the resulting log for accidental questions, keys and evidence. For streams, decide which content must be buffered before the first byte leaves."
-        },
-        {
-          "field": "security",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.security"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Decisions use trusted host state. Never take grant lists from generated text.\"\"\"\nfrom dataclasses import dataclass\n@dataclass\nclass Draft:\n    text:str\n    principal:str\n    versions:dict[str,int]\n\ndef release(draft,principal,allowed):\n    if not draft.versions or draft.principal!=principal:return \"discard\"\n    if any(allowed.get(k)!=v for k,v in draft.versions.items()):return \"discard\"\n    return draft.text\n\ndef safe_event(event):\n    outcome=event.get(\"outcome\")\n    if outcome not in (\"ok\",\"review\",\"denied\"):outcome=\"unknown\"\n    return {\"outcome\":outcome}\n\nif __name__==\"__main__\":\n    x=Draft(\"30 days\",\"a\",{\"r\":2})\n    for grants in [{\"r\":2},{\"r\":3},{}]:\n        print(release(x,\"a\",grants))\n    print(safe_event({\"outcome\":\"ok\",\"raw\":\"private fixture\"}))",
-          "lang": "python",
-          "label": "orbitdesk/security.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "How would you test revocation during a slow generation?",
-          "solution": "Use a barrier after retrieval. Revoke the fixture grant, release the barrier and assert the response, cache and trace contain no stale text. Also run a control where permission stays valid."
+          "task": "Batching improves throughput while a short request waits behind a long one. How do you expose starvation?",
+          "solution": "Mix fixed short and long prompts, plot wait and duration by group and inspect maximum wait. Add an admission or fairness bound."
         },
         {
           "bridge": "agentsstudio:4",
@@ -464,29 +428,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Time starts before acquiring a slot, so this includes queueing at the client. Add a second clock after admission to isolate network and service time. Fixed concurrency slows arrivals when the service slows. Compare with a capped fixed-rate arrival test before extrapolating to a busy service."
-        },
-        {
-          "field": "latency",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.latency"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Measure the running local service. No third-party load targets.\"\"\"\nimport asyncio,math,os,statistics,time\nimport httpx\nasync def run(size):\n    if not os.getenv(\"DEMO_NORTH\"): raise SystemExit(\"set DEMO_NORTH for the local demo\")\n    times=[]; passed=0\n    limit=asyncio.Semaphore(size)\n    async with httpx.AsyncClient(base_url=\"http://127.0.0.1:8000\",timeout=3,trust_env=False) as c:\n        async def once():\n            nonlocal passed\n            start=time.perf_counter()\n            async with limit:\n                try:\n                    r=await c.post(\"/ask\",json={\"question\":\"refund\"},headers={\"x-demo-key\":os.environ[\"DEMO_NORTH\"]})\n                    passed+=int(r.status_code==200 and r.json()[\"source\"]==\"N1\")\n                except (httpx.HTTPError,KeyError,ValueError): pass\n                finally: times.append(1000*(time.perf_counter()-start))\n        await asyncio.gather(*(once() for _ in range(40)))\n    print(size,passed,\"of 40\",\"median ms\",round(statistics.median(times),2),\n          \"p95 ms\",round(sorted(times)[math.ceil(.95*len(times))-1],2))\nif __name__==\"__main__\":\n    for size in (1,4,8):asyncio.run(run(size))",
-          "lang": "python",
-          "label": "orbitdesk/latency.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "Why could the faster configuration actually be worse?",
-          "solution": "Fast errors can dominate a duration sample. Inspect the success count and separate failure latency. Compare with equal payloads, warmed connections and a record of hardware and timeouts."
+          "task": "Workers need 90 seconds to start. Traffic exceeds capacity by 12 jobs per second. Estimate the backlog.",
+          "solution": "About 1080 jobs accumulate before new capacity appears. Include drain time, queue limits and cancellation in the scaling plan."
         },
         {
           "bridge": "opsstudio:3",
@@ -633,29 +579,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "A late acknowledgement can cause redelivery after a worker fails. Our task computes an idempotent read. Redis SET with NX stores only the first copy for this key until expiry. Both attempts may still execute the expensive computation. Durable financial or messaging effects belong behind a database constraint or an independently verified operation receipt."
-        },
-        {
-          "field": "broker",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.broker"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Default eager mode. Use only synthetic inputs and a private local broker.\"\"\"\nimport os\nfrom celery import Celery\nendpoint=os.getenv(\"DEMO_REDIS\")\napp=Celery(\"orbitdesk\",broker=endpoint or \"memory://\",\n           backend=endpoint or \"cache+memory://\")\napp.conf.update(task_always_eager=not endpoint,task_serializer=\"json\",accept_content=[\"json\"])\n@app.task(name=\"orbit.render\",acks_late=True)\ndef render(owner,revision,job):\n    from .policy import answer\n    if owner not in {\"north\",\"south\"}: raise ValueError(\"unknown fixture\")\n    result=answer(owner,\"refund\")[1]\n    if endpoint:\n        from redis import Redis\n        r=Redis.from_url(endpoint,decode_responses=True,socket_timeout=2)\n        key=f\"demo:{owner}:{revision}:refund:{job}\"\n        r.set(key,result,nx=True,ex=60)\n        return r.get(key)\n    return result\nif __name__==\"__main__\":\n    print(render.delay(\"north\",\"v1\",\"a\").get(timeout=12))",
-          "lang": "python",
-          "label": "orbitdesk/broker.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "Restart an eager-mode script. What persistence have you demonstrated?",
-          "solution": "None across processes. Repeat in broker mode and record worker logs, expiration and duplicate deliveries. Keep synthetic data and loopback-only services."
+          "task": "A canary is faster and emits more unsupported answers. Which artifact should be restored?",
+          "solution": "Restore the compatible model, prompt, retrieval index, policy and feature flags. Re-run one known refusal and one answer before expanding traffic."
         },
         {
           "bridge": "services:3",
@@ -805,29 +733,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Treat a cache key as a claim that two requests are equivalent. Here it includes principal, tenant, source revision, model and exact question. Extend it with locale, prompt and tool versions where relevant. A distributed implementation must reserve credits atomically before fan-out and reconcile usage even on cancellation."
-        },
-        {
-          "field": "routes",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.routes"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"A local request budget. Meter both provisional charges and actual work.\"\"\"\nfrom dataclasses import dataclass\n@dataclass\nclass Budget:\n    left:int\n    def run(self,first,second,q):\n        if self.left<1:return \"queue\"\n        self.left-=1\n        value=first(q)\n        if value is not None:return value\n        if self.left<5:return \"review\"\n        self.left-=5\n        return second(q)\ndef cache_key(owner,principal,rev,model,question):\n    return owner,principal,rev,model,question\nif __name__==\"__main__\":\n    b=Budget(7)\n    for q in [\"easy\",\"hard\",\"hard\"]:\n        print(b.run(lambda x:\"cheap\" if x==\"easy\" else None,lambda x:\"large\",q),b.left)",
-          "lang": "python",
-          "label": "orbitdesk/routes.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "An API response never arrives. Can the gateway immediately refund all reserved tokens?",
-          "solution": "Not safely without the provider’s usage semantics. Mark it pending, reconcile later and avoid retry storms that double spend."
+          "task": "The provider disconnects after 14 words. Can a second provider silently continue?",
+          "solution": "Stop the partial answer and mark it unverified. A new attempt needs explicit boundaries. Before first output a fallback can be safe within the remaining deadline."
         },
         {
           "bridge": "modelops:1",

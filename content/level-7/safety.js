@@ -126,29 +126,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Compare the three release decisions. A revision mismatch invalidates the draft even when the user is unchanged. The event serializer admits a small outcome vocabulary. Check the resulting log for accidental questions, keys and evidence. For streams, decide which content must be buffered before the first byte leaves."
-        },
-        {
-          "field": "security",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.security"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Decisions use trusted host state. Never take grant lists from generated text.\"\"\"\nfrom dataclasses import dataclass\n@dataclass\nclass Draft:\n    text:str\n    principal:str\n    versions:dict[str,int]\n\ndef release(draft,principal,allowed):\n    if not draft.versions or draft.principal!=principal:return \"discard\"\n    if any(allowed.get(k)!=v for k,v in draft.versions.items()):return \"discard\"\n    return draft.text\n\ndef safe_event(event):\n    outcome=event.get(\"outcome\")\n    if outcome not in (\"ok\",\"review\",\"denied\"):outcome=\"unknown\"\n    return {\"outcome\":outcome}\n\nif __name__==\"__main__\":\n    x=Draft(\"30 days\",\"a\",{\"r\":2})\n    for grants in [{\"r\":2},{\"r\":3},{}]:\n        print(release(x,\"a\",grants))\n    print(safe_event({\"outcome\":\"ok\",\"raw\":\"private fixture\"}))",
-          "lang": "python",
-          "label": "orbitdesk/security.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "How would you test revocation during a slow generation?",
-          "solution": "Use a barrier after retrieval. Revoke the fixture grant, release the barrier and assert the response, cache and trace contain no stale text. Also run a control where permission stays valid."
+          "task": "A request has three credits and the first model costs one. The second costs five. What is the terminal state?",
+          "solution": "Charge one, keep the two remaining credits and queue or request review. A failed first attempt does not restore consumed compute."
         },
         {
           "bridge": "agentsstudio:4",
@@ -295,29 +277,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Run the console exporter and find the parent trace ID on a child span. Inspect bucket counts and the separate outcomes. To build a Grafana view, expose the registry on a private scrape endpoint, collect it with Prometheus and graph the per-second change of each counter. Send selected spans through a configured collector to a trace backend such as Langfuse only after checking the exported attributes."
-        },
-        {
-          "field": "telemetry",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.telemetry"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Emit only bounded metadata to a local collector or the console.\"\"\"\nimport os,time\nfrom prometheus_client import CollectorRegistry,Counter,Histogram,generate_latest\nfrom opentelemetry.sdk.trace import TracerProvider\nfrom opentelemetry.sdk.trace.export import SimpleSpanProcessor,ConsoleSpanExporter\nfrom .policy import answer\n\nprovider=TracerProvider()\nprovider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))\ntrace=provider.get_tracer(\"orbitdesk\")\nregistry=CollectorRegistry()\nlatency=Histogram(\"orbit_service_seconds\",\"End to end\",registry=registry)\ncalls=Counter(\"orbit_requests\",\"Requests\",[\"outcome\"],registry=registry)\ndef instrumented(q):\n    with latency.time(),trace.start_as_current_span(\"request\") as parent:\n        with trace.start_as_current_span(\"policy.lookup\"):\n            key,text=answer(\"north\",q)\n        outcome=\"answered\" if key else \"abstain\"\n        parent.set_attribute(\"policy.version\",\"v3\")\n        parent.set_attribute(\"answer.outcome\",outcome)\n        calls.labels(outcome).inc()\n        return text\nif __name__==\"__main__\":\n    for q in (\"shipping\",\"shipping cost\"): instrumented(q)\n    print(generate_latest(registry).decode())\n    provider.shutdown()",
-          "lang": "python",
-          "label": "orbitdesk/telemetry.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "How do you diagnose a spike without storing prompts?",
-          "solution": "Group by low-cardinality route, release and outcome. Find a sampled trace by a random correlation ID, inspect span durations and replay an approved synthetic equivalent. Test redaction at export."
+          "task": "Two people in the same shop ask identical questions with different record access. What belongs in the cache key?",
+          "solution": "Bind owner, principal or grant fingerprint, policy and index revision, normalized request and model version. Revalidate before returning cached text."
         },
         {
           "bridge": "opsstudio:2",
@@ -464,29 +428,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Run mcp_demo from the extracted package. The client launches mcp_node under its own interpreter, negotiates a session, inspects the tool list and calls lookup. The server has one fixed demonstration scope. Check both the error flag and the sentence returned. No model is involved, so a failed assertion isolates the integration layer."
-        },
-        {
-          "field": "mcp_demo",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.mcp_demo"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "import asyncio,sys,os\nfrom mcp import ClientSession,StdioServerParameters\nfrom mcp.client.stdio import stdio_client\n\nasync def main():\n    params=StdioServerParameters(command=sys.executable,args=[\"-m\",\"orbitdesk.mcp_node\"],\n        env={\"PYTHONPATH\":os.getenv(\"PYTHONPATH\",\"\")})\n    async with stdio_client(params) as (reader,writer):\n        async with ClientSession(reader,writer) as session:\n            await session.initialize()\n            names=[x.name for x in (await session.list_tools()).tools]\n            assert names==[\"lookup\"]\n            result=await session.call_tool(\"lookup\",{\"question\":\"return window\"})\n            assert not result.isError\n            print(names,result.content[0].text)\n            assert \"30 days\" in result.content[0].text\n\nif __name__==\"__main__\": asyncio.run(main())",
-          "lang": "python",
-          "label": "orbitdesk/mcp_demo.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "What breaks if the server exposes a second tool?",
-          "solution": "The inventory assertion fails. Inspect the new schema and keep a separate allowlist in the host. Exercise a denied call without sending it to the server."
+          "task": "First token takes 200 ms and the next 100 arrive at 25 per second. Estimate completion.",
+          "solution": "About 4.2 seconds excluding transport variation. Instrument queue, prefill and decode separately to identify the correct optimization."
         },
         {
           "bridge": "agentsstudio:0",
@@ -636,29 +582,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Compare the three release decisions. A revision mismatch invalidates the draft even when the user is unchanged. The event serializer admits a small outcome vocabulary. Check the resulting log for accidental questions, keys and evidence. For streams, decide which content must be buffered before the first byte leaves."
-        },
-        {
-          "field": "security",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.security"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Decisions use trusted host state. Never take grant lists from generated text.\"\"\"\nfrom dataclasses import dataclass\n@dataclass\nclass Draft:\n    text:str\n    principal:str\n    versions:dict[str,int]\n\ndef release(draft,principal,allowed):\n    if not draft.versions or draft.principal!=principal:return \"discard\"\n    if any(allowed.get(k)!=v for k,v in draft.versions.items()):return \"discard\"\n    return draft.text\n\ndef safe_event(event):\n    outcome=event.get(\"outcome\")\n    if outcome not in (\"ok\",\"review\",\"denied\"):outcome=\"unknown\"\n    return {\"outcome\":outcome}\n\nif __name__==\"__main__\":\n    x=Draft(\"30 days\",\"a\",{\"r\":2})\n    for grants in [{\"r\":2},{\"r\":3},{}]:\n        print(release(x,\"a\",grants))\n    print(safe_event({\"outcome\":\"ok\",\"raw\":\"private fixture\"}))",
-          "lang": "python",
-          "label": "orbitdesk/security.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "How would you test revocation during a slow generation?",
-          "solution": "Use a barrier after retrieval. Revoke the fixture grant, release the barrier and assert the response, cache and trace contain no stale text. Also run a control where permission stays valid."
+          "task": "A batch crashes after record 51 of 100. How do you avoid skipping the last successful write?",
+          "solution": "Commit a watermark with each durable output or replay by stable record key. Restart at the oldest uncertain offset and verify counts and duplicates."
         },
         {
           "bridge": "agentsstudio:4",
@@ -805,29 +733,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Trace the changed amount, original amount and duplicate in order. Inspect the unique constraint and transaction boundary. SQLite memory state ends with the process. Use a file for restart testing. A remote payment would require provider idempotency and reconciliation beyond this transaction."
-        },
-        {
-          "field": "tools",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.tools"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Demonstrate approvals, expiration and atomic local effects.\"\"\"\nfrom dataclasses import dataclass\nimport sqlite3, time\n\n@dataclass(frozen=True)\nclass Intent:\n    op:str\n    recipient:str\n    cents:int\n\nclass Workflow:\n    def __init__(self,path=\":memory:\"):\n        self.db=sqlite3.connect(path)\n        self.db.execute(\"\"\"create table if not exists intents (\n        op text primary key,recipient text,cents integer,deadline real,state text)\"\"\")\n        self.db.execute(\"create table if not exists ledger(op text primary key,cents integer)\")\n    def propose(self,item,ttl=60):\n        if type(item.cents)!=int or not 0<item.cents<=10000: raise ValueError(\"amount\")\n        with self.db:\n            self.db.execute(\"insert into intents values(?,?,?,?,'pending')\",\n                (item.op,item.recipient,item.cents,time.time()+ttl))\n    def confirm(self,item,*,reviewer):\n        if reviewer!=\"human-reviewer\": raise PermissionError(\"independent review required\")\n        with self.db:\n            self.db.execute(\"begin immediate\")\n            row=self.db.execute(\"select recipient,cents,deadline,state from intents where op=?\",(item.op,)).fetchone()\n            if not row or row[:2]!=(item.recipient,item.cents): return \"review\"\n            if row[3]==\"done\": return \"already committed\"\n            if time.time()>row[2]: return \"expired\"\n            self.db.execute(\"insert into ledger values(?,?)\",(item.op,item.cents))\n            self.db.execute(\"update intents set state='done' where op=?\",(item.op,))\n            return \"committed\"\nif __name__==\"__main__\":\n    w=Workflow()\n    item=Intent(\"7\",\"shop\",600)\n    w.propose(item)\n    for candidate in [Intent(\"7\",\"shop\",700),item,item]:\n        print(w.confirm(candidate,reviewer=\"human-reviewer\"))",
-          "lang": "python",
-          "label": "orbitdesk/tools.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "The process dies after a remote service accepted an action. How should a restart proceed?",
-          "solution": "Persist pending intent first. Query the service by the same operation key. Record a confirmed outcome or ask a human to resolve uncertainty before issuing another action."
+          "task": "Plan A costs 12 units for 80 correct tasks. B costs 10 for 50. Which has lower unit cost?",
+          "solution": "A costs 0.15 per correct task. B costs 0.20. Check quality and latency constraints before comparing totals."
         },
         {
           "bridge": "agentsstudio:2",

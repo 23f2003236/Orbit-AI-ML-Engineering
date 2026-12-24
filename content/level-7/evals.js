@@ -129,29 +129,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Run benchmark first without arguments, then append documents/extra.jsonl. Compare false answers and unanswered requests. Inspect each row that changed. Once a row influences a patch, move it into regression and source new independently labelled examples for the next decision."
-        },
-        {
-          "field": "benchmark",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.benchmark"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Re-run with a separate JSONL case file. Results are counts, not forecasts.\"\"\"\nimport json,sys,time,math,statistics\nfrom pathlib import Path\nfrom .policy import answer,baseline,CASES\ndef report(cases,fn):\n    if not cases: raise ValueError(\"empty suite\")\n    times=[]; rows=[]\n    for owner,q,gold in cases:\n        start=time.perf_counter_ns()\n        result=fn(owner,q)\n        times.append((time.perf_counter_ns()-start)/1e6)\n        rows.append(dict(gold=gold,prediction=result,\n           result=\"ok\" if result==gold else \"miss\" if result is None else \"unsupported\"))\n    errors=[i for i,x in enumerate(rows) if x[\"result\"]!=\"ok\"]\n    return dict(size=len(rows),accuracy=(len(rows)-len(errors))/len(rows),\n        coverage=sum(r[\"prediction\"]!=None for r in rows)/len(rows),\n        unsafe=sum(r[\"result\"]==\"unsupported\" for r in rows),\n        p95_ms=sorted(times)[math.ceil(.95*len(rows))-1],failed_indices=errors)\nif __name__==\"__main__\":\n    cases=CASES\n    if len(sys.argv)>1:\n        cases=[json.loads(line) for line in Path(sys.argv[1]).read_text().splitlines() if line.strip()]\n    a=report(cases,baseline)\n    b=report(cases,lambda t,q:answer(t,q)[0])\n    print(json.dumps({\"baseline\":a,\"candidate\":b},indent=2))\n    print(\"eligible for review\" if not b[\"unsafe\"] and b[\"accuracy\"]>=a[\"accuracy\"] else \"hold\")",
-          "lang": "python",
-          "label": "orbitdesk/benchmark.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "Can a service that always abstains win an accuracy contest?",
-          "solution": "Yes, on a mostly unanswerable set. Report coverage, accuracy among answered cases and refusal accuracy on impossible requests. Set a minimum coverage by product need."
+          "task": "A PDF table spans two pages and the second has no header. How can chunk provenance survive?",
+          "solution": "Keep the source coordinates for both the inferred header and the row. Require review for uncertain continuity and verify the row against a page rendering."
         },
         {
           "bridge": "opsstudio:0",
@@ -298,29 +280,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "The seeded loop draws as many deltas as there are rows, with replacement. Sorting the 2000 means gives approximate percentile endpoints. The tiny reused cases make this illustrative. If several questions come from one document, sample documents as groups. A confidence interval cannot undo tuning on test data."
-        },
-        {
-          "field": "evals",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.evals"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"A fixed, paired bootstrap over the rows. Use independent clusters when needed.\"\"\"\nfrom random import Random\nfrom statistics import mean\nfrom .policy import CASES,answer,baseline\ndef compare(rows,seed=23):\n    rng=Random(seed)\n    deltas=[]\n    for t,q,g in rows:\n        old=int(baseline(t,q)==g)\n        new=int(answer(t,q)[0]==g)\n        deltas.append(new-old)\n    if not deltas:raise ValueError(\"supply labelled cases\")\n    draws=sorted(mean(rng.choices(deltas,k=len(rows))) for _ in range(2000))\n    return tuple(round(v,3) for v in (mean(deltas),draws[49],draws[1949]))\nif __name__==\"__main__\":\n    print(\"descriptive only\",compare(CASES))",
-          "lang": "python",
-          "label": "orbitdesk/evals.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "The range crosses zero. Should we claim a win?",
-          "solution": "Report that the observed direction is uncertain under the sampling assumptions. Check important slices and gather independent labels. A safety failure can still block release."
+          "task": "The new encoder produces vectors of the same length. Can you keep old document vectors?",
+          "solution": "Dimensions say nothing about the learned basis. Compare known query pairs on a separate index and switch both query and document encoders together."
         },
         {
           "bridge": "opsstudio:1",
@@ -467,29 +431,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "The audit filters permitted records, scores ranking and checks attached claims. For graded relevance define gains explicitly. For questions without a gold document, use separate refusal and false-answer rates. The extractive gate deliberately routes paraphrases to review. Measure the review burden before deciding whether to add a calibrated semantic judge."
-        },
-        {
-          "field": "ranking",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.ranking"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Compare source coverage with claim support. No vector API needed.\"\"\"\nfrom .guard import check_claim\nfrom .retrieval import metrics\ndef audit(gold,ranked,claims,authorized):\n    if len(ranked)!=len(set(ranked)): raise ValueError(\"duplicate IDs\")\n    eligible=[k for k in ranked if k in authorized][:2]\n    recall,rr,ndcg=metrics(eligible,gold)\n    checks=[]\n    for key,claim in claims:\n        status=check_claim(claim,[authorized[key]])[0] if key in eligible else \"missing citation\"\n        checks.append(status)\n    return round(recall,3), round(rr,3), round(ndcg,3), checks\nif __name__==\"__main__\":\n    docs={\"r\":\"Returns take 30 days.\",\"s\":\"Shipping takes 5 days.\"}\n    print(audit({\"r\"},[\"s\",\"r\"],[(\"r\",\"Returns take 3 days.\")],docs))\n    print(audit({\"r\"},[\"r\"],[(\"r\",docs[\"r\"])],docs))",
-          "lang": "python",
-          "label": "orbitdesk/ranking.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "The answer states free delivery with no digits. Is an empty missing-number list sufficient?",
-          "solution": "No. The numeric guard has nothing to compare. Require evidence for the proposition or abstain. A rule for numbers cannot verify every claim."
+          "task": "A product code appears once while an adjacent page is semantically similar. Design an ablation.",
+          "solution": "Measure exact-ID rank and top-k coverage for lexical, vector and fused rankings. Include a case with punctuation and one ambiguous near-match."
         },
         {
           "bridge": "retrievalstudio:3",
@@ -636,29 +582,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Read the decision order in rollout. Check access failures before latency. Compare the canary with a simultaneous control. The kit also contains infra/main.tf. Run terraform init -backend=false and terraform plan inside infra. At 48 requests per second, 10 per worker and a 70 percent target, round 48 divided by 7 up to seven workers. This plan computes capacity locally without provisioning a cloud resource."
-        },
-        {
-          "field": "rollout",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.rollout"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Predeclared offline promotion criteria.\"\"\"\nfrom .shift import stats\ndef decide(reference,candidate,violations):\n    if violations:return \"stop: policy\"\n    base,new=stats(reference),stats(candidate)\n    if min(base[\"n\"],new[\"n\"])<100:return \"collect more\"\n    if new[\"breaches\"]*100>new[\"n\"]:return \"stop: SLO\"\n    if new[\"p95\"]>base[\"p95\"]*1.1:return \"stop: tail\"\n    return \"review quality\"\nif __name__==\"__main__\":\n    control=[100]*100\n    for candidate in [[110]*100,[130]*100,[100]*98+[None]*2]:\n        print(decide(control,candidate,0))",
-          "lang": "python",
-          "label": "orbitdesk/rollout.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "What must be versioned along with the image?",
-          "solution": "Record the prompt, model, tokenizer, policy, feature flags, index and schema. Route back to the compatible bundle, drain old jobs by version and verify with one known answer and one refusal."
+          "task": "A rewrite silently changes after May to before May. Which test should fail?",
+          "solution": "Capture structured constraints from the original query. Compare bound direction and date before retrieval. Keep the unmodified query for recovery."
         },
         {
           "bridge": "delivery:2",
@@ -805,29 +733,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "The latency fixture has 96 fast requests, three slow ones and one timeout. A good p95 coexists with four deadline breaches. Preserve the timeout in the denominator. Compare conditional quality by language and then reweight each release using a single fixed traffic distribution."
-        },
-        {
-          "field": "shift",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.shift"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "from collections import Counter\nfrom math import ceil\ndef stats(ms):\n    if not ms:raise ValueError(\"missing requests\")\n    safe=sorted(t if t is not None else float(\"inf\") for t in ms)\n    return {\"n\":len(ms),\"p95\":safe[ceil(.95*len(ms))-1],\n            \"breaches\":sum(t>1000 for t in safe)}\ndef tv(left,right):\n    a,b=Counter(left),Counter(right)\n    if not a or not b:raise ValueError(\"empty slice\")\n    return .5*sum(abs(a[k]/len(left)-b[k]/len(right)) for k in a.keys()|b.keys())\nif __name__==\"__main__\":\n    print(stats([110]*96+[1300]*3+[None]))\n    print(\"traffic mix shift\",round(tv([\"en\"]*8+[\"hi\"]*2,[\"en\"]*5+[\"hi\"]*5),3))",
-          "lang": "python",
-          "label": "orbitdesk/shift.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "What if every language has unchanged quality but overall accuracy falls?",
-          "solution": "Check mixture weights. Publish per-language results and a fixed-mix estimate next to observed traffic. Add fresh labels for the growing segment before choosing an intervention."
+          "task": "A graph answer traverses three edges and the middle citation expires. What remains answerable?",
+          "solution": "Reject the complete path. Recompute with only current edges. Present surviving independent facts only when useful and separately authorized."
         },
         {
           "bridge": "delivery:1",

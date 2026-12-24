@@ -201,6 +201,64 @@ registerChapter({
           "p": "RAG looks like one box in diagrams; in production it is <b>two pipelines with a seam</b>. The <b>ingestion pipeline</b> runs offline: load → chunk → embed → index, optimised for throughput and freshness. The <b>query pipeline</b> runs per user question in milliseconds: embed query → retrieve → rerank → build prompt → generate. Every RAG bug you will ever debug lives in one of those two pipelines or at their seam — so this topic builds the full map, then runs the query pipeline end-to-end on a real model."
         },
         {
+          "fold": "Model setup · installation, memory and offline mode"
+        },
+        {
+          "h": "Before running a model"
+        },
+        {
+          "p": "Start in the extracted Field Kit folder with Python 3.13. Keep model packages in their own environment. The first command installs pinned top-level packages. The smoke test imports the text, vision and embedding adapters without downloading model weights."
+        },
+        {
+          "field": "models",
+          "cmd": "uv run --no-project --python 3.13 --with-requirements models.txt python smoke_models.py"
+        },
+        {
+          "table": {
+            "head": [
+              "Path",
+              "Rough weight floor",
+              "First check"
+            ],
+            "rows": [
+              [
+                "135M decoder",
+                "270 MB at 16 bits",
+                "Use short prompts and batch one on CPU."
+              ],
+              [
+                "MiniLM 23M",
+                "92 MB at 32 bits",
+                "Check the embedding dimension before indexing."
+              ],
+              [
+                "Whisper tiny 39M",
+                "156 MB at 32 bits",
+                "Check mono PCM and sample rate."
+              ],
+              [
+                "CLIP base 150M",
+                "600 MB at 32 bits",
+                "Test one small image first."
+              ]
+            ]
+          }
+        },
+        {
+          "p": "These estimates cover weights only. Reserve space for packages, caches and intermediate tensors. A CPU with 8 GB of free RAM and 10 GB of free disk is a starting budget for the small demos. Measure the real process before increasing batch size. The first from_pretrained call can download a checkpoint. Record an approved revision and reuse its local snapshot."
+        },
+        {
+          "steps": [
+            "Expect CPU tensor 2.0. CUDA False is fine for the small CPU paths. For a missing module compare sys.executable and the interpreter selected by your editor.",
+            "Save a snippet as example.py in this folder. Replace smoke_models.py in the command with example.py. For an import from orbitdesk use the project commands in README.md.",
+            "To force offline reuse in PowerShell set $env:HF_HUB_OFFLINE=\"1\" before Python starts. If a snapshot is absent, use the local excerpt path, lexical baseline or the no-download adapter lesson.",
+            "If memory runs out, halve sequence length first, then batch size. Reproduce one request before loading a second encoder. Keep incompatible provider packages in separate environments."
+          ]
+        },
+        {
+          "endfold": true
+        },
+        {
           "fig": {
             "t": "the two pipelines and their seam",
             "cap": "Ingestion is offline and batch (seconds-minutes, throughput-bound). Query is online and interactive (sub-second, latency-bound). The index is the contract between them.",
@@ -1052,19 +1110,35 @@ registerChapter({
           "p": "A perfect score on a small development set is a debugging signal. Set a recall target against the consequences of missing evidence in your application. Measure refusals and irrelevant context separately. No universal hit-rate threshold is meaningful across corpora."
         },
         {
+          "h": "A hit can hide a missing condition"
+        },
+        {
+          "p": "A customer asks whether a return is possible after opening a box. A gives the window. B gives the condition. A single hit cannot support both claims. Evaluate the actual packed prompt after truncation."
+        },
+        {
+          "lang": "python",
+          "code": "required = {\"A\", \"B\"}\nfor stage, ids in [(\"search\", [\"A\",\"B\"]), (\"prompt\", [\"A\",\"A\"])]:\n    found = required.intersection(ids)\n    print(stage, int(bool(found)), len(found)/len(required), found == required)",
+          "label": "Stage, hit, recall and all sources present",
+          "out": "search 1 1.0 True\nprompt 1 0.5 False"
+        },
+        {
+          "task": "Search found both records. Why did the final answer omit the condition?",
+          "solution": "Inspect the context actually sent. Duplicate A displaced B. Deduplicate first, reserve space for each required source and ask for clarification if evidence still cannot fit."
+        },
+        {
           "stage": "INTERMEDIATE"
         },
         {
           "h": "Layer 2 · Numeric evidence and exact excerpts"
         },
         {
-          "code": "\"\"\"Two separate checks. Exact numeric tokens and narrow extractive support.\"\"\"\nimport re\nNUMBER = re.compile(r\"(?<![\\w.+-])[-+]?\\d+(?:,\\d{3})*(?:\\.\\d+)?(?:%|(?!%))(?!\\w|\\.\\d)\")\ndef tokens(text):\n    return NUMBER.findall(text)\ndef containment_check(answer,cited_chunks):\n    \"\"\"Return missing numeric tokens. An empty list is not a support verdict.\"\"\"\n    known={n for chunk in cited_chunks for n in tokens(chunk)}\n    return [n for n in tokens(answer) if n not in known]\ndef check_claim(claim, sources):\n    missing = containment_check(claim,sources)\n    if missing:\n        return \"missing number\", missing\n    # Conservative extractive mode. A paraphrase needs independent review.\n    canonical=lambda s:\" \".join(s.split())\n    if canonical(claim) and any(canonical(claim)==canonical(s) for s in sources):\n        return \"exact excerpt\",[]\n    return \"review wording, unit and relation\",[]\nif __name__==\"__main__\":\n    examples=[\n        (\"Returns take 3 days.\",\"Returns take 30 days.\"),\n        (\"Shipping is free.\",\"Shipping costs 80 rupees.\"),\n        (\"Refunds take 5 days.\",\"Delivery takes 5 days. Refunds take 30 days.\"),\n        (\"Delivery takes 5 days.\",\"Delivery takes 5 days.\")]\n    for answer,source in examples:\n        print(check_claim(answer,[source]))\n    assert containment_check(\"3\",[\"30\",\"13\",\"3.5\"])==[\"3\"]\n    assert containment_check(\"1.5\",[\"11.5\"])==[\"1.5\"]\n    assert containment_check(\"3.5\",[\"3.50\"])==[\"3.5\"]\n    assert containment_check(\"3\",[\"3%\"])==[\"3\"]\n    assert containment_check(\"3%\",[\"3\"])==[\"3%\"]",
           "lang": "python",
-          "label": "Exact numeric tokens · conservative English fixture",
-          "out": "('missing number', ['3'])\n('review wording, unit and relation', [])\n('review wording, unit and relation', [])\n('exact excerpt', [])"
+          "code": "\"\"\"Inspect exact numeric surfaces. Unsupported formats always require review.\"\"\"\nimport re\nfrom datetime import date\nVALUE=r\"[+-]?(?:[$₹€])?(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?%?\"\nDATE=r\"\\d{4}-\\d{2}-\\d{2}\"\nNUMBER=re.compile(rf\"(?<![\\w.+-])(?:{DATE}|{VALUE}\\s*[-–—]\\s*{VALUE}|{VALUE})(?![\\w%]|\\.\\d|,\\d)\")\ndef tokens(text):\n    return [m.group() for m in NUMBER.finditer(text)]\ndef uncertain(text):\n    for value in tokens(text):\n        if re.fullmatch(DATE,value):\n            try:date.fromisoformat(value)\n            except ValueError:return True\n    return bool(re.search(r\"\\d\",NUMBER.sub(\"\",text)))\ndef containment_check(answer,cited_chunks):\n    known={n for chunk in cited_chunks for n in tokens(chunk)}\n    return [n for n in tokens(answer) if n not in known]\ndef check_claim(claim,sources):\n    if any(uncertain(x) for x in [claim,*sources]):\n        return \"review numeric format\",[]\n    missing=containment_check(claim,sources)\n    if missing:return \"missing number\",missing\n    canonical=lambda s:\" \".join(s.split())\n    if canonical(claim) and any(canonical(claim)==canonical(s) for s in sources):\n        return \"exact excerpt\",[]\n    return \"review wording, unit and relation\",[]\nif __name__==\"__main__\":\n    for claim,doc in [(\"3 days\",\"30 days\"),(\"3-9 days\",\"3-5 days\"),\n                      (\"2025-02-28\",\"2025-02-01\"),(\"Returns take 5 days.\",\"Shipping takes 5 days.\"),\n                      (\"Shipping costs ₹1,250.\",\"Shipping costs ₹1,250.\"),(\"3,5 days\",\"3,5 days\")]:\n        print(check_claim(claim,[doc]))",
+          "label": "Conservative numeric checks · English fixtures",
+          "out": "('missing number', ['3'])\n('missing number', ['3-9'])\n('missing number', ['2025-02-28'])\n('review wording, unit and relation', [])\n('exact excerpt', [])\n('review numeric format', [])"
         },
         {
-          "p": "Compare 3 with 30, then compare a five-day refund claim with a five-day delivery statement. Token boundaries fix the first mistake. Only a review of the relation can catch the second. A matching token is insufficient evidence. The strict excerpt route accepts a whole matching source after whitespace normalization. Treat other wording as unresolved. Extend the tokenizer before handling localized amounts, ranges, scientific notation or dates. Confirm source permissions and freshness separately."
+          "p": "Compare an entire range or ISO date as one value. A changed second endpoint must be visible. A comma decimal, invalid date or unparsed digit requires review. Matching numbers cannot establish which event they refer to. This small English tokenizer deliberately declines some valid formats. Never turn an empty missing list into a factuality verdict."
         },
         {
           "table": {
@@ -1092,7 +1166,7 @@ registerChapter({
               [
                 "context recall",
                 "did retrieval find everything needed?",
-                "hit@k against golden chunks"
+                "Distinct required evidence retrieved / total required evidence. Check prompt coverage again after truncation."
               ],
               [
                 "answer correctness",

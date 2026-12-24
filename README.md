@@ -29,3 +29,16 @@ Open index.html directly with the full project folder available. For HTTP testin
 3. Run `node tools/check.mjs` with Node 20 or later. It checks chapter registration, lesson references, quizzes, scripts, local assets and the generated index section. Preview the edited lesson, try search and test the lab download before pushing.
 
 Scripts use relative URLs and share an ordered classic-script environment so the same folder works from disk and from a project subpath. Keep new application scripts before js/main.js and after their dependencies. Keep the stylesheet order intact when changing the theme.
+
+## Orbit V4 field projects
+
+Read the [field kit guide](field/README.md) and [three-service runbook](field/RUNBOOK.md). The browser reader runs on Pages. The API, local model adapters, protocol demos and disposable data stores run on the student's computer.
+
+- [Evidence service](content/level-8/desk.js) covers publishing, retrieval comparisons and revocation.
+- [Support agent](content/level-8/operator.js) covers approval, replay and verifiable side effects.
+- [Streaming gateway](content/level-8/relay.js) covers incremental output, budgets, fallback and disconnection.
+- [Release engineering](content/level-8/ship.js) includes an offline CPU adaptation experiment and a blue/green rehearsal.
+
+After editing the field project, update related chapter examples and run `python tools/pack.py` followed by `python tools/pack.py --check`. The published ZIP is built from an allowlist of source, configuration and synthetic data. Keep keys, databases and private fixtures outside this tree. The repository workflow checks the catalog, kit, tests, decision thresholds and rollback rehearsal. Pages still publishes from main. Check the workflow before merging further releases.
+
+Progress uses a versioned browser key. V4 reads V3 or V2 on the same path the first time, preserving the older keys. Use Reading settings to transfer a JSON backup between browser profiles or renamed files.

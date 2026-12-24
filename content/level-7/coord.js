@@ -129,29 +129,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Trace the changed amount, original amount and duplicate in order. Inspect the unique constraint and transaction boundary. SQLite memory state ends with the process. Use a file for restart testing. A remote payment would require provider idempotency and reconciliation beyond this transaction."
-        },
-        {
-          "field": "tools",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.tools"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Demonstrate approvals, expiration and atomic local effects.\"\"\"\nfrom dataclasses import dataclass\nimport sqlite3, time\n\n@dataclass(frozen=True)\nclass Intent:\n    op:str\n    recipient:str\n    cents:int\n\nclass Workflow:\n    def __init__(self,path=\":memory:\"):\n        self.db=sqlite3.connect(path)\n        self.db.execute(\"\"\"create table if not exists intents (\n        op text primary key,recipient text,cents integer,deadline real,state text)\"\"\")\n        self.db.execute(\"create table if not exists ledger(op text primary key,cents integer)\")\n    def propose(self,item,ttl=60):\n        if type(item.cents)!=int or not 0<item.cents<=10000: raise ValueError(\"amount\")\n        with self.db:\n            self.db.execute(\"insert into intents values(?,?,?,?,'pending')\",\n                (item.op,item.recipient,item.cents,time.time()+ttl))\n    def confirm(self,item,*,reviewer):\n        if reviewer!=\"human-reviewer\": raise PermissionError(\"independent review required\")\n        with self.db:\n            self.db.execute(\"begin immediate\")\n            row=self.db.execute(\"select recipient,cents,deadline,state from intents where op=?\",(item.op,)).fetchone()\n            if not row or row[:2]!=(item.recipient,item.cents): return \"review\"\n            if row[3]==\"done\": return \"already committed\"\n            if time.time()>row[2]: return \"expired\"\n            self.db.execute(\"insert into ledger values(?,?)\",(item.op,item.cents))\n            self.db.execute(\"update intents set state='done' where op=?\",(item.op,))\n            return \"committed\"\nif __name__==\"__main__\":\n    w=Workflow()\n    item=Intent(\"7\",\"shop\",600)\n    w.propose(item)\n    for candidate in [Intent(\"7\",\"shop\",700),item,item]:\n        print(w.confirm(candidate,reviewer=\"human-reviewer\"))",
-          "lang": "python",
-          "label": "orbitdesk/tools.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "The process dies after a remote service accepted an action. How should a restart proceed?",
-          "solution": "Persist pending intent first. Query the service by the same operation key. Record a confirmed outcome or ask a human to resolve uncertainty before issuing another action."
+          "task": "A 4096-token window reserves 512 for output and 640 for instructions. Which of three passages of 1200, 1100 and 900 tokens fit?",
+          "solution": "2944 tokens remain. All three need 3200. Preserve required evidence before ranking optional passages. If all three are required, shorten verified excerpts or decline."
         },
         {
           "bridge": "agentsstudio:2",
@@ -298,29 +280,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Compare the three release decisions. A revision mismatch invalidates the draft even when the user is unchanged. The event serializer admits a small outcome vocabulary. Check the resulting log for accidental questions, keys and evidence. For streams, decide which content must be buffered before the first byte leaves."
-        },
-        {
-          "field": "security",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.security"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Decisions use trusted host state. Never take grant lists from generated text.\"\"\"\nfrom dataclasses import dataclass\n@dataclass\nclass Draft:\n    text:str\n    principal:str\n    versions:dict[str,int]\n\ndef release(draft,principal,allowed):\n    if not draft.versions or draft.principal!=principal:return \"discard\"\n    if any(allowed.get(k)!=v for k,v in draft.versions.items()):return \"discard\"\n    return draft.text\n\ndef safe_event(event):\n    outcome=event.get(\"outcome\")\n    if outcome not in (\"ok\",\"review\",\"denied\"):outcome=\"unknown\"\n    return {\"outcome\":outcome}\n\nif __name__==\"__main__\":\n    x=Draft(\"30 days\",\"a\",{\"r\":2})\n    for grants in [{\"r\":2},{\"r\":3},{}]:\n        print(release(x,\"a\",grants))\n    print(safe_event({\"outcome\":\"ok\",\"raw\":\"private fixture\"}))",
-          "lang": "python",
-          "label": "orbitdesk/security.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "How would you test revocation during a slow generation?",
-          "solution": "Use a barrier after retrieval. Revoke the fixture grant, release the barrier and assert the response, cache and trace contain no stale text. Also run a control where permission stays valid."
+          "task": "Temperature falls to zero but repeated answers differ. Design a controlled replay.",
+          "solution": "Freeze the prompt bytes, tool responses, model revision, tokenizer and retrieval order. Compare generated IDs and record the runtime. A sampling setting alone cannot freeze upstream changes."
         },
         {
           "bridge": "agentsstudio:4",
@@ -467,29 +431,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Run mcp_demo from the extracted package. The client launches mcp_node under its own interpreter, negotiates a session, inspects the tool list and calls lookup. The server has one fixed demonstration scope. Check both the error flag and the sentence returned. No model is involved, so a failed assertion isolates the integration layer."
-        },
-        {
-          "field": "mcp_demo",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.mcp_demo"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "import asyncio,sys,os\nfrom mcp import ClientSession,StdioServerParameters\nfrom mcp.client.stdio import stdio_client\n\nasync def main():\n    params=StdioServerParameters(command=sys.executable,args=[\"-m\",\"orbitdesk.mcp_node\"],\n        env={\"PYTHONPATH\":os.getenv(\"PYTHONPATH\",\"\")})\n    async with stdio_client(params) as (reader,writer):\n        async with ClientSession(reader,writer) as session:\n            await session.initialize()\n            names=[x.name for x in (await session.list_tools()).tools]\n            assert names==[\"lookup\"]\n            result=await session.call_tool(\"lookup\",{\"question\":\"return window\"})\n            assert not result.isError\n            print(names,result.content[0].text)\n            assert \"30 days\" in result.content[0].text\n\nif __name__==\"__main__\": asyncio.run(main())",
-          "lang": "python",
-          "label": "orbitdesk/mcp_demo.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "What breaks if the server exposes a second tool?",
-          "solution": "The inventory assertion fails. Inspect the new schema and keep a separate allowlist in the host. Exercise a denied call without sending it to the server."
+          "task": "A valid JSON response lists an ID from another shop. Where should the request stop?",
+          "solution": "Check membership against the scoped candidate set before looking up the text. Reject a mismatched source and count the contract violation separately."
         },
         {
           "bridge": "agentsstudio:0",
@@ -636,29 +582,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "The receiver gets revisions 2, 2, 1 and 3. The second delivery is harmless, the third is stale and the fourth replaces state. Now submit different evidence under revision 3. A conflict must remain visible for review. Persist the revision with the artifact in one conditional write."
-        },
-        {
-          "field": "pipeline",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.pipeline"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Validated handoff envelope for an exercise. This is not an A2A wire client.\"\"\"\nfrom dataclasses import dataclass\n@dataclass(frozen=True)\nclass Artifact:\n    task:str\n    revision:int\n    evidence:tuple[str,...]\n\ndef merge(state,new):\n    old=state.get(new.task)\n    if old and old.revision>new.revision:return \"obsolete\"\n    if old==new:return \"duplicate\"\n    if old and old.revision==new.revision:raise ValueError(\"conflicting evidence\")\n    state[new.task]=new\n    return \"stored\"\nif __name__==\"__main__\":\n    state={}\n    for i in [2,2,1,3]:print(merge(state,Artifact(\"shipping\",i,(\"N2\",))))",
-          "lang": "python",
-          "label": "orbitdesk/pipeline.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "Two workers propose distinct results for the same revision. Why avoid last arrival wins?",
-          "solution": "Arrival order depends on the network. Preserve both payloads for inspection and require an authoritative revision from the producer. Reject artifacts from tasks the caller cannot read."
+          "task": "The transcript is correct but the account ID is wrong. What two runs isolate the defect?",
+          "solution": "Compare transcript-only routing with the same text plus a manually verified account. Inspect normalization and slot binding before revisiting the recognizer."
         },
         {
           "bridge": "agentsstudio:3",
@@ -805,29 +733,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Trace the changed amount, original amount and duplicate in order. Inspect the unique constraint and transaction boundary. SQLite memory state ends with the process. Use a file for restart testing. A remote payment would require provider idempotency and reconciliation beyond this transaction."
-        },
-        {
-          "field": "tools",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.tools"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Demonstrate approvals, expiration and atomic local effects.\"\"\"\nfrom dataclasses import dataclass\nimport sqlite3, time\n\n@dataclass(frozen=True)\nclass Intent:\n    op:str\n    recipient:str\n    cents:int\n\nclass Workflow:\n    def __init__(self,path=\":memory:\"):\n        self.db=sqlite3.connect(path)\n        self.db.execute(\"\"\"create table if not exists intents (\n        op text primary key,recipient text,cents integer,deadline real,state text)\"\"\")\n        self.db.execute(\"create table if not exists ledger(op text primary key,cents integer)\")\n    def propose(self,item,ttl=60):\n        if type(item.cents)!=int or not 0<item.cents<=10000: raise ValueError(\"amount\")\n        with self.db:\n            self.db.execute(\"insert into intents values(?,?,?,?,'pending')\",\n                (item.op,item.recipient,item.cents,time.time()+ttl))\n    def confirm(self,item,*,reviewer):\n        if reviewer!=\"human-reviewer\": raise PermissionError(\"independent review required\")\n        with self.db:\n            self.db.execute(\"begin immediate\")\n            row=self.db.execute(\"select recipient,cents,deadline,state from intents where op=?\",(item.op,)).fetchone()\n            if not row or row[:2]!=(item.recipient,item.cents): return \"review\"\n            if row[3]==\"done\": return \"already committed\"\n            if time.time()>row[2]: return \"expired\"\n            self.db.execute(\"insert into ledger values(?,?)\",(item.op,item.cents))\n            self.db.execute(\"update intents set state='done' where op=?\",(item.op,))\n            return \"committed\"\nif __name__==\"__main__\":\n    w=Workflow()\n    item=Intent(\"7\",\"shop\",600)\n    w.propose(item)\n    for candidate in [Intent(\"7\",\"shop\",700),item,item]:\n        print(w.confirm(candidate,reviewer=\"human-reviewer\"))",
-          "lang": "python",
-          "label": "orbitdesk/tools.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "The process dies after a remote service accepted an action. How should a restart proceed?",
-          "solution": "Persist pending intent first. Query the service by the same operation key. Record a confirmed outcome or ask a human to resolve uncertainty before issuing another action."
+          "task": "A fine-tune improves average exact match while a language slice falls by ten points. Decide what to ship.",
+          "solution": "Compare matched examples by language and severity. Hold if a predeclared floor fails. Determine whether the gain comes from formatting alone."
         },
         {
           "bridge": "agentsstudio:2",

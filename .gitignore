@@ -1,0 +1,14 @@
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.db
+*.db-*
+.env
+.env.*
+*.tfstate*
+.terraform/
+*.tfvars
+*.tfplan
+*.pt
+*.egg-info/

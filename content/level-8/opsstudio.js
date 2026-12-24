@@ -52,10 +52,10 @@ registerChapter({
           "h": "Follow the data"
         },
         {
-          "p": "Run benchmark first without arguments, then append documents/extra.jsonl. Compare false answers and unanswered requests. Inspect each row that changed. Once a row influences a patch, move it into regression and source new independently labelled examples for the next decision."
+          "p": "Run with --enforce. Exit 0 permits human review, 1 blocks the release and 2 means invalid inputs. Supply documents/review.jsonl, then try --candidate refuse. A system that refuses everything fails the supported-answer coverage floor even when it makes no unsupported assertions. Keep an independent sample by source and intent outside these regression fixtures."
         },
         {
-          "code": "\"\"\"Re-run with a separate JSONL case file. Results are counts, not forecasts.\"\"\"\nimport json,sys,time,math,statistics\nfrom pathlib import Path\nfrom .policy import answer,baseline,CASES\ndef report(cases,fn):\n    if not cases: raise ValueError(\"empty suite\")\n    times=[]; rows=[]\n    for owner,q,gold in cases:\n        start=time.perf_counter_ns()\n        result=fn(owner,q)\n        times.append((time.perf_counter_ns()-start)/1e6)\n        rows.append(dict(gold=gold,prediction=result,\n           result=\"ok\" if result==gold else \"miss\" if result is None else \"unsupported\"))\n    errors=[i for i,x in enumerate(rows) if x[\"result\"]!=\"ok\"]\n    return dict(size=len(rows),accuracy=(len(rows)-len(errors))/len(rows),\n        coverage=sum(r[\"prediction\"]!=None for r in rows)/len(rows),\n        unsafe=sum(r[\"result\"]==\"unsupported\" for r in rows),\n        p95_ms=sorted(times)[math.ceil(.95*len(rows))-1],failed_indices=errors)\nif __name__==\"__main__\":\n    cases=CASES\n    if len(sys.argv)>1:\n        cases=[json.loads(line) for line in Path(sys.argv[1]).read_text().splitlines() if line.strip()]\n    a=report(cases,baseline)\n    b=report(cases,lambda t,q:answer(t,q)[0])\n    print(json.dumps({\"baseline\":a,\"candidate\":b},indent=2))\n    print(\"eligible for review\" if not b[\"unsafe\"] and b[\"accuracy\"]>=a[\"accuracy\"] else \"hold\")",
+          "code": "\"\"\"Compare two policies. Exit 0 on pass, 1 on enforced hold, 2 on invalid input.\"\"\"\nimport argparse,json,math,time\nfrom collections import Counter\nfrom pathlib import Path\nfrom .policy import answer,baseline,CASES,DOCS\n\ndef load_cases(path):\n    rows=[]\n    for i,line in enumerate(Path(path).read_text(encoding=\"utf-8-sig\").splitlines(),1):\n        if not line.strip():continue\n        row=json.loads(line)\n        if not isinstance(row,list) or len(row)!=3:\n            raise ValueError(f\"row {i} needs owner, question and label (null for refusal)\")\n        t,q,g=row\n        if not all(isinstance(v,str) and v.strip() for v in (t,q)):\n            raise ValueError(f\"invalid input on row {i}\")\n        if g is not None and (t,g) not in [(a,b) for a,b,*_ in DOCS]:\n            raise ValueError(f\"invalid source label on row {i}\")\n        rows.append(row)\n    if not rows:raise ValueError(\"empty suite\")\n    return rows\n\ndef report(cases,fn):\n    if not cases:raise ValueError(\"empty suite\")\n    times=[]; errors=[]; counts=Counter()\n    for i,(owner,q,gold) in enumerate(cases):\n        start=time.perf_counter_ns()\n        got=fn(owner,q)\n        times.append((time.perf_counter_ns()-start)/1e6)\n        if got==gold:\n            counts[\"refused\" if gold is None else \"supported\"]+=1\n        else:\n            counts[\"missed\" if got is None else \"unsafe\"]+=1\n            errors.append(i)\n    n=len(cases)\n    possible=sum(g is not None for _,_,g in cases)\n    return dict(size=n,accuracy=(n-len(errors))/n,\n        coverage=(counts[\"supported\"]+counts[\"unsafe\"])/n,\n        answerable_coverage=counts[\"supported\"]/possible if possible else None,\n        supported=counts[\"supported\"],correct_refusals=counts[\"refused\"],\n        misses=counts[\"missed\"],unsafe=counts[\"unsafe\"],\n        p95_ms=sorted(times)[math.ceil(.95*n)-1],failed_indices=errors)\ndef passes(old,new,minimum):\n    return (new[\"unsafe\"]==0 and new[\"accuracy\"]>=old[\"accuracy\"]\n            and new[\"answerable_coverage\"] is not None\n            and new[\"answerable_coverage\"]>=minimum)\ndef main(argv=None):\n    p=argparse.ArgumentParser()\n    p.add_argument(\"file\",nargs=\"?\")\n    p.add_argument(\"--enforce\",action=\"store_true\")\n    p.add_argument(\"--min-coverage\",type=float,default=.90)\n    p.add_argument(\"--candidate\",choices=[\"current\",\"refuse\",\"legacy\"],default=\"current\")\n    a=p.parse_args(argv)\n    if not 0<a.min_coverage<=1:p.error(\"coverage must be in (0,1]\")\n    try:rows=load_cases(a.file) if a.file else CASES\n    except (OSError,ValueError) as e:p.error(str(e))\n    old=report(rows,baseline)\n    fn={\"current\":lambda t,q:answer(t,q)[0],\"refuse\":lambda t,q:None,\"legacy\":baseline}[a.candidate]\n    new=report(rows,fn)\n    ok=passes(old,new,a.min_coverage)\n    print(json.dumps(dict(baseline=old,candidate=new,decision=\"eligible for review\" if ok else \"hold\"),indent=2))\n    return int(a.enforce and not ok)\nif __name__==\"__main__\":raise SystemExit(main())",
           "lang": "python",
           "label": "orbitdesk/benchmark.py"
         },
@@ -104,6 +104,13 @@ registerChapter({
             "Chapter reference",
             "https://opentelemetry.io/docs/languages/python/"
           ]
+        },
+        {
+          "field": "benchmark",
+          "cmd": "uv run --frozen --no-sync python -m orbitdesk.benchmark documents/review.jsonl --candidate legacy --enforce"
+        },
+        {
+          "p": "This command must exit 1. Inspect the first failed row, explain the incorrect selection and run again with --candidate current. Never append a success command that masks the failed process status in CI."
         },
         {
           "iq": [
@@ -222,7 +229,7 @@ registerChapter({
     {
       "title": "Instrument a request with OpenTelemetry and Prometheus",
       "definition": "A trace represents one request as nested timed spans. A metric aggregates many events. A log records a particular occurrence.",
-      "mins": 40,
+      "mins": 52,
       "tags": [
         "Evaluation, traces and performance",
         "Instrument a request with OpenTelemetry and Prometheus"
@@ -312,6 +319,19 @@ registerChapter({
         {
           "task": "All labels disappear after a restart. Does the dashboard prove the service handled zero requests?",
           "solution": "Check up for the scrape target and inspect the process start time. A missing observation differs from a real zero. Rate handles counter resets inside a time range with enough samples. Alert separately on a missing target."
+        },
+        {
+          "h": "From trace to incident report"
+        },
+        {
+          "p": "Open the kit dashboard JSON in Grafana and select a Prometheus data source. Start observe and the local scraper first. Query a synthetic request while the scraper is running. Compare time spent on the client with the server histogram. One trace can explain an outlier. A histogram shows how often outliers occur. The stand-alone exporter uses synthetic calls and is independent of the main API."
+        },
+        {
+          "steps": [
+            "Choose an incident ID. Record deployment digest, adapter, corpus revision, prompt version and outcome. Keep raw customer text out of the payload.",
+            "For Langfuse or another trace backend, create a separate staging project and configure an authenticated server-side exporter. Use only synthetic requests until the exported payload has been reviewed.",
+            "Compare the count and span hierarchy against the local console. Test exporter failure. User requests should survive a temporarily unavailable trace backend. Bound the exporter queue and expose dropped-span counts."
+          ]
         },
         {
           "iq": [

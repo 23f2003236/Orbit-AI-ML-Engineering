@@ -310,7 +310,7 @@ registerChapter({
     {
       "title": "Variables & Data Types",
       "definition": "A variable is a name referring to a value. Its type determines whether + adds numbers or joins text.",
-      "mins": 22,
+      "mins": 40,
       "tags": [
         "dynamic typing",
         "mutability",
@@ -320,6 +320,33 @@ registerChapter({
       "blocks": [
         {
           "p": "Variables in Python are <b>names glued to objects</b> — not boxes that contain values. Two names can point to the same mutable list. A change through either name is visible through the other. Python is <b>dynamically typed</b> (a name can point to any type at any time) and <b>strongly typed</b> (it will not silently convert <code>'5' + 5</code> — that raises <code>TypeError</code>)."
+        },
+        {
+          "h": "Draw names and objects"
+        },
+        {
+          "flow": [
+            [
+              "a = [1]",
+              "A name points to a list."
+            ],
+            [
+              "b = a",
+              "Both names point to that same list."
+            ],
+            [
+              "b.append(2)",
+              "The list changes for both readers."
+            ],
+            [
+              "b = [3]",
+              "Only b moves to a different list."
+            ]
+          ]
+        },
+        {
+          "task": "How would you keep a separate outer list?",
+          "solution": "Use b = a.copy(). Nested lists are still shared. Test with a nested append before relying on isolation."
         },
         {
           "fig": {
@@ -427,6 +454,9 @@ registerChapter({
           }
         },
         {
+          "fold": "Second pass · object identity, type hints and copying"
+        },
+        {
           "h": "Mutability — the idea that separates beginners from engineers"
         },
         {
@@ -482,6 +512,9 @@ registerChapter({
           ]
         },
         {
+          "endfold": true
+        },
+        {
           "iq": [
             {
               "q": "Is Python dynamically or statically typed? Strongly or weakly?",
@@ -533,7 +566,7 @@ registerChapter({
     {
       "title": "Control Flow",
       "definition": "Control flow decides which instructions run. Use if for decisions and for to repeat work over records.",
-      "mins": 20,
+      "mins": 40,
       "tags": [
         "if/elif/else",
         "match-case",
@@ -627,6 +660,9 @@ registerChapter({
           "stage": "INTERMEDIATE"
         },
         {
+          "fold": "Second pass · pattern matching and compact expressions"
+        },
+        {
           "h": "match — structural pattern matching (3.10+)"
         },
         {
@@ -706,6 +742,9 @@ registerChapter({
         },
         {
           "p": "<a style=\"color:var(--acc)\" target=\"_blank\" rel=\"noopener\" href=\"https://peps.python.org/pep-0798/\">PEP 798 · unpacking in comprehensions ↗</a>"
+        },
+        {
+          "endfold": true
         },
         {
           "iq": [

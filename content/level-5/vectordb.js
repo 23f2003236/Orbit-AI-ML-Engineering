@@ -27,6 +27,64 @@ registerChapter({
           "p": "An <b>embedding</b> is a meaning compressed into coordinates: a neural network reads text (an image, anything) and emits a vector — 384, 768, or thousands of numbers — arranged so that <i>texts with similar meanings land close together in that space</i>. This one idea powers semantic search, RAG, recommendations, clustering and deduplication. We will compute real embeddings with a real model (MiniLM) and watch meaning become geometry."
         },
         {
+          "fold": "Model setup · installation, memory and offline mode"
+        },
+        {
+          "h": "Before running a model"
+        },
+        {
+          "p": "Start in the extracted Field Kit folder with Python 3.13. Keep model packages in their own environment. The first command installs pinned top-level packages. The smoke test imports the text, vision and embedding adapters without downloading model weights."
+        },
+        {
+          "field": "models",
+          "cmd": "uv run --no-project --python 3.13 --with-requirements models.txt python smoke_models.py"
+        },
+        {
+          "table": {
+            "head": [
+              "Path",
+              "Rough weight floor",
+              "First check"
+            ],
+            "rows": [
+              [
+                "135M decoder",
+                "270 MB at 16 bits",
+                "Use short prompts and batch one on CPU."
+              ],
+              [
+                "MiniLM 23M",
+                "92 MB at 32 bits",
+                "Check the embedding dimension before indexing."
+              ],
+              [
+                "Whisper tiny 39M",
+                "156 MB at 32 bits",
+                "Check mono PCM and sample rate."
+              ],
+              [
+                "CLIP base 150M",
+                "600 MB at 32 bits",
+                "Test one small image first."
+              ]
+            ]
+          }
+        },
+        {
+          "p": "These estimates cover weights only. Reserve space for packages, caches and intermediate tensors. A CPU with 8 GB of free RAM and 10 GB of free disk is a starting budget for the small demos. Measure the real process before increasing batch size. The first from_pretrained call can download a checkpoint. Record an approved revision and reuse its local snapshot."
+        },
+        {
+          "steps": [
+            "Expect CPU tensor 2.0. CUDA False is fine for the small CPU paths. For a missing module compare sys.executable and the interpreter selected by your editor.",
+            "Save a snippet as example.py in this folder. Replace smoke_models.py in the command with example.py. For an import from orbitdesk use the project commands in README.md.",
+            "To force offline reuse in PowerShell set $env:HF_HUB_OFFLINE=\"1\" before Python starts. If a snapshot is absent, use the local excerpt path, lexical baseline or the no-download adapter lesson.",
+            "If memory runs out, halve sequence length first, then batch size. Reproduce one request before loading a second encoder. Keep incompatible provider packages in separate environments."
+          ]
+        },
+        {
+          "endfold": true
+        },
+        {
           "stage": "BEGINNER"
         },
         {
@@ -357,13 +415,19 @@ registerChapter({
           "h": "The same query, three rankings"
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(0)\nq = rng.normal(size=384) * 3.0                    # query: big magnitude\ndocs = rng.normal(size=(5, 384))\ndocs[0] = docs[0] / np.linalg.norm(docs[0]) * 10  # doc 0: HUGE magnitude\n\nqn = q / np.linalg.norm(q)\ndn = docs / np.linalg.norm(docs, axis=1, keepdims=True)\n\ndot = docs @ q                                    # raw dot product\ncos = dn @ qn                                     # cosine (normalised)\nl2 = np.linalg.norm(docs - q, axis=1)             # euclidean\n\nprint('dot    :', np.round(dot, 1))\nprint('ranking by dot   :', np.argsort(-dot).tolist())\nprint('ranking by cosine:', np.argsort(-cos).tolist())\nprint('ranking by L2    :', np.argsort(l2).tolist())",
+          "code": "import numpy as np\n\nrng = np.random.default_rng(0)\nq = rng.normal(size=384) * 3.0                    # query: big magnitude\ndocs = rng.normal(size=(5, 384))\ndocs[0] = docs[0] / np.linalg.norm(docs[0]) * 10  # doc 0 has norm 10, smaller than the typical norm near 20\n\nqn = q / np.linalg.norm(q)\ndn = docs / np.linalg.norm(docs, axis=1, keepdims=True)\n\ndot = docs @ q                                    # raw dot product\ncos = dn @ qn                                     # cosine (normalised)\nl2 = np.linalg.norm(docs - q, axis=1)             # euclidean\n\nprint('dot    :', np.round(dot, 1))\nprint('ranking by dot   :', np.argsort(-dot).tolist())\nprint('ranking by cosine:', np.argsort(-cos).tolist())\nprint('ranking by L2    :', np.argsort(l2).tolist())",
           "lang": "python",
           "label": "one query, three metrics, real rankings",
           "out": "dot    : [  -4.8   51.  -109.   -33.9   25.8]\nranking by dot   : [1, 4, 0, 3, 2]\nranking by cosine: [1, 4, 0, 3, 2]\nranking by L2    : [0, 1, 4, 3, 2]"
         },
         {
-          "p": "One query, three metrics, three opinions. <b>Cosine and dot agree here</b> — because the query's magnitude is common to every comparison, scaling all dot products equally; when ONE side is normalised, dot and cosine produce the same order (they differ only in scale, and rankings ignore scale). <b>L2 disagrees completely</b> — it put the huge-magnitude doc 0 first, because doc 0 sits physically close to the (large) query point even though it points in an unrelated direction. That is the classic magnitude trap: L2 rewards <i>being near the query point</i>; cosine rewards <i>pointing the same way</i>. For text embeddings, meaning is direction — hence cosine."
+          "p": "The first two rankings happen to agree for this seed. For fixed nonzero q, dot(q,d) equals cosine(q,d) times the two norms. The query norm is constant. If every candidate document has the same nonzero norm, that factor is also constant and rankings agree. A unit query alone gives no such guarantee. Here doc 0 has norm 10. A random 384-dimensional standard normal document typically has norm close to √384, about 19.6. Inspect the squared distance formula below to see why a smaller document norm can change L2 rank."
+        },
+        {
+          "lang": "python",
+          "code": "from math import hypot\nq = (1, 0)\nfor d in [(1, 0), (2, 100)]:\n    dot = sum(x*y for x,y in zip(q,d))\n    print(d, dot, round(dot / (hypot(*q)*hypot(*d)), 3))",
+          "label": "Predict which document wins each ranking",
+          "out": "(1, 0) 1 1.0\n(2, 100) 2 0.02"
         },
         {
           "math": "\\mathrm{cos}(A,B) = \\frac{A \\cdot B}{\\lVert A \\rVert \\lVert B \\rVert} \\qquad A \\cdot B = \\lVert A \\rVert \\lVert B \\rVert \\cos\\theta \\qquad \\lVert A - B \\rVert_2^2 = \\lVert A \\rVert^2 + \\lVert B \\rVert^2 - 2 A \\cdot B",
@@ -457,8 +521,8 @@ registerChapter({
         {
           "iq": [
             {
-              "q": "Why do cosine and raw dot produce the SAME ranking when only the query is unnormalised, but different rankings when DOCUMENTS have wild magnitudes?",
-              "a": "If only the query has magnitude, every dot product gets multiplied by the same ||q|| — a positive constant — which preserves order. If DOCUMENTS vary in magnitude, each product is scaled by a different ||d||, reordering results: a loud but irrelevant document can beat a quiet relevant one. With both sides normalised, dot = cosine exactly. The general rule: dot ranking = cosine ranking only when the magnitude variation lives on ONE side (and even then, prefer explicit normalisation — it is free and removes the assumption)."
+              "q": "Can normalizing the query alone guarantee cosine ranking?",
+              "a": "No. Compare (1, 0) and (2, 100) against (1, 0). The second dot is larger but its angle is worse. Equal positive document lengths guarantee matching order for any fixed nonzero query."
             },
             {
               "q": "Chroma shows distance 0.372 for the best match. What is the cosine similarity, and what would you display to users?",

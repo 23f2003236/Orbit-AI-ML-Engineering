@@ -73,5 +73,5 @@ function theme(c){
 }
 
 
-Object.assign(uiPaths,{start:uiPaths.path,machine:uiPaths.layers,firstai:uiPaths.beaker,engineering:uiPaths.book,services:uiPaths.rest,modelops:uiPaths.llm,retrievalstudio:uiPaths.search,agentsstudio:uiPaths.agents,opsstudio:uiPaths.bars,delivery:uiPaths.cube,productstudio:uiPaths.layers});
+Object.assign(uiPaths,{craft:uiPaths.book,desk:uiPaths.search,operator:uiPaths.agents,relay:uiPaths.path,ship:uiPaths.cube,start:uiPaths.path,machine:uiPaths.layers,firstai:uiPaths.beaker,engineering:uiPaths.book,services:uiPaths.rest,modelops:uiPaths.llm,retrievalstudio:uiPaths.search,agentsstudio:uiPaths.agents,opsstudio:uiPaths.bars,delivery:uiPaths.cube,productstudio:uiPaths.layers});
 Object.assign(chapterBrands,{engineering:'python',services:'fastapi',retrievalstudio:'si-qdrant',delivery:'docker'});

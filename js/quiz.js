@@ -23,8 +23,8 @@ function grade(b){
  const row=b.closest('.round');
  $$('button',row).forEach(x=>{x.setAttribute('aria-pressed',String(x===b));x.classList.toggle('right',x===b&&ok)});
  $('.feedback',row).textContent=(i===2?(ok?'Self-assessed as ready.':'Saved for practice.'):(ok?'Correct. ':'Try again. ')+(i?CHECKS[k][3]:QUIZ[k][1][QUIZ[k][2]]));
- if(!ok){state.wrong[k]=true;if(state.reviews?.[k])state.reviews[k]={streak:0,next:0}}
- else if(v[0]&&v[1]&&v[2])delete state.wrong[k];
+ recordSkill(k,i,ok);
+ if(i===1&&!ok&&state.reviews[k])state.reviews[k]={streak:0,next:0};
  showScore(a);saveState();
 }
 document.addEventListener('click',e=>{

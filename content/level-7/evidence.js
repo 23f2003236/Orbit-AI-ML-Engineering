@@ -126,29 +126,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "The chunker indexes spans in the cleaned section, not raw PDF byte offsets. Store the extraction version with the original file. Overlap must be smaller than window size or the iterator would fail to progress. Try a two-column page and a row crossing a page boundary. The demonstration does not reconstruct arbitrary PDF tables."
-        },
-        {
-          "field": "ingest",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.ingest"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Keep document provenance. DOCX and PDF support are optional.\"\"\"\nfrom html.parser import HTMLParser\nfrom pathlib import Path\nimport json, re\n\nclass Text(HTMLParser):\n    def __init__(self):\n        super().__init__()\n        self.parts=[]\n        self.skip=0\n    def handle_starttag(self,tag,attrs):\n        if tag in (\"script\",\"style\"): self.skip+=1\n    def handle_endtag(self,tag):\n        if tag in (\"script\",\"style\"): self.skip=max(0,self.skip-1)\n    def handle_data(self,data):\n        if not self.skip: self.parts.append(data)\n\ndef sections(file):\n    p=Path(file)\n    if p.suffix==\".pdf\":\n        import pymupdf\n        with pymupdf.open(p) as doc:\n            for n,page in enumerate(doc,1):\n                text=page.get_text(sort=True).strip()\n                if not text: raise ValueError(f\"OCR required on page {n}\")\n                yield f\"page-{n}\",text\n    elif p.suffix==\".docx\":\n        from docx import Document\n        doc=Document(p)\n        for i,row in enumerate(doc.paragraphs):\n            if row.text.strip(): yield f\"paragraph-{i}\",row.text\n        for i,table in enumerate(doc.tables):\n            header=[c.text for c in table.rows[0].cells]\n            for j,r in enumerate(table.rows[1:]):\n                yield f\"table-{i}-row-{j}\", \" | \".join(k+\"=\"+c.text for k,c in zip(header,r.cells))\n    elif p.suffix==\".html\":\n        parser=Text()\n        parser.feed(p.read_text(\"utf8\"))\n        yield \"html\",\" \".join(parser.parts)\n    elif p.suffix in (\".md\",\".txt\"):\n        for i,block in enumerate(re.split(r\"\\n\\s*\\n\",p.read_text(\"utf8\"))):\n            if block.strip(): yield f\"block-{i}\",block.strip()\n    else: raise ValueError(\"Unsupported input\")\n\ndef chunks(file,tenant,revision,size=18,overlap=3):\n    if not 0<=overlap<size: raise ValueError(\"invalid overlap\")\n    for part,text in sections(file):\n        tokens=list(re.finditer(r\"\\S+\",text))\n        for start in range(0,len(tokens),size-overlap):\n            window=tokens[start:start+size]\n            a,b=window[0].start(),window[-1].end()\n            yield dict(tenant=tenant,revision=revision,file=Path(file).name,\n                       part=part,start=a,end=b,text=text[a:b])\n            if start+size>=len(tokens): break\n\nif __name__==\"__main__\":\n    for row in chunks(\"documents/policy.md\",\"north\",\"v1\"):\n        print(json.dumps(row))",
-          "lang": "python",
-          "label": "orbitdesk/ingest.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "Why is repeated header text dangerous in a search index?",
-          "solution": "It can dominate repeated chunks. Identify recurring boilerplate by page position and frequency, then measure search quality after removal without discarding meaningful column labels."
+          "task": "A five-step plan calls the same lookup repeatedly. Give a stop condition.",
+          "solution": "Track normalized arguments, result revisions and remaining budget. Stop on an identical call with unchanged state and ask which missing input would change the outcome."
         },
         {
           "bridge": "retrievalstudio:0",
@@ -295,29 +277,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Use EXPLAIN ANALYZE on a larger test table and compare with an exact scan. A tiny table may use a sequential scan even when an index exists. For a new embedding model build a second index, replay queries, switch the encoder and index together, and retain a compatible rollback. Remove all obsolete chunk versions on deletion."
-        },
-        {
-          "field": "vectors",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.vectors"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Handcrafted coordinates let us verify the database against an exact answer.\"\"\"\nimport os\nrows=[(\"north\",\"returns\",[1.,0.]),(\"south\",\"returns\",[1.,0.]),(\"north\",\"delivery\",[0.,1.])]\ndef qdrant():\n    from qdrant_client import QdrantClient,models\n    from contextlib import closing\n    with closing(QdrantClient(\":memory:\")) as db:\n        db.create_collection(\"kb\",vectors_config=models.VectorParams(size=2,distance=models.Distance.COSINE))\n        db.upsert(\"kb\",points=[models.PointStruct(id=i,vector=v,payload={\"owner\":o,\"key\":k}) for i,(o,k,v) in enumerate(rows)])\n        scope=models.Filter(must=[models.FieldCondition(key=\"owner\",match=models.MatchValue(value=\"north\"))])\n        hits=db.query_points(\"kb\",query=[1.,0.],query_filter=scope,limit=2).points\n        assert [x.id for x in hits]==[0,2]\n        return [x.payload[\"key\"] for x in hits]\ndef postgres(dsn):\n    import psycopg\n    with psycopg.connect(dsn,connect_timeout=3) as conn:\n        # Requires the vector extension already enabled in this disposable database.\n        conn.execute(\"CREATE TEMP TABLE snippets(owner text, name text, v vector(2))\")\n        for o,key,v in rows:\n            conn.execute(\"INSERT INTO snippets VALUES (%s,%s,%s::vector)\",(o,key,str(v)))\n        conn.execute(\"CREATE INDEX ON snippets USING hnsw(v vector_cosine_ops)\")\n        return conn.execute(\"SELECT name FROM snippets WHERE owner=%s ORDER BY v <=> %s::vector LIMIT 2\",\n                            (\"north\",\"[1,0]\")).fetchall()\nif __name__==\"__main__\":\n    print(qdrant())\n    if os.getenv(\"DEMO_PG\"): print(postgres(os.environ[\"DEMO_PG\"]))",
-          "lang": "python",
-          "label": "orbitdesk/vectors.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "Why compare recall against both exhaustive search and a human gold set?",
-          "solution": "Approximation error and poor semantic ranking are different problems. Exact search can still return an irrelevant document."
+          "task": "A user asks to remove saved preferences. Which stores need verification?",
+          "solution": "Delete the primary item, derived embeddings and caches. Re-run a fresh conversation and verify that retrieval excludes the removed preference."
         },
         {
           "bridge": "retrievalstudio:2",
@@ -464,29 +428,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Trace fusion carefully. Each list contributes one reciprocal-rank term per unique candidate. A shared second result can outrank a single first result. The cross-encoder only sees the top candidates. Use a graph for explicit multi-hop links where relationships matter, and verify the evidence at every hop. The small graph traversal here demonstrates reachability rather than a complete GraphRAG system."
-        },
-        {
-          "field": "retrieval",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.retrieval"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Controlled comparison. Exact lexical, TF-IDF, optional dense and cross-encoder.\"\"\"\nfrom math import log2\nfrom .policy import DOCS,words,bm25\ndef fuse(*ranks):\n    score={}\n    for rank in ranks:\n        for r,doc in enumerate(dict.fromkeys(rank),1):\n            score[doc]=score.get(doc,0)+1/(60+r)\n    return sorted(score,key=lambda d:(-score[d],d))\ndef search(owner,question,encoder=None,reranker=None):\n    from sklearn.feature_extraction.text import TfidfVectorizer\n    rows=[r for r in DOCS if r[0]==owner]\n    if not rows: return {},{}\n    ids=[r[1] for r in rows]\n    texts=[r[-1] for r in rows]\n    if encoder is None:\n        vec=TfidfVectorizer(analyzer=\"char_wb\",ngram_range=(3,5))\n        matrix=vec.fit_transform(texts)\n        sims=(matrix @ vec.transform([question]).T).toarray().ravel()\n    else:\n        vec=encoder.encode(texts+[question],normalize_embeddings=True)\n        sims=vec[:-1]@vec[-1]\n    order=[ids[i] for i in sorted(range(len(rows)),key=lambda i:-sims[i])]\n    kw=bm25(words(question),rows)\n    both=fuse(kw,order)\n    ranks={\"lexical\":kw,\"vectors\":order,\"fusion\":both}\n    if reranker:\n        candidates=both[:3]\n        scores=reranker.predict([(question,texts[ids.index(d)]) for d in candidates])\n        ranks[\"cross\"]= [d for _,d in sorted(zip(scores,candidates),reverse=True)]\n    return ranks,dict(zip(ids,texts))\n\ndef metrics(order,gold,k=2):\n    if not gold: raise ValueError(\"score abstentions separately\")\n    top=list(dict.fromkeys(order))[:k]\n    hits=[i+1 for i,d in enumerate(top) if d in gold]\n    ideal=sum(1/log2(i+2) for i in range(min(k,len(gold))))\n    return len(hits)/len(gold),1/hits[0] if hits else 0,sum(1/log2(r+1) for r in hits)/ideal\n\ndef hops(start,edges,limit=2):\n    seen={start}\n    layer={start}\n    for _ in range(limit):\n        layer={v for u in layer for v in edges.get(u,())}-seen\n        seen.update(layer)\n    return sorted(seen)\nif __name__==\"__main__\":\n    import sys\n    encoder=reranker=None\n    if \"--dense\" in sys.argv:\n        from sentence_transformers import SentenceTransformer,CrossEncoder\n        encoder=SentenceTransformer(\"sentence-transformers/all-MiniLM-L6-v2\")\n        reranker=CrossEncoder(\"cross-encoder/ms-marco-MiniLM-L-6-v2\")\n    for q,gold in [(\"password help\",{\"N3\"}),(\"return window\",{\"N1\"}),(\"refund and delivery\",{\"N1\",\"N2\"})]:\n        rankings,_=search(\"north\",q,encoder,reranker)\n        for name,order in rankings.items(): print(q,name,order,metrics(order,gold))\n    print(hops(\"order\",{\"order\":[\"plan\"],\"plan\":[\"policy\",\"order\"]}))",
-          "lang": "python",
-          "label": "orbitdesk/retrieval.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "The correct document is absent before reranking. What experiment isolates the cause?",
-          "solution": "Compare exact vector search, lexical search and parsed source coverage. Increase the candidate pool only after confirming the source is accessible and correctly parsed."
+          "task": "An MCP server introduces a new write tool. How do you keep an existing reader read-only?",
+          "solution": "Compare inventory against a pinned allowlist. Exercise a denied request in the host and verify the server receives no write call."
         },
         {
           "bridge": "retrievalstudio:1",
@@ -633,29 +579,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Inspect each ID before synthesizing. A repeated identical excerpt can be merged. Two different excerpts for a single ID require version checks. Compare elapsed time with sequential execution on an artificial slow read. Threads introduce overhead for these tiny local functions."
-        },
-        {
-          "field": "research",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.research"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"A bounded planner with independent read workers and cited extracts.\"\"\"\nfrom concurrent.futures import ThreadPoolExecutor\nfrom .policy import answer\ndef research(owner,questions):\n    pending=list(dict.fromkeys(questions))\n    if not 1<=len(pending)<=4: raise ValueError(\"scope\")\n    def read(q):return q,answer(owner,q)\n    with ThreadPoolExecutor(max_workers=2) as pool:\n        results=dict(pool.map(read,pending))\n    evidence={}; unresolved=[]\n    for q,(key,quote) in results.items():\n        if key is None: unresolved.append(q)\n        elif key in evidence and evidence[key]!=quote: raise ValueError(\"conflict\")\n        else: evidence[key]=quote\n    return evidence,unresolved\nif __name__==\"__main__\":\n    print(research(\"north\",[\"shipping\",\"refund\",\"shipping cost\"]))",
-          "lang": "python",
-          "label": "orbitdesk/research.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "How would you tolerate a single slow source?",
-          "solution": "Give each worker the remaining deadline and keep successful excerpts. Report the unfinished question as unresolved. Test cleanup because cancelling a future cannot stop an already running blocking call."
+          "task": "Two agents issue revision 7 with distinct attachments. Design a retry response.",
+          "solution": "Store both conflicting digests for review. Accept a byte-identical retry once. Require the authoritative producer to reconcile and publish revision 8."
         },
         {
           "bridge": "agentsstudio:1",
@@ -805,29 +733,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "The audit filters permitted records, scores ranking and checks attached claims. For graded relevance define gains explicitly. For questions without a gold document, use separate refusal and false-answer rates. The extractive gate deliberately routes paraphrases to review. Measure the review burden before deciding whether to add a calibrated semantic judge."
-        },
-        {
-          "field": "ranking",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.ranking"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Compare source coverage with claim support. No vector API needed.\"\"\"\nfrom .guard import check_claim\nfrom .retrieval import metrics\ndef audit(gold,ranked,claims,authorized):\n    if len(ranked)!=len(set(ranked)): raise ValueError(\"duplicate IDs\")\n    eligible=[k for k in ranked if k in authorized][:2]\n    recall,rr,ndcg=metrics(eligible,gold)\n    checks=[]\n    for key,claim in claims:\n        status=check_claim(claim,[authorized[key]])[0] if key in eligible else \"missing citation\"\n        checks.append(status)\n    return round(recall,3), round(rr,3), round(ndcg,3), checks\nif __name__==\"__main__\":\n    docs={\"r\":\"Returns take 30 days.\",\"s\":\"Shipping takes 5 days.\"}\n    print(audit({\"r\"},[\"s\",\"r\"],[(\"r\",\"Returns take 3 days.\")],docs))\n    print(audit({\"r\"},[\"r\"],[(\"r\",docs[\"r\"])],docs))",
-          "lang": "python",
-          "label": "orbitdesk/ranking.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "The answer states free delivery with no digits. Is an empty missing-number list sufficient?",
-          "solution": "No. The numeric guard has nothing to compare. Require evidence for the proposition or abstain. A rule for numbers cannot verify every claim."
+          "task": "A reviewer edits the recipient after approval. Which invariant should reject execution?",
+          "solution": "Bind approval to recipient, amount, operation, identity and expiry. Change each in a test and verify there is no ledger entry."
         },
         {
           "bridge": "retrievalstudio:3",

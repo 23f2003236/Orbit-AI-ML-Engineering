@@ -15,7 +15,7 @@ registerChapter({
     {
       "title": "Design an authenticated request boundary",
       "definition": "A trusted identity adapter determines who is calling. A response schema limits what the application sends back.",
-      "mins": 40,
+      "mins": 52,
       "tags": [
         "Databases, HTTP and background workers",
         "Design an authenticated request boundary"
@@ -52,10 +52,10 @@ registerChapter({
           "h": "Follow the data"
         },
         {
-          "p": "The route delegates to respond, keeping caller resolution separate from retrieval. SSE sends a sequence of events over a single response. This example demonstrates event framing after validation, not token streaming. The WebSocket handler accepts one question on an authenticated connection. For longer sessions recheck permissions, bound message size and propagate cancellations."
+          "p": "The host derives a shop from an authenticated fixture key. POST /ask reads the current scoped records. POST /events starts with accepted and sends validated words incrementally. A stop can follow partial output. Only verified completes an answer. The WebSocket example handles one question. See the gateway lab for cancellation, deadlines and the remote adapters."
         },
         {
-          "code": "\"\"\"Run locally with uvicorn orbitdesk.service:app. No real users.\"\"\"\nimport json, os, secrets, time\nfrom typing import Annotated\nfrom fastapi import FastAPI, Header, HTTPException, WebSocket\nfrom fastapi.responses import StreamingResponse\nfrom pydantic import BaseModel, ConfigDict, Field\nfrom .policy import answer\n\napp=FastAPI(title=\"PolicyDesk sandbox\")\nclass Ask(BaseModel):\n    model_config=ConfigDict(extra=\"forbid\",str_strip_whitespace=True)\n    question: str=Field(min_length=1,max_length=500)\nclass Result(BaseModel):\n    source:str|None\n    text:str\n\ndef identity(key):\n    # Teaching adapter. Provision short-lived authenticated identities in production.\n    if not key: return None\n    matches=[owner for owner in (\"north\",\"south\")\n             if secrets.compare_digest(key.encode(),os.getenv(\"DEMO_\"+owner.upper(),\"\").encode())]\n    return matches[0] if len(matches)==1 else None\n\ndef respond(body,key):\n    tenant=identity(key)\n    if not tenant: raise HTTPException(401,\"No unique demo identity\")\n    source,text=answer(tenant,body.question)\n    return Result(source=source,text=text)\n\n@app.get(\"/ready\")\ndef ready():\n    return {\"status\":\"up\"}\n\n@app.post(\"/ask\",response_model=Result)\ndef ask(body:Ask,x_demo_key:Annotated[str|None,Header()]=None):\n    return respond(body,x_demo_key)\n\n@app.post(\"/events\")\ndef events(body:Ask,x_demo_key:Annotated[str|None,Header()]=None):\n    result=respond(body,x_demo_key)\n    def stream():\n        yield \"event: accepted\\ndata: {}\\n\\n\"\n        yield \"event: verified\\ndata: \"+result.model_dump_json()+\"\\n\\n\"\n    return StreamingResponse(stream(),media_type=\"text/event-stream\")\n\n@app.websocket(\"/session\")\nasync def session(ws:WebSocket):\n    key=ws.headers.get(\"x-demo-key\")\n    if not identity(key):\n        await ws.close(code=1008)\n        return\n    await ws.accept()\n    try:\n        body=Ask.model_validate_json(await ws.receive_text())\n        await ws.send_json(respond(body,key).model_dump())\n    except (ValueError,HTTPException):\n        await ws.close(code=1008)\n        return\n    await ws.close()",
+          "code": "\"\"\"Run locally with uvicorn orbitdesk.service:app. No real users.\"\"\"\nimport json, os, secrets, time\nfrom typing import Annotated\nfrom fastapi import Request, FastAPI, Header, HTTPException, WebSocket\nfrom fastapi.responses import StreamingResponse\nfrom pydantic import BaseModel, ConfigDict, Field\nfrom .policy import answer,DOCS\nfrom .knowledge import connect,publish,retrieve,current\nfrom .stream import events as produce,excerpt,local_provider\nfrom . import support\nfrom contextlib import contextmanager\nfrom functools import partial\nimport uuid,logging\n\n@contextmanager\ndef store():\n    path=os.getenv(\"DEMO_STORE\",\":memory:\")\n    db=connect(path)\n    try:\n        if path==\":memory:\":publish(db,DOCS)\n        yield db\n    finally:db.close()\n\n\napp=FastAPI(title=\"PolicyDesk sandbox\")\nclass Ask(BaseModel):\n    model_config=ConfigDict(extra=\"forbid\",str_strip_whitespace=True)\n    question: str=Field(min_length=1,max_length=500)\nclass Result(BaseModel):\n    source:str|None\n    text:str\n\ndef identity(key):\n    # Teaching adapter. Provision short-lived authenticated identities in production.\n    if not key: return None\n    matches=[owner for owner in (\"north\",\"south\")\n             if secrets.compare_digest(key.encode(),os.getenv(\"DEMO_\"+owner.upper(),\"\").encode())]\n    return matches[0] if len(matches)==1 else None\n\ndef respond(body,key):\n    tenant=identity(key)\n    if not tenant: raise HTTPException(401,\"No unique demo identity\")\n    with store() as db:\n        _,row=retrieve(db,tenant,body.question)\n        source,text=(None,\"No single supported answer. Please clarify.\")\n        if row and current(db,tenant,row[1],row[4])==(row[3],):\n            source,text=row[1],row[3]\n    return Result(source=source,text=text)\n\n@app.get(\"/ready\")\ndef ready():\n    return {\"status\":\"up\"}\n\n@app.post(\"/ask\",response_model=Result)\ndef ask(body:Ask,x_demo_key:Annotated[str|None,Header()]=None):\n    return respond(body,x_demo_key)\n\n@app.post(\"/events\")\nasync def events(request:Request,body:Ask,x_demo_key:Annotated[str|None,Header()]=None):\n    tenant=identity(x_demo_key)\n    if not tenant:raise HTTPException(401,\"No unique demo identity\")\n    trace=uuid.uuid4().hex\n    provider=os.getenv(\"DEMO_PROVIDER\",\"excerpt\")\n    if provider not in (\"excerpt\",\"vllm\",\"ollama\"):raise HTTPException(503,\"Unknown route\")\n    if provider!=\"excerpt\" and not os.getenv(\"DEMO_MODEL\"):raise HTTPException(503,\"Missing model\")\n    adapter=excerpt if provider==\"excerpt\" else partial(local_provider,provider,os.getenv(\"DEMO_MODEL\"))\n    async def stream():\n        with store() as db:\n            flow=produce(db,tenant,body.question,request.is_disconnected,adapter)\n            try:\n                async for event,fields in flow:\n                    logging.getLogger(\"uvicorn.error\").info(\"trace=%s stage=%s\",trace,event)\n                    yield f\"event: {event}\\ndata: {json.dumps(fields)}\\n\\n\"\n            finally:await flow.aclose()\n    return StreamingResponse(stream(),media_type=\"text/event-stream\",headers={\"X-Trace-ID\":trace})\n\n@app.post(\"/proposals/{op}\")\ndef proposal(op:str,body:Ask,x_demo_key:Annotated[str|None,Header()]=None):\n    tenant=identity(x_demo_key)\n    if not tenant:raise HTTPException(401)\n    if not os.getenv(\"DEMO_STORE\"):raise HTTPException(503,\"Configure a persistent fixture\")\n    with store() as db:\n        support.init(db)\n        try:return {\"state\":support.propose(db,tenant,op,body.question)}\n        except ValueError:raise HTTPException(409,\"Intent changed\")\n\n@app.post(\"/review/{op}\")\ndef review(op:str,x_demo_key:Annotated[str|None,Header()]=None,\n           x_reviewer:Annotated[str|None,Header()]=None):\n    tenant=identity(x_demo_key)\n    if not tenant:raise HTTPException(401)\n    if not x_reviewer or identity(x_reviewer) or not secrets.compare_digest(\n            x_reviewer.encode(),os.getenv(\"DEMO_REVIEWER\",\"\").encode()):raise HTTPException(403)\n    if not os.getenv(\"DEMO_STORE\"):raise HTTPException(503)\n    with store() as db:\n        support.init(db)\n        return {\"state\":support.approve(db,tenant,op,\"demo-supervisor\")}\n\n@app.websocket(\"/session\")\nasync def session(ws:WebSocket):\n    key=ws.headers.get(\"x-demo-key\")\n    if not identity(key):\n        await ws.close(code=1008)\n        return\n    await ws.accept()\n    try:\n        body=Ask.model_validate_json(await ws.receive_text())\n        await ws.send_json(respond(body,key).model_dump())\n    except (ValueError,HTTPException):\n        await ws.close(code=1008)\n        return\n    await ws.close()",
           "lang": "python",
           "label": "orbitdesk/service.py"
         },
@@ -100,6 +100,52 @@ registerChapter({
         {
           "task": "After exhausting the bucket, two calls arrive at half a second and one second. What changes if rejected calls reset all credit?",
           "solution": "Correct fractional accounting rejects the first and admits the second. Erasing fractional credit on each rejection could starve a polling client. Check the fake clock test in tests/test_studio.py."
+        },
+        {
+          "h": "Authentication and authorization at the API boundary"
+        },
+        {
+          "p": "Authentication resolves an actor. Authorization decides whether the actor may access a specific resource or operation. In the demo two fixture keys identify shops. A separate reviewer key permits a local notice. A production service needs a maintained identity provider and a separate user identity for audit. Keep credentials off public Pages and out of the browser bundle."
+        },
+        {
+          "table": {
+            "head": [
+              "Boundary",
+              "Check",
+              "Negative test"
+            ],
+            "rows": [
+              [
+                "OAuth client",
+                "Use a registered redirect and a supported client flow. Obtain an access token for the intended API.",
+                "Token issued for a different service"
+              ],
+              [
+                "API middleware",
+                "Use a maintained verifier with configured issuer, audience, allowed algorithms and expiry checks.",
+                "Expired or wrong-audience credential"
+              ],
+              [
+                "Policy",
+                "Map verified actor to shop and allowed actions.",
+                "Valid actor with no reviewer role"
+              ],
+              [
+                "Database",
+                "Scope every lookup and change by trusted owner.",
+                "Same local ID in another shop"
+              ],
+              [
+                "Audit",
+                "Record operation, outcome and a correlation ID.",
+                "No raw token in exported traces"
+              ]
+            ]
+          }
+        },
+        {
+          "task": "Should a successful signature check alone permit sending a notice?",
+          "solution": "No. Confirm the token is intended for this API and that the current actor may approve this exact proposal. Check the latest record and log the outcome. Test an expired reviewer alongside a valid ordinary reader."
         },
         {
           "iq": [

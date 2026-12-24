@@ -1,0 +1,303 @@
+registerChapter({
+  "id": "relay",
+  "name": "Flagship 3 · Streaming AI gateway",
+  "level": "L8",
+  "icon": "",
+  "desc": "Deliver a scoped stream with a bounded fallback, observable stop reasons and a verifiable completion event.",
+  "intro": [
+    "Deliver a scoped stream with a bounded fallback, observable stop reasons and a verifiable completion event.",
+    "Observe the first byte and final verdict independently. Repeat with a timeout and a revoked source.",
+    "Build → Test → Explain → Hand over",
+    "modelops:0",
+    "desk:1"
+  ],
+  "lessons": [
+    {
+      "title": "Read an actual incremental stream",
+      "definition": "A stream is a sequence of partial events. A client needs an explicit signal to distinguish verified completion from interruption.",
+      "mins": 35,
+      "tags": [
+        "Flagship 3 · Streaming AI gateway",
+        "Read an actual incremental stream"
+      ],
+      "blocks": [
+        {
+          "p": "Start the service and send POST /events using the kit instructions. The default adapter emits words from an approved quote. With DEMO_PROVIDER set to ollama or vllm and DEMO_MODEL set to your installed model name, the adapter consumes a live local stream. The deliberately narrow copy task lets the host compare each word with approved evidence."
+        },
+        {
+          "flow": [
+            [
+              "Step 1",
+              "Authenticate"
+            ],
+            [
+              "Step 2",
+              "Accept"
+            ],
+            [
+              "Step 3",
+              "Read one delta"
+            ],
+            [
+              "Step 4",
+              "Compare word"
+            ],
+            [
+              "Step 5",
+              "Check revision"
+            ],
+            [
+              "Step 6",
+              "Verify or stop"
+            ]
+          ]
+        },
+        {
+          "h": "Work through the decision"
+        },
+        {
+          "p": "Headers carry a trace ID. Each word must match the next expected word. The server checks revision before releasing a delta and again before final verification. A client must retain an incomplete status until it receives verified. Sensitive answers may require full buffering. Bytes already delivered cannot be recalled. An authorization check and transmission are distinct operations."
+        },
+        {
+          "field": "stream",
+          "cmd": "uv run --frozen --no-sync python -m orbitdesk.stream"
+        },
+        {
+          "lang": "python",
+          "code": "\"\"\"Local provider routing. Stream only prefixes of the approved answer.\"\"\"\nimport asyncio, json, time\nimport httpx\nfrom .knowledge import retrieve,current\n\nasync def excerpt(text):\n    for word in text.split(\" \"):\n        await asyncio.sleep(0)\n        yield word\n\nasync def local_provider(provider,model,text):\n    ollama=provider==\"ollama\"\n    url=\"http://127.0.0.1:11434/api/chat\" if ollama else \"http://127.0.0.1:8001/v1/chat/completions\"\n    body={\"model\":model,\"stream\":True,\"messages\":[{\"role\":\"user\",\"content\":\"Copy exactly this sentence and nothing else.\\n\"+text}]}\n    pending=\"\"\n    async with httpx.AsyncClient(trust_env=False,timeout=8) as client:\n        async with client.stream(\"POST\",url,json=body) as response:\n            response.raise_for_status()\n            async for line in response.aiter_lines():\n                if not line or line.startswith(\":\"):continue\n                raw=line.removeprefix(\"data:\").strip()\n                if raw==\"[DONE]\":break\n                event=json.loads(raw)\n                if \"error\" in event:raise ValueError(\"provider failure\")\n                if ollama:\n                    pending+=event.get(\"message\",{}).get(\"content\") or \"\"\n                elif event.get(\"choices\"):\n                    pending+=event[\"choices\"][0][\"delta\"].get(\"content\") or \"\"\n                if len(pending)>4096:raise ValueError(\"oversize delta\")\n                while \" \" in pending:\n                    token,pending=pending.split(\" \",1)\n                    if token:yield token\n                if ollama and event.get(\"done\"):break\n            else:raise EOFError(\"truncated stream\")\n    if pending:yield pending\n\nasync def events(db,owner,question,disconnected,generate=excerpt,mode=\"rerank\",budget=128):\n    clock=time.perf_counter\n    start=clock()\n    yield \"accepted\",{}\n    if await disconnected():return\n    ranks,row=retrieve(db,owner,question,mode)\n    if row is None:\n        yield \"verified\",{\"source\":None,\"text\":\"Please clarify. No single supported answer.\"}\n        return\n    _,key,_,text,rev=row\n    expected=text.split()\n    if len(expected)>budget:\n        yield \"stopped\",{\"reason\":\"budget\"}\n        return\n    emitted=0\n    for adapter in ([generate,excerpt] if generate is not excerpt else [excerpt]):\n        gen=adapter(text)\n        try:\n            while True:\n                if await disconnected():return\n                remaining=12-(clock()-start)\n                if remaining<=0:raise TimeoutError\n                try:word=await asyncio.wait_for(anext(gen),timeout=remaining)\n                except StopAsyncIteration:break\n                if await disconnected():return\n                if current(db,owner,key,rev)!=(text,):\n                    yield \"stopped\",{\"reason\":\"revoked\"}\n                    return\n                if emitted>=len(expected) or word!=expected[emitted]:raise ValueError\n                emitted+=1\n                yield \"delta\",dict(source=key,revision=rev,word=word)\n            if emitted!=len(expected):raise EOFError\n            break\n        except (TimeoutError,httpx.HTTPError,EOFError,ValueError,KeyError,TypeError,IndexError):\n            if emitted or adapter is excerpt:\n                yield \"stopped\",{\"reason\":\"invalid or interrupted stream\"}\n                return\n            yield \"fallback\",{\"route\":\"excerpt\"}\n        finally:\n            await gen.aclose()\n    if current(db,owner,key,rev)!=(text,):\n        yield \"stopped\",{\"reason\":\"revoked\"}\n        return\n    yield \"verified\",dict(source=key,text=text,revision=rev,words=emitted,\n                          elapsed_ms=round(1000*(clock()-start),2))",
+          "label": "orbitdesk/stream.py"
+        },
+        {
+          "table": {
+            "head": [
+              "Event",
+              "Client action"
+            ],
+            "rows": [
+              [
+                "accepted",
+                "Start the pending display"
+              ],
+              [
+                "delta",
+                "Append a provisional word"
+              ],
+              [
+                "fallback",
+                "Record route change"
+              ],
+              [
+                "stopped or unexpected EOF",
+                "Discard incomplete result"
+              ],
+              [
+                "verified",
+                "Commit the answer and source ID"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "Independent attempt"
+        },
+        {
+          "task": "Your parser receives a half sentence and then disconnects. Can you persist the half as a verified answer?",
+          "solution": "No. Close the upstream iterator, charge work already done and label the attempt incomplete. The regression tests check that a disconnect closes the generator and that revocation prevents final verification."
+        },
+        {
+          "iq": [
+            {
+              "q": "Your parser receives a half sentence and then disconnects. Can you persist the half as a verified answer?",
+              "a": "No. Close the upstream iterator, charge work already done and label the attempt incomplete. The regression tests check that a disconnect closes the generator and that revocation prevents final verification."
+            }
+          ]
+        }
+      ],
+      "check": [
+        "What is the first valid point to cache the final answer?",
+        "After verified and a current grant check",
+        "After the first word",
+        "A matching prefix cannot establish completion.",
+        0
+      ],
+      "quiz": [
+        "Read an actual incremental stream",
+        [
+          "A deadline caps total elapsed time. A retry budget caps additional attempts. Both must include failed work.",
+          "A state machine defines which transitions are legal and which events end a stream.",
+          "A stream is a sequence of partial events. A client needs an explicit signal to distinguish verified completion from interruption."
+        ],
+        2
+      ]
+    },
+    {
+      "title": "Budget retries and measure useful work",
+      "definition": "A deadline caps total elapsed time. A retry budget caps additional attempts. Both must include failed work.",
+      "mins": 35,
+      "tags": [
+        "Flagship 3 · Streaming AI gateway",
+        "Budget retries and measure useful work"
+      ],
+      "blocks": [
+        {
+          "p": "Suppose 100 requests generated 80 supported answers. Model work cost 10 units, reranking cost 2 and rejected attempts used another 4. The cost per supported answer is 16 divided by 80, or 0.20 units. Dividing 12 by 100 hides failed work and overstates value."
+        },
+        {
+          "flow": [
+            [
+              "Step 1",
+              "Reserve"
+            ],
+            [
+              "Step 2",
+              "Attempt"
+            ],
+            [
+              "Step 3",
+              "Classify failure"
+            ],
+            [
+              "Step 4",
+              "Charge"
+            ],
+            [
+              "Step 5",
+              "Retry or stop"
+            ]
+          ]
+        },
+        {
+          "h": "Work through the decision"
+        },
+        {
+          "p": "The example service allows fallback only before the first emitted word. An exhausted deadline stops the next call. Its word budget is a teaching proxy. Meter provider input and output tokens separately in a paid implementation. On pooled systems coordinate tenant limits across replicas and stop retry storms with a circuit breaker."
+        },
+        {
+          "lang": "python",
+          "code": "def next_step(left_ms, sent, attempts, transient):\n    if sent: return \"mark incomplete\"\n    if not transient: return \"fix request\"\n    if attempts >= 2 or left_ms < 400: return \"defer\"\n    return \"retry with remaining deadline\"\nfor case in [(900,0,1,True),(350,0,1,True),(500,2,1,True),(900,0,1,False)]:\n    print(next_step(*case))",
+          "label": "Classify before spending another attempt",
+          "out": "retry with remaining deadline\ndefer\nmark incomplete\nfix request"
+        },
+        {
+          "bridge": "modelops:1",
+          "name": "request budgets and cache keys"
+        },
+        {
+          "bridge": "services:0",
+          "name": "the HTTP adapter and admission control"
+        },
+        {
+          "h": "Independent attempt"
+        },
+        {
+          "task": "Measure useful throughput when a fallback doubles successful answers but triples cost.",
+          "solution": "Report correct answers per second and cost per correct answer over the same arrivals. If elapsed time is fixed, useful throughput doubles while cost per correct answer grows by 50 percent. Keep the service objective explicit."
+        },
+        {
+          "iq": [
+            {
+              "q": "Measure useful throughput when a fallback doubles successful answers but triples cost.",
+              "a": "Report correct answers per second and cost per correct answer over the same arrivals. If elapsed time is fixed, useful throughput doubles while cost per correct answer grows by 50 percent. Keep the service objective explicit."
+            }
+          ]
+        }
+      ],
+      "check": [
+        "A process has sent a partial answer. Which retry is transparent?",
+        "None of the replacement generations",
+        "Any fallback with the same temperature",
+        "The alternative may disagree with the prefix already sent.",
+        1
+      ],
+      "quiz": [
+        "Budget retries and measure useful work",
+        [
+          "A deadline caps total elapsed time. A retry budget caps additional attempts. Both must include failed work.",
+          "A stream is a sequence of partial events. A client needs an explicit signal to distinguish verified completion from interruption.",
+          "A state machine defines which transitions are legal and which events end a stream."
+        ],
+        0
+      ]
+    },
+    {
+      "title": "Lab · Reconstruct client state from events",
+      "definition": "A state machine defines which transitions are legal and which events end a stream.",
+      "mins": 45,
+      "tags": [
+        "Flagship 3 · Streaming AI gateway",
+        "Lab · Reconstruct client state from events"
+      ],
+      "blocks": [
+        {
+          "p": "Write the client before connecting it to the HTTP endpoint. Empty, partial and stopped streams must never appear complete."
+        },
+        {
+          "flow": [
+            [
+              "Step 1",
+              "Pending"
+            ],
+            [
+              "Step 2",
+              "Provisional text"
+            ],
+            [
+              "Step 3",
+              "Terminal event"
+            ],
+            [
+              "Step 4",
+              "Persist or discard"
+            ]
+          ]
+        },
+        {
+          "h": "Work through the decision"
+        },
+        {
+          "p": "Here the event names are isolated from the transport. Replace them with parsed SSE frames in a second pass. A missing terminal event is an error even if a complete-looking sentence has arrived."
+        },
+        {
+          "setup": "relay"
+        },
+        {
+          "lang": "python",
+          "code": "def consume(events):\n    state = \"new\"\n    for event in events:\n        if state == \"new\" and event == \"accepted\": state = \"open\"\n        elif state == \"open\" and event in (\"delta\",\"fallback\"): continue\n        elif state == \"open\" and event in (\"verified\",\"stopped\"): state = event\n        else: return \"protocol error\"\n    return state if state in (\"verified\",\"stopped\") else \"incomplete\"\nfor seq in [\"accepted delta verified\",\"accepted delta\",\"accepted stopped\",\"verified delta\"]:\n    print(consume(seq.split()))\nassert consume([\"accepted\",\"verified\",\"delta\"])==\"protocol error\"",
+          "label": "Client protocol test",
+          "out": "verified\nincomplete\nstopped\nprotocol error"
+        },
+        {
+          "h": "Independent attempt"
+        },
+        {
+          "task": "How would you distinguish a verified refusal from a transport failure?",
+          "solution": "Read the terminal payload. A successful refusal carries a null source and a clarification message. A cutoff has no valid final event. Report them in separate counters."
+        },
+        {
+          "iq": [
+            {
+              "q": "How would you distinguish a verified refusal from a transport failure?",
+              "a": "Read the terminal payload. A successful refusal carries a null source and a clarification message. A cutoff has no valid final event. Report them in separate counters."
+            }
+          ]
+        }
+      ],
+      "check": [
+        "The last event was a delta. What should the client display?",
+        "Incomplete",
+        "Verified",
+        "Only the terminal event can complete the protocol.",
+        0
+      ],
+      "quiz": [
+        "Lab · Reconstruct client state from events",
+        [
+          "A stream is a sequence of partial events. A client needs an explicit signal to distinguish verified completion from interruption.",
+          "A state machine defines which transitions are legal and which events end a stream.",
+          "A deadline caps total elapsed time. A retry budget caps additional attempts. Both must include failed work."
+        ],
+        1
+      ]
+    }
+  ]
+});

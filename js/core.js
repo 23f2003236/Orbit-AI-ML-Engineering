@@ -12,12 +12,6 @@ var TOTAL_TP = DATA.chapters.reduce(function(a,c){ return a + c.topics.length; }
 var TOKEN = 0;
 
 const ready=Object.keys(CONTENT), chapters=DATA.chapters;
-const dbKey='ai-book/v3/'+location.pathname;
-let state={done:{},saved:{},wrong:{},last:''}, persist=true;
-try {
-  const db=JSON.parse(localStorage.getItem(dbKey)||'null');
-  if(db && db.done && db.saved && db.wrong) state=db;
-} catch(e){persist=false}
 function saveState(){
   try { localStorage.setItem(dbKey,JSON.stringify(state)); }catch(e){persist=false}
   syncStudy();

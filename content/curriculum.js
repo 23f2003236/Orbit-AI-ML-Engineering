@@ -148,7 +148,12 @@ const chapterOrder = [
   "agentsstudio",
   "opsstudio",
   "delivery",
-  "productstudio"
+  "productstudio",
+  "craft",
+  "desk",
+  "operator",
+  "relay",
+  "ship"
 ];
 const chapterFiles = new Map();
 function registerChapter(chapter) {

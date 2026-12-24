@@ -126,29 +126,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "The route delegates to respond, keeping caller resolution separate from retrieval. SSE sends a sequence of events over a single response. This example demonstrates event framing after validation, not token streaming. The WebSocket handler accepts one question on an authenticated connection. For longer sessions recheck permissions, bound message size and propagate cancellations."
-        },
-        {
-          "field": "service",
-          "cmd": "uv run --frozen --no-sync uvicorn orbitdesk.service:app --host 127.0.0.1 --port 8000"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Run locally with uvicorn orbitdesk.service:app. No real users.\"\"\"\nimport json, os, secrets, time\nfrom typing import Annotated\nfrom fastapi import FastAPI, Header, HTTPException, WebSocket\nfrom fastapi.responses import StreamingResponse\nfrom pydantic import BaseModel, ConfigDict, Field\nfrom .policy import answer\n\napp=FastAPI(title=\"PolicyDesk sandbox\")\nclass Ask(BaseModel):\n    model_config=ConfigDict(extra=\"forbid\",str_strip_whitespace=True)\n    question: str=Field(min_length=1,max_length=500)\nclass Result(BaseModel):\n    source:str|None\n    text:str\n\ndef identity(key):\n    # Teaching adapter. Provision short-lived authenticated identities in production.\n    if not key: return None\n    matches=[owner for owner in (\"north\",\"south\")\n             if secrets.compare_digest(key.encode(),os.getenv(\"DEMO_\"+owner.upper(),\"\").encode())]\n    return matches[0] if len(matches)==1 else None\n\ndef respond(body,key):\n    tenant=identity(key)\n    if not tenant: raise HTTPException(401,\"No unique demo identity\")\n    source,text=answer(tenant,body.question)\n    return Result(source=source,text=text)\n\n@app.get(\"/ready\")\ndef ready():\n    return {\"status\":\"up\"}\n\n@app.post(\"/ask\",response_model=Result)\ndef ask(body:Ask,x_demo_key:Annotated[str|None,Header()]=None):\n    return respond(body,x_demo_key)\n\n@app.post(\"/events\")\ndef events(body:Ask,x_demo_key:Annotated[str|None,Header()]=None):\n    result=respond(body,x_demo_key)\n    def stream():\n        yield \"event: accepted\\ndata: {}\\n\\n\"\n        yield \"event: verified\\ndata: \"+result.model_dump_json()+\"\\n\\n\"\n    return StreamingResponse(stream(),media_type=\"text/event-stream\")\n\n@app.websocket(\"/session\")\nasync def session(ws:WebSocket):\n    key=ws.headers.get(\"x-demo-key\")\n    if not identity(key):\n        await ws.close(code=1008)\n        return\n    await ws.accept()\n    try:\n        body=Ask.model_validate_json(await ws.receive_text())\n        await ws.send_json(respond(body,key).model_dump())\n    except (ValueError,HTTPException):\n        await ws.close(code=1008)\n        return\n    await ws.close()",
-          "lang": "python",
-          "label": "orbitdesk/service.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "Send the same request under both shop identities. What should differ?",
-          "solution": "The policy ID and time window change. Status alone is unchanged. Verify the north and south responses independently and reject a tenant field injected into the body."
+          "task": "The client gets 202 and immediately requests a result. Sketch the two responses.",
+          "solution": "Return a stable job URL with pending status. The poll reports running or completed. A client retry uses the same key and must receive the same URL."
         },
         {
           "bridge": "services:0",
@@ -295,29 +277,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Read the demo as a miniature migration. Create a baseline, insert two shops, add a revision with a server default, then verify both rows survived. The table exists in an in-memory SQLite connection. For a shared deployment use versioned Alembic scripts. Expand the schema, deploy compatible readers, backfill, validate, then retire the old field in a later release."
-        },
-        {
-          "field": "store",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.store"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Local SQLAlchemy model and a separate schema migration exercise.\"\"\"\nfrom sqlalchemy import String,create_engine,select,UniqueConstraint\nfrom sqlalchemy.orm import DeclarativeBase, Mapped,mapped_column,Session\nfrom sqlalchemy.pool import QueuePool\nfrom alembic.migration import MigrationContext\nfrom alembic.operations import Operations\nfrom sqlalchemy import Column,text\n\nclass Base(DeclarativeBase): pass\nclass Policy(Base):\n    __tablename__=\"policy\"\n    id:Mapped[int]=mapped_column(primary_key=True)\n    tenant:Mapped[str]=mapped_column(String(40))\n    code:Mapped[str]=mapped_column(String(40))\n    body:Mapped[str]\n    __table_args__=(UniqueConstraint(\"tenant\",\"code\"),)\n\ndef demo():\n    engine=create_engine(\"sqlite://\",poolclass=QueuePool,pool_size=1,max_overflow=0)\n    Base.metadata.create_all(engine)\n    with Session(engine) as s, s.begin():\n        s.add_all([Policy(tenant=t,code=\"return\",body=b) for t,b in [(\"north\",\"30 days\"),(\"south\",\"7 days\")]])\n    with engine.begin() as conn:\n        ops=Operations(MigrationContext.configure(conn))\n        ops.add_column(\"policy\",Column(\"revision\",String(20),server_default=\"v1\",nullable=False))\n        print(conn.execute(text(\"select revision, count(*) from policy group by revision\")).all())\n    with Session(engine) as s:\n        print(s.scalars(select(Policy.body).where(Policy.tenant==\"north\",Policy.code==\"return\")).one())\nif __name__==\"__main__\": demo()",
-          "lang": "python",
-          "label": "orbitdesk/store.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "Twenty workers use pools of five plus two overflow each. What is the upper bound?",
-          "solution": "Up to 140 connections across workers, before migrations or administration. Start from the database budget and set per-process maxima and checkout timeouts."
+          "task": "Two writers change revision 4 simultaneously. Which test catches a lost update?",
+          "solution": "Use two transactions conditioned on revision 4. Exactly one update should affect a row. A second successful write indicates a broken compare-and-set."
         },
         {
           "bridge": "services:1",
@@ -464,29 +428,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "The callback in flush stands in for a webhook client. An acknowledgement can still disappear after the remote write. Make the receiver deduplicate by owner and event ID. For multiple workers use a claim with an expiry or an appropriate database row lock. Real delivery also needs managed credentials, a trusted configured destination and bounded attempts."
-        },
-        {
-          "field": "queuejob",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.queuejob"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Durable local outbox. External receivers still need their own deduplication.\"\"\"\nimport sqlite3\nclass Jobs:\n    def __init__(self,db):\n        self.db=db\n        self.db.executescript(\"\"\"\n        CREATE TABLE IF NOT EXISTS jobs(tenant TEXT, token TEXT, payload TEXT,\n             PRIMARY KEY(tenant,token));\n        CREATE TABLE IF NOT EXISTS outbox(tenant TEXT,token TEXT,status TEXT DEFAULT 'pending',\n             PRIMARY KEY(tenant,token));\n        \"\"\")\n    def accept(self,owner,key,payload):\n        with self.db:\n            row=self.db.execute(\"insert or ignore into jobs values(?,?,?)\",(owner,key,payload))\n            if not row.rowcount:\n                old=self.db.execute(\"select payload from jobs where tenant=? and token=?\",(owner,key)).fetchone()\n                if old!=(payload,):raise ValueError(\"key reused for a different payload\")\n                return \"repeat\"\n            self.db.execute(\"insert into outbox(tenant,token) values(?,?)\",(owner,key))\n            return \"new\"\n    def flush(self,send):\n        for owner,key in self.db.execute(\"select tenant,token from outbox where status='pending'\").fetchall():\n            send(owner,key)\n            with self.db:\n                self.db.execute(\"update outbox set status='delivered' where tenant=? and token=?\",(owner,key))\nif __name__==\"__main__\":\n    q=Jobs(sqlite3.connect(\":memory:\"))\n    print(q.accept(\"a\",\"job-1\",\"report\"))\n    print(q.accept(\"a\",\"job-1\",\"report\"))\n    q.flush(print)\n    q.flush(print)",
-          "lang": "python",
-          "label": "orbitdesk/queuejob.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "Raise an exception inside send and run flush again. What survives?",
-          "solution": "The job and pending event survive. A retry may re-deliver an external effect, so inspect the receiver ledger as well as the outbox count."
+          "task": "The worker crashes between sending a webhook and confirming delivery. Reproduce the duplicate.",
+          "solution": "Capture operation IDs in a fake receiver. Fail the first acknowledgement, replay the job and verify a unique receiver record with the same operation ID."
         },
         {
           "bridge": "services:2",
@@ -636,29 +582,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "gather deduplicates IDs in input order. TaskGroup owns the child tasks and waits for them to finish. The timeout wraps acquisition as well as reading, so waiting for a slot spends the same budget. A slow read returns a timeout marker. Other unexpected exceptions cancel sibling work and surface to the caller. This is deliberate structured concurrency."
-        },
-        {
-          "field": "workers",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.workers"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Concurrent, bounded reads. Measure queueing separately from active I/O.\"\"\"\nimport asyncio\nasync def gather(ids,read,limit=2,timeout=.05):\n    if limit<1: raise ValueError(\"positive concurrency required\")\n    slots=asyncio.Semaphore(limit)\n    async def one(key):\n        try:\n            async with asyncio.timeout(timeout):\n                async with slots:\n                    return await read(key)\n        except TimeoutError:\n            return \"timeout\"\n    async with asyncio.TaskGroup() as group:\n        pending={k:group.create_task(one(k)) for k in dict.fromkeys(ids)}\n    return {k:t.result() for k,t in pending.items()}\n\nasync def read(k):\n    await asyncio.sleep(.2 if k==\"slow\" else .001)\n    return k.upper()\n\nif __name__==\"__main__\": print(asyncio.run(gather([\"a\",\"slow\",\"b\",\"a\"],read)))",
-          "lang": "python",
-          "label": "orbitdesk/workers.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "Move the timeout inside the semaphore. Which callers now get more time?",
-          "solution": "Queued requests start their timeout after admission. They may spend more than the advertised total deadline. Measure queue and service time separately."
+          "task": "Four requests wait behind two blocked workers. Which deadline should they inherit?",
+          "solution": "Start a monotonic deadline at admission. Include queue time, pass only remaining time to dependencies and report expired queued jobs separately."
         },
         {
           "bridge": "engineering:1",
@@ -805,29 +733,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Run the console exporter and find the parent trace ID on a child span. Inspect bucket counts and the separate outcomes. To build a Grafana view, expose the registry on a private scrape endpoint, collect it with Prometheus and graph the per-second change of each counter. Send selected spans through a configured collector to a trace backend such as Langfuse only after checking the exported attributes."
-        },
-        {
-          "field": "telemetry",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.telemetry"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Emit only bounded metadata to a local collector or the console.\"\"\"\nimport os,time\nfrom prometheus_client import CollectorRegistry,Counter,Histogram,generate_latest\nfrom opentelemetry.sdk.trace import TracerProvider\nfrom opentelemetry.sdk.trace.export import SimpleSpanProcessor,ConsoleSpanExporter\nfrom .policy import answer\n\nprovider=TracerProvider()\nprovider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))\ntrace=provider.get_tracer(\"orbitdesk\")\nregistry=CollectorRegistry()\nlatency=Histogram(\"orbit_service_seconds\",\"End to end\",registry=registry)\ncalls=Counter(\"orbit_requests\",\"Requests\",[\"outcome\"],registry=registry)\ndef instrumented(q):\n    with latency.time(),trace.start_as_current_span(\"request\") as parent:\n        with trace.start_as_current_span(\"policy.lookup\"):\n            key,text=answer(\"north\",q)\n        outcome=\"answered\" if key else \"abstain\"\n        parent.set_attribute(\"policy.version\",\"v3\")\n        parent.set_attribute(\"answer.outcome\",outcome)\n        calls.labels(outcome).inc()\n        return text\nif __name__==\"__main__\":\n    for q in (\"shipping\",\"shipping cost\"): instrumented(q)\n    print(generate_latest(registry).decode())\n    provider.shutdown()",
-          "lang": "python",
-          "label": "orbitdesk/telemetry.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "How do you diagnose a spike without storing prompts?",
-          "solution": "Group by low-cardinality route, release and outcome. Find a sampled trace by a random correlation ID, inspect span durations and replay an approved synthetic equivalent. Test redaction at export."
+          "task": "A release emits traces but no request count. Locate the first broken link.",
+          "solution": "Send one known request, inspect the registry, inspect the scrape response and then check the selected dashboard label and time range."
         },
         {
           "bridge": "opsstudio:2",

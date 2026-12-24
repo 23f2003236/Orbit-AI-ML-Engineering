@@ -195,7 +195,7 @@ registerChapter({
     {
       "title": "Plan a reversible cloud deployment",
       "definition": "A canary sends a controlled fraction of real traffic to a candidate. A shadow copies requests without exposing its answer or allowing writes. Rollback routes traffic back to a known working version.",
-      "mins": 26,
+      "mins": 38,
       "tags": [
         "Capacity, drift and release decisions",
         "Plan a reversible cloud deployment"
@@ -262,6 +262,21 @@ registerChapter({
             "Chapter reference",
             "https://developer.hashicorp.com/terraform/language/values/outputs"
           ]
+        },
+        {
+          "h": "Optional private staging infrastructure"
+        },
+        {
+          "p": "The second Terraform folder defines a private S3 release store with a synthetic manifest. A digest changes when the corpus or suite changes. Check the planned region, resource count, permissions and expiry owner. The plan has no inference endpoint. Run the local rehearsal first. The separate AWS exercise can incur charges if applied. Use an approved sandbox only. Read RUNBOOK.md for verification and clean-up."
+        },
+        {
+          "label": "infra/stage/main.tf",
+          "code": "# Optional disposable private staging store. Review the plan and costs first.\nterraform {\n  required_version = \">= 1.6.0\"\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"~> 5.0\"\n    }\n  }\n}\nvariable \"region\" {\n  type = string\n}\nprovider \"aws\" {\n  region = var.region\n}\nresource \"aws_s3_bucket\" \"releases\" {\n  bucket_prefix = \"orbit-staging-\"\n  force_destroy = false\n  tags = { Purpose = \"orbit-synthetic-release-lab\" }\n}\nresource \"aws_s3_bucket_public_access_block\" \"private\" {\n  bucket = aws_s3_bucket.releases.id\n  block_public_acls = true\n  block_public_policy = true\n  ignore_public_acls = true\n  restrict_public_buckets = true\n}\nresource \"aws_s3_object\" \"manifest\" {\n  bucket = aws_s3_bucket.releases.id\n  key    = \"releases/control.json\"\n  content = jsonencode({\n    model = \"excerpt\"\n    corpus = filesha256(\"../../documents/sources.jsonl\")\n    suite = filesha256(\"../../documents/review.jsonl\")\n  })\n  depends_on = [aws_s3_bucket_public_access_block.private]\n}\noutput \"manifest_bucket\" {\n  value = aws_s3_bucket.releases.id\n}",
+          "lang": "text"
+        },
+        {
+          "task": "Why is a manifest useful after rollback?",
+          "solution": "It identifies the exact corpus and tests that accompanied a release. A matching digest checks file identity. It does not validate the truth of the labels or the quality of the model."
         },
         {
           "iq": [

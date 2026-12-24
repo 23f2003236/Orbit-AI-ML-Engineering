@@ -36,6 +36,7 @@ const tags = chapterOrder.map(id=>{
 load('js/catalog.js');
 load('content/study-plan.js');
 load('content/interviews.js');
+load('content/mock-interviews.js');
 const {CONTENT,INTRO,DEFS,QUIZ,CHECKS,PROJECTS,tracks,sessions,V3TRACKS} =
   runInContext('({CONTENT,INTRO,DEFS,QUIZ,CHECKS,PROJECTS,tracks,sessions,V3TRACKS})',context);
 const visit = key=>assert(Object.hasOwn(CONTENT,key),'Broken lesson link '+key);
@@ -51,6 +52,15 @@ for (const [key,lesson] of Object.entries(CONTENT)) {
 }
 tracks.forEach(t=>t[3].split(' ').forEach(visit));
 sessions.forEach(t=>visit(t[2]));
+runInContext('mockRounds',context).forEach(t=>visit(t[6]));
+const route=tracks.flatMap(t=>t[3].split(' '));
+for (const chapter of chapters.filter(c=>c.level==='L8')) {
+  const offset=route.indexOf(chapter.id+':0');
+  assert(offset>=0,chapter.id);
+  for (const prerequisite of INTRO[chapter.id].slice(3)) {
+    assert(route.slice(0,offset).includes(prerequisite),'Missing prerequisite '+prerequisite);
+  }
+}
 V3TRACKS.forEach(t=>visit(t[1]));
 const total = Object.keys(CONTENT).length;
 const counts={Levels:levels.length,Chapters:paths.size,Lessons:total,Labs:paths.size};
@@ -68,7 +78,7 @@ for(const [,path] of html.matchAll(/(?:src|href)="([^"#]+)"/g)){
     assert(statSync(resolve(root,dirname(path),url)).isFile(),url);
   }
 }
-for(const kit of ['Orbit-V3-Field-Kit.zip','QueueWise-Level-6.zip'])
+for(const kit of ['Orbit-V4-Field-Kit.zip','QueueWise-Level-6.zip'])
   assert(statSync(resolve(root,'assets/downloads',kit)).size>0);
 if (original!==html) {
   assert(process.argv.includes('--write'),'Run node tools/check.mjs --write to update index.html');

@@ -133,6 +133,64 @@ registerChapter({
           "p": "Start with an approved recording and three non-sensitive page images. The voice path converts signed samples to small floats and transcribes them before routing. The page path compares one query with each image. The best visual match may have a similar layout while showing the wrong account number. Confirm identifiers against extracted text."
         },
         {
+          "fold": "Model setup · installation, memory and offline mode"
+        },
+        {
+          "h": "Before running a model"
+        },
+        {
+          "p": "Start in the extracted Field Kit folder with Python 3.13. Keep model packages in their own environment. The first command installs pinned top-level packages. The smoke test imports the text, vision and embedding adapters without downloading model weights."
+        },
+        {
+          "field": "models",
+          "cmd": "uv run --no-project --python 3.13 --with-requirements models.txt python smoke_models.py"
+        },
+        {
+          "table": {
+            "head": [
+              "Path",
+              "Rough weight floor",
+              "First check"
+            ],
+            "rows": [
+              [
+                "135M decoder",
+                "270 MB at 16 bits",
+                "Use short prompts and batch one on CPU."
+              ],
+              [
+                "MiniLM 23M",
+                "92 MB at 32 bits",
+                "Check the embedding dimension before indexing."
+              ],
+              [
+                "Whisper tiny 39M",
+                "156 MB at 32 bits",
+                "Check mono PCM and sample rate."
+              ],
+              [
+                "CLIP base 150M",
+                "600 MB at 32 bits",
+                "Test one small image first."
+              ]
+            ]
+          }
+        },
+        {
+          "p": "These estimates cover weights only. Reserve space for packages, caches and intermediate tensors. A CPU with 8 GB of free RAM and 10 GB of free disk is a starting budget for the small demos. Measure the real process before increasing batch size. The first from_pretrained call can download a checkpoint. Record an approved revision and reuse its local snapshot."
+        },
+        {
+          "steps": [
+            "Expect CPU tensor 2.0. CUDA False is fine for the small CPU paths. For a missing module compare sys.executable and the interpreter selected by your editor.",
+            "Save a snippet as example.py in this folder. Replace smoke_models.py in the command with example.py. For an import from orbitdesk use the project commands in README.md.",
+            "To force offline reuse in PowerShell set $env:HF_HUB_OFFLINE=\"1\" before Python starts. If a snapshot is absent, use the local excerpt path, lexical baseline or the no-download adapter lesson.",
+            "If memory runs out, halve sequence length first, then batch size. Reproduce one request before loading a second encoder. Keep incompatible provider packages in separate environments."
+          ]
+        },
+        {
+          "endfold": true
+        },
+        {
           "flow": [
             [
               "Stage 1",

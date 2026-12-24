@@ -265,7 +265,7 @@ registerChapter({
     {
       "title": "Build a ticket classifier and measure it",
       "definition": "An evaluation set contains examples whose answers were not used to fit the predictor. A baseline is a simple alternative that the learned rule must earn the right to replace.",
-      "mins": 8,
+      "mins": 24,
       "tags": [
         "Debugging and your first model",
         "Build a ticket classifier and measure it"
@@ -296,6 +296,92 @@ registerChapter({
         },
         {
           "h": "Predict the result"
+        },
+        {
+          "h": "Trace one row without a computer"
+        },
+        {
+          "p": "Start with two dots on a number line, at 2 and 8. A new ticket contains six urgent terms. Count four steps to 2 and two steps to 8. The shorter distance wins, so write urgent. If the true label is urgent, add one to the score. Repeat for the next row."
+        },
+        {
+          "table": {
+            "head": [
+              "Count",
+              "Truth",
+              "To 2",
+              "To 8",
+              "Prediction",
+              "Points so far"
+            ],
+            "rows": [
+              [
+                "1",
+                "0",
+                "1",
+                "7",
+                "0",
+                "1"
+              ],
+              [
+                "3",
+                "0",
+                "1",
+                "5",
+                "0",
+                "2"
+              ],
+              [
+                "6",
+                "1",
+                "4",
+                "2",
+                "1",
+                "3"
+              ],
+              [
+                "7",
+                "0",
+                "5",
+                "1",
+                "1",
+                "3"
+              ],
+              [
+                "9",
+                "1",
+                "7",
+                "1",
+                "1",
+                "4"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "Translate the table into Python"
+        },
+        {
+          "lang": "python",
+          "code": "row = (6, 1)\ncount, actual = row\nroutine_distance = abs(count - 2)\nurgent_distance = abs(count - 8)\ncloser = urgent_distance < routine_distance\npredicted = int(closer)\nprint(count, actual, closer, predicted)\nprint(int(predicted == actual))",
+          "label": "One row, one point",
+          "out": "6 1 True 1\n1"
+        },
+        {
+          "steps": [
+            "Parentheses group the count and its label into a pair called a tuple. The comma on the left gives each value a name.",
+            "abs measures distance without direction. The less-than comparison produces True or False. int converts those values into 1 or 0.",
+            "Square brackets hold a list of rows. Read the for line as “take the next pair and name its two values”. Indented lines run once for each pair.",
+            "correct += 1 adds one to the old total. In the reference program the amount added is the result of the equality check. A double equals sign compares values. A single equals sign stores a result."
+          ]
+        },
+        {
+          "lang": "python",
+          "code": "count = 5\nleft = abs(count - 2)\nright = abs(count - 8)\nprint(left, right)\nprint(\"review\" if left == right else \"choose the nearer class\")\nprint(\"urgent\" if right < left else \"routine\")\nassert left == right and not right < left",
+          "label": "Tie policy · read the value before if as the result when true",
+          "out": "3 3\nreview\nroutine"
+        },
+        {
+          "p": "At five both distances equal three. The previous lesson deferred ties. This lab needs one label per row and sends ties to routine. With the extra pair (5, 1) that policy misses an urgent ticket. A human review policy leaves a decision pending. Keep pending cases separate from correct answers."
         },
         {
           "setup": "firstai"

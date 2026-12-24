@@ -1,0 +1,4 @@
+["north", "N1", "returns", "Returns are accepted for 30 days."]
+["south", "S1", "returns", "Returns are accepted for 7 days."]
+["north", "N2", "delivery", "Delivery takes 3 working days."]
+["north", "N3", "password", "Reset your password from Settings."]

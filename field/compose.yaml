@@ -1,0 +1,16 @@
+services:
+  api:
+    build: .
+    environment:
+      DEMO_NORTH: local-north
+      DEMO_SOUTH: local-south
+    ports: ["127.0.0.1:8000:8000"]
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_PASSWORD: local-example-only
+    volumes: ["./infra/init.sql:/docker-entrypoint-initdb.d/01.sql:ro"]
+    ports: ["127.0.0.1:55432:5432"]
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:56379:6379"]

@@ -15,7 +15,7 @@ registerChapter({
     {
       "title": "Connect a real MCP client and server",
       "definition": "Model Context Protocol gives a host a standard way to discover and call tools. A transport carries the messages. Here a subprocess reads and writes protocol frames through standard streams.",
-      "mins": 26,
+      "mins": 38,
       "tags": [
         "Tools, handoffs and human approval",
         "Connect a real MCP client and server"
@@ -82,6 +82,26 @@ registerChapter({
             "Chapter reference",
             "https://github.com/modelcontextprotocol/python-sdk"
           ]
+        },
+        {
+          "h": "Switch transports · Streamable HTTP"
+        },
+        {
+          "p": "Keep the public synthetic north shop unchanged. Start the server in terminal A and run the client in B from the kit folder. Compare a resource that describes scope, a prompt that suggests wording and a tool that actually runs code. Inspect the result before trusting it. This loopback exercise deliberately exposes no writes. Keep it local. A remote deployment also needs an authenticated transport and resource-specific grants."
+        },
+        {
+          "code": "uv run --frozen --no-sync python -m orbitdesk.mcp_http --serve\nuv run --frozen --no-sync python -m orbitdesk.mcp_http",
+          "lang": "powershell",
+          "label": "Use separate terminals for server and client"
+        },
+        {
+          "label": "src/orbitdesk/mcp_http.py",
+          "code": "\"\"\"Loopback Streamable HTTP with one tool, resource and prompt.\"\"\"\nimport asyncio,sys\nfrom mcp import ClientSession\nfrom mcp.client.streamable_http import streamable_http_client\nfrom .mcp_node import server\n\n@server.resource(\"policy://north/scope\")\ndef scope()->str:\n    return \"Public north policy excerpts only.\"\n\n@server.prompt()\ndef explain(question:str)->str:\n    return f\"Look up this question. Return the quote with its source or ask for clarification. Question: {question}\"\n\nasync def run():\n    async with streamable_http_client(\"http://127.0.0.1:8910/mcp\") as (reader,writer,_):\n        async with ClientSession(reader,writer) as session:\n            await session.initialize()\n            tools=await session.list_tools()\n            if {x.name for x in tools.tools}!={\"lookup\"}:raise RuntimeError(\"inventory changed\")\n            resource=await session.read_resource(\"policy://north/scope\")\n            print(resource.contents[0].text)\n            prompt=await session.get_prompt(\"explain\",arguments={\"question\":\"return window\"})\n            print(prompt.messages[0].content.text)\n            result=await session.call_tool(\"lookup\",{\"question\":\"return window\"})\n            if result.isError:raise RuntimeError(\"lookup failed\")\n            print(result.content[0].text)\n\nif __name__==\"__main__\":\n    if \"--serve\" in sys.argv:\n        server.settings.host=\"127.0.0.1\"\n        server.settings.port=8910\n        server.run(transport=\"streamable-http\")\n    else:asyncio.run(run())",
+          "lang": "python"
+        },
+        {
+          "task": "How do you know the client really contacted the service?",
+          "solution": "Inspect the initialization and POST events on port 8910. Stop the server and repeat the client. A new session must fail to initialize. A cached response would make this negative test fail."
         },
         {
           "iq": [
@@ -296,7 +316,7 @@ registerChapter({
     {
       "title": "Delegate with versioned artifacts",
       "definition": "In an agent-to-agent exchange a task tracks work and an artifact carries a result. A revision distinguishes newer information from delayed delivery.",
-      "mins": 26,
+      "mins": 38,
       "tags": [
         "Tools, handoffs and human approval",
         "Delegate with versioned artifacts"
@@ -353,6 +373,30 @@ registerChapter({
           "source": [
             "Chapter reference",
             "https://github.com/modelcontextprotocol/python-sdk"
+          ]
+        },
+        {
+          "h": "Exchange one synchronous A2A message over HTTP"
+        },
+        {
+          "p": "This client and server implement a text-only subset of A2A 0.3.0 JSON-RPC. The client reads the public agent card, checks a fixed loopback endpoint, sends message/send and matches the response ID. The server answers a single public north question. Try a missing part or an unknown method and inspect the error code. This lab does not implement long-running tasks, authenticated discovery, push delivery or cancellation."
+        },
+        {
+          "code": "uv run --frozen --no-sync uvicorn orbitdesk.delegate:app --host 127.0.0.1 --port 8911\nuv run --frozen --no-sync python -m orbitdesk.delegate",
+          "lang": "powershell",
+          "label": "Use separate terminals for server and client"
+        },
+        {
+          "label": "src/orbitdesk/delegate.py",
+          "code": "\"\"\"Synchronous text-only subset of A2A 0.3 JSON-RPC. Public synthetic data only.\"\"\"\nimport uuid\nfrom fastapi import FastAPI\nimport httpx\nfrom .policy import answer\n\napp=FastAPI()\nBASE=\"http://127.0.0.1:8911\"\n@app.get(\"/.well-known/agent-card.json\")\ndef card():\n    return dict(protocolVersion=\"0.3.0\",name=\"Public north desk\",version=\"1.0.0\",\n        description=\"Synthetic north FAQ\",url=BASE+\"/rpc\",preferredTransport=\"JSONRPC\",\n        capabilities={\"streaming\":False},defaultInputModes=[\"text/plain\"],\n        defaultOutputModes=[\"text/plain\"],skills=[dict(id=\"lookup\",name=\"Read policy\",\n        description=\"Read one public excerpt\",tags=[\"policy\"])])\n\n@app.post(\"/rpc\")\ndef rpc(body:dict):\n    request_id=body.get(\"id\")\n    def error(code,message):\n        return dict(jsonrpc=\"2.0\",id=request_id,error=dict(code=code,message=message))\n    if body.get(\"jsonrpc\")!=\"2.0\" or not isinstance(request_id,(int,str)):\n        return error(-32600,\"Invalid Request\")\n    if body.get(\"method\")!=\"message/send\":return error(-32601,\"Method not found\")\n    try:\n        msg=body[\"params\"][\"message\"]\n        part,=msg[\"parts\"]\n        q=part[\"text\"]\n        if (msg[\"role\"]!=\"user\" or msg[\"kind\"]!=\"message\" or not msg[\"messageId\"]\n                or part[\"kind\"]!=\"text\" or not isinstance(q,str) or not 1<=len(q)<=500):\n            raise ValueError\n    except (KeyError,TypeError,ValueError):return error(-32602,\"Invalid params\")\n    key,quote=answer(\"north\",q)\n    result=dict(kind=\"message\",role=\"agent\",messageId=uuid.uuid4().hex,\n                parts=[dict(kind=\"text\",text=f\"{key or 'unknown'}: {quote}\")])\n    return dict(jsonrpc=\"2.0\",id=request_id,result=result)\n\ndef ask(client,text):\n    info=client.get(BASE+\"/.well-known/agent-card.json\").raise_for_status().json()\n    if info[\"url\"]!=BASE+\"/rpc\" or info[\"protocolVersion\"]!=\"0.3.0\":\n        raise ValueError(\"unexpected endpoint or version\")\n    ident=uuid.uuid4().hex\n    msg=dict(kind=\"message\",role=\"user\",messageId=uuid.uuid4().hex,\n             parts=[dict(kind=\"text\",text=text)])\n    reply=client.post(info[\"url\"],json=dict(jsonrpc=\"2.0\",method=\"message/send\",\n                id=ident,params=dict(message=msg))).raise_for_status().json()\n    if reply[\"id\"]!=ident or \"error\" in reply or reply[\"result\"][\"role\"]!=\"agent\":\n        raise ValueError(\"bad reply\")\n    return reply[\"result\"][\"parts\"][0][\"text\"]\nif __name__==\"__main__\":\n    with httpx.Client(timeout=5,trust_env=False) as c:print(ask(c,\"return window\"))",
+          "lang": "python"
+        },
+        {
+          "bridge": "operator:1",
+          "name": "handoff decisions",
+          "source": [
+            "A2A v0.3.0 JSON-RPC specification",
+            "https://a2a-protocol.org/v0.3.0/specification/"
           ]
         },
         {

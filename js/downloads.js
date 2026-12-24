@@ -18,6 +18,6 @@ function openProject(id){
 }
 function v3download(){
 
- const a=document.createElement('a');a.download='Orbit-V3-Field-Kit.zip';a.href='assets/downloads/'+a.download;
+ const a=document.createElement('a');a.download='Orbit-V4-Field-Kit.zip';a.href='assets/downloads/'+a.download;
  document.body.append(a);a.click();a.remove();
 }

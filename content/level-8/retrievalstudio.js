@@ -135,6 +135,64 @@ registerChapter({
           "p": "Start with the included sparse character TF-IDF baseline. It measures shared character fragments and makes no semantic guarantee. The optional dense run replaces that representation with learned embeddings and adds a cross-encoder. Hold the corpus and questions fixed. Add an exact code, a paraphrase and a two-document question. Compare lexical, vector, fusion and reranked order under identical access constraints."
         },
         {
+          "fold": "Model setup · installation, memory and offline mode"
+        },
+        {
+          "h": "Before running a model"
+        },
+        {
+          "p": "Start in the extracted Field Kit folder with Python 3.13. Keep model packages in their own environment. The first command installs pinned top-level packages. The smoke test imports the text, vision and embedding adapters without downloading model weights."
+        },
+        {
+          "field": "models",
+          "cmd": "uv run --no-project --python 3.13 --with-requirements models.txt python smoke_models.py"
+        },
+        {
+          "table": {
+            "head": [
+              "Path",
+              "Rough weight floor",
+              "First check"
+            ],
+            "rows": [
+              [
+                "135M decoder",
+                "270 MB at 16 bits",
+                "Use short prompts and batch one on CPU."
+              ],
+              [
+                "MiniLM 23M",
+                "92 MB at 32 bits",
+                "Check the embedding dimension before indexing."
+              ],
+              [
+                "Whisper tiny 39M",
+                "156 MB at 32 bits",
+                "Check mono PCM and sample rate."
+              ],
+              [
+                "CLIP base 150M",
+                "600 MB at 32 bits",
+                "Test one small image first."
+              ]
+            ]
+          }
+        },
+        {
+          "p": "These estimates cover weights only. Reserve space for packages, caches and intermediate tensors. A CPU with 8 GB of free RAM and 10 GB of free disk is a starting budget for the small demos. Measure the real process before increasing batch size. The first from_pretrained call can download a checkpoint. Record an approved revision and reuse its local snapshot."
+        },
+        {
+          "steps": [
+            "Expect CPU tensor 2.0. CUDA False is fine for the small CPU paths. For a missing module compare sys.executable and the interpreter selected by your editor.",
+            "Save a snippet as example.py in this folder. Replace smoke_models.py in the command with example.py. For an import from orbitdesk use the project commands in README.md.",
+            "To force offline reuse in PowerShell set $env:HF_HUB_OFFLINE=\"1\" before Python starts. If a snapshot is absent, use the local excerpt path, lexical baseline or the no-download adapter lesson.",
+            "If memory runs out, halve sequence length first, then batch size. Reproduce one request before loading a second encoder. Keep incompatible provider packages in separate environments."
+          ]
+        },
+        {
+          "endfold": true
+        },
+        {
           "flow": [
             [
               "Stage 1",
@@ -165,7 +223,7 @@ registerChapter({
           "p": "Trace fusion carefully. Each list contributes one reciprocal-rank term per unique candidate. A shared second result can outrank a single first result. The cross-encoder only sees the top candidates. Use a graph for explicit multi-hop links where relationships matter, and verify the evidence at every hop. The small graph traversal here demonstrates reachability rather than a complete GraphRAG system."
         },
         {
-          "code": "\"\"\"Controlled comparison. Exact lexical, TF-IDF, optional dense and cross-encoder.\"\"\"\nfrom math import log2\nfrom .policy import DOCS,words,bm25\ndef fuse(*ranks):\n    score={}\n    for rank in ranks:\n        for r,doc in enumerate(dict.fromkeys(rank),1):\n            score[doc]=score.get(doc,0)+1/(60+r)\n    return sorted(score,key=lambda d:(-score[d],d))\ndef search(owner,question,encoder=None,reranker=None):\n    from sklearn.feature_extraction.text import TfidfVectorizer\n    rows=[r for r in DOCS if r[0]==owner]\n    if not rows: return {},{}\n    ids=[r[1] for r in rows]\n    texts=[r[-1] for r in rows]\n    if encoder is None:\n        vec=TfidfVectorizer(analyzer=\"char_wb\",ngram_range=(3,5))\n        matrix=vec.fit_transform(texts)\n        sims=(matrix @ vec.transform([question]).T).toarray().ravel()\n    else:\n        vec=encoder.encode(texts+[question],normalize_embeddings=True)\n        sims=vec[:-1]@vec[-1]\n    order=[ids[i] for i in sorted(range(len(rows)),key=lambda i:-sims[i])]\n    kw=bm25(words(question),rows)\n    both=fuse(kw,order)\n    ranks={\"lexical\":kw,\"vectors\":order,\"fusion\":both}\n    if reranker:\n        candidates=both[:3]\n        scores=reranker.predict([(question,texts[ids.index(d)]) for d in candidates])\n        ranks[\"cross\"]= [d for _,d in sorted(zip(scores,candidates),reverse=True)]\n    return ranks,dict(zip(ids,texts))\n\ndef metrics(order,gold,k=2):\n    if not gold: raise ValueError(\"score abstentions separately\")\n    top=list(dict.fromkeys(order))[:k]\n    hits=[i+1 for i,d in enumerate(top) if d in gold]\n    ideal=sum(1/log2(i+2) for i in range(min(k,len(gold))))\n    return len(hits)/len(gold),1/hits[0] if hits else 0,sum(1/log2(r+1) for r in hits)/ideal\n\ndef hops(start,edges,limit=2):\n    seen={start}\n    layer={start}\n    for _ in range(limit):\n        layer={v for u in layer for v in edges.get(u,())}-seen\n        seen.update(layer)\n    return sorted(seen)\nif __name__==\"__main__\":\n    import sys\n    encoder=reranker=None\n    if \"--dense\" in sys.argv:\n        from sentence_transformers import SentenceTransformer,CrossEncoder\n        encoder=SentenceTransformer(\"sentence-transformers/all-MiniLM-L6-v2\")\n        reranker=CrossEncoder(\"cross-encoder/ms-marco-MiniLM-L-6-v2\")\n    for q,gold in [(\"password help\",{\"N3\"}),(\"return window\",{\"N1\"}),(\"refund and delivery\",{\"N1\",\"N2\"})]:\n        rankings,_=search(\"north\",q,encoder,reranker)\n        for name,order in rankings.items(): print(q,name,order,metrics(order,gold))\n    print(hops(\"order\",{\"order\":[\"plan\"],\"plan\":[\"policy\",\"order\"]}))",
+          "code": "\"\"\"Controlled comparison. Exact lexical, TF-IDF, optional dense and cross-encoder.\"\"\"\nfrom math import log2\nfrom .policy import DOCS,words,bm25\ndef fuse(*ranks):\n    score={}\n    for rank in ranks:\n        for r,doc in enumerate(dict.fromkeys(rank),1):\n            score[doc]=score.get(doc,0)+1/(60+r)\n    return sorted(score,key=lambda d:(-score[d],d))\ndef search(owner,question,encoder=None,reranker=None):\n    from sklearn.feature_extraction.text import TfidfVectorizer\n    rows=[r for r in DOCS if r[0]==owner]\n    if not rows: return {},{}\n    ids=[r[1] for r in rows]\n    texts=[r[-1] for r in rows]\n    if encoder is None:\n        vec=TfidfVectorizer(analyzer=\"char_wb\",ngram_range=(3,5))\n        matrix=vec.fit_transform(texts)\n        sims=(matrix @ vec.transform([question]).T).toarray().ravel()\n    else:\n        vec=encoder.encode(texts+[question],normalize_embeddings=True)\n        sims=vec[:-1]@vec[-1]\n    order=[ids[i] for i in sorted(range(len(rows)),key=lambda i:-sims[i])]\n    kw=bm25(words(question),rows)\n    both=fuse(kw,order)\n    ranks={\"lexical\":kw,\"vectors\":order,\"fusion\":both}\n    if reranker:\n        candidates=both[:3]\n        scores=reranker.predict([(question,texts[ids.index(d)]) for d in candidates])\n        ranks[\"cross\"]= [d for _,d in sorted(zip(scores,candidates),reverse=True)]\n    return ranks,dict(zip(ids,texts))\n\ndef metrics(order,gold,k=2):\n    if type(k) is not int or k<=0:raise ValueError(\"k must be a positive integer\")\n    if not gold: raise ValueError(\"score abstentions separately\")\n    top=list(dict.fromkeys(order))[:k]\n    hits=[i+1 for i,d in enumerate(top) if d in gold]\n    ideal=sum(1/log2(i+2) for i in range(min(k,len(gold))))\n    return len(hits)/len(gold),1/hits[0] if hits else 0,sum(1/log2(r+1) for r in hits)/ideal\n\ndef hops(start,edges,limit=2):\n    seen={start}\n    layer={start}\n    for _ in range(limit):\n        layer={v for u in layer for v in edges.get(u,())}-seen\n        seen.update(layer)\n    return sorted(seen)\nif __name__==\"__main__\":\n    import sys\n    encoder=reranker=None\n    if \"--dense\" in sys.argv:\n        from sentence_transformers import SentenceTransformer,CrossEncoder\n        encoder=SentenceTransformer(\"sentence-transformers/all-MiniLM-L6-v2\")\n        reranker=CrossEncoder(\"cross-encoder/ms-marco-MiniLM-L-6-v2\")\n    for q,gold in [(\"password help\",{\"N3\"}),(\"return window\",{\"N1\"}),(\"refund and delivery\",{\"N1\",\"N2\"})]:\n        rankings,_=search(\"north\",q,encoder,reranker)\n        for name,order in rankings.items(): print(q,name,order,metrics(order,gold))\n    print(hops(\"order\",{\"order\":[\"plan\"],\"plan\":[\"policy\",\"order\"]}))",
           "lang": "python",
           "label": "orbitdesk/retrieval.py"
         },

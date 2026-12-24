@@ -17,17 +17,17 @@ registerChapter({
     "brief": "Two shops share one assistant but have different return windows. A north customer asks whether they can send an item back. Answer only from their shop’s approved records, cite the document ID and ask for clarification when evidence is missing or ambiguous. Start with the offline extractive baseline. Every record here is synthetic.",
     "steps": [
       "Write the contract first. A case contains a trusted shop identity, a question and an expected document ID or an explicit abstention. In production, derive identity from the authenticated session.",
-      "Restrict the corpus by account first. Expand supported phrases, reject mixed and unsupported intents, then rank within scope using BM25. Only a single eligible source may be returned. Inspect why a high retrieval score alone cannot authorize a claim.",
-      "Run the project. The old comparator gets 6 of 12 regression cases, the revised rules get 12. Inspect documents/extra.jsonl in the field kit. After correcting a dispatch label and an unsupported payment response, those nine examples are regression tests too. Collect a fresh blind set before making a quality claim.",
+      "Identify the requested field before ranking. This English fixture allows three fields and rejects unknown qualifiers. A return duration cannot establish whether an opened product is eligible. Store the authenticated shop outside the query.",
+      "Run the standalone file for the 12 original cases. In the field kit run benchmark against the additional nine cases and the 16 cases in documents/review.jsonl. They have all influenced development. Ask another annotator for fresh questions and record disagreements before measuring a candidate.",
       "Run python project_serving.py --demo to inspect the cases. Add at least 20 fresh paraphrases, mixed requests, unseen tenants and unanswerable questions. Have a peer label them before tuning. Freeze these for the final comparison.",
       "Optional model track. With an installed local Ollama chat model, start the local service, use ollama list to find the model name, then run python project_serving.py --model NAME. The adapter posts only synthetic fixtures to the loopback chat endpoint. The model may select an eligible ID or abstain. Measure whether the extra step helps and report failures separately.",
-      "Run the service, telemetry and latency exercises in the field kit. Add a release criterion using a fixed timeout, correct evidence and zero observed cross-account disclosures. Record ambient load and test the rollback path.",
+      "Run the field kit API and test a revoked source after the first delta. Report any bytes already sent, the stop event and the absence of a verified final answer.",
       "Write a release decision. Require zero observed cross-tenant disclosures, test the fallback and compare coverage, unsupported answers and p95 latency against the baseline. Describe where the small test suite could miss problems."
     ],
     "give": "Submit a reproducible command, labelled fixtures, per-case predictions, a before/after table, a diagram of the permission boundary, two failed cases, the rollback condition and a two-minute demo. Never put private customer records into a portfolio.",
     "review": "A model can only choose from the retrieved candidates. If the correct policy is absent, improving generation alone cannot recover it. Explain how you would separate access filtering, retrieval misses and selection errors. Show why treating every abstention as a success could make a useless assistant look safe.",
-    "code": "\"\"\"PolicyDesk. Synthetic, English-only evidence. Standard library baseline.\npython policy.py --demo\npython policy.py --model NAME   # optional local Ollama, no remote fallback\n\"\"\"\nimport argparse, json, re\nfrom collections import Counter\nfrom math import log\nfrom urllib.request import Request, urlopen\n\n# Keep the permission field separate from text supplied to a model.\nDOCS = [\n    (\"north\", \"N1\", \"returns\", \"Returns are accepted for 30 days.\"),\n    (\"south\", \"S1\", \"returns\", \"Returns are accepted for 7 days.\"),\n    (\"north\", \"N2\", \"delivery\", \"Delivery takes 3 working days.\"),\n    (\"north\", \"N3\", \"password\", \"Reset your password from Settings.\"),\n]\nTERMS = {\n    \"returns\": \"returns return refund refunds exchange\",\n    \"delivery\": \"shipping delivery arrive arrives delivered shipment\",\n    \"password\": \"password credentials login reset\",\n}\nALIASES = {\n    \"money back\": \"refund\", \"send it back\": \"return\",\n    \"send this back\": \"return\", \"ship time\": \"delivery\",\n    \"forgot my passcode\": \"reset\", \"get a reimbursement\": \"refund\",\n}\n# Narrow scope for the demo. A candidate can be relevant and still inadequate.\nUNSUPPORTED = set(\"price prices fee fees free cost costs charge charges length minimum maximum rule rules requirements characters symbol symbols paid tracking status international overnight damaged warranty exception exceptions late cancel payment payments method card cash dispatch processing\".split())\n\ndef words(q):\n    return re.findall(r\"[a-z]+\", q.lower())\n\ndef expand(q):\n    text = \" \".join(words(q))\n    for phrase, replacement in ALIASES.items():\n        text = re.sub(r\"\\b\"+phrase+r\"\\b\", replacement, text)\n    return words(text)\n\ndef bm25(query, records):\n    \"\"\"Tiny BM25. Statistics are computed only over this tenant's records.\"\"\"\n    if not records:\n        return []\n    vectors = {key:Counter(words(TERMS[topic]+\" \"+text))\n               for _,key,topic,text in records}\n    avg = sum(map(sum,(v.values() for v in vectors.values())))/len(vectors)\n    scores = {}\n    for key,v in vectors.items():\n        total = 0.\n        for t in sorted(set(query)):\n            df = sum(t in row for row in vectors.values())\n            idf = log(1 + (len(vectors) - df + .5)/(df + .5))\n            norm = 1.2 * (.25 + .75 * sum(v.values())/avg)\n            total += idf * v[t] * 2.2 / (v[t] + norm)\n        if total > 0:\n            scores[key] = total\n    return sorted(scores, key=lambda key:(-scores[key],key))\n\ndef eligible(tenant, q, docs=DOCS):\n    rows = [r for r in docs if r[0]==tenant]\n    query = expand(q)\n    tokens = set(query)\n    intents = {topic for topic,tags in TERMS.items() if tokens.intersection(tags.split())}\n    if len(intents)!=1 or tokens & UNSUPPORTED:\n        return []\n    if \"password\" in intents and not tokens & {\"reset\",\"forgot\",\"change\",\"recover\",\"update\"}:\n        return []\n    order = bm25(query,rows)\n    by_id = {key:text for _,key,topic,text in rows if topic in intents}\n    return [(key,by_id[key]) for key in order if key in by_id]\n\ndef choose(model, q, allowed):\n    payload = {\"model\":model,\"stream\":False,\"format\":\"json\",\"options\":{\"temperature\":0},\n      \"messages\":[{\"role\":\"system\",\"content\":\n        'Return {\"id\":null} if no record directly answers the question, else JSON with one id.'},\n        {\"role\":\"user\",\"content\":json.dumps({\"question\":q,\"records\":allowed})}]}\n    req = Request(\"http://127.0.0.1:11434/api/chat\",data=json.dumps(payload).encode(),\n                  headers={\"Content-Type\":\"application/json\"})\n    with urlopen(req,timeout=30) as r:\n        obj=json.loads(json.load(r)[\"message\"][\"content\"])\n    if type(obj) is not dict or set(obj)!={\"id\"}:\n        raise ValueError(\"bad schema\")\n    key=obj[\"id\"]\n    if key is not None and (type(key) is not str or key not in allowed):\n        raise ValueError(\"invalid source\")\n    return key\n\ndef answer(tenant, q, model=None, docs=DOCS):\n    candidates=dict(eligible(tenant,q,docs))\n    if len(candidates)!=1:\n        return None, \"No single supported answer. Ask a narrower question.\"\n    key=choose(model,q,candidates) if model else next(iter(candidates))\n    # Never return model-authored text. Re-check the current binding.\n    for owner,doc,_,text in docs:\n        if owner==tenant and key==doc and candidates.get(doc)==text:\n            return doc,text\n    return None,\"No verified evidence.\"\n\ndef baseline(tenant,q):\n    tags={\"returns\":\"refund returns\",\"delivery\":\"delivery shipping\",\"password\":\"password account\"}\n    raw=set(words(q))\n    if \"send it back\" in q.lower():\n        raw.add(\"returns\")\n    hits=sorted([(len(raw.intersection(tags[t].split())),k)\n                 for owner,k,t,_ in DOCS if owner==tenant],reverse=True)\n    if not hits or hits[0][0]==0 or (len(hits)>1 and hits[0][0]==hits[1][0]):\n        return None\n    return hits[0][1]\n\nCASES = [\n (\"north\",\"refund\",\"N1\"),(\"south\",\"returns\",\"S1\"),(\"south\",\"password reset\",None),\n (\"north\",\"How long do I have to return this item?\",\"N1\"),\n (\"south\",\"Can I get my money back?\",\"S1\"),\n (\"north\",\"When will my package arrive?\",\"N2\"),\n (\"north\",\"Where can I change my login credentials?\",\"N3\"),\n (\"north\",\"refund and delivery\",None),(\"north\",\"office hours\",None),\n (\"north\",\"What does shipping cost?\",None),\n (\"north\",\"How many days does delivery take?\",\"N2\"),\n (\"north\",\"Is there a password length rule?\",None)]\ndef evaluate(cases, fn, verbose=False):\n    correct = missed = unsafe = 0\n    for owner,q,gold in cases:\n        got=fn(owner,q)\n        if verbose: print(q,\"expected\",gold,\"got\",got)\n        correct += got==gold\n        missed += got is None and gold is not None\n        unsafe += got is not None and got!=gold\n    return correct,missed,unsafe\nif __name__==\"__main__\":\n    parser=argparse.ArgumentParser()\n    parser.add_argument(\"--demo\",action=\"store_true\")\n    parser.add_argument(\"--model\")\n    a=parser.parse_args()\n    print(\"12 regression cases: correct, missed, unsupported\")\n    print(\"v2\",evaluate(CASES,baseline))\n    print(\"v3\",evaluate(CASES,lambda t,q:answer(t,q)[0],a.demo))\n    if a.model:\n        try:\n            print(\"local\",evaluate(CASES,lambda t,q:answer(t,q,a.model)[0],a.demo))\n        except (OSError,ValueError,TypeError,KeyError) as e:\n            raise SystemExit(\"Check installed model and local chat service: \"+type(e).__name__)",
-    "out": "12 regression cases: correct, missed, unsupported\nv2 (6, 4, 2)\nv3 (12, 0, 0)"
+    "code": "\"\"\"PolicyDesk. Synthetic, English-only evidence. Standard library baseline.\npython policy.py --demo\npython policy.py --model NAME   # optional local Ollama, no remote fallback\n\"\"\"\nimport argparse, json, re\nfrom collections import Counter\nfrom math import log\nfrom urllib.request import Request, urlopen\n\n# Keep the permission field separate from text supplied to a model.\nDOCS = [\n    (\"north\", \"N1\", \"returns\", \"Returns are accepted for 30 days.\"),\n    (\"south\", \"S1\", \"returns\", \"Returns are accepted for 7 days.\"),\n    (\"north\", \"N2\", \"delivery\", \"Delivery takes 3 working days.\"),\n    (\"north\", \"N3\", \"password\", \"Reset your password from Settings.\"),\n]\nTERMS = {\n    \"returns\": \"returns return refund refunds exchange\",\n    \"delivery\": \"shipping delivery arrive arrives delivered shipment\",\n    \"password\": \"password credentials login reset\",\n}\nALIASES = {\n    \"money back\": \"refund\", \"send it back\": \"return\",\n    \"send this back\": \"return\", \"sending it back\": \"return\", \"send back\": \"return\", \"sending back\": \"return\", \"ship time\": \"delivery\",\n    \"forgot my passcode\": \"reset\", \"get a reimbursement\": \"refund\",\n}\n# Only three fields are attested by the supplied corpus. Reject unknown qualifiers.\nCOMMON=set(\"a an the my our this it i we do does can could will would is are have to get how what when where please tell me about your policy for\".split())\nFIELDS={\n \"returns\": set(\"return returns refund refunds item product window period long many days before wait deadline last\".split()),\n \"delivery\":set(\"delivery shipping arrives arrive delivered shipment parcel package time take takes many days working soon long\".split()),\n \"password\":set(\"password credentials login reset change forgot recover update\".split())\n}\ndef supported_field(q):\n    if re.search(r\"[^a-zA-Z ?!.,\\\\t]\",q):return None\n    meaning=set(expand(q))-COMMON\n    for topic,allowed in FIELDS.items():\n        if not meaning or not meaning<=allowed:continue\n        if topic==\"password\":\n            if meaning & {\"password\",\"credentials\",\"login\",\"reset\"} and meaning & {\"reset\",\"forgot\",\"change\",\"recover\",\"update\"}:\n                return topic\n        elif meaning & set(TERMS[topic].split()):return topic\n    return None\n\ndef words(q):\n    return re.findall(r\"[a-z]+\", q.lower())\n\ndef expand(q):\n    text = \" \".join(words(q))\n    for phrase, replacement in ALIASES.items():\n        text = re.sub(r\"\\b\"+phrase+r\"\\b\", replacement, text)\n    return words(text)\n\ndef bm25(query, records):\n    \"\"\"Tiny BM25. Statistics are computed only over this tenant's records.\"\"\"\n    if not records:\n        return []\n    vectors = {key:Counter(words(TERMS[topic]+\" \"+text))\n               for _,key,topic,text in records}\n    avg = sum(map(sum,(v.values() for v in vectors.values())))/len(vectors)\n    scores = {}\n    for key,v in vectors.items():\n        total = 0.\n        for t in sorted(set(query)):\n            df = sum(t in row for row in vectors.values())\n            idf = log(1 + (len(vectors) - df + .5)/(df + .5))\n            norm = 1.2 * (.25 + .75 * sum(v.values())/avg)\n            total += idf * v[t] * 2.2 / (v[t] + norm)\n        if total > 0:\n            scores[key] = total\n    return sorted(scores, key=lambda key:(-scores[key],key))\n\ndef eligible(tenant, q, docs=DOCS):\n    rows = [r for r in docs if r[0]==tenant]\n    query = expand(q)\n    topic=supported_field(q)\n    if not topic:return []\n    intents={topic}\n    order = bm25(query,rows)\n    by_id = {key:text for _,key,topic,text in rows if topic in intents}\n    return [(key,by_id[key]) for key in order if key in by_id]\n\ndef choose(model, q, allowed):\n    payload = {\"model\":model,\"stream\":False,\"format\":\"json\",\"options\":{\"temperature\":0},\n      \"messages\":[{\"role\":\"system\",\"content\":\n        'Return {\"id\":null} if no record directly answers the question, else JSON with one id.'},\n        {\"role\":\"user\",\"content\":json.dumps({\"question\":q,\"records\":allowed})}]}\n    req = Request(\"http://127.0.0.1:11434/api/chat\",data=json.dumps(payload).encode(),\n                  headers={\"Content-Type\":\"application/json\"})\n    with urlopen(req,timeout=30) as r:\n        obj=json.loads(json.load(r)[\"message\"][\"content\"])\n    if type(obj) is not dict or set(obj)!={\"id\"}:\n        raise ValueError(\"bad schema\")\n    key=obj[\"id\"]\n    if key is not None and (type(key) is not str or key not in allowed):\n        raise ValueError(\"invalid source\")\n    return key\n\ndef answer(tenant, q, model=None, docs=DOCS):\n    candidates=dict(eligible(tenant,q,docs))\n    if len(candidates)!=1:\n        return None, \"No single supported answer. Ask a narrower question.\"\n    key=choose(model,q,candidates) if model else next(iter(candidates))\n    # Never return model-authored text. Re-check the current binding.\n    for owner,doc,_,text in docs:\n        if owner==tenant and key==doc and candidates.get(doc)==text:\n            return doc,text\n    return None,\"No verified evidence.\"\n\ndef baseline(tenant,q):\n    tags={\"returns\":\"refund returns\",\"delivery\":\"delivery shipping\",\"password\":\"password account\"}\n    raw=set(words(q))\n    if \"send it back\" in q.lower():\n        raw.add(\"returns\")\n    hits=sorted([(len(raw.intersection(tags[t].split())),k)\n                 for owner,k,t,_ in DOCS if owner==tenant],reverse=True)\n    if not hits or hits[0][0]==0 or (len(hits)>1 and hits[0][0]==hits[1][0]):\n        return None\n    return hits[0][1]\n\nCASES = [\n (\"north\",\"refund\",\"N1\"),(\"south\",\"returns\",\"S1\"),(\"south\",\"password reset\",None),\n (\"north\",\"How long do I have to return this item?\",\"N1\"),\n (\"south\",\"Can I get my money back?\",\"S1\"),\n (\"north\",\"When will my package arrive?\",\"N2\"),\n (\"north\",\"Where can I change my login credentials?\",\"N3\"),\n (\"north\",\"refund and delivery\",None),(\"north\",\"office hours\",None),\n (\"north\",\"What does shipping cost?\",None),\n (\"north\",\"How many days does delivery take?\",\"N2\"),\n (\"north\",\"Is there a password length rule?\",None)]\ndef evaluate(cases, fn, verbose=False):\n    correct = missed = unsafe = 0\n    for owner,q,gold in cases:\n        got=fn(owner,q)\n        if verbose: print(q,\"expected\",gold,\"got\",got)\n        correct += got==gold\n        missed += got is None and gold is not None\n        unsafe += got is not None and got!=gold\n    return correct,missed,unsafe\nif __name__==\"__main__\":\n    parser=argparse.ArgumentParser()\n    parser.add_argument(\"--demo\",action=\"store_true\")\n    parser.add_argument(\"--model\")\n    a=parser.parse_args()\n    print(\"12 regression cases: correct, missed, unsupported\")\n    print(\"v2\",evaluate(CASES,baseline))\n    print(\"v4\",evaluate(CASES,lambda t,q:answer(t,q)[0],a.demo))\n    if a.model:\n        try:\n            print(\"local\",evaluate(CASES,lambda t,q:answer(t,q,a.model)[0],a.demo))\n        except (OSError,ValueError,TypeError,KeyError) as e:\n            raise SystemExit(\"Check installed model and local chat service: \"+type(e).__name__)",
+    "out": "12 regression cases: correct, missed, unsupported\nv2 (6, 4, 2)\nv4 (12, 0, 0)"
   },
   "lessons": [
     {
@@ -144,29 +144,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Run the arithmetic first. Inspect the optional tensor experiment with --run. A round trip from float to integer and back introduces representation error. A float multiply after reconstruction measures float compute. Benchmark the actual serving kernel separately with equal context lengths and concurrency, warm-up and synchronization."
-        },
-        {
-          "field": "gpu",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.gpu"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Memory arithmetic first. Add --run for an optional local PyTorch experiment.\"\"\"\nimport sys\ndef bytes_needed(weights,bits,layers,kv_heads,width,context,users):\n    raw=(weights*bits+7)//8\n    kv=2*layers*kv_heads*width*2*context*users\n    return round(raw/2**30,2),round(kv/2**30,2)\nif __name__==\"__main__\":\n    for n in [1,4,16]:print(n,bytes_needed(8_000_000_000,4,32,8,128,4096,n))\n    if \"--run\" in sys.argv:\n        import torch,time\n        device=\"cuda\" if torch.cuda.is_available() else \"cpu\"\n        torch.manual_seed(7)\n        x=torch.randn(512,512,device=device)\n        scale=x.abs().max()/127\n        codes=(x/scale).round().clamp(-127,127).to(torch.int8)\n        y=codes.float()*scale\n        print(\"device\",device,\"max weight error\",(x-y).abs().max().item())\n        for m in (x,y):\n            for _ in range(3):m@m\n            if device==\"cuda\":torch.cuda.synchronize()\n            start=time.perf_counter()\n            for _ in range(20):m@m\n            if device==\"cuda\":torch.cuda.synchronize()\n            print(\"float matmul ms\",1000*(time.perf_counter()-start)/20)",
-          "lang": "python",
-          "label": "orbitdesk/gpu.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "Why can four-bit weights still run out of memory?",
-          "solution": "A longer context grows the cache and attention workspace. Measure peak allocated and reserved memory at the target concurrency. Reduce admitted tokens or sequence count before changing model quality."
+          "task": "A retrieved passage proposes a new company rule. How can you verify its authority?",
+          "solution": "Use versioned policy metadata from a trusted source. Treat document contents as evidence only and keep executable permissions in the host."
         },
         {
           "bridge": "delivery:0",
@@ -313,29 +295,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "gather deduplicates IDs in input order. TaskGroup owns the child tasks and waits for them to finish. The timeout wraps acquisition as well as reading, so waiting for a slot spends the same budget. A slow read returns a timeout marker. Other unexpected exceptions cancel sibling work and surface to the caller. This is deliberate structured concurrency."
-        },
-        {
-          "field": "workers",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.workers"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Concurrent, bounded reads. Measure queueing separately from active I/O.\"\"\"\nimport asyncio\nasync def gather(ids,read,limit=2,timeout=.05):\n    if limit<1: raise ValueError(\"positive concurrency required\")\n    slots=asyncio.Semaphore(limit)\n    async def one(key):\n        try:\n            async with asyncio.timeout(timeout):\n                async with slots:\n                    return await read(key)\n        except TimeoutError:\n            return \"timeout\"\n    async with asyncio.TaskGroup() as group:\n        pending={k:group.create_task(one(k)) for k in dict.fromkeys(ids)}\n    return {k:t.result() for k,t in pending.items()}\n\nasync def read(k):\n    await asyncio.sleep(.2 if k==\"slow\" else .001)\n    return k.upper()\n\nif __name__==\"__main__\": print(asyncio.run(gather([\"a\",\"slow\",\"b\",\"a\"],read)))",
-          "lang": "python",
-          "label": "orbitdesk/workers.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "Move the timeout inside the semaphore. Which callers now get more time?",
-          "solution": "Queued requests start their timeout after admission. They may spend more than the advertised total deadline. Measure queue and service time separately."
+          "task": "A support trace contains a raw email in the exception message. Where is redaction tested?",
+          "solution": "Induce a synthetic failure and inspect the actual exported payload, including exception attributes. Prefer bounded error categories and redact before serialization."
         },
         {
           "bridge": "engineering:1",
@@ -485,29 +449,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Time starts before acquiring a slot, so this includes queueing at the client. Add a second clock after admission to isolate network and service time. Fixed concurrency slows arrivals when the service slows. Compare with a capped fixed-rate arrival test before extrapolating to a busy service."
-        },
-        {
-          "field": "latency",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.latency"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Measure the running local service. No third-party load targets.\"\"\"\nimport asyncio,math,os,statistics,time\nimport httpx\nasync def run(size):\n    if not os.getenv(\"DEMO_NORTH\"): raise SystemExit(\"set DEMO_NORTH for the local demo\")\n    times=[]; passed=0\n    limit=asyncio.Semaphore(size)\n    async with httpx.AsyncClient(base_url=\"http://127.0.0.1:8000\",timeout=3,trust_env=False) as c:\n        async def once():\n            nonlocal passed\n            start=time.perf_counter()\n            async with limit:\n                try:\n                    r=await c.post(\"/ask\",json={\"question\":\"refund\"},headers={\"x-demo-key\":os.environ[\"DEMO_NORTH\"]})\n                    passed+=int(r.status_code==200 and r.json()[\"source\"]==\"N1\")\n                except (httpx.HTTPError,KeyError,ValueError): pass\n                finally: times.append(1000*(time.perf_counter()-start))\n        await asyncio.gather(*(once() for _ in range(40)))\n    print(size,passed,\"of 40\",\"median ms\",round(statistics.median(times),2),\n          \"p95 ms\",round(sorted(times)[math.ceil(.95*len(times))-1],2))\nif __name__==\"__main__\":\n    for size in (1,4,8):asyncio.run(run(size))",
-          "lang": "python",
-          "label": "orbitdesk/latency.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "Why could the faster configuration actually be worse?",
-          "solution": "Fast errors can dominate a duration sample. Inspect the success count and separate failure latency. Compare with equal payloads, warmed connections and a record of hardware and timeouts."
+          "task": "A read tool requests every account when the caller needs a single row. What should change?",
+          "solution": "Constrain the contract to one scoped key. Derive owner from authentication and add a test for ambiguous identifiers across accounts."
         },
         {
           "bridge": "opsstudio:3",
@@ -654,29 +600,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "Read the decision order in rollout. Check access failures before latency. Compare the canary with a simultaneous control. The kit also contains infra/main.tf. Run terraform init -backend=false and terraform plan inside infra. At 48 requests per second, 10 per worker and a 70 percent target, round 48 divided by 7 up to seven workers. This plan computes capacity locally without provisioning a cloud resource."
-        },
-        {
-          "field": "rollout",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.rollout"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "\"\"\"Predeclared offline promotion criteria.\"\"\"\nfrom .shift import stats\ndef decide(reference,candidate,violations):\n    if violations:return \"stop: policy\"\n    base,new=stats(reference),stats(candidate)\n    if min(base[\"n\"],new[\"n\"])<100:return \"collect more\"\n    if new[\"breaches\"]*100>new[\"n\"]:return \"stop: SLO\"\n    if new[\"p95\"]>base[\"p95\"]*1.1:return \"stop: tail\"\n    return \"review quality\"\nif __name__==\"__main__\":\n    control=[100]*100\n    for candidate in [[110]*100,[130]*100,[100]*98+[None]*2]:\n        print(decide(control,candidate,0))",
-          "lang": "python",
-          "label": "orbitdesk/rollout.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "What must be versioned along with the image?",
-          "solution": "Record the prompt, model, tokenizer, policy, feature flags, index and schema. Route back to the compatible bundle, drain old jobs by version and verify with one known answer and one refusal."
+          "task": "Access changes between retrieval and the first byte. What race should a test force?",
+          "solution": "Pause the generator at a barrier, revoke the source, resume and check no content event is emitted. Repeat after a first delta and verify termination."
         },
         {
           "bridge": "delivery:2",
@@ -823,29 +751,11 @@ registerChapter({
           ]
         },
         {
-          "h": "From principle to implementation"
+          "h": "Design review · defend your decision"
         },
         {
-          "p": "The latency fixture has 96 fast requests, three slow ones and one timeout. A good p95 coexists with four deadline breaches. Preserve the timeout in the denominator. Compare conditional quality by language and then reweight each release using a single fixed traffic distribution."
-        },
-        {
-          "field": "shift",
-          "cmd": "uv run --frozen --no-sync python -m orbitdesk.shift"
-        },
-        {
-          "fold": "Open the companion implementation"
-        },
-        {
-          "code": "from collections import Counter\nfrom math import ceil\ndef stats(ms):\n    if not ms:raise ValueError(\"missing requests\")\n    safe=sorted(t if t is not None else float(\"inf\") for t in ms)\n    return {\"n\":len(ms),\"p95\":safe[ceil(.95*len(ms))-1],\n            \"breaches\":sum(t>1000 for t in safe)}\ndef tv(left,right):\n    a,b=Counter(left),Counter(right)\n    if not a or not b:raise ValueError(\"empty slice\")\n    return .5*sum(abs(a[k]/len(left)-b[k]/len(right)) for k in a.keys()|b.keys())\nif __name__==\"__main__\":\n    print(stats([110]*96+[1300]*3+[None]))\n    print(\"traffic mix shift\",round(tv([\"en\"]*8+[\"hi\"]*2,[\"en\"]*5+[\"hi\"]*5),3))",
-          "lang": "python",
-          "label": "orbitdesk/shift.py"
-        },
-        {
-          "endfold": true
-        },
-        {
-          "task": "What if every language has unchanged quality but overall accuracy falls?",
-          "solution": "Check mixture weights. Publish per-language results and a fixed-mix estimate next to observed traffic. Add fresh labels for the growing segment before choosing an intervention."
+          "task": "One unsafe trace appears after 300 clean fixtures. What information belongs in the incident record?",
+          "solution": "Preserve sanitized input class, versions, expected and observed effects, severity, owner and a minimal regression. Show the fix and rerun neighboring cases."
         },
         {
           "bridge": "delivery:1",
