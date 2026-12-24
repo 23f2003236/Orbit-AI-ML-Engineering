@@ -118,28 +118,28 @@ registerChapter({
           ]
         },
         {
-          "h": "Threat model the tutor on this page"
+          "h": "Threat model a progress import"
         },
         {
-          "p": "A learner controls the question. The public browser chooses a lesson identifier. A Worker checks that identifier and loads the lesson from the published files. The model produces untrusted text. The UI displays that text without executing markup. Each transition has a different owner and a different failure mode."
+          "p": "A progress backup crosses from a file into browser storage. The learner controls the file and its extension. Parse JSON, check the size and schema, and copy only recognized lesson IDs and allowed values. Keep the current state until a replacement is validated and confirmed."
         },
         {
-          "p": "Write three tests with synthetic inputs. An unknown lesson should never reach the model. An upstream failure should produce a generic error without exposing headers. A returned HTML fragment should remain visible text. The Worker tests and browser tests in the repository exercise these boundaries."
-        },
-        {
-          "p": "An allowed origin is a browser policy. It cannot prove a caller is a student. The demo uses approximate rate limits. Before allocating a paid shared quota, add authenticated usage accounting, hard budget enforcement and an incident owner."
+          "p": "Export a disposable test profile. Make a copy with a missing saved map, a second with an unknown lesson key and a third with an unsupported version. Test each import and reload. Compare the stored lesson count with the original."
         },
         {
           "h": "Try it before opening the solution"
         },
         {
-          "p": "What should work if the provider is disconnected? Which user state should never be required by the model?"
+          "p": "Which malformed inputs should reject the whole backup?"
         },
         {
           "fold": "Check your reasoning"
         },
         {
-          "p": "Local excerpts, quizzes, practice and progress should continue. The model can explain a lesson without the student’s saved list, ratings, full history or credentials. Check the outbound request shape using synthetic questions only."
+          "p": "A missing required map or an unsupported version prevents a reliable import. Unknown lesson keys can be skipped while retaining known progress. A canceled import must leave the previous profile untouched."
+        },
+        {
+          "endfold": true
         },
         {
           "endfold": true

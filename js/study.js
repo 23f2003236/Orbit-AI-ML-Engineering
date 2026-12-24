@@ -16,7 +16,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{if(e.target.closest('[data-reviewwork]'))evidenceReview()});
 
 function hubNav(){
- return '<div class="tools hubnav"><button data-track>'+ico('path')+' AI study plan</button><button data-concepts>'+ico('layers')+' 160 concepts</button><button data-sheets>'+ico('file')+' Cheat sheets</button><button data-drills>'+ico('target')+' Interview prep</button><button data-project="serving">'+ico('cube')+' PolicyDesk</button><button data-tutor="start:0">Ask Orbit</button><button data-studio>'+ico('beaker')+' Practice studio</button></div>';
+ return '<div class="tools hubnav"><button data-track>'+ico('path')+' AI study plan</button><button data-concepts>'+ico('layers')+' 160 concepts</button><button data-sheets>'+ico('file')+' Cheat sheets</button><button data-drills>'+ico('target')+' Interview prep</button><button data-project="serving">'+ico('cube')+' PolicyDesk</button><button data-studio>'+ico('beaker')+' Practice studio</button></div>';
 }
 function chapterIntro(c){
  const a=INTRO[c.id];

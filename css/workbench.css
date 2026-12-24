@@ -4,11 +4,6 @@
 .workpad summary,.workpad small{color:var(--acc,#baa7ff);cursor:pointer;font-weight:600}
 .workpad details,.workpad article{padding:13px 0;border-top:1px solid #827fa137}
 .workpad button:disabled{opacity:.45;cursor:default}
-#thread{max-height:40dvh;overflow:auto;margin:14px 0;overscroll-behavior:contain}
-#thread .reply{white-space:pre-wrap;margin:8px 0;line-height:1.65}
-#tutor form p{font-size:13px;line-height:1.5}
-#tutor textarea{font-family:inherit;font-size:16px}
-#tutor input{accent-color:#a58cff}
 .workpad mark{background:#9f86ff38;color:inherit}
 .workpad .tools{flex-wrap:wrap}
 .workpad .tools button{white-space:normal;max-width:100%;overflow-wrap:anywhere}

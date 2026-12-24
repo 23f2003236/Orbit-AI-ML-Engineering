@@ -8,13 +8,9 @@ Orbit runs as a static site. GitHub Pages publishes the root of main. No depende
 
 Each lesson includes a line reconstruction, scratchpad and self-assessment. Numeric cases are shared by chapter. The first exercise compares text with outer whitespace trimmed. Python walkthroughs use generated notes for selected statements. Use Export JSON before switching sites. Version 5 reads V2–V4 progress and leaves old backups intact.
 
-## Orbit tutor
+## Static hosting
 
-Local mode ranks lesson text in the browser. On GitHub Pages and the production Worker the optional AI checkbox sends the question, previous AI question and lesson ID to Cloudflare. The Worker resolves the lesson context and sends it to NVIDIA. The app keeps chat in memory only. Avoid sensitive input. Failures fall back to labeled book excerpts.
-
-Cloudflare Workers Builds uses the repository root and `npx wrangler deploy`. The custom build copies index.html, assets, content, css and js into dist. Configure NVIDIA_API_KEY as a runtime Secret in production Worker settings. Never put keys in the source or build variables. Change the GitHub origin and Worker URL together in worker/index.mjs and js/tutor.js when forking. A missing secret disables remote inference.
-
-Run `node --test tools/tutor.test.mjs`, `python tools/workshop-check.py` (Edge and Playwright), and `npx wrangler deploy --dry-run`. These tests simulate NVIDIA responses. Per-location request limits are approximate. The public endpoint requires a provider quota and monitoring before scaling. Add authenticated access and a global spending cap for paid usage.
+Cloudflare Workers Builds uses the repository root and the default Wrangler deploy command. Only static site files are copied to dist. The book and practice tools run locally in the browser.
 
 ## Local preview
 

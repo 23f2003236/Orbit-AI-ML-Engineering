@@ -23,7 +23,7 @@
     (trace?'<h3>Step through the state</h3><pre id="traceState"></pre><div class="tools"><button id="backStep">Previous</button><button id="nextStep">Next step</button></div>':'')+
     '<p id="practiceState"></p><h3>1 · Restore the missing line</h3><p>'+esc(b.label)+' · '+esc(b.lang)+' · line '+(w.line+1)+'</p>'+
     snippet(w.line,true)+'<label>Write the original line without leading indentation<textarea rows="2" spellcheck="false" id="patchLine"></textarea></label>'+
-    '<div class="tools"><button id="matchLine">Check text</button><button data-tutor="'+k+'">Ask Orbit</button></div><p role="status" id="lineResult"></p>'+
+    '<div class="tools"><button id="matchLine">Check text</button></div><p role="status" id="lineResult"></p>'+
     fold('Hint · role of the line','<p>'+esc(w.guide[w.line]||DEFS[k])+'</p>')+
     fold('Hint · first characters','<pre>'+esc(target.slice(0,Math.max(1,Math.floor(target.length/4))))+'…</pre>')+
     fold('Read the reference and trace the code','<pre>'+esc(target)+'</pre>'+(guides.length?'<label>Python statement<select id="whichLine">'+guides.map(i=>'<option value="'+i+'" '+(i===w.line?'selected':'')+'>L'+(i+1)+' · '+esc(lines[i].trim().slice(0,70))+'</option>').join('')+'</select></label><p id="walkNote"></p><div id="walkCode"></div>':'<p>'+esc(CHECKS[k][3])+'</p>')+(b.out?'<h4>Recorded output</h4><pre>'+esc(b.out)+'</pre>':''))+

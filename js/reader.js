@@ -1,6 +1,6 @@
 "use strict";
 function controls(k){
-  return '<div class="tools"><button data-change="done" data-key="'+k+'">Mark complete</button><button data-change="saved" data-key="'+k+'">Save lesson</button><button data-library="saved">My library</button><button data-gotoquiz>Quiz · 3 rounds</button><button data-workshop="'+k+'">Code practice</button><button data-tutor="'+k+'">Ask Orbit</button></div>';
+  return '<div class="tools"><button data-change="done" data-key="'+k+'">Mark complete</button><button data-change="saved" data-key="'+k+'">Save lesson</button><button data-library="saved">My library</button><button data-gotoquiz>Quiz · 3 rounds</button><button data-workshop="'+k+'">Code practice</button></div>';
 }
 function wrapLesson(k,lesson){
   const [id]=k.split(':'), lab=labkey(id),isLab=lab===k;
