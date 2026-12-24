@@ -15,7 +15,7 @@ registerChapter({
     {
       "title": "Draw trust boundaries before writing prompts",
       "definition": "Prompt injection occurs when untrusted instructions influence behaviour beyond the intended task. Indirect injection arrives through external content such as a document or tool result.",
-      "mins": 18,
+      "mins": 23,
       "tags": [
         "Prompt injection",
         "Indirect injection",
@@ -118,6 +118,33 @@ registerChapter({
           ]
         },
         {
+          "h": "Threat model the tutor on this page"
+        },
+        {
+          "p": "A learner controls the question. The public browser chooses a lesson identifier. A Worker checks that identifier and loads the lesson from the published files. The model produces untrusted text. The UI displays that text without executing markup. Each transition has a different owner and a different failure mode."
+        },
+        {
+          "p": "Write three tests with synthetic inputs. An unknown lesson should never reach the model. An upstream failure should produce a generic error without exposing headers. A returned HTML fragment should remain visible text. The Worker tests and browser tests in the repository exercise these boundaries."
+        },
+        {
+          "p": "An allowed origin is a browser policy. It cannot prove a caller is a student. The demo uses approximate rate limits. Before allocating a paid shared quota, add authenticated usage accounting, hard budget enforcement and an incident owner."
+        },
+        {
+          "h": "Try it before opening the solution"
+        },
+        {
+          "p": "What should work if the provider is disconnected? Which user state should never be required by the model?"
+        },
+        {
+          "fold": "Check your reasoning"
+        },
+        {
+          "p": "Local excerpts, quizzes, practice and progress should continue. The model can explain a lesson without the student’s saved list, ratings, full history or credentials. Check the outbound request shape using synthetic questions only."
+        },
+        {
+          "endfold": true
+        },
+        {
           "iq": [
             {
               "q": "How does the source of an instruction matter?",
@@ -161,7 +188,15 @@ registerChapter({
           "Indirect injection arrives through external content such as a document or tool result.",
           "The OWASP list organizes major generative AI application risks for design review."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 0,
+        "guide": {
+          "0": "Evaluate [('app', 'rule'), ('document', 'text'), ('tool', 'result')] before assigning roles. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Minimize data before it enters a trace",
@@ -312,7 +347,15 @@ registerChapter({
           "Output validation inspects schema, meaning and destination before use.",
           "Leakage is disclosure to a party or system outside the permitted boundary."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 0,
+        "guide": {
+          "0": "Evaluate {'version': 'v3', 'ms': 240, 'email': 'test@example.invalid'} before assigning record. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Limit what a tool can actually do",
@@ -463,7 +506,16 @@ registerChapter({
           "Sandboxing confines execution and limits resources and external access.",
           "Agent authorization checks the user, requested action, resource and delegated scope at execution."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate {'read', 'invite'} before assigning user. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate {'read', 'export'} before assigning tool. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Secure the evidence and action lifecycle",
@@ -617,7 +669,15 @@ registerChapter({
           "Retrieval access control restricts which documents can reach the requesting context.",
           "Poisoning occurs when corrupted data changes learned behaviour or available evidence."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 0,
+        "guide": {
+          "0": "Evaluate [('old', True, False), ('draft', False, True), ('live', True, T… before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Run a controlled safety review",
@@ -768,7 +828,15 @@ registerChapter({
           "An audit log records accountable events with minimized sensitive data.",
           "A defensive review tests expected safety properties under authorized, isolated conditions."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 0,
+        "guide": {
+          "0": "Evaluate ['permit', 'permit', 'hold'] before assigning events. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Prove a revoked source stays unavailable",
@@ -863,7 +931,29 @@ registerChapter({
           "Moderation classifies content against policy and routes uncertain cases to review. An audit log records accountable events with minimized sensitive data."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "Five retrieved rows include two revoked rows and one other-tenant row. These groups do not overlap. How many may reach the prompt?",
+        "Filter both conditions before ranking.",
+        2.0,
+        "5 − 2 − 1 = 2 candidates at most. Check again before returning text, since revocation can race generation."
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "0": "Evaluate {'a': {'p', 'q'}, 'b': {'p'}} before assigning grants. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate the arguments to eligible and call it before binding initial. Check the returned type. A function that mutates in place may return None.",
+          "5": "Call grants['a'].remove and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Evaluate the arguments to eligible and call it before binding now. Check the returned type. A function that mutates in place may return None.",
+          "7": "The invariant is now == ['p'] and eligible('unknown', initial) == []. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "8": "The invariant is eligible('b', initial) == ['p']. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Evaluate the arguments to grants.get and call it before binding allowed. Check the returned type. A function that mutates in place may return None.",
+          "3": "Return [key for key in ids if key in allowed] to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

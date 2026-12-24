@@ -177,7 +177,22 @@ registerChapter({
           "Naive Bayes combines class priors with feature likelihoods under conditional independence assumptions."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to rng.uniform and call it before binding area. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute 2200 * area + 15000 and rng.normal(scale=40000, size=100) before applying Add. Track units or tensor dimensions, then write the result beside price.",
+          "7": "Evaluate (area.reshape(-1, 1), price) before assigning (X, y). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate the arguments to LinearRegression().fit and call it before binding lr. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Polynomial Regression",
@@ -342,7 +357,18 @@ registerChapter({
           "A support vector machine seeks a separating boundary with a large margin while penalizing violations."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.array and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to PolynomialFeatures and call it before binding pf. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to pf.fit_transform and call it before binding Xt. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Logistic Regression",
@@ -520,7 +546,20 @@ registerChapter({
           "Nearest-neighbour prediction combines targets of nearby training examples under a chosen distance."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to np.array and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to np.array and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to LogisticRegression(C=100.0).fit and call it before binding clf. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to np.array and call it before binding xs. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate clf.predict_proba(xs)[:, 1] before assigning probs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Decision Trees",
@@ -687,7 +726,20 @@ registerChapter({
           "Nearest-neighbour prediction combines targets of nearby training examples under a chosen distance."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate 300 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to ((df['tenure'] < 12) & (df['spend'] < 50)).astype and call it before binding df['churn']. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to DecisionTreeClassifier(max_depth=3, random_state=0).fit and call it before binding tree. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "K-Nearest Neighbors",
@@ -855,7 +907,18 @@ registerChapter({
           "A support vector machine seeks a separating boundary with a large margin while penalizing violations."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 5,
+        "guide": {
+          "5": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "8": "Bind k to each item of (1, 5, 25, 75). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "9": "Evaluate the arguments to KNeighborsClassifier(n_neighbors=k).fit and call it before binding knn. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Support Vector Machines",
@@ -1023,7 +1086,20 @@ registerChapter({
           "A decision tree follows feature tests from a root to a leaf prediction."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 5,
+        "guide": {
+          "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to np.vstack and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to np.array and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to make_pipeline(StandardScaler(), SVC(kernel='linear', C=1.0)).fit and call it before binding svm. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate svm[-1].support_vectors_ before assigning sv. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Naive Bayes",
@@ -1184,7 +1260,22 @@ registerChapter({
           "Nearest-neighbour prediction combines targets of nearby training examples under a chosen distance."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate ['cheap meds now click here', 'win free prize claim', 'meeting … before assigning mails. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate the arguments to np.array and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to CountVectorizer and call it before binding vec. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to vec.fit_transform and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to MultinomialNB().fit and call it before binding nb. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate ['free prize win now', 'team review meeting'] before assigning test. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Evaluate the arguments to vec.transform and call it before binding Xt. Check the returned type. A function that mutates in place may return None.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "L1 & L2 Regularization",
@@ -1360,7 +1451,21 @@ registerChapter({
           "A decision tree follows feature tests from a root to a leaf prediction."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 5,
+        "guide": {
+          "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate 200 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute 3 * X[:, 0] - 2 * X[:, 1] and rng.normal(scale=0.3, size=n) before applying Add. Track units or tensor dimensions, then write the result beside y.",
+          "10": "Bind a to each item of (0.001, 0.1, 1.0, 10.0). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "11": "Evaluate the arguments to make_pipeline(StandardScaler(), Lasso(alpha=a)).fit and call it before binding las. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to las[-1].coef_.round and call it before binding w. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Predict an interval with split conformal regression",
@@ -1448,7 +1553,25 @@ registerChapter({
           "A support vector machine seeks a separating boundary with a large margin while penalizing violations."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "A classifier estimates p=0.3. A miss costs ₹10, a false alarm ₹2. What is the expected cost of predicting negative in rupees?",
+        "A negative decision incurs loss only on positives.",
+        3.0,
+        "0.3 × 10 = 3. Positive costs 0.7 × 2 = 1.4. Prefer positive if probabilities are calibrated and those costs apply."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate [4, 1, 3, 2, 6, 1, 2, 9, 5] before assigning errors. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "The invariant is interval(30, 0.8) == (24, 36). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to ceil and call it before binding k. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate sorted(errors)[k - 1] if k <= len(errors) else inf before assigning radius. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Return (yhat - radius, yhat + radius) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

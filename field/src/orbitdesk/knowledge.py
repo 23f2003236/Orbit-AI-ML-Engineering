@@ -42,8 +42,12 @@ def revoke(db,owner,key):
     with db:
         db.execute("UPDATE docs SET active=0 WHERE owner=? AND id=?",(owner,key))
 def current(db,owner,key,rev):
-    return db.execute("SELECT body FROM docs WHERE owner=? AND id=? AND rev=? AND active=1",
-                      (owner,key,rev)).fetchone()
+    # Validate the entire active field in one snapshot, including competing IDs.
+    return db.execute("""SELECT d.body FROM docs AS d
+        WHERE d.owner=? AND d.id=? AND d.rev=? AND d.active=1
+          AND NOT EXISTS (SELECT 1 FROM docs AS other
+              WHERE other.owner=d.owner AND other.field=d.field
+                AND other.active=1 AND other.id<>d.id)""",(owner,key,rev)).fetchone()
 
 def grams(text):
     text=" ".join(expand(text))

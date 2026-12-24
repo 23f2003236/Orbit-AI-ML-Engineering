@@ -248,7 +248,29 @@ registerChapter({
           "Parameter-efficient fine-tuning trains a small subset of parameters or added modules."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 12,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate 'HuggingFaceTB/SmolLM2-135M-Instruct' before assigning M. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to sum and call it before binding total. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute total and 4 before applying Mult. Track units or tensor dimensions, then write the result beside bytes_fp32.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute bytes_fp32 and 1 + 1 + 2 before applying Mult. Track units or tensor dimensions, then write the result beside full_train.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Evaluate 460800 before assigning lora_params. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Compute 'Our refund policy: 30 days, unused, original packaging...' and 30 before applying Mult. Track units or tensor dimensions, then write the result beside policy.",
+          "25": "Evaluate the arguments to len and call it before binding n. Check the returned type. A function that mutates in place may return None.",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Instruction Datasets",
@@ -428,7 +450,30 @@ registerChapter({
           "Adaptation strategy matches the failure to a change in instructions, available information or learned behaviour."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate '1' before assigning os.environ['HF_HUB_OFFLINE']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate 'Classify the sentiment of this product review.\\nText: The batt… before assigning instruction. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Evaluate 'positive' before assigning response. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate [{'role': 'user', 'content': instruction}, {'role': 'assistant'… before assigning msgs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Evaluate the arguments to tok.apply_chat_template and call it before binding full_text. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Evaluate the arguments to tok.apply_chat_template and call it before binding prompt_text. Check the returned type. A function that mutates in place may return None.",
+          "20": "Evaluate tok(full_text, return_tensors='pt')['input_ids'][0] before assigning full_ids. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "21": "Evaluate tok(prompt_text, return_tensors='pt')['input_ids'][0] before assigning prompt_ids. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "LoRA & QLoRA",
@@ -627,7 +672,35 @@ registerChapter({
           "An instruction dataset pairs input requests with desired responses under an explicit quality standard."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 6,
+        "guide": {
+          "3": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Evaluate (576, 576) before assigning (OUT, IN). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Compute torch.randn(OUT, IN) and 0.02 before applying Mult. Track units or tensor dimensions, then write the result beside W.",
+          "9": "Evaluate (8, 16) before assigning (R, ALPHA). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Evaluate the arguments to torch.empty and call it before binding A. Check the returned type. A function that mutates in place may return None.",
+          "13": "Call torch.nn.init.kaiming_uniform_ and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "Evaluate the arguments to torch.zeros and call it before binding B. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute ALPHA and R before applying Div. Track units or tensor dimensions, then write the result beside scale.",
+          "20": "Evaluate the arguments to torch.randn and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "21": "Compute x and W.T before applying MatMult. Track units or tensor dimensions, then write the result beside base_out.",
+          "22": "Evaluate the arguments to lora_forward and call it before binding lora_out. Check the returned type. A function that mutates in place may return None.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "26": "Call B.data.normal_ and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "29": "Compute scale and B @ A before applying Mult. Track units or tensor dimensions, then write the result beside delta_W.",
+          "30": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "33": "Compute OUT and IN before applying Mult. Track units or tensor dimensions, then write the result beside full.",
+          "34": "Compute OUT * R and R * IN before applying Add. Track units or tensor dimensions, then write the result beside lora.",
+          "35": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "36": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "37": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Return x @ W.T + scale * (x @ A.T @ B.T) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "PEFT Library",
@@ -812,7 +885,25 @@ registerChapter({
           "An instruction dataset pairs input requests with desired responses under an explicit quality standard."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate '1' before assigning os.environ['HF_HUB_OFFLINE']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate 'HuggingFaceTB/SmolLM2-135M-Instruct' before assigning M. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to LoraConfig and call it before binding cfg. Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate the arguments to get_peft_model and call it before binding lmodel. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate the arguments to sum and call it before binding trainable. Check the returned type. A function that mutates in place may return None.",
+          "19": "Evaluate the arguments to sum and call it before binding total. Check the returned type. A function that mutates in place may return None.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Build lora_mods by iterating over lmodel.named_parameters(). Follow one retained item through each filter and into the output.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "26": "Evaluate the arguments to sorted and call it before binding layers. Check the returned type. A function that mutates in place may return None.",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Training with Unsloth",
@@ -980,12 +1071,66 @@ registerChapter({
           "Unsloth provides optimized training routines for supported model and hardware combinations."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate '1' before assigning os.environ['HF_HUB_OFFLINE']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Evaluate 'HuggingFaceTB/SmolLM2-135M-Instruct' before assigning M. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "10": "Call model.eval and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Evaluate [('The battery lasts two days on one charge.', 'positive'), ('S… before assigning TRAIN. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "46": "Evaluate [('The fingerprint sensor is quick and accurate.', 'positive'),… before assigning HELDOUT. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "76": "Evaluate the arguments to LoraConfig and call it before binding cfg. Check the returned type. A function that mutates in place may return None.",
+          "78": "Evaluate the arguments to get_peft_model and call it before binding lmodel. Check the returned type. A function that mutates in place may return None.",
+          "79": "Build trainable by iterating over lmodel.parameters(). Follow one retained item through each filter and into the output.",
+          "80": "Evaluate the arguments to torch.optim.AdamW and call it before binding opt. Check the returned type. A function that mutates in place may return None.",
+          "81": "Call lmodel.train and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "83": "Call random.seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "84": "Evaluate the arguments to time.time and call it before binding t0. Check the returned type. A function that mutates in place may return None.",
+          "85": "Evaluate ([], 0) before assigning (losses, step). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "86": "Bind ep to each item of range(3). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "99": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "101": "Call lmodel.save_pretrained and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "102": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "56": "Evaluate [{'role': 'user', 'content': f'Classify the sentiment of this p… before assigning msgs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "57": "Enter this branch only if reply is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "59": "Return tok.apply_chat_template(msgs, tokenize=False, add_generation_pr… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "62": "Evaluate ([], []) before assigning (ids, labels). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "63": "Bind (text, reply) to each item of pairs. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "69": "Evaluate the arguments to max and call it before binding maxlen. Check the returned type. A function that mutates in place may return None.",
+          "70": "Evaluate tok.pad_token_id or tok.eos_token_id before assigning pad. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "71": "Evaluate the arguments to torch.stack and call it before binding ids. Check the returned type. A function that mutates in place may return None.",
+          "72": "Evaluate the arguments to torch.stack and call it before binding labels. Check the returned type. A function that mutates in place may return None.",
+          "73": "Return (ids, labels) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "87": "Evaluate the arguments to list and call it before binding order. Check the returned type. A function that mutates in place may return None.",
+          "88": "Call random.shuffle and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "89": "Bind i to each item of range(0, len(order), 4). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "58": "Call msgs.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "64": "Evaluate tok(render(text), return_tensors='pt')['input_ids'][0] before assigning p. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "65": "Evaluate tok(render(text, reply), return_tensors='pt')['input_ids'][0] before assigning f_. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "66": "Evaluate the arguments to f_.clone and call it before binding lab. Check the returned type. A function that mutates in place may return None.",
+          "67": "Evaluate -100 before assigning lab[:len(p)]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "68": "Call labels.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "90": "Evaluate the arguments to build_batch and call it before binding (b_ids, b_lab). Check the returned type. A function that mutates in place may return None.",
+          "91": "Evaluate the arguments to lmodel and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "92": "Call out.loss.backward and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "93": "Call opt.step and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "94": "Call opt.zero_grad and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "95": "Call losses.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "96": "Update step using 1. Compare before and after. Mutable objects may also change through another reference.",
+          "97": "Enter this branch only if step % 6 == 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "98": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "RLHF & DPO Basics",
       "definition": "RLHF uses human preferences to guide optimization. DPO directly learns from preferred and rejected response pairs.",
-      "mins": 18,
+      "mins": 30,
       "tags": [
         "RLHF",
         "DPO",
@@ -1114,6 +1259,43 @@ registerChapter({
           }
         },
         {
+          "h": "Work a preference pair without a GPU"
+        },
+        {
+          "p": "A preference pair uses one prompt and two completions. Score each completion by summing the log probabilities of its own tokens conditioned on the prompt and preceding completion tokens. Exclude padding and prompt positions. Keep the completion boundary consistent across models."
+        },
+        {
+          "p": "Suppose the frozen reference assigns −4 to the preferred answer and −6 to the other. The reference gap is 2. A candidate scoring −3 and −7 has a gap of 4, an improvement of 2. With β = 0.1 the margin is 0.2 and loss is log(1 + exp(−0.2)) ≈ 0.598. Equal gaps give log 2 ≈ 0.693."
+        },
+        {
+          "p": "The last function optimizes one scalar to isolate the derivative. An actual training step differentiates both policy log probabilities through the network while detaching the reference. Never train on evaluation preferences. Split near-duplicate prompts by task or customer before sampling pairs."
+        },
+        {
+          "field": true,
+          "cmd": "uv run --frozen python -m orbitdesk.preference"
+        },
+        {
+          "label": "orbitdesk/preference.py",
+          "lang": "python",
+          "code": "\"\"\"Pairwise preference objective with a frozen reference, using log probabilities.\"\"\"\nfrom math import exp, log1p\n\ndef log_sigmoid_loss(margin):\n    return max(0,-margin)+log1p(exp(-abs(margin)))\n\ndef loss(policy,reference,beta=.1):\n    if beta<=0:raise ValueError(\"positive beta required\")\n    chosen,rejected=policy\n    base_c,base_r=reference\n    return log_sigmoid_loss(beta*((chosen-rejected)-(base_c-base_r)))\n\ndef update(delta,beta=.1,lr=1):\n    # Derivative with respect to the log-odds improvement parameter only.\n    p=exp(-log_sigmoid_loss(-beta*delta))\n    return delta+lr*beta*p\n\nif __name__==\"__main__\":\n    ref=(-4.,-6.)\n    for candidate in [ref,(-3.,-7.),(-3.,-3.)]:\n        print(candidate,round(loss(candidate,ref),5))\n    d=0\n    for _ in range(5):d=update(d)\n    print(\"relative gap\",round(d,5))",
+          "out": "(-4.0, -6.0) 0.69315\n(-3.0, -7.0) 0.59814\n(-3.0, -3.0) 0.79814\nrelative gap 0.24875"
+        },
+        {
+          "h": "Try it before opening the solution"
+        },
+        {
+          "p": "Score a candidate with log probabilities −40 and −42. Is a low pairwise loss sufficient to release a model?"
+        },
+        {
+          "fold": "Check your reasoning"
+        },
+        {
+          "p": "The relative gap equals the reference gap, so loss is still log 2. Absolute likelihood has collapsed. Retain independent checks for correctness, refusals, output length and format. Audit label swaps by reading disagreement pairs blind."
+        },
+        {
+          "endfold": true
+        },
+        {
           "iq": [
             {
               "q": "Derive, in words, how the reward model disappears in DPO — what algebra step does the magic?",
@@ -1160,7 +1342,37 @@ registerChapter({
           "Unsloth provides optimized training routines for supported model and hardware combinations."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 7,
+        "guide": {
+          "3": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Evaluate the arguments to torch.tensor and call it before binding logp_w. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to torch.tensor and call it before binding logp_l. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to torch.tensor and call it before binding logp_w_ref. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to torch.tensor and call it before binding logp_l_ref. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate 0.1 before assigning BETA. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Compute BETA and logp_w - logp_w_ref - (logp_l - logp_l_ref) before applying Mult. Track units or tensor dimensions, then write the result beside logits.",
+          "14": "Evaluate -F.logsigmoid(logits) before assigning loss. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Call loss.backward and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "25": "Evaluate the arguments to torch.tensor and call it before binding logp_w2. Check the returned type. A function that mutates in place may return None.",
+          "26": "Evaluate the arguments to torch.tensor and call it before binding logp_l2. Check the returned type. A function that mutates in place may return None.",
+          "27": "Compute logp_w2 - logp_w_ref and logp_l2 - logp_l_ref before applying Sub. Track units or tensor dimensions, then write the result beside diff.",
+          "28": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "29": "Bind beta to each item of (0.1, 1.0). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "30": "Compute beta and diff before applying Mult. Track units or tensor dimensions, then write the result beside margin.",
+          "31": "Evaluate -F.logsigmoid(margin) before assigning l2. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "32": "Evaluate None before assigning logp_w2.grad. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "33": "Call l2.backward and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "34": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Evaluating Fine-tunes",
@@ -1346,7 +1558,42 @@ registerChapter({
           "Fine-tuning specializes a model by optimizing its parameters or adapters for selected examples."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate '1' before assigning os.environ['HF_HUB_OFFLINE']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Evaluate 'HuggingFaceTB/SmolLM2-135M-Instruct' before assigning M. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate [('The fingerprint sensor is quick and accurate.', 'positive'),… before assigning HELDOUT. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "43": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding base. Check the returned type. A function that mutates in place may return None.",
+          "44": "Evaluate the arguments to score and call it before binding (base_c, base_f). Check the returned type. A function that mutates in place may return None.",
+          "46": "Evaluate the arguments to PeftModel.from_pretrained and call it before binding tuned. Check the returned type. A function that mutates in place may return None.",
+          "47": "Evaluate the arguments to score and call it before binding (tuned_c, tuned_f). Check the returned type. A function that mutates in place may return None.",
+          "49": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "50": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "51": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Evaluate [{'role': 'user', 'content': f'Classify the sentiment of this p… before assigning msgs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "21": "Return tok.apply_chat_template(msgs, tokenize=False, add_generation_pr… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "24": "Call model.eval and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "25": "Evaluate [] before assigning answers. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "26": "Bind (text, _) to each item of HELDOUT. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "33": "Evaluate the arguments to sum and call it before binding correct. Check the returned type. A function that mutates in place may return None.",
+          "34": "Evaluate the arguments to sum and call it before binding compliant. Check the returned type. A function that mutates in place may return None.",
+          "35": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "36": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "37": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "38": "Bind ((t, exp), a) to each item of zip(HELDOUT, answers). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "41": "Return (correct, compliant) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "27": "Evaluate the arguments to tok and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
+          "31": "Call answers.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "39": "Evaluate 'OK ' if exp in a.lower() else 'XX ' before assigning mark. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "40": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "29": "Evaluate the arguments to model.generate and call it before binding out. Check the returned type. A function that mutates in place may return None."
+        }
+      }
     },
     {
       "title": "Fine-tune vs RAG vs Prompt",
@@ -1537,7 +1784,28 @@ registerChapter({
           "Unsloth provides optimized training routines for supported model and hardware combinations."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate {'prompt (few-shot)': {'setup_cost': 0, 'tokens_per_req': 850},… before assigning SCENARIOS. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate 250.0 before assigning PRICE_PER_1M_TOKENS. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Evaluate 200000 before assigning VOLUME_PER_MONTH. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Bind (name, s) to each item of SCENARIOS.items(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "18": "Compute VOLUME_PER_MONTH / 1000000.0 * SCENARIOS['prompt (few-shot)']['… and PRICE_PER_1M_TOKENS before applying Mult. Track units or tensor dimensions, then write the result beside prompt_m.",
+          "19": "Evaluate SCENARIOS['fine-tune (LoRA)'] before assigning ft. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "20": "Compute prompt_m and VOLUME_PER_MONTH / 1000000.0 * ft['tokens_per_req'] * PRICE_PER… before applying Sub. Track units or tensor dimensions, then write the result beside saving_per_month.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute VOLUME_PER_MONTH / 1000000.0 * s['tokens_per_req'] and PRICE_PER_1M_TOKENS before applying Mult. Track units or tensor dimensions, then write the result beside monthly.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Verify a LoRA merge by hand",
@@ -1628,7 +1896,29 @@ registerChapter({
           "Fine-tuning specializes a model by optimizing its parameters or adapters for selected examples."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "A 1024 × 512 weight gets rank-8 LoRA without bias changes. How many trainable parameters in the two factors?",
+        "Add the sizes of 1024 × 8 and 8 × 512.",
+        12288.0,
+        "8192 + 4096 = 12288, about 2.34% of the original matrix. Include all targeted projections when estimating optimizer memory."
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate the arguments to np.eye and call it before binding W. Check the returned type. A function that mutates in place may return None.",
+          "2": "Evaluate the arguments to np.array and call it before binding A. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to np.array and call it before binding B. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to np.array and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate 2 before assigning scale. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Compute W @ x and scale * B @ (A @ x) before applying Add. Track units or tensor dimensions, then write the result beside branch.",
+          "7": "Compute W and scale * (B @ A) before applying Add. Track units or tensor dimensions, then write the result beside merged.",
+          "8": "The invariant is np.allclose(branch, merged @ x). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "9": "The invariant is np.allclose(branch, [0, -1]). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

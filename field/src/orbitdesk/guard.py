@@ -7,6 +7,9 @@ NUMBER=re.compile(rf"(?<![\w.+-])(?:{DATE}|{VALUE}\s*[-–—]\s*{VALUE}|{VALUE}
 def tokens(text):
     return [m.group() for m in NUMBER.finditer(text)]
 def uncertain(text):
+    # Ambiguous ends and signed ranges require a domain-specific parser.
+    if re.search(r"\d\s*[-–—]\s*[+\-–—]|\d\s*[-–—](?!\s*[$₹€]?\d)|[+-]{2,}\d",text):
+        return True
     for value in tokens(text):
         if re.fullmatch(DATE,value):
             try:date.fromisoformat(value)

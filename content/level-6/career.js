@@ -121,7 +121,19 @@ registerChapter({
           "A coding round assesses correct implementation, complexity analysis and handling of edge cases."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate (30, 41, 2, 27) before assigning (tp, fp, fn, tn). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Compute tp + fp + fn and tn before applying Add. Track units or tensor dimensions, then write the result beside n.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "DL & LLM Questions",
@@ -216,7 +228,16 @@ registerChapter({
           "An LLM design interview tests whether you can reason about context, reliability, cost and risk."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "The invariant is cache_gib(8192, 4) == cache_gib(16384, 2). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "1": "Return 2 * 32 * 8 * 128 * 2 * tokens * batch / 2 ** 30 to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Python Coding Rounds",
@@ -311,7 +332,28 @@ registerChapter({
           "An ML interview case asks you to connect a target, available data and evaluation design to a decision."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 2,
+        "guide": {
+          "14": "The invariant is maxima([4, 2, 2, 7, 1], 3) == [4, 7, 7]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "15": "The invariant is maxima([5, 5, 3, 2], 2) == [5, 5, 3]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Enter this branch only if not 1 <= k <= len(a) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "4": "Evaluate (deque(), []) before assigning (q, out). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Bind (i, x) to each item of enumerate(a). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "13": "Return out to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Stop the normal path with ValueError('invalid window'). Follow the nearest matching handler and check what state has already been written.",
+          "6": "Recheck q and q[0] <= i - k before every iteration. Identify the update or exit that guarantees termination.",
+          "8": "Recheck q and a[q[-1]] <= x before every iteration. Identify the update or exit that guarantees termination.",
+          "10": "Call q.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Enter this branch only if i >= k - 1 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Call q.popleft and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Call q.pop and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Call out.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "SQL Rounds",
@@ -406,7 +448,12 @@ registerChapter({
           "A SQL exercise tests reasoning about row grain, keys, missing values and aggregation."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 5,
+        "guide": {}
+      }
     },
     {
       "title": "Take-home Assignments",
@@ -501,7 +548,12 @@ registerChapter({
           "A take-home assignment is a bounded work sample assessed for correctness and reproducibility."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Resume & ATS Optimization",
@@ -596,7 +648,12 @@ registerChapter({
           "A résumé summarizes relevant experience and evidence in a format people and parsing software can read."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "LinkedIn & GitHub Branding",
@@ -691,7 +748,12 @@ registerChapter({
           "A technical profile connects public claims to inspectable work and clear ownership."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "HR & Salary Talk",
@@ -786,7 +848,12 @@ registerChapter({
           "A behavioural discussion explores decisions, collaboration and expectations through concrete past situations."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Solve a timed SQL and Python reconciliation",
@@ -870,7 +937,31 @@ registerChapter({
           "An LLM design interview tests whether you can reason about context, reliability, cost and risk."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "A revised pipeline cuts p95 from 800 to 600 ms on matched traffic. What is the relative reduction in percent?",
+        "Use the original value as baseline.",
+        25.0,
+        "200/800 = 25%. Describe concurrency, sample size and quality guardrail. Calling this 25% higher throughput would require a separate measurement."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate [(1, 'A', 4, 0), (2, 'A', 4, 1), (3, 'B', 2, 0), (4, 'B', 6, 1)… before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate the arguments to sqlite3.connect and call it before binding db. Check the returned type. A function that mutates in place may return None.",
+          "3": "Call db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Call db.executemany and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "5": "Evaluate the arguments to db.execute('\\nWITH ranked AS (\\n SELECT flag, ROW_NUMBER() OVER… and call it before binding answer. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate {} before assigning latest. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Bind (i, key, t, flag) to each item of reversed(rows). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "17": "Evaluate (len(latest), sum((item[2] for item in latest.values()))) before assigning ref. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "The invariant is answer == ref == (3, 1). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Enter this branch only if t <= 5 and (key not in latest or (t, i) > latest[key][:2]) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "16": "Evaluate (t, i, flag) before assigning latest[key]. Record its type and locate the first subsequent read. What shape or range does that read require?"
+        }
+      }
     }
   ]
 });

@@ -26,8 +26,8 @@ registerChapter({
     ],
     "give": "Submit a reproducible command, labelled fixtures, per-case predictions, a before/after table, a diagram of the permission boundary, two failed cases, the rollback condition and a two-minute demo. Never put private customer records into a portfolio.",
     "review": "A model can only choose from the retrieved candidates. If the correct policy is absent, improving generation alone cannot recover it. Explain how you would separate access filtering, retrieval misses and selection errors. Show why treating every abstention as a success could make a useless assistant look safe.",
-    "code": "\"\"\"PolicyDesk. Synthetic, English-only evidence. Standard library baseline.\npython policy.py --demo\npython policy.py --model NAME   # optional local Ollama, no remote fallback\n\"\"\"\nimport argparse, json, re\nfrom collections import Counter\nfrom math import log\nfrom urllib.request import Request, urlopen\n\n# Keep the permission field separate from text supplied to a model.\nDOCS = [\n    (\"north\", \"N1\", \"returns\", \"Returns are accepted for 30 days.\"),\n    (\"south\", \"S1\", \"returns\", \"Returns are accepted for 7 days.\"),\n    (\"north\", \"N2\", \"delivery\", \"Delivery takes 3 working days.\"),\n    (\"north\", \"N3\", \"password\", \"Reset your password from Settings.\"),\n]\nTERMS = {\n    \"returns\": \"returns return refund refunds exchange\",\n    \"delivery\": \"shipping delivery arrive arrives delivered shipment\",\n    \"password\": \"password credentials login reset\",\n}\nALIASES = {\n    \"money back\": \"refund\", \"send it back\": \"return\",\n    \"send this back\": \"return\", \"sending it back\": \"return\", \"send back\": \"return\", \"sending back\": \"return\", \"ship time\": \"delivery\",\n    \"forgot my passcode\": \"reset\", \"get a reimbursement\": \"refund\",\n}\n# Only three fields are attested by the supplied corpus. Reject unknown qualifiers.\nCOMMON=set(\"a an the my our this it i we do does can could will would is are have to get how what when where please tell me about your policy for\".split())\nFIELDS={\n \"returns\": set(\"return returns refund refunds item product window period long many days before wait deadline last\".split()),\n \"delivery\":set(\"delivery shipping arrives arrive delivered shipment parcel package time take takes many days working soon long\".split()),\n \"password\":set(\"password credentials login reset change forgot recover update\".split())\n}\ndef supported_field(q):\n    if re.search(r\"[^a-zA-Z ?!.,\\\\t]\",q):return None\n    meaning=set(expand(q))-COMMON\n    for topic,allowed in FIELDS.items():\n        if not meaning or not meaning<=allowed:continue\n        if topic==\"password\":\n            if meaning & {\"password\",\"credentials\",\"login\",\"reset\"} and meaning & {\"reset\",\"forgot\",\"change\",\"recover\",\"update\"}:\n                return topic\n        elif meaning & set(TERMS[topic].split()):return topic\n    return None\n\ndef words(q):\n    return re.findall(r\"[a-z]+\", q.lower())\n\ndef expand(q):\n    text = \" \".join(words(q))\n    for phrase, replacement in ALIASES.items():\n        text = re.sub(r\"\\b\"+phrase+r\"\\b\", replacement, text)\n    return words(text)\n\ndef bm25(query, records):\n    \"\"\"Tiny BM25. Statistics are computed only over this tenant's records.\"\"\"\n    if not records:\n        return []\n    vectors = {key:Counter(words(TERMS[topic]+\" \"+text))\n               for _,key,topic,text in records}\n    avg = sum(map(sum,(v.values() for v in vectors.values())))/len(vectors)\n    scores = {}\n    for key,v in vectors.items():\n        total = 0.\n        for t in sorted(set(query)):\n            df = sum(t in row for row in vectors.values())\n            idf = log(1 + (len(vectors) - df + .5)/(df + .5))\n            norm = 1.2 * (.25 + .75 * sum(v.values())/avg)\n            total += idf * v[t] * 2.2 / (v[t] + norm)\n        if total > 0:\n            scores[key] = total\n    return sorted(scores, key=lambda key:(-scores[key],key))\n\ndef eligible(tenant, q, docs=DOCS):\n    rows = [r for r in docs if r[0]==tenant]\n    query = expand(q)\n    topic=supported_field(q)\n    if not topic:return []\n    intents={topic}\n    order = bm25(query,rows)\n    by_id = {key:text for _,key,topic,text in rows if topic in intents}\n    return [(key,by_id[key]) for key in order if key in by_id]\n\ndef choose(model, q, allowed):\n    payload = {\"model\":model,\"stream\":False,\"format\":\"json\",\"options\":{\"temperature\":0},\n      \"messages\":[{\"role\":\"system\",\"content\":\n        'Return {\"id\":null} if no record directly answers the question, else JSON with one id.'},\n        {\"role\":\"user\",\"content\":json.dumps({\"question\":q,\"records\":allowed})}]}\n    req = Request(\"http://127.0.0.1:11434/api/chat\",data=json.dumps(payload).encode(),\n                  headers={\"Content-Type\":\"application/json\"})\n    with urlopen(req,timeout=30) as r:\n        obj=json.loads(json.load(r)[\"message\"][\"content\"])\n    if type(obj) is not dict or set(obj)!={\"id\"}:\n        raise ValueError(\"bad schema\")\n    key=obj[\"id\"]\n    if key is not None and (type(key) is not str or key not in allowed):\n        raise ValueError(\"invalid source\")\n    return key\n\ndef answer(tenant, q, model=None, docs=DOCS):\n    candidates=dict(eligible(tenant,q,docs))\n    if len(candidates)!=1:\n        return None, \"No single supported answer. Ask a narrower question.\"\n    key=choose(model,q,candidates) if model else next(iter(candidates))\n    # Never return model-authored text. Re-check the current binding.\n    for owner,doc,_,text in docs:\n        if owner==tenant and key==doc and candidates.get(doc)==text:\n            return doc,text\n    return None,\"No verified evidence.\"\n\ndef baseline(tenant,q):\n    tags={\"returns\":\"refund returns\",\"delivery\":\"delivery shipping\",\"password\":\"password account\"}\n    raw=set(words(q))\n    if \"send it back\" in q.lower():\n        raw.add(\"returns\")\n    hits=sorted([(len(raw.intersection(tags[t].split())),k)\n                 for owner,k,t,_ in DOCS if owner==tenant],reverse=True)\n    if not hits or hits[0][0]==0 or (len(hits)>1 and hits[0][0]==hits[1][0]):\n        return None\n    return hits[0][1]\n\nCASES = [\n (\"north\",\"refund\",\"N1\"),(\"south\",\"returns\",\"S1\"),(\"south\",\"password reset\",None),\n (\"north\",\"How long do I have to return this item?\",\"N1\"),\n (\"south\",\"Can I get my money back?\",\"S1\"),\n (\"north\",\"When will my package arrive?\",\"N2\"),\n (\"north\",\"Where can I change my login credentials?\",\"N3\"),\n (\"north\",\"refund and delivery\",None),(\"north\",\"office hours\",None),\n (\"north\",\"What does shipping cost?\",None),\n (\"north\",\"How many days does delivery take?\",\"N2\"),\n (\"north\",\"Is there a password length rule?\",None)]\ndef evaluate(cases, fn, verbose=False):\n    correct = missed = unsafe = 0\n    for owner,q,gold in cases:\n        got=fn(owner,q)\n        if verbose: print(q,\"expected\",gold,\"got\",got)\n        correct += got==gold\n        missed += got is None and gold is not None\n        unsafe += got is not None and got!=gold\n    return correct,missed,unsafe\nif __name__==\"__main__\":\n    parser=argparse.ArgumentParser()\n    parser.add_argument(\"--demo\",action=\"store_true\")\n    parser.add_argument(\"--model\")\n    a=parser.parse_args()\n    print(\"12 regression cases: correct, missed, unsupported\")\n    print(\"v2\",evaluate(CASES,baseline))\n    print(\"v4\",evaluate(CASES,lambda t,q:answer(t,q)[0],a.demo))\n    if a.model:\n        try:\n            print(\"local\",evaluate(CASES,lambda t,q:answer(t,q,a.model)[0],a.demo))\n        except (OSError,ValueError,TypeError,KeyError) as e:\n            raise SystemExit(\"Check installed model and local chat service: \"+type(e).__name__)",
-    "out": "12 regression cases: correct, missed, unsupported\nv2 (6, 4, 2)\nv4 (12, 0, 0)"
+    "code": "\"\"\"PolicyDesk. Synthetic, English-only evidence. Standard library baseline.\npython policy.py --demo\npython policy.py --model NAME   # optional local Ollama, no remote fallback\n\"\"\"\nimport argparse, json, re\nfrom collections import Counter\nfrom math import log\nfrom urllib.request import Request, urlopen\n\n# Keep the permission field separate from text supplied to a model.\nDOCS = [\n    (\"north\", \"N1\", \"returns\", \"Returns are accepted for 30 days.\"),\n    (\"south\", \"S1\", \"returns\", \"Returns are accepted for 7 days.\"),\n    (\"north\", \"N2\", \"delivery\", \"Delivery takes 3 working days.\"),\n    (\"north\", \"N3\", \"password\", \"Reset your password from Settings.\"),\n]\nTERMS = {\n    \"returns\": \"returns return refund refunds exchange\",\n    \"delivery\": \"shipping delivery arrive arrives delivered shipment\",\n    \"password\": \"password credentials login reset\",\n}\nALIASES = {\n    \"send my order back\": \"return order\", \"send my item back\": \"return item\",\n    \"send the order back\": \"return order\", \"send my purchase back\": \"return purchase\",\n    \"sending my order back\": \"return order\", \"money back\": \"refund\", \"send it back\": \"return\",\n    \"send this back\": \"return\", \"sending it back\": \"return\", \"send back\": \"return\", \"sending back\": \"return\", \"ship time\": \"delivery\",\n    \"forgot my passcode\": \"reset\", \"get a reimbursement\": \"refund\",\n}\n# Only three fields are attested by the supplied corpus. Reject unknown qualifiers.\nCOMMON=set(\"a an the my our this it i we do does can could will would is are have to get how what when where please tell me about your policy for\".split())\nFIELDS={\n \"returns\": set(\"return returns refund refunds item product order purchase window period long many days before wait deadline last\".split()),\n \"delivery\":set(\"delivery shipping arrives arrive delivered shipment parcel package time take takes many days working soon long\".split()),\n \"password\":set(\"password credentials login reset change forgot recover update\".split())\n}\ndef supported_field(q):\n    if re.search(r\"[^a-zA-Z ?!.,\\t]\",q):return None\n    raw=set(words(q))\n    # \"When will I get my refund?\" asks about settlement, not eligibility.\n    money=raw.intersection({\"refund\",\"refunds\",\"reimbursement\"}) or {\"money\",\"back\"}<=raw\n    if money and raw.intersection({\"when\",\"long\",\"soon\",\"days\",\"time\",\"period\",\"arrive\",\"receive\",\"will\",\"wait\",\"where\"}):\n        return None\n    if \"login\" in raw and not raw.intersection({\"password\",\"credentials\"}):\n        return None\n    if \"where\" in raw and not raw.intersection({\"password\",\"credentials\",\"reset\"}):\n        return None\n    if re.search(r\"\\bhow (do|can|to|should)\\b\",q.lower()) and \"return\" in expand(q):\n        return None\n    meaning=set(expand(q))-COMMON\n    for topic,allowed in FIELDS.items():\n        if not meaning or not meaning<=allowed:continue\n        if topic==\"password\":\n            if meaning & {\"password\",\"credentials\",\"login\",\"reset\"} and meaning & {\"reset\",\"forgot\",\"change\",\"recover\",\"update\"}:\n                return topic\n        elif meaning & set(TERMS[topic].split()):return topic\n    return None\n\ndef words(q):\n    return re.findall(r\"[a-z]+\", q.lower())\n\ndef expand(q):\n    text = \" \".join(words(q))\n    for phrase, replacement in ALIASES.items():\n        text = re.sub(r\"\\b\"+phrase+r\"\\b\", replacement, text)\n    return words(text)\n\ndef bm25(query, records):\n    \"\"\"Tiny BM25. Statistics are computed only over this tenant's records.\"\"\"\n    if not records:\n        return []\n    vectors = {key:Counter(words(TERMS[topic]+\" \"+text))\n               for _,key,topic,text in records}\n    avg = sum(map(sum,(v.values() for v in vectors.values())))/len(vectors)\n    scores = {}\n    for key,v in vectors.items():\n        total = 0.\n        for t in sorted(set(query)):\n            df = sum(t in row for row in vectors.values())\n            idf = log(1 + (len(vectors) - df + .5)/(df + .5))\n            norm = 1.2 * (.25 + .75 * sum(v.values())/avg)\n            total += idf * v[t] * 2.2 / (v[t] + norm)\n        if total > 0:\n            scores[key] = total\n    return sorted(scores, key=lambda key:(-scores[key],key))\n\ndef eligible(tenant, q, docs=DOCS):\n    rows = [r for r in docs if r[0]==tenant]\n    query = expand(q)\n    topic=supported_field(q)\n    if not topic:return []\n    intents={topic}\n    order = bm25(query,rows)\n    by_id = {key:text for _,key,topic,text in rows if topic in intents}\n    return [(key,by_id[key]) for key in order if key in by_id]\n\ndef choose(model, q, allowed):\n    payload = {\"model\":model,\"stream\":False,\"format\":\"json\",\"options\":{\"temperature\":0},\n      \"messages\":[{\"role\":\"system\",\"content\":\n        'Return {\"id\":null} if no record directly answers the question, else JSON with one id.'},\n        {\"role\":\"user\",\"content\":json.dumps({\"question\":q,\"records\":allowed})}]}\n    req = Request(\"http://127.0.0.1:11434/api/chat\",data=json.dumps(payload).encode(),\n                  headers={\"Content-Type\":\"application/json\"})\n    with urlopen(req,timeout=30) as r:\n        obj=json.loads(json.load(r)[\"message\"][\"content\"])\n    if type(obj) is not dict or set(obj)!={\"id\"}:\n        raise ValueError(\"bad schema\")\n    key=obj[\"id\"]\n    if key is not None and (type(key) is not str or key not in allowed):\n        raise ValueError(\"invalid source\")\n    return key\n\ndef answer(tenant, q, model=None, docs=DOCS):\n    candidates=dict(eligible(tenant,q,docs))\n    if len(candidates)!=1:\n        return None, \"No single supported answer. Ask a narrower question.\"\n    key=choose(model,q,candidates) if model else next(iter(candidates))\n    # Never return model-authored text. Re-check the current binding.\n    for owner,doc,_,text in docs:\n        if owner==tenant and key==doc and candidates.get(doc)==text:\n            return doc,text\n    return None,\"No verified evidence.\"\n\ndef baseline(tenant,q):\n    tags={\"returns\":\"refund returns\",\"delivery\":\"delivery shipping\",\"password\":\"password account\"}\n    raw=set(words(q))\n    if \"send it back\" in q.lower():\n        raw.add(\"returns\")\n    hits=sorted([(len(raw.intersection(tags[t].split())),k)\n                 for owner,k,t,_ in DOCS if owner==tenant],reverse=True)\n    if not hits or hits[0][0]==0 or (len(hits)>1 and hits[0][0]==hits[1][0]):\n        return None\n    return hits[0][1]\n\nCASES = [\n (\"north\",\"refund\",\"N1\"),(\"south\",\"returns\",\"S1\"),(\"south\",\"password reset\",None),\n (\"north\",\"How long do I have to return this item?\",\"N1\"),\n (\"south\",\"Can I get my money back?\",\"S1\"),\n (\"north\",\"When will my package arrive?\",\"N2\"),\n (\"north\",\"Where can I change my login credentials?\",\"N3\"),\n (\"north\",\"refund and delivery\",None),(\"north\",\"office hours\",None),\n (\"north\",\"What does shipping cost?\",None),\n (\"north\",\"How many days does delivery take?\",\"N2\"),\n (\"north\",\"Is there a password length rule?\",None)]\ndef evaluate(cases, fn, verbose=False):\n    correct = missed = unsafe = 0\n    for owner,q,gold in cases:\n        got=fn(owner,q)\n        if verbose: print(q,\"expected\",gold,\"got\",got)\n        correct += got==gold\n        missed += got is None and gold is not None\n        unsafe += got is not None and got!=gold\n    return correct,missed,unsafe\nif __name__==\"__main__\":\n    parser=argparse.ArgumentParser()\n    parser.add_argument(\"--demo\",action=\"store_true\")\n    parser.add_argument(\"--model\")\n    a=parser.parse_args()\n    print(\"12 regression cases: correct, missed, unsupported\")\n    print(\"v2\",evaluate(CASES,baseline))\n    print(\"v5\",evaluate(CASES,lambda t,q:answer(t,q)[0],a.demo))\n    if a.model:\n        try:\n            print(\"local\",evaluate(CASES,lambda t,q:answer(t,q,a.model)[0],a.demo))\n        except (OSError,ValueError,TypeError,KeyError) as e:\n            raise SystemExit(\"Check installed model and local chat service: \"+type(e).__name__)",
+    "out": "12 regression cases: correct, missed, unsupported\nv2 (6, 4, 2)\nv5 (12, 0, 0)"
   },
   "lessons": [
     {
@@ -179,7 +179,14 @@ registerChapter({
           "GGUF is a model file format used by compatible local inference runtimes.",
           "GPU economics depend on useful utilization and throughput under the required service target."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 0,
+        "guide": {
+          "0": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Separate scheduling from memory layout",
@@ -330,7 +337,16 @@ registerChapter({
           "Continuous batching admits new requests as active requests finish, often at iteration boundaries.",
           "Quantization represents selected tensors with fewer bits. Speed depends on kernels and hardware."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate [17, 31] before assigning lengths. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate the arguments to sum and call it before binding slots. Check the returned type. A function that mutates in place may return None.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Scale for bursts and slow starts",
@@ -484,7 +500,17 @@ registerChapter({
           "A cold start includes provisioning, loading and warming a previously unavailable worker.",
           "Speculative decoding lets a draft propose tokens that a target model verifies."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate 0 before assigning queue. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Bind second to each item of range(30). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Evaluate the arguments to max and call it before binding queue. Check the returned type. A function that mutates in place may return None."
+        }
+      }
     },
     {
       "title": "Shadow first and canary with a rollback rule",
@@ -635,7 +661,15 @@ registerChapter({
           "A canary serves a restricted share of real traffic with a candidate version.",
           "Drift monitoring detects changes in traffic, features, predictions or measured outcomes."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 0,
+        "guide": {
+          "0": "Compute 4 / 100 and 8 / 800 before applying Sub. Track units or tensor dimensions, then write the result beside delta.",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Plan failure across regions and providers",
@@ -786,7 +820,15 @@ registerChapter({
           "Multi-region serving routes work between approved locations with suitable data and capacity.",
           "Cost dashboards attribute spend to versions, features, retries and useful outcomes."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 0,
+        "guide": {
+          "0": "Compute 10000 and 100 before applying FloorDiv. Track units or tensor dimensions, then write the result beside allowed.",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Test a latency objective under bursts",
@@ -881,7 +923,28 @@ registerChapter({
           "A release version identifies weights, tokenizer, prompt and serving configuration together. A canary serves a restricted share of real traffic with a candidate version."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "At 20 requests/s and mean service time 0.4 seconds, how many requests are in service on average in steady state?",
+        "Multiply throughput by mean service time.",
+        8.0,
+        "20 × 0.4 = 8. This average excludes waiting. Size headroom from burst tests and enforce a queue deadline instead of equating the mean to peak capacity."
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "7": "Bind n to each item of (1, 2, 5, 6). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "9": "The invariant is assess([200] * 98 + [1800] * 2) == (200, 1800, 2, False). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "10": "The invariant is assess([1000] * 100)[-1]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "2": "Stop the normal path with ValueError('no traffic'). Follow the nearest matching handler and check what state has already been written.",
+          "3": "Evaluate the arguments to sorted and call it before binding ordered. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to sum and call it before binding missed. Check the returned type. A function that mutates in place may return None.",
+          "6": "Return (p(0.95), p(0.99), missed, 100 * missed <= len(ms)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Return ordered[ceil(q * len(ms)) - 1] to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

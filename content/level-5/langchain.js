@@ -195,7 +195,19 @@ registerChapter({
           "A tool exposes a callable operation. An agent can select a tool while application code controls execution."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 8,
+        "guide": {
+          "6": "Evaluate the arguments to FakeListChatModel and call it before binding llm. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to ChatPromptTemplate.from_template and call it before binding prompt. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute prompt | llm and StrOutputParser() before applying BitOr. Track units or tensor dimensions, then write the result beside chain.",
+          "11": "Evaluate the arguments to chain.invoke and call it before binding result. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Chat Models & Prompts",
@@ -334,7 +346,21 @@ registerChapter({
           "LangChain provides interfaces and components for composing language-model applications."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to FakeListChatModel and call it before binding llm. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to ChatPromptTemplate.from_messages and call it before binding prompt. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute prompt and llm before applying BitOr. Track units or tensor dimensions, then write the result beside chain.",
+          "11": "Evaluate the arguments to chain.invoke and call it before binding msg. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Output Parsers",
@@ -495,7 +521,22 @@ registerChapter({
           "An output parser translates a response into a value the next program step understands."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 10,
+        "guide": {
+          "10": "Evaluate the arguments to PydanticOutputParser and call it before binding parser. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to FakeListChatModel and call it before binding llm. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to ChatPromptTemplate.from_messages([('system', 'Classify support … and call it before binding prompt. Check the returned type. A function that mutates in place may return None.",
+          "20": "Compute prompt | llm and parser before applying BitOr. Track units or tensor dimensions, then write the result beside chain.",
+          "21": "Evaluate the arguments to chain.invoke and call it before binding ticket. Check the returned type. A function that mutates in place may return None.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "LCEL Chains",
@@ -643,7 +684,20 @@ registerChapter({
           "An output parser translates a response into a value the next program step understands."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 5,
+        "guide": {
+          "5": "Evaluate the arguments to FakeListChatModel and call it before binding llm. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to ChatPromptTemplate.from_template and call it before binding prompt. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate lambda style: prompt.partial(style=style) | llm | StrOutputPars… before assigning make. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate the arguments to RunnableParallel and call it before binding both. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to both.invoke and call it before binding result. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Memory — Chat History",
@@ -802,7 +856,21 @@ registerChapter({
           "A chat model consumes a sequence of messages. A template constructs those messages from named inputs."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 6,
+        "guide": {
+          "6": "Evaluate the arguments to FakeListChatModel and call it before binding llm. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to ChatPromptTemplate.from_messages and call it before binding prompt. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute prompt and llm before applying BitOr. Track units or tensor dimensions, then write the result beside chain.",
+          "17": "Evaluate [HumanMessage(content='Hi, I am Rohit.'), AIMessage(content='Ni… before assigning history. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "20": "Evaluate the arguments to chain.invoke and call it before binding r1. Check the returned type. A function that mutates in place may return None.",
+          "21": "Evaluate the arguments to chain.invoke and call it before binding r2. Check the returned type. A function that mutates in place may return None.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Tools & Agents",
@@ -942,7 +1010,18 @@ registerChapter({
           "A test double provides controlled responses without relying on a live model or network."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 5,
+        "guide": {
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Return f'Order {order_id}: shipped, arrives Thursday.' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "10": "Return f'Refund {order_id} opened ({reason}). Ticket REF-88123.' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "RAG with LangChain",
@@ -1106,7 +1185,26 @@ registerChapter({
           "A retrieval chain obtains relevant documents and builds a grounded request using them."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 8,
+        "guide": {
+          "14": "Evaluate the arguments to RecursiveCharacterTextSplitter and call it before binding splitter. Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate 'Refunds are credited within 5-7 business days after approval.\\… before assigning text. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "19": "Evaluate the arguments to splitter.split_text and call it before binding parts. Check the returned type. A function that mutates in place may return None.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Bind p to each item of parts. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "24": "Evaluate the arguments to Chroma and call it before binding vs. Check the returned type. A function that mutates in place may return None.",
+          "26": "Call vs.add_texts and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "27": "Evaluate the arguments to vs.similarity_search and call it before binding docs. Check the returned type. A function that mutates in place may return None.",
+          "28": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Evaluate the arguments to SentenceTransformer and call it before binding self.m. Check the returned type. A function that mutates in place may return None.",
+          "10": "Return self.m.encode(texts).tolist() to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "12": "Return self.m.encode([text])[0].tolist() to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "LangSmith Debugging",
@@ -1276,7 +1374,23 @@ registerChapter({
           "A tool exposes a callable operation. An agent can select a tool while application code controls execution."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 9,
+        "guide": {
+          "20": "Evaluate the arguments to FakeListChatModel and call it before binding llm. Check the returned type. A function that mutates in place may return None.",
+          "21": "Compute ChatPromptTemplate.from_template('Context: {context}\\nQ: {quest… and StrOutputParser() before applying BitOr. Track units or tensor dimensions, then write the result beside chain.",
+          "24": "Evaluate the arguments to chain.invoke and call it before binding result. Check the returned type. A function that mutates in place may return None.",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Evaluate None before assigning self.t0. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Evaluate the arguments to time.perf_counter and call it before binding self.t0. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Test a chain with a fake model",
@@ -1361,7 +1475,33 @@ registerChapter({
           "An output parser translates a response into a value the next program step understands."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "A chain makes one retrieval and two model calls per input. Only the second model step retries once on each of 3 inputs. How many model calls total?",
+        "Limit retries to the failing step.",
+        9.0,
+        "3 × (1+2) = 9. Retrying the whole chain would make 12 model calls and repeat retrieval, possibly changing the evidence."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate {'D1': 'Returns within 14 days', 'D2': 'Shipping takes 3 days'} before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate [] before assigning calls. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "The invariant is '[D1] Returns' in calls[0]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "4": "Evaluate the arguments to '\\n'.join and call it before binding context. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to json.loads and call it before binding reply. Check the returned type. A function that mutates in place may return None.",
+          "6": "Enter this branch only if reply['source'] not in docs is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "8": "Return reply['answer'] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "11": "Call calls.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Return '{\"source\":\"D1\",\"answer\":\"14 days\"}' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "17": "Call chain and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Stop the normal path with AssertionError('unknown source accepted'). Follow the nearest matching handler and check what state has already been written.",
+          "7": "Stop the normal path with ValueError('unknown citation'). Follow the nearest matching handler and check what state has already been written.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

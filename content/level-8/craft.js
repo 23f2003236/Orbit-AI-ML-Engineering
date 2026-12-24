@@ -117,7 +117,22 @@ registerChapter({
           "A contract describes acceptable input, observable output and failure behaviour. A test is one concrete claim about that contract."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 1,
+        "guide": {
+          "8": "Bind n to each item of [0, 1, 2, 3, 5]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "10": "The invariant is finish(5, 2, 4) == 12. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "1": "Enter this branch only if any((type(v) is not int for v in (jobs, workers, minutes))) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "3": "Enter this branch only if jobs < 0 or workers <= 0 or minutes <= 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "5": "Compute jobs + workers - 1 and workers before applying FloorDiv. Track units or tensor dimensions, then write the result beside batches.",
+          "6": "Return batches * minutes to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Stop the normal path with TypeError('whole counts required'). Follow the nearest matching handler and check what state has already been written.",
+          "4": "Stop the normal path with ValueError('invalid capacity'). Follow the nearest matching handler and check what state has already been written."
+        }
+      }
     },
     {
       "title": "Read a traceback and isolate the cause",
@@ -228,7 +243,23 @@ registerChapter({
           "Dependency injection passes collaborators into a component so callers can choose a database, model adapter or test double."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "2": "Evaluate {'minutes': '3'} before assigning bad. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Evaluate bad['minutes'] before assigning raw. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Enter this branch only if not raw.isascii() or not raw.isdecimal() is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "10": "Evaluate {'minutes': int(raw)} before assigning fixed. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "The invariant is remaining(fixed) == 8. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "1": "Return row['minutes'] * 3 - 1 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Stop the normal path with ValueError('expected digits'). Follow the nearest matching handler and check what state has already been written.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Design for replacement and review",
@@ -319,7 +350,18 @@ registerChapter({
           "A traceback lists the calls that led to an exception. The last line names the failure. The last relevant frame in your code shows where it became visible."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 5,
+        "guide": {
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Enter this branch only if type(units) is not int or units < 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Return source.lookup(key) * units to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "6": "Stop the normal path with ValueError('invalid count'). Follow the nearest matching handler and check what state has already been written.",
+          "11": "Return {'read': 2}[key] to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Lab · Repair a drifting data contract",
@@ -399,7 +441,23 @@ registerChapter({
           "A regression test preserves a behaviour that once failed. A minimal reproducer removes unrelated setup."
         ],
         2
-      ]
+      ],
+      "transfer": [
+        "A parser accepts exactly 1 through 100 inclusive. What is the smallest integer invalid above the range?",
+        "Cross the boundary by one.",
+        101.0,
+        "Exercise 0, 1, 100 and 101. Check bool separately in Python because isinstance(True, int) is true."
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 1,
+        "guide": {
+          "2": "Bind (value, expected) to each item of [(0, True), (60, True), (-1, False), (61, False), (True, False)…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "1": "Return type(v) is int and 0 <= v <= 60 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "The invariant is valid(value) == expected. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it."
+        }
+      }
     }
   ]
 });

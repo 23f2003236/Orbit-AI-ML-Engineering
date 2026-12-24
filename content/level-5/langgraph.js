@@ -200,7 +200,26 @@ registerChapter({
           "LangGraph represents stateful workflows as nodes connected by transitions."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 9,
+        "guide": {
+          "17": "Evaluate the arguments to StateGraph and call it before binding g. Check the returned type. A function that mutates in place may return None.",
+          "18": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "20": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "22": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "23": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "24": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "26": "Evaluate the arguments to g.compile and call it before binding app. Check the returned type. A function that mutates in place may return None.",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Return {'text': s['text'].strip().lower()} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "12": "Return {'words': len(s['text'].split())} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "15": "Return {'reply': f'got {s['words']} words: {s['text']!r}'} to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Nodes & Edges",
@@ -383,7 +402,32 @@ registerChapter({
           "A replay-safe merge gives the same intended state when the same event is delivered twice."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 10,
+        "guide": {
+          "24": "Evaluate the arguments to StateGraph and call it before binding g. Check the returned type. A function that mutates in place may return None.",
+          "25": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "26": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "27": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "28": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "29": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "30": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "31": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "32": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "33": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "35": "Evaluate {'raw': '  The   Agent  read  the Log of  the  System ', 'clean… before assigning state. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "37": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Evaluate the arguments to ' '.join(s['raw'].split()).lower and call it before binding t. Check the returned type. A function that mutates in place may return None.",
+          "11": "Return {'clean': t} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "14": "Evaluate {'the', 'a', 'an', 'of', 'and', 'to'} before assigning stop. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Build ks by iterating over s['clean'].split(). Follow one retained item through each filter and into the output.",
+          "16": "Return {'keywords': ks[:4]} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "19": "Return {'summary': f'about: {', '.join(s['keywords'])}'} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "22": "Return {'summary': s['summary'] + '  [ok]'} to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "State & Reducers",
@@ -584,7 +628,22 @@ registerChapter({
           "Conditional routing chooses the next step from an explicit decision over state."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 9,
+        "guide": {
+          "14": "Evaluate the arguments to StateGraph and call it before binding g. Check the returned type. A function that mutates in place may return None.",
+          "15": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Return {'counter': s['counter'] + 1, 'log': ['bump']} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "12": "Return {'log': ['tagged']} to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Conditional Routing",
@@ -749,7 +808,38 @@ registerChapter({
           "Production workflow design adds limits, recovery, tracing and controlled side effects."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 9,
+        "guide": {
+          "30": "Evaluate the arguments to StateGraph and call it before binding g. Check the returned type. A function that mutates in place may return None.",
+          "31": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "32": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "33": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "34": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "35": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "36": "Call g.add_conditional_edges and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "37": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "38": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "39": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "41": "Evaluate the arguments to g.compile and call it before binding app. Check the returned type. A function that mutates in place may return None.",
+          "42": "Bind t to each item of ['I want a refund for order 881', 'App crashes on startup', 'Do…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "9": "Evaluate the arguments to s['ticket'].lower and call it before binding t. Check the returned type. A function that mutates in place may return None.",
+          "10": "Enter this branch only if 'refund' in t or 'invoice' in t is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "16": "Return {'category': c} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "19": "Return {'answer': 'refunds team: 7-day policy, auto-approved under $50… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "22": "Return {'answer': 'tech queue: attach logs, expect SLA 4h'} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "25": "Return {'answer': 'general inbox: reply within 24h'} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "28": "Return s['category'] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "43": "Evaluate the arguments to app.invoke and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "44": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Evaluate 'billing' before assigning c. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Enter this branch only if 'error' in t or 'crash' in t is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "13": "Evaluate 'tech' before assigning c. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Evaluate 'general' before assigning c. Record its type and locate the first subsequent read. What shape or range does that read require?"
+        }
+      }
     },
     {
       "title": "Multi-Agent Graphs",
@@ -933,7 +1023,38 @@ registerChapter({
           "LangGraph represents stateful workflows as nodes connected by transitions."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 12,
+        "guide": {
+          "12": "Evaluate {'langgraph': 'LangGraph 1.0 GA Oct 2025, state machines for ag… before assigning KNOWLEDGE. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "38": "Evaluate the arguments to StateGraph and call it before binding g. Check the returned type. A function that mutates in place may return None.",
+          "39": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "40": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "41": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "42": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "43": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "45": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "46": "Call g.add_conditional_edges and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "47": "Bind w to each item of ('research', 'write', 'review'). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "49": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "51": "Evaluate the arguments to g.compile().invoke and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "54": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "55": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "56": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "57": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Return {'step': s['step'] + 1} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "22": "Return ['research', 'write', 'review', 'finish'][min(s['step'] - 1, 3)] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "25": "Evaluate 'langgraph' if 'graph' in s['task'].lower() else 'langchain' before assigning key. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "26": "Return {'facts': [KNOWLEDGE[key]]} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "29": "Return {'draft': f'Report on {s['task']}: ' + '; '.join(s['facts'])} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "32": "Evaluate len(s['draft']) > 40 and s['facts'] before assigning ok. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "33": "Return {'review': 'approved' if ok else 'needs more research'} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "36": "Return {'done': True} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "48": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Human-in-the-Loop",
@@ -1119,7 +1240,26 @@ registerChapter({
           "A node performs work. An edge defines where execution can continue."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 11,
+        "guide": {
+          "14": "Evaluate the arguments to StateGraph and call it before binding g. Check the returned type. A function that mutates in place may return None.",
+          "15": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Evaluate the arguments to g.compile and call it before binding app. Check the returned type. A function that mutates in place may return None.",
+          "20": "Evaluate {'configurable': {'thread_id': 'ticket-42'}} before assigning cfg. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "23": "Evaluate the arguments to app.invoke and call it before binding r1. Check the returned type. A function that mutates in place may return None.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "28": "Evaluate the arguments to app.invoke and call it before binding r2. Check the returned type. A function that mutates in place may return None.",
+          "29": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Evaluate the arguments to interrupt and call it before binding answer. Check the returned type. A function that mutates in place may return None.",
+          "12": "Return {'ok': answer['approved']} to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Checkpointing & Memory",
@@ -1308,7 +1448,30 @@ registerChapter({
           "Production workflow design adds limits, recovery, tracing and controlled side effects."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 9,
+        "guide": {
+          "13": "Evaluate the arguments to StateGraph and call it before binding g. Check the returned type. A function that mutates in place may return None.",
+          "14": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Evaluate the arguments to g.compile and call it before binding app. Check the returned type. A function that mutates in place may return None.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "29": "Evaluate {'configurable': {'thread_id': 'alice'}} before assigning cfg_a. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "30": "Bind m to each item of app.invoke(None, cfg_a)['messages']. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "9": "Evaluate s['messages'][-1].content before assigning last. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Return {'messages': [{'role': 'assistant', 'content': f'you said: {las… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "20": "Evaluate {'configurable': {'thread_id': thread}} before assigning cfg. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "21": "Evaluate the arguments to app.invoke and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "22": "Return len(out['messages']) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "31": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Production Patterns",
@@ -1502,7 +1665,31 @@ registerChapter({
           "Production workflow design adds limits, recovery, tracing and controlled side effects."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 13,
+        "guide": {
+          "13": "Evaluate the arguments to StateGraph and call it before binding g. Check the returned type. A function that mutates in place may return None.",
+          "14": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Call g.add_node and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "20": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Call g.add_edge and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Bind ev to each item of g.compile().stream({'query': 'rag', 'retrieved': [], 'answer': …. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "28": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "29": "Bind ev to each item of g.compile().stream({'query': 'rag', 'retrieved': [], 'answer': …. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "9": "Return {'retrieved': ['doc-a1', 'doc-a2']} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "10": "Return {'retrieved': ['doc-b1']} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "11": "Return {'answer': f'grounded in {len(s['retrieved'])} docs'} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "31": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Make state merges safe to replay",
@@ -1587,7 +1774,30 @@ registerChapter({
           "A multi-agent graph coordinates specialized workers through shared state and defined handoffs."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "Two parallel nodes each emit one new item after a shared state of size 3. An append reducer receives deltas only. What is final length?",
+        "Both branches read the same snapshot.",
+        5.0,
+        "3+1+1 = 5. Returning two full lists would produce 11. Store stable IDs and deduplicate when replay is possible."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "12": "Evaluate ({'F1': 'late'}, {'F1': 'late', 'F2': 'missing'}) before assigning (a, b). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Evaluate the arguments to merge and call it before binding both. Check the returned type. A function that mutates in place may return None.",
+          "14": "The invariant is both == merge(b, a) == merge(both, a). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "15": "The invariant is merge(merge(a, b), a) == merge(a, merge(b, a)). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Evaluate the arguments to old.copy and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "3": "Bind (key, value) to each item of update.items(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "7": "Return out to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "4": "Enter this branch only if key in out and out[key] != value is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "6": "Bind out[key] to the same object as value. Rebinding one name and changing a shared object have different effects.",
+          "5": "Stop the normal path with ValueError('conflicting evidence'). Follow the nearest matching handler and check what state has already been written."
+        }
+      }
     }
   ]
 });

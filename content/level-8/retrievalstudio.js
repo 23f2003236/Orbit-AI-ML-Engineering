@@ -15,7 +15,7 @@ registerChapter({
     {
       "title": "Parse PDFs, HTML, Markdown and DOCX",
       "definition": "Ingestion converts source files into versioned, searchable records while preserving enough information to recover the supporting span.",
-      "mins": 40,
+      "mins": 45,
       "tags": [
         "Retrieval engineering from raw documents",
         "Parse PDFs, HTML, Markdown and DOCX"
@@ -97,6 +97,64 @@ registerChapter({
           "solution": "Keep the row label, header, unit and applicable policy together. Inspect the source to confirm what the duration measures. Reject an isolated number as ambiguous."
         },
         {
+          "h": "Evaluate a bilingual policy scan"
+        },
+        {
+          "p": "Prepare three versions of one synthetic policy page. Keep the native text, rasterize a copy, then make a bilingual copy containing “वापसी ३० दिनों के भीतर” alongside “Returns within 30 days”. Use separate human labels for source page, table row, unit and value. A page with a selectable footer can still have an image-only policy table."
+        },
+        {
+          "p": "The bundled OCR branch requests English. For a Hindi test, install the relevant language data locally and change the OCR language to <code>hin+eng</code>. Preserve the original string and coordinates before mapping Unicode decimal digits to numeric values in a separate search field. If extraction loses the unit, hold the answer."
+        },
+        {
+          "p": "Compare lexical, dense and hybrid runs on the same queries. Track extraction success before retrieval success. Otherwise an OCR miss can look like a weak embedding model. Keep translated queries for one source together during splitting."
+        },
+        {
+          "table": {
+            "head": [
+              "Layer",
+              "Failure fixture",
+              "Evidence to keep"
+            ],
+            "rows": [
+              [
+                "Extraction",
+                "Header only",
+                "Page image and text spans"
+              ],
+              [
+                "Table",
+                "Right digits, wrong row",
+                "Row ID, column name and box"
+              ],
+              [
+                "Retrieval",
+                "Transliterated query",
+                "Rank of the labeled source"
+              ],
+              [
+                "Answer",
+                "30 months instead of days",
+                "Exact quote and unit"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "Try it before opening the solution"
+        },
+        {
+          "p": "Of 20 labeled questions, 4 have unreadable sources. Retrieval finds the correct page for 12 of the 16 readable questions. Report both rates."
+        },
+        {
+          "fold": "Check your reasoning"
+        },
+        {
+          "p": "Conditional retrieval recall is 12/16 = 75%. End-to-end evidence coverage is 12/20 = 60%. Inspect the four missing pages before increasing top k."
+        },
+        {
+          "endfold": true
+        },
+        {
           "iq": [
             {
               "q": "Why is repeated header text dangerous in a search index?",
@@ -120,7 +178,48 @@ registerChapter({
           "Evidence recall, rank quality and support for the final answer are separate measurement problems."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 11,
+        "guide": {
+          "55": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "18": "Evaluate the arguments to Path and call it before binding p. Check the returned type. A function that mutates in place may return None.",
+          "19": "Enter this branch only if p.suffix == '.pdf' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "45": "Stop the normal path with ValueError('invalid overlap'). Follow the nearest matching handler and check what state has already been written.",
+          "46": "Bind (part, text) to each item of sections(file). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "56": "Bind row to each item of chunks('documents/policy.md', 'north', 'v1'). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "7": "Call super().__init__ and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "Evaluate [] before assigning self.parts. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate 0 before assigning self.skip. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Update self.skip using 1. Compare before and after. Mutable objects may also change through another reference.",
+          "13": "Evaluate the arguments to max and call it before binding self.skip. Check the returned type. A function that mutates in place may return None.",
+          "15": "Call self.parts.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "26": "Enter this branch only if p.suffix == '.docx' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "47": "Evaluate the arguments to list and call it before binding tokens. Check the returned type. A function that mutates in place may return None.",
+          "48": "Bind start to each item of range(0, len(tokens), size - overlap). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "57": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Bind (n, page) to each item of enumerate(doc, 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "28": "Evaluate the arguments to Document and call it before binding doc. Check the returned type. A function that mutates in place may return None.",
+          "29": "Bind (i, row) to each item of enumerate(doc.paragraphs). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "31": "Bind (i, table) to each item of enumerate(doc.tables). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "35": "Enter this branch only if p.suffix == '.html' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "49": "Evaluate tokens[start:start + size] before assigning window. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "50": "Evaluate (window[0].start(), window[-1].end()) before assigning (a, b). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "53": "Enter this branch only if start + size >= len(tokens) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "23": "Evaluate the arguments to page.get_text(sort=True).strip and call it before binding text. Check the returned type. A function that mutates in place may return None.",
+          "24": "Stop the normal path with ValueError(f'OCR required on page {n}'). Follow the nearest matching handler and check what state has already been written.",
+          "30": "Enter this branch only if row.text.strip() is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "32": "Build header by iterating over table.rows[0].cells. Follow one retained item through each filter and into the output.",
+          "33": "Bind (j, r) to each item of enumerate(table.rows[1:]). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "36": "Evaluate the arguments to Text and call it before binding parser. Check the returned type. A function that mutates in place may return None.",
+          "37": "Call parser.feed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "39": "Enter this branch only if p.suffix in ('.md', '.txt') is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "40": "Bind (i, block) to each item of enumerate(re.split('\\\\n\\\\s*\\\\n', p.read_text('utf8'))). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "42": "Stop the normal path with ValueError('Unsupported input'). Follow the nearest matching handler and check what state has already been written.",
+          "41": "Enter this branch only if block.strip() is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary."
+        }
+      }
     },
     {
       "title": "BM25, dense retrieval and cross-encoder reranking",
@@ -223,7 +322,7 @@ registerChapter({
           "p": "Trace fusion carefully. Each list contributes one reciprocal-rank term per unique candidate. A shared second result can outrank a single first result. The cross-encoder only sees the top candidates. Use a graph for explicit multi-hop links where relationships matter, and verify the evidence at every hop. The small graph traversal here demonstrates reachability rather than a complete GraphRAG system."
         },
         {
-          "code": "\"\"\"Controlled comparison. Exact lexical, TF-IDF, optional dense and cross-encoder.\"\"\"\nfrom math import log2\nfrom .policy import DOCS,words,bm25\ndef fuse(*ranks):\n    score={}\n    for rank in ranks:\n        for r,doc in enumerate(dict.fromkeys(rank),1):\n            score[doc]=score.get(doc,0)+1/(60+r)\n    return sorted(score,key=lambda d:(-score[d],d))\ndef search(owner,question,encoder=None,reranker=None):\n    from sklearn.feature_extraction.text import TfidfVectorizer\n    rows=[r for r in DOCS if r[0]==owner]\n    if not rows: return {},{}\n    ids=[r[1] for r in rows]\n    texts=[r[-1] for r in rows]\n    if encoder is None:\n        vec=TfidfVectorizer(analyzer=\"char_wb\",ngram_range=(3,5))\n        matrix=vec.fit_transform(texts)\n        sims=(matrix @ vec.transform([question]).T).toarray().ravel()\n    else:\n        vec=encoder.encode(texts+[question],normalize_embeddings=True)\n        sims=vec[:-1]@vec[-1]\n    order=[ids[i] for i in sorted(range(len(rows)),key=lambda i:-sims[i])]\n    kw=bm25(words(question),rows)\n    both=fuse(kw,order)\n    ranks={\"lexical\":kw,\"vectors\":order,\"fusion\":both}\n    if reranker:\n        candidates=both[:3]\n        scores=reranker.predict([(question,texts[ids.index(d)]) for d in candidates])\n        ranks[\"cross\"]= [d for _,d in sorted(zip(scores,candidates),reverse=True)]\n    return ranks,dict(zip(ids,texts))\n\ndef metrics(order,gold,k=2):\n    if type(k) is not int or k<=0:raise ValueError(\"k must be a positive integer\")\n    if not gold: raise ValueError(\"score abstentions separately\")\n    top=list(dict.fromkeys(order))[:k]\n    hits=[i+1 for i,d in enumerate(top) if d in gold]\n    ideal=sum(1/log2(i+2) for i in range(min(k,len(gold))))\n    return len(hits)/len(gold),1/hits[0] if hits else 0,sum(1/log2(r+1) for r in hits)/ideal\n\ndef hops(start,edges,limit=2):\n    seen={start}\n    layer={start}\n    for _ in range(limit):\n        layer={v for u in layer for v in edges.get(u,())}-seen\n        seen.update(layer)\n    return sorted(seen)\nif __name__==\"__main__\":\n    import sys\n    encoder=reranker=None\n    if \"--dense\" in sys.argv:\n        from sentence_transformers import SentenceTransformer,CrossEncoder\n        encoder=SentenceTransformer(\"sentence-transformers/all-MiniLM-L6-v2\")\n        reranker=CrossEncoder(\"cross-encoder/ms-marco-MiniLM-L-6-v2\")\n    for q,gold in [(\"password help\",{\"N3\"}),(\"return window\",{\"N1\"}),(\"refund and delivery\",{\"N1\",\"N2\"})]:\n        rankings,_=search(\"north\",q,encoder,reranker)\n        for name,order in rankings.items(): print(q,name,order,metrics(order,gold))\n    print(hops(\"order\",{\"order\":[\"plan\"],\"plan\":[\"policy\",\"order\"]}))",
+          "code": "\"\"\"Controlled comparison. Exact lexical, TF-IDF, optional dense and cross-encoder.\"\"\"\nfrom math import log2\nfrom .policy import DOCS,words,bm25\ndef fuse(*ranks):\n    score={}\n    for rank in ranks:\n        for r,doc in enumerate(dict.fromkeys(rank),1):\n            score[doc]=score.get(doc,0)+1/(60+r)\n    return sorted(score,key=lambda d:(-score[d],d))\ndef search(owner,question,encoder=None,reranker=None):\n    from sklearn.feature_extraction.text import TfidfVectorizer\n    rows=[r for r in DOCS if r[0]==owner]\n    if not rows: return {},{}\n    ids=[r[1] for r in rows]\n    texts=[r[-1] for r in rows]\n    if encoder is None:\n        vec=TfidfVectorizer(analyzer=\"char_wb\",ngram_range=(3,5))\n        matrix=vec.fit_transform(texts)\n        sims=(matrix @ vec.transform([question]).T).toarray().ravel()\n    else:\n        vec=encoder.encode(texts+[question],normalize_embeddings=True)\n        sims=vec[:-1]@vec[-1]\n    order=[ids[i] for i in sorted(range(len(rows)),key=lambda i:-sims[i])]\n    kw=bm25(words(question),rows)\n    both=fuse(kw,order)\n    ranks={\"lexical\":kw,\"vectors\":order,\"fusion\":both}\n    if reranker:\n        candidates=both[:3]\n        scores=reranker.predict([(question,texts[ids.index(d)]) for d in candidates])\n        ranks[\"cross\"]= [d for _,d in sorted(zip(scores,candidates),reverse=True)]\n    return ranks,dict(zip(ids,texts))\n\ndef metrics(order,gold,k=2):\n    if type(k) is not int or k<=0:raise ValueError(\"k must be a positive integer\")\n    if not gold: raise ValueError(\"score abstentions separately\")\n    # Duplicates consume scarce slots. Credit each relevant ID at its first rank.\n    seen=set()\n    hits=[]\n    for rank,doc in enumerate(order[:k],1):\n        if doc in gold and doc not in seen:\n            hits.append(rank)\n            seen.add(doc)\n    ideal=sum(1/log2(i+2) for i in range(min(k,len(gold))))\n    return len(hits)/len(gold),1/hits[0] if hits else 0,sum(1/log2(r+1) for r in hits)/ideal\n\ndef hops(start,edges,limit=2):\n    seen={start}\n    layer={start}\n    for _ in range(limit):\n        layer={v for u in layer for v in edges.get(u,())}-seen\n        seen.update(layer)\n    return sorted(seen)\nif __name__==\"__main__\":\n    import sys\n    encoder=reranker=None\n    if \"--dense\" in sys.argv:\n        from sentence_transformers import SentenceTransformer,CrossEncoder\n        encoder=SentenceTransformer(\"sentence-transformers/all-MiniLM-L6-v2\")\n        reranker=CrossEncoder(\"cross-encoder/ms-marco-MiniLM-L-6-v2\")\n    for q,gold in [(\"password help\",{\"N3\"}),(\"return window\",{\"N1\"}),(\"refund and delivery\",{\"N1\",\"N2\"})]:\n        rankings,_=search(\"north\",q,encoder,reranker)\n        for name,order in rankings.items(): print(q,name,order,metrics(order,gold))\n    print(hops(\"order\",{\"order\":[\"plan\"],\"plan\":[\"policy\",\"order\"]}))",
           "lang": "python",
           "label": "orbitdesk/retrieval.py"
         },
@@ -288,7 +387,62 @@ registerChapter({
           "Vector search returns nearby records under a chosen distance and permitted filter. A database also has to handle updates and removals."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 13,
+        "line": 5,
+        "guide": {
+          "52": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "4": "Evaluate {} before assigning score. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Bind rank to each item of ranks. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "8": "Return sorted(score, key=lambda d: (-score[d], d)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "11": "Build rows by iterating over DOCS. Follow one retained item through each filter and into the output.",
+          "12": "Return ({}, {}) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "13": "Build ids by iterating over rows. Follow one retained item through each filter and into the output.",
+          "14": "Build texts by iterating over rows. Follow one retained item through each filter and into the output.",
+          "15": "Enter this branch only if encoder is None is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "22": "Build order by iterating over sorted(range(len(rows)), key=lambda i: -sims[i]). Follow one retained item through each filter and into the output.",
+          "23": "Evaluate the arguments to bm25 and call it before binding kw. Check the returned type. A function that mutates in place may return None.",
+          "24": "Evaluate the arguments to fuse and call it before binding both. Check the returned type. A function that mutates in place may return None.",
+          "25": "Evaluate {'lexical': kw, 'vectors': order, 'fusion': both} before assigning ranks. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "26": "Enter this branch only if reranker is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "30": "Return (ranks, dict(zip(ids, texts))) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "33": "Stop the normal path with ValueError('k must be a positive integer'). Follow the nearest matching handler and check what state has already been written.",
+          "34": "Stop the normal path with ValueError('score abstentions separately'). Follow the nearest matching handler and check what state has already been written.",
+          "36": "Evaluate the arguments to set and call it before binding seen. Check the returned type. A function that mutates in place may return None.",
+          "37": "Evaluate [] before assigning hits. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "38": "Bind (rank, doc) to each item of enumerate(order[:k], 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "42": "Evaluate the arguments to sum and call it before binding ideal. Check the returned type. A function that mutates in place may return None.",
+          "43": "Return (len(hits) / len(gold), 1 / hits[0] if hits else 0, sum((1 / lo… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "46": "Evaluate {start} before assigning seen. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "47": "Evaluate {start} before assigning layer. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "48": "Bind _ to each item of range(limit). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "51": "Return sorted(seen) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "54": "Evaluate None before assigning encoder. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "55": "Enter this branch only if '--dense' in sys.argv is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "59": "Bind (q, gold) to each item of [('password help', {'N3'}), ('return window', {'N1'}), ('refund…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "62": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Bind (r, doc) to each item of enumerate(dict.fromkeys(rank), 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "16": "Evaluate the arguments to TfidfVectorizer and call it before binding vec. Check the returned type. A function that mutates in place may return None.",
+          "17": "Evaluate the arguments to vec.fit_transform and call it before binding matrix. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate the arguments to (matrix @ vec.transform([question]).T).toarray().ravel and call it before binding sims. Check the returned type. A function that mutates in place may return None.",
+          "20": "Evaluate the arguments to encoder.encode and call it before binding vec. Check the returned type. A function that mutates in place may return None.",
+          "21": "Compute vec[:-1] and vec[-1] before applying MatMult. Track units or tensor dimensions, then write the result beside sims.",
+          "27": "Evaluate both[:3] before assigning candidates. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "28": "Evaluate the arguments to reranker.predict and call it before binding scores. Check the returned type. A function that mutates in place may return None.",
+          "29": "Build ranks['cross'] by iterating over sorted(zip(scores, candidates), reverse=True). Follow one retained item through each filter and into the output.",
+          "39": "Enter this branch only if doc in gold and doc not in seen is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "49": "Compute {v for u in layer for v in edges.get(u, ())} and seen before applying Sub. Track units or tensor dimensions, then write the result beside layer.",
+          "50": "Call seen.update and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "57": "Evaluate the arguments to SentenceTransformer and call it before binding encoder. Check the returned type. A function that mutates in place may return None.",
+          "58": "Evaluate the arguments to CrossEncoder and call it before binding reranker. Check the returned type. A function that mutates in place may return None.",
+          "60": "Evaluate the arguments to search and call it before binding (rankings, _). Check the returned type. A function that mutates in place may return None.",
+          "61": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute score.get(doc, 0) and 1 / (60 + r) before applying Add. Track units or tensor dimensions, then write the result beside score[doc].",
+          "40": "Call hits.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "41": "Call seen.add and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Qdrant and PostgreSQL with pgvector",
@@ -376,7 +530,28 @@ registerChapter({
           "Vector search returns nearby records under a chosen distance and permitted filter. A database also has to handle updates and removals."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 11,
+        "guide": {
+          "2": "Evaluate [('north', 'returns', [1.0, 0.0]), ('south', 'returns', [1.0, 0… before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "23": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Call db.create_collection and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "Call db.upsert and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Evaluate the arguments to models.Filter and call it before binding scope. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate db.query_points('kb', query=[1.0, 0.0], query_filter=scope, lim… before assigning hits. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "The invariant is [x.id for x in hits] == [0, 2]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "12": "Return [x.payload['key'] for x in hits] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "17": "Call conn.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Bind (o, key, v) to each item of rows. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "20": "Call conn.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Return conn.execute('SELECT name FROM snippets WHERE owner=%s ORDER BY… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "19": "Call conn.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Measure support, ranking and refusals",
@@ -464,7 +639,25 @@ registerChapter({
           "Evidence recall, rank quality and support for the final answer are separate measurement problems."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 4,
+        "guide": {
+          "12": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "4": "Stop the normal path with ValueError('duplicate IDs'). Follow the nearest matching handler and check what state has already been written.",
+          "5": "Evaluate [k for k in ranked if k in authorized][:2] before assigning eligible. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate the arguments to metrics and call it before binding (recall, rr, ndcg). Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate [] before assigning checks. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Bind (key, claim) to each item of claims. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "11": "Return (round(recall, 3), round(rr, 3), round(ndcg, 3), checks) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "13": "Evaluate {'r': 'Returns take 30 days.', 's': 'Shipping takes 5 days.'} before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Evaluate check_claim(claim, [authorized[key]])[0] if key in eligible els… before assigning status. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Call checks.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Compare ranked lists by hand",
@@ -524,7 +717,25 @@ registerChapter({
           "Two independent retrieval channels can contribute complementary candidates. A cross-encoder scores a query and passage together on a shorter list."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "Ranked IDs are X, A, A, B. Gold is A and B. What is reciprocal rank of the first relevant result?",
+        "Find the first hit with one-based indexing.",
+        0.5,
+        "1/2 = 0.5. Recall@2 is also 0.5 here. Moving B to rank 3 raises recall@3 while reciprocal rank stays fixed."
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "4": "Bind ids to each item of ['AAX', 'XAB', 'XXX']. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "6": "The invariant is score('AAX', {'A', 'B'}, 3) == (1, 0.5). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "1": "The invariant is gold and k > 0. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "2": "Build hits by iterating over enumerate(ids[:k], 1). Follow one retained item through each filter and into the output.",
+          "3": "Return (1 / hits[0] if hits else 0, len(gold.intersection(ids[:k])) / … to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

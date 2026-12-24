@@ -33,8 +33,13 @@ def search(owner,question,encoder=None,reranker=None):
 def metrics(order,gold,k=2):
     if type(k) is not int or k<=0:raise ValueError("k must be a positive integer")
     if not gold: raise ValueError("score abstentions separately")
-    top=list(dict.fromkeys(order))[:k]
-    hits=[i+1 for i,d in enumerate(top) if d in gold]
+    # Duplicates consume scarce slots. Credit each relevant ID at its first rank.
+    seen=set()
+    hits=[]
+    for rank,doc in enumerate(order[:k],1):
+        if doc in gold and doc not in seen:
+            hits.append(rank)
+            seen.add(doc)
     ideal=sum(1/log2(i+2) for i in range(min(k,len(gold))))
     return len(hits)/len(gold),1/hits[0] if hits else 0,sum(1/log2(r+1) for r in hits)/ideal
 

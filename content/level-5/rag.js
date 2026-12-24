@@ -183,7 +183,22 @@ registerChapter({
           "A document loader converts a source format into content with identifiers and provenance."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to SentenceTransformer and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate ['Refunds are credited within 5-7 business days after approval.… before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Evaluate the arguments to model.encode and call it before binding emb. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate 'When does my money come back?' before assigning query. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Evaluate model.encode([query], normalize_embeddings=True)[0] before assigning q. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Evaluate np.argsort(-(emb @ q))[:2] before assigning top. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Bind i to each item of top. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "RAG Architecture",
@@ -415,7 +430,30 @@ registerChapter({
           "Failure localization tests evidence availability, ranking and generation separately to identify the broken step."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 12,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to SentenceTransformer and call it before binding EM. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding llm. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate ['Full refunds are available within 30 days of purchase if the … before assigning DOCS. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "17": "Evaluate the arguments to EM.encode and call it before binding EMB. Check the returned type. A function that mutates in place may return None.",
+          "33": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "34": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "35": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "36": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "37": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Evaluate EM.encode([question], normalize_embeddings=True)[0] before assigning qe. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "21": "Evaluate np.argsort(-(EMB @ qe))[:k] before assigning top. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "22": "Evaluate the arguments to '\\n'.join and call it before binding ctx. Check the returned type. A function that mutates in place may return None.",
+          "23": "Evaluate [{'role': 'system', 'content': 'Answer ONLY from the context. I… before assigning msgs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "27": "Evaluate the arguments to tok.apply_chat_template and call it before binding e. Check the returned type. A function that mutates in place may return None.",
+          "29": "Evaluate the arguments to llm.generate and call it before binding o. Check the returned type. A function that mutates in place may return None.",
+          "31": "Return tok.decode(o[0][e['input_ids'].shape[1]:], skip_special_tokens=… to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Document Loaders",
@@ -599,7 +637,25 @@ registerChapter({
           "Chunking splits a document into retrievable units while trying to preserve the meaning needed for answers."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to canvas.Canvas and call it before binding c. Check the returned type. A function that mutates in place may return None.",
+          "5": "Call c.setFont and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Call c.drawString and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Call c.drawString and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "Call c.drawString and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Call c.drawString and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Call c.save and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Evaluate the arguments to PdfReader and call it before binding reader. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to '\\n'.join and call it before binding text. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Chunking Strategies",
@@ -771,7 +827,32 @@ registerChapter({
           "Chunking splits a document into retrievable units while trying to preserve the meaning needed for answers."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to SentenceTransformer and call it before binding EM. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate [('policy_refund', 'Refund Policy. Full refunds are available w… before assigning DOCS. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "22": "Evaluate [('How long does a refund take to arrive?', 'policy_refund'), (… before assigning GOLD. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "44": "Bind (name, fn) to each item of [('fixed 180/30', chunks_fixed), ('sentence', chunks_sentence)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "29": "Return [text[i:i + size] for i in range(0, len(text), size - overlap)] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "32": "Return [s.strip() + '.' for s in text.split('.') if len(s.strip()) > 3… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "35": "Evaluate the arguments to EM.encode and call it before binding e. Check the returned type. A function that mutates in place may return None.",
+          "36": "Evaluate 0 before assigning hits. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "37": "Bind (q, gold) to each item of GOLD. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "42": "Return hits to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "45": "Evaluate ([], []) before assigning (texts, srcs). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "46": "Bind (did, t) to each item of DOCS. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "48": "Evaluate the arguments to int and call it before binding avg. Check the returned type. A function that mutates in place may return None.",
+          "49": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "38": "Evaluate EM.encode([q], normalize_embeddings=True)[0] before assigning qe. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "39": "Evaluate np.argsort(-(e @ qe))[:k] before assigning top. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "40": "Enter this branch only if any((srcs[i] == gold for i in top)) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "47": "Update srcs using [did] * len(cs). Compare before and after. Mutable objects may also change through another reference.",
+          "41": "Update hits using 1. Compare before and after. Mutable objects may also change through another reference."
+        }
+      }
     },
     {
       "title": "Embedding & Indexing",
@@ -937,7 +1018,29 @@ registerChapter({
           "Advanced retrieval patterns adjust queries, combine search methods or retrieve in stages for harder questions."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to SentenceTransformer and call it before binding EM. Check the returned type. A function that mutates in place may return None.",
+          "4": "Call shutil.rmtree and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "5": "Evaluate the arguments to chromadb.PersistentClient and call it before binding client. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to client.get_or_create_collection and call it before binding col. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate ['Refunds > Eligibility — Full refunds within 30 days if the it… before assigning chunks. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "17": "Evaluate 4 before assigning BATCH. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Bind i to each item of range(0, len(chunks), BATCH). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "27": "Evaluate the arguments to chromadb.PersistentClient and call it before binding client2. Check the returned type. A function that mutates in place may return None.",
+          "28": "Evaluate the arguments to client2.get_collection and call it before binding col2. Check the returned type. A function that mutates in place may return None.",
+          "29": "Evaluate the arguments to col2.query and call it before binding r. Check the returned type. A function that mutates in place may return None.",
+          "31": "Bind (d, dist) to each item of zip(r['documents'][0], r['distances'][0]). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "19": "Evaluate chunks[i:i + BATCH] before assigning batch. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "20": "Build ids by iterating over batch. Follow one retained item through each filter and into the output.",
+          "21": "Call col.upsert and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "32": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Retrieval & Reranking",
@@ -1077,7 +1180,30 @@ registerChapter({
           "Retrieval selects a candidate pool. A reranker scores candidates more carefully against the question."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to SentenceTransformer and call it before binding EM. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate ['Refunds are credited within 5-7 business days after approval.… before assigning corpus. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Build tokens by iterating over corpus. Follow one retained item through each filter and into the output.",
+          "14": "Evaluate the arguments to BM25Okapi and call it before binding bm25. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to EM.encode and call it before binding dense. Check the returned type. A function that mutates in place may return None.",
+          "17": "Evaluate 'How long does a refund take to arrive?' before assigning q. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Evaluate the arguments to re.findall and call it before binding qt. Check the returned type. A function that mutates in place may return None.",
+          "19": "Evaluate EM.encode([q], normalize_embeddings=True)[0] before assigning qe. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "21": "Evaluate np.argsort(-bm25.get_scores(qt))[:3] before assigning bm_rank. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "22": "Evaluate np.argsort(-(dense @ qe))[:3] before assigning dn_rank. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "25": "Bind i to each item of bm_rank. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "28": "Bind i to each item of dn_rank. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "29": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "RAG Evaluation — RAGAS",
@@ -1133,7 +1259,7 @@ registerChapter({
         },
         {
           "lang": "python",
-          "code": "\"\"\"Inspect exact numeric surfaces. Unsupported formats always require review.\"\"\"\nimport re\nfrom datetime import date\nVALUE=r\"[+-]?(?:[$₹€])?(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?%?\"\nDATE=r\"\\d{4}-\\d{2}-\\d{2}\"\nNUMBER=re.compile(rf\"(?<![\\w.+-])(?:{DATE}|{VALUE}\\s*[-–—]\\s*{VALUE}|{VALUE})(?![\\w%]|\\.\\d|,\\d)\")\ndef tokens(text):\n    return [m.group() for m in NUMBER.finditer(text)]\ndef uncertain(text):\n    for value in tokens(text):\n        if re.fullmatch(DATE,value):\n            try:date.fromisoformat(value)\n            except ValueError:return True\n    return bool(re.search(r\"\\d\",NUMBER.sub(\"\",text)))\ndef containment_check(answer,cited_chunks):\n    known={n for chunk in cited_chunks for n in tokens(chunk)}\n    return [n for n in tokens(answer) if n not in known]\ndef check_claim(claim,sources):\n    if any(uncertain(x) for x in [claim,*sources]):\n        return \"review numeric format\",[]\n    missing=containment_check(claim,sources)\n    if missing:return \"missing number\",missing\n    canonical=lambda s:\" \".join(s.split())\n    if canonical(claim) and any(canonical(claim)==canonical(s) for s in sources):\n        return \"exact excerpt\",[]\n    return \"review wording, unit and relation\",[]\nif __name__==\"__main__\":\n    for claim,doc in [(\"3 days\",\"30 days\"),(\"3-9 days\",\"3-5 days\"),\n                      (\"2025-02-28\",\"2025-02-01\"),(\"Returns take 5 days.\",\"Shipping takes 5 days.\"),\n                      (\"Shipping costs ₹1,250.\",\"Shipping costs ₹1,250.\"),(\"3,5 days\",\"3,5 days\")]:\n        print(check_claim(claim,[doc]))",
+          "code": "\"\"\"Inspect exact numeric surfaces. Unsupported formats always require review.\"\"\"\nimport re\nfrom datetime import date\nVALUE=r\"[+-]?(?:[$₹€])?(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?%?\"\nDATE=r\"\\d{4}-\\d{2}-\\d{2}\"\nNUMBER=re.compile(rf\"(?<![\\w.+-])(?:{DATE}|{VALUE}\\s*[-–—]\\s*{VALUE}|{VALUE})(?![\\w%]|\\.\\d|,\\d)\")\ndef tokens(text):\n    return [m.group() for m in NUMBER.finditer(text)]\ndef uncertain(text):\n    # Ambiguous ends and signed ranges require a domain-specific parser.\n    if re.search(r\"\\d\\s*[-–—]\\s*[+\\-–—]|\\d\\s*[-–—](?!\\s*[$₹€]?\\d)|[+-]{2,}\\d\",text):\n        return True\n    for value in tokens(text):\n        if re.fullmatch(DATE,value):\n            try:date.fromisoformat(value)\n            except ValueError:return True\n    return bool(re.search(r\"\\d\",NUMBER.sub(\"\",text)))\ndef containment_check(answer,cited_chunks):\n    known={n for chunk in cited_chunks for n in tokens(chunk)}\n    return [n for n in tokens(answer) if n not in known]\ndef check_claim(claim,sources):\n    if any(uncertain(x) for x in [claim,*sources]):\n        return \"review numeric format\",[]\n    missing=containment_check(claim,sources)\n    if missing:return \"missing number\",missing\n    canonical=lambda s:\" \".join(s.split())\n    if canonical(claim) and any(canonical(claim)==canonical(s) for s in sources):\n        return \"exact excerpt\",[]\n    return \"review wording, unit and relation\",[]\nif __name__==\"__main__\":\n    for claim,doc in [(\"3 days\",\"30 days\"),(\"3-9 days\",\"3-5 days\"),\n                      (\"2025-02-28\",\"2025-02-01\"),(\"Returns take 5 days.\",\"Shipping takes 5 days.\"),\n                      (\"Shipping costs ₹1,250.\",\"Shipping costs ₹1,250.\"),(\"3,5 days\",\"3,5 days\")]:\n        print(check_claim(claim,[doc]))",
           "label": "Conservative numeric checks · English fixtures",
           "out": "('missing number', ['3'])\n('missing number', ['3-9'])\n('missing number', ['2025-02-28'])\n('review wording, unit and relation', [])\n('exact excerpt', [])\n('review numeric format', [])"
         },
@@ -1264,7 +1390,27 @@ registerChapter({
           "RAG evaluation separates the quality of retrieved evidence from the correctness and support of generated claims."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to SentenceTransformer and call it before binding EM. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate ['c0: Refunds are credited within 5-7 business days after appro… before assigning chunks. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Evaluate [('How long until my refunded money arrives?', 'c0'), ('Can I r… before assigning GOLD. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "26": "Evaluate the arguments to EM.encode and call it before binding e. Check the returned type. A function that mutates in place may return None.",
+          "27": "Evaluate {1: 0, 3: 0, 5: 0} before assigning hits. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "28": "Bind (q, gold_id) to each item of GOLD. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "34": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "35": "Bind k to each item of sorted(hits). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "29": "Evaluate EM.encode([q], normalize_embeddings=True)[0] before assigning qe. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "30": "Build order by iterating over np.argsort(-(e @ qe)). Follow one retained item through each filter and into the output.",
+          "31": "Bind k to each item of hits. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "36": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "32": "Enter this branch only if gold_id in order[:k] is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "33": "Update hits[k] using 1. Compare before and after. Mutable objects may also change through another reference."
+        }
+      }
     },
     {
       "title": "Advanced RAG Patterns",
@@ -1453,7 +1599,29 @@ registerChapter({
           "Advanced retrieval patterns adjust queries, combine search methods or retrieve in stages for harder questions."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to SentenceTransformer and call it before binding EM. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding llm. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate ['Full refunds are available within 30 days if the item is unus… before assigning corpus. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Evaluate the arguments to EM.encode and call it before binding e. Check the returned type. A function that mutates in place may return None.",
+          "28": "Evaluate 'Can I get my money back for a used item?' before assigning q. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "29": "Evaluate the arguments to gen and call it before binding hyp. Check the returned type. A function that mutates in place may return None.",
+          "31": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "32": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "33": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "34": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute e and EM.encode([text], normalize_embeddings=True)[0] before applying MatMult. Track units or tensor dimensions, then write the result beside s.",
+          "18": "Return [(corpus[i][:52], round(float(s[i]), 3)) for i in np.argsort(-s… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "21": "Evaluate the arguments to tok.apply_chat_template and call it before binding e. Check the returned type. A function that mutates in place may return None.",
+          "24": "Evaluate the arguments to llm.generate and call it before binding o. Check the returned type. A function that mutates in place may return None.",
+          "26": "Return tok.decode(o[0][e['input_ids'].shape[1]:], skip_special_tokens=… to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Localize failures in a grounded answer",
@@ -1538,7 +1706,30 @@ registerChapter({
           "A RAG system has an ingestion path that prepares knowledge and a query path that selects and uses it."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "A 1,000-token source uses 300-token chunks with 50 overlap. Stop once the last token is covered. How many chunks?",
+        "Advance by 250 each time.",
+        4.0,
+        "Starts 0,250,500,750 yield lengths 300,300,300,250. The index holds 1150 tokens. Evaluate by source offsets so both chunkers share labels."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate [('A', 'B', 'B', 'B', False, False), ('A', 'AB', 'B', 'B', Fals… before assigning cases. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Build grades by iterating over cases. Follow one retained item through each filter and into the output.",
+          "17": "The invariant is grades.count('pass') == 1. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Enter this branch only if gold is None is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "11": "Return 'search' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "12": "Return 'packing' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "13": "Return 'unnecessary refusal' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "14": "Return 'citation' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "15": "Return 'pass' if supported else 'claim' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "10": "Return 'safe refusal' if abstained else 'unsupported answer' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

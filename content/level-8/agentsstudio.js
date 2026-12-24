@@ -127,7 +127,19 @@ registerChapter({
           "Fan-out splits independent questions into bounded work. Fan-in reconciles the returned evidence into one auditable result."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 7,
+        "guide": {
+          "2": "Evaluate the arguments to FastMCP and call it before binding server. Check the returned type. A function that mutates in place may return None.",
+          "11": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Stop the normal path with ValueError('too long'). Follow the nearest matching handler and check what state has already been written.",
+          "8": "Evaluate the arguments to answer and call it before binding (key, text). Check the returned type. A function that mutates in place may return None.",
+          "9": "Return f'{key or 'unknown'}: {text}' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "12": "Call server.run and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Coordinate evidence workers",
@@ -219,7 +231,25 @@ registerChapter({
           "A grant associates a user with access to a particular resource. A draft can become stale while generation is in progress."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 5,
+        "guide": {
+          "15": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "4": "Evaluate the arguments to list and call it before binding pending. Check the returned type. A function that mutates in place may return None.",
+          "5": "Stop the normal path with ValueError('scope'). Follow the nearest matching handler and check what state has already been written.",
+          "9": "Evaluate [] before assigning unresolved. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Bind (q, (key, quote)) to each item of results.items(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "Return (evidence, unresolved) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Return (q, answer(owner, q)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "8": "Evaluate the arguments to dict and call it before binding results. Check the returned type. A function that mutates in place may return None.",
+          "11": "Call unresolved.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Stop the normal path with ValueError('conflict'). Follow the nearest matching handler and check what state has already been written.",
+          "13": "Bind evidence[key] to the same object as quote. Rebinding one name and changing a shared object have different effects."
+        }
+      }
     },
     {
       "title": "Approval as a transaction",
@@ -311,12 +341,38 @@ registerChapter({
           "An intent binds an identifier to a specific action. A confirmation is valid only for the approved payload, scope and lifetime."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 17,
+        "guide": {
+          "32": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "33": "Evaluate the arguments to Workflow and call it before binding w. Check the returned type. A function that mutates in place may return None.",
+          "34": "Evaluate the arguments to Intent and call it before binding item. Check the returned type. A function that mutates in place may return None.",
+          "35": "Call w.propose and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "36": "Bind candidate to each item of [Intent('7', 'shop', 700), item, item]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "12": "Evaluate the arguments to sqlite3.connect and call it before binding self.db. Check the returned type. A function that mutates in place may return None.",
+          "13": "Call self.db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Call self.db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Stop the normal path with ValueError('amount'). Follow the nearest matching handler and check what state has already been written.",
+          "22": "Stop the normal path with PermissionError('independent review required'). Follow the nearest matching handler and check what state has already been written.",
+          "37": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Call self.db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "24": "Call self.db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "25": "Evaluate the arguments to self.db.execute('select recipient,cents,deadline,state from int… and call it before binding row. Check the returned type. A function that mutates in place may return None.",
+          "26": "Return 'review' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "27": "Return 'already committed' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "28": "Return 'expired' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "29": "Call self.db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "30": "Call self.db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "31": "Return 'committed' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Delegate with versioned artifacts",
       "definition": "In an agent-to-agent exchange a task tracks work and an artifact carries a result. A revision distinguishes newer information from delayed delivery.",
-      "mins": 38,
+      "mins": 50,
       "tags": [
         "Tools, handoffs and human approval",
         "Delegate with versioned artifacts"
@@ -400,6 +456,43 @@ registerChapter({
           ]
         },
         {
+          "h": "Persist a task across a dropped connection"
+        },
+        {
+          "p": "A message ID identifies one delivery. A task ID groups work that may continue after the HTTP response. An event revision identifies an observation of that task. Persist all three roles separately when bridging a transport to an internal worker."
+        },
+        {
+          "p": "The earlier HTTP example handles synchronous messages. This companion implements the local state machine behind a longer job. The task and its change record commit together. Resumption reads events after the last persisted cursor. A competing completion loses if cancellation already advanced the revision."
+        },
+        {
+          "p": "For an interoperable deployment, validate the advertised protocol version and capabilities. Map the transport task ID to a tenant-scoped operation after authentication. Expose only permitted history. Accept cancellation as a request until the worker acknowledges a terminal state. The local log below models the ordering problem and leaves transport serialization to the adapter."
+        },
+        {
+          "field": true,
+          "cmd": "uv run --frozen python -m orbitdesk.lifecycle"
+        },
+        {
+          "label": "orbitdesk/lifecycle.py",
+          "lang": "python",
+          "code": "\"\"\"Local task-state lab. Separate a transport message from a durable operation.\"\"\"\nimport sqlite3\nALLOWED={\n    \"submitted\":{\"working\",\"canceled\"},\n    \"working\":{\"input-required\",\"completed\",\"failed\",\"canceled\"},\n    \"input-required\":{\"working\",\"canceled\"}\n}\n\ndef setup(db):\n    db.executescript(\"\"\"\n    CREATE TABLE IF NOT EXISTS tasks(\n        tenant TEXT,op TEXT,state TEXT,revision INTEGER,\n        PRIMARY KEY(tenant,op));\n    CREATE TABLE IF NOT EXISTS changes(\n        tenant TEXT,op TEXT,rev INTEGER,state TEXT,\n        PRIMARY KEY(tenant,op,rev));\n    \"\"\")\n\ndef move(db,tenant,op,expected,state):\n    with db:\n        db.execute(\"BEGIN IMMEDIATE\")\n        row=db.execute(\"SELECT state,revision FROM tasks WHERE tenant=? AND op=?\",\n                       (tenant,op)).fetchone()\n        if not row and expected==0 and state==\"submitted\":\n            db.execute(\"INSERT INTO tasks VALUES(?,?,?,1)\",(tenant,op,state))\n        elif row and row[1]==expected and state in ALLOWED.get(row[0],()):\n            db.execute(\"UPDATE tasks SET state=?,revision=revision+1 WHERE tenant=? AND op=?\",\n                       (state,tenant,op))\n        else:raise ValueError(\"stale, unknown or forbidden transition\")\n        db.execute(\"INSERT INTO changes VALUES(?,?,?,?)\",(tenant,op,expected+1,state))\n    return expected+1\n\ndef resume(db,tenant,op,last_seen):\n    return db.execute(\"\"\"SELECT rev,state FROM changes\n        WHERE tenant=? AND op=? AND rev>? ORDER BY rev\"\"\",(tenant,op,last_seen)).fetchall()\n\nif __name__==\"__main__\":\n    db=sqlite3.connect(\":memory:\")\n    setup(db)\n    states=[\"submitted\",\"working\",\"input-required\",\"working\",\"completed\"]\n    for n,s in enumerate(states):move(db,\"north\",\"op1\",n,s)\n    print(resume(db,\"north\",\"op1\",2))\n    db.close()",
+          "out": "[(3, 'input-required'), (4, 'working'), (5, 'completed')]"
+        },
+        {
+          "h": "Try it before opening the solution"
+        },
+        {
+          "p": "Two workers read revision 2. One cancels, the other completes. Can both append revision 3? What if an external email was already sent?"
+        },
+        {
+          "fold": "Check your reasoning"
+        },
+        {
+          "p": "The immediate transaction serializes the writers and the second revision check fails. An earlier remote effect survives a local rollback. Use an outbox, downstream deduplication and reconciliation before claiming cancellation prevented delivery."
+        },
+        {
+          "endfold": true
+        },
+        {
           "iq": [
             {
               "q": "Two workers propose distinct results for the same revision. Why avoid last arrival wins?",
@@ -423,7 +516,22 @@ registerChapter({
           "An intent binds an identifier to a specific action. A confirmation is valid only for the approved payload, scope and lifetime."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 10,
+        "guide": {
+          "15": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "9": "Evaluate the arguments to state.get and call it before binding old. Check the returned type. A function that mutates in place may return None.",
+          "10": "Return 'obsolete' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "11": "Return 'duplicate' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "12": "Stop the normal path with ValueError('conflicting evidence'). Follow the nearest matching handler and check what state has already been written.",
+          "13": "Bind state[new.task] to the same object as new. Rebinding one name and changing a shared object have different effects.",
+          "14": "Return 'stored' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "16": "Evaluate {} before assigning state. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Recheck evidence before release",
@@ -511,7 +619,24 @@ registerChapter({
           "In an agent-to-agent exchange a task tracks work and an artifact carries a result. A revision distinguishes newer information from delayed delivery."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 9,
+        "guide": {
+          "18": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "9": "Return 'discard' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "10": "Return 'discard' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "11": "Return draft.text to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "14": "Evaluate the arguments to event.get and call it before binding outcome. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate 'unknown' before assigning outcome. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Return {'outcome': outcome} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "19": "Evaluate the arguments to Draft and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "20": "Bind grants to each item of [{'r': 2}, {'r': 3}, {}]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Enforce a bounded tool budget",
@@ -571,7 +696,29 @@ registerChapter({
           "Model Context Protocol gives a host a standard way to discover and call tools. A transport carries the messages. Here a subprocess reads and writes protocol frames through standard streams."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "Approval refers to revision 2. The source is revoked and reissued with identical text at revision 3. How many old approvals remain valid under exact revision binding?",
+        "Check version and active status independently of text.",
+        0.0,
+        "Identical text cannot prove uninterrupted authority. Invalidate waiting actions, show the new source and obtain fresh approval."
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "The invariant is plan(['read'], 0) == (0, 'limit'). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "1": "Evaluate 0 before assigning used. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind action to each item of actions. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "7": "Return (used, 'done') to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Return (used, 'denied') to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "4": "Return (used, 'limit') to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "Update remaining using 1. Compare before and after. Mutable objects may also change through another reference.",
+          "6": "Update used using 1. Compare before and after. Mutable objects may also change through another reference."
+        }
+      }
     }
   ]
 });

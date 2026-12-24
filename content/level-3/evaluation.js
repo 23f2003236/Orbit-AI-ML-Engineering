@@ -173,7 +173,20 @@ registerChapter({
           "A threshold turns scores into actions. Limited reviewer capacity restricts which thresholds are feasible."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 6,
+        "guide": {
+          "6": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to RandomForestClassifier(n_estimators=300, random_state=0).fit and call it before binding clf. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to confusion_matrix and call it before binding cm. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Accuracy · Precision · Recall",
@@ -342,7 +355,22 @@ registerChapter({
           "A confusion matrix counts predicted classes against actual classes at a chosen operating point."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 5,
+        "guide": {
+          "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate 1 before assigning y[:10]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to DummyClassifier(strategy='most_frequent').fit and call it before binding lazy. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to lazy.predict and call it before binding pred. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "F1 Score",
@@ -501,7 +529,17 @@ registerChapter({
           "A validation strategy decides which groups, times or observations must stay separate."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Bind (p, r) to each item of [(1.0, 0.1), (0.9, 0.5), (0.7, 0.7), (0.5, 0.9), (0.1, 1.0)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "3": "Compute 2 * p * r and p + r before applying Div. Track units or tensor dimensions, then write the result beside f1.",
+          "4": "Compute p + r and 2 before applying Div. Track units or tensor dimensions, then write the result beside arith.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "ROC Curve & AUC",
@@ -668,7 +706,22 @@ registerChapter({
           "A validation strategy decides which groups, times or observations must stay separate."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 8,
+        "guide": {
+          "8": "Evaluate the arguments to make_classification and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to make_pipeline(StandardScaler(), LogisticRegression(max_iter=100… and call it before binding clf. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to roc_curve and call it before binding (fpr, tpr, ths). Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to roc_auc_score and call it before binding auc. Check the returned type. A function that mutates in place may return None.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "RMSE · MAE · R²",
@@ -828,7 +881,24 @@ registerChapter({
           "A threshold turns scores into actions. Limited reviewer capacity restricts which thresholds are feasible."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 6,
+        "guide": {
+          "6": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute 3 * X[:, 0] + 2 * X[:, 1] and rng.normal(scale=1.0, size=500) before applying Add. Track units or tensor dimensions, then write the result beside y.",
+          "9": "Update y[:5] using 60.0. Compare before and after. Mutable objects may also change through another reference.",
+          "11": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to LinearRegression().fit(X_tr, y_tr).predict and call it before binding pred. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Evaluate the arguments to np.abs and call it before binding resid. Check the returned type. A function that mutates in place may return None.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Cross-Validation Strategies",
@@ -953,7 +1023,18 @@ registerChapter({
           "A threshold turns scores into actions. Limited reviewer capacity restricts which thresholds are feasible."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate 1 before assigning y[:20]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Bind (name, splitter) to each item of [('KFold       ', KFold(5, shuffle=True, random_state=0)), ('St…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "10": "Build counts by iterating over splitter.split(np.zeros((200, 1)), y). Follow one retained item through each filter and into the output.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Grid & Random Search",
@@ -1116,7 +1197,19 @@ registerChapter({
           "Grid search tries specified combinations. Random search samples settings from a chosen search space."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 5,
+        "guide": {
+          "5": "Evaluate the arguments to make_classification and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to GridSearchCV(RandomForestClassifier(random_state=0), {'n_estima… and call it before binding grid. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Learning Curves",
@@ -1280,7 +1373,17 @@ registerChapter({
           "An ROC curve sweeps the threshold across false-positive and true-positive rates. AUC summarizes ranking."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 5,
+        "guide": {
+          "5": "Evaluate the arguments to make_classification and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to learning_curve and call it before binding (sizes, tr_sc, va_sc). Check the returned type. A function that mutates in place may return None.",
+          "11": "Bind (n, tr, va) to each item of zip(sizes, tr_sc.mean(axis=1), va_sc.mean(axis=1)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Choose a threshold under a review budget",
@@ -1371,7 +1474,28 @@ registerChapter({
           "Accuracy counts all correct decisions. Precision asks which alerts were right. Recall asks which positives were found."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "There are 8 TP, 2 FP and 12 FN. What is recall in percent?",
+        "Use actual positives in the denominator.",
+        40.0,
+        "8 / 20 = 40%. Precision is 8 / 10 = 80%. Inspect missed cases before lowering the threshold."
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 2,
+        "guide": {
+          "0": "Evaluate [(0.9, 1), (0.8, 0), (0.6, 1), (0.4, 0), (0.3, 1), (0.1, 0)] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Build choices by iterating over [1.1] + [s for s, _ in rows]. Follow one retained item through each filter and into the output.",
+          "7": "Evaluate the arguments to min and call it before binding best. Check the returned type. A function that mutates in place may return None.",
+          "8": "The invariant is best == (9, 3, 0.6). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Evaluate the arguments to sum and call it before binding alerts. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to sum and call it before binding fp. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to sum and call it before binding fn. Check the returned type. A function that mutates in place may return None.",
+          "5": "Return (8 * fn + fp, alerts, t) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

@@ -11,7 +11,9 @@ jobs:
       - run: uv sync --frozen --python 3.13
       - run: uv run --frozen pytest -q
       - run: uv run --frozen python verify.py --key
+      - run: python interview_lab.py --key
       - run: uv run --frozen python -m orbitdesk.benchmark --enforce
       - run: uv run --frozen python -m orbitdesk.benchmark documents/extra.jsonl --enforce
       - run: uv run --frozen python -m orbitdesk.benchmark documents/review.jsonl --enforce
+      - run: uv run --frozen python -m orbitdesk.benchmark documents/v5.jsonl --enforce
       - run: uv run --frozen python -m orbitdesk.rehearsal

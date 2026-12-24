@@ -164,7 +164,16 @@ registerChapter({
           "Transformer blocks combine attention with token-wise transformations.",
           "The context window bounds the sequence the model can use. Account for format overhead and output reserves."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Bind tools to each item of [0, 350]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "1": "Compute 4096 - 800 - 360 - 136 and tools before applying Sub. Track units or tensor dimensions, then write the result beside space.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Separate generation controls from speedups",
@@ -315,7 +324,19 @@ registerChapter({
           "Positive temperature rescales logits. Top-p keeps a high-probability nucleus before sampling.",
           "Prompt caching can reuse compatible computation for an identical prefix across requests."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate [0.6, 0.25, 0.15] before assigning p. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate [] before assigning kept. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind v to each item of p. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Call kept.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Enter this branch only if sum(kept) >= 0.8 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary."
+        }
+      }
     },
     {
       "title": "Design an extraction contract",
@@ -466,7 +487,15 @@ registerChapter({
           "Few-shot examples demonstrate edge cases with representative inputs and outputs.",
           "Function calling proposes an operation and arguments for application code to validate."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "1": "Return type(x) is int and 0 < x <= paid to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Price and verify a multimodal stream",
@@ -617,7 +646,15 @@ registerChapter({
           "A hallucination is an unsupported or false claim even when expressed confidently.",
           "Streaming sends partial events before a final response is available."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 0,
+        "guide": {
+          "0": "Compute 1000 * 2 + 250 * 8 and 1000000 before applying Div. Track units or tensor dimensions, then write the result beside text_cost.",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Choose the smallest effective adaptation",
@@ -768,7 +805,15 @@ registerChapter({
           "LoRA represents a weight update as two thin matrices with a chosen rank.",
           "Distillation trains a student using signals from a teacher, subject to permitted data use."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 0,
+        "guide": {
+          "0": "Evaluate (512, 8) before assigning (d, r). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Pack a request without truncating a clause",
@@ -863,7 +908,36 @@ registerChapter({
           "A packing policy chooses complete evidence units within a reserved input budget."
         ],
         2
-      ]
+      ],
+      "transfer": [
+        "A decoder has 8 layers, 4 KV heads of width 64, fp16 cache and 512 tokens. How many MiB of KV per sequence?",
+        "Include both K and V.",
+        4.0,
+        "2 × 8 × 4 × 64 × 2 × 512 = 4,194,304 bytes. Query heads are absent from the cache. Add allocator overhead separately."
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "14": "Evaluate [('rule', 400), ('history', 390), ('exception', 200)] before assigning items. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Evaluate the arguments to pack and call it before binding result. Check the returned type. A function that mutates in place may return None.",
+          "16": "The invariant is result == (['rule', 'exception'], ['history'], 0). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "The invariant is pack([], 256, 200, 56) == ([], [], 0). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "1": "Compute window - overhead and reserve before applying Sub. Track units or tensor dimensions, then write the result beside remaining.",
+          "2": "Enter this branch only if min(window, overhead, reserve, remaining) < 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "4": "Evaluate ([], []) before assigning (kept, skipped). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Bind (key, size) to each item of items. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "13": "Return (kept, skipped, remaining) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Stop the normal path with ValueError('invalid budget'). Follow the nearest matching handler and check what state has already been written.",
+          "6": "Enter this branch only if size <= 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "8": "Enter this branch only if size > remaining is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Stop the normal path with ValueError('invalid size'). Follow the nearest matching handler and check what state has already been written.",
+          "9": "Call skipped.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Call kept.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Update remaining using size. Compare before and after. Mutable objects may also change through another reference."
+        }
+      }
     }
   ]
 });

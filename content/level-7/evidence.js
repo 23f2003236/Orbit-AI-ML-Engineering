@@ -161,7 +161,15 @@ registerChapter({
           "Chunking divides material into units small enough to retrieve and reason over.",
           "Parent-child retrieval matches a small passage but returns a larger surrounding section."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 0,
+        "guide": {
+          "0": "Evaluate {'c1': 'returns', 'c2': 'returns', 'c3': 'warranty'} before assigning parents. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Build a comparable search space",
@@ -312,7 +320,15 @@ registerChapter({
           "Cosine divides the dot product by both lengths and requires nonzero vectors.",
           "pgvector offers vector distance operators within PostgreSQL alongside relational filters."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "1": "Bind (x, y) to each item of [(2, 2), (1, 0)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Recover exact identifiers and semantic matches",
@@ -463,12 +479,23 @@ registerChapter({
           "Metadata filters constrain candidates by fields such as access, language and revision.",
           "Hybrid retrieval combines lexical and vector evidence, often by fusing ranks."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate {} before assigning scores. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Bind ranking to each item of [['A', 'B'], ['C', 'B']]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Bind (r, key) to each item of enumerate(ranking, 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "3": "Compute scores.get(key, 0) and 1 / (60 + r) before applying Add. Track units or tensor dimensions, then write the result beside scores[key]."
+        }
+      }
     },
     {
       "title": "Rewrite queries without inventing evidence",
       "definition": "A reranker evaluates a short candidate list against the original question in more detail. Query rewriting resolves ambiguity or adds search terms while preserving constraints.",
-      "mins": 18,
+      "mins": 23,
       "tags": [
         "Reranking",
         "Query rewriting",
@@ -571,6 +598,30 @@ registerChapter({
           ]
         },
         {
+          "h": "When two paths disagree"
+        },
+        {
+          "p": "A graph can connect an order to its plan and that plan to a return window. Suppose order O7 used Basic when purchased, then moved to Pro. “What did O7 qualify for on purchase day?” requires the historical edge. Current membership answers a different question."
+        },
+        {
+          "p": "Represent every edge with tenant, stable source ID, revision and an interval [valid_from, valid_to). Apply the requested business time to each edge, then enforce present-day permission to read historical records. Bound depth and visited nodes. A graph path is useful only if every relation can be cited."
+        },
+        {
+          "h": "Try it before opening the solution"
+        },
+        {
+          "p": "Basic ends exactly when Pro starts on day 8. Which plan applies on day 8? What if the historical source is now revoked?"
+        },
+        {
+          "fold": "Check your reasoning"
+        },
+        {
+          "p": "The half-open interval selects Pro. A revoked source cannot support the response even for an older query. Return insufficient authorized evidence. Keep the path and citations out of shared caches."
+        },
+        {
+          "endfold": true
+        },
+        {
           "iq": [
             {
               "q": "Why generate a hypothetical passage?",
@@ -614,7 +665,16 @@ registerChapter({
           "Query rewriting resolves ambiguity or adds search terms while preserving constraints.",
           "A citation points to the actual source span supporting a specific claim."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate {'fr-v3': 30} before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate [('fr-v3', 14), ('fr-v3', 30), ('guess', 14)] before assigning claims. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Evaluate multi-hop evidence",
@@ -768,7 +828,15 @@ registerChapter({
           "Agentic retrieval lets a controller decide when to search again, subject to limits.",
           "Reciprocal rank uses the first relevant position. nDCG compares discounted graded gain with ideal ordering."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate lambda xs: sum((v / log2(i + 2) for i, v in enumerate(xs))) before assigning gain. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Compare hybrid retrieval with a lexical baseline",
@@ -863,7 +931,33 @@ registerChapter({
           "GraphRAG uses linked entities or graph summaries to find relationships across sources. Agentic retrieval lets a controller decide when to search again, subject to limits."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "A graph has A→B, A→C, B→D, C→D. How many unique nodes can be reached from A within two hops excluding A?",
+        "Deduplicate by stable node ID.",
+        3.0,
+        "B, C and D. Keep both provenance paths to D, but apply permissions at every hop before adding nodes to the frontier."
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "8": "Evaluate [('a', ['a', 'z'], ['x', 'z']), ('b', ['x', 'b'], ['b', 'y']), … before assigning tests. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Evaluate [0.0, 0.0, 0.0] before assigning totals. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Bind (gold, a, b) to each item of tests. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "The invariant is rr([], 'a') == 0 and fuse([], []) == []. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "1": "Evaluate {} before assigning points. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind ranking to each item of [a, b]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "5": "Return sorted(points, key=lambda k: (-points[k], k)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "7": "Return 1 / (1 + xs.index(gold)) if gold in xs else 0 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "13": "Build values by iterating over (a, b, fuse(a, b)). Follow one retained item through each filter and into the output.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Build totals by iterating over zip(totals, values). Follow one retained item through each filter and into the output.",
+          "3": "Bind (rank, k) to each item of enumerate(dict.fromkeys(ranking), 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "4": "Compute points.get(k, 0) and 1 / (60 + rank) before applying Add. Track units or tensor dimensions, then write the result beside points[k]."
+        }
+      }
     }
   ]
 });

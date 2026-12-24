@@ -102,7 +102,17 @@ registerChapter({
           "An error message reports what failed. A traceback points to the chain of running code that led there. The final line normally names the exception and gives a clue."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 0,
+        "guide": {
+          "0": "Evaluate '2' before assigning value. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Learn a new library from its documentation",
@@ -181,7 +191,17 @@ registerChapter({
           "Documentation is the contract for a particular version. A function signature lists the inputs, while examples show selected ways to use them."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 0,
+        "guide": {
+          "0": "Evaluate 'billing:invoice:late' before assigning line. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "A tiny model trained with examples",
@@ -260,7 +280,24 @@ registerChapter({
           "An evaluation set contains examples whose answers were not used to fit the predictor. A baseline is a simple alternative that the learned rule must earn the right to replace."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate 2 before assigning routine. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate 8 before assigning urgent. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate 7 before assigning new. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Evaluate the arguments to abs and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to abs and call it before binding b. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Enter this branch only if a == b is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Enter this branch only if a < b is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Build a ticket classifier and measure it",
@@ -428,7 +465,27 @@ registerChapter({
           "Documentation is the contract for a particular version. A function signature lists the inputs, while examples show selected ways to use them."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "A model predicts “no” for all 20 messages. Four are spam. How many spam messages did it catch?",
+        "Count true positives only.",
+        0.0,
+        "Sixteen correct negatives give 80% accuracy, yet recall is 0/4. Add at least one known spam message to a smoke test."
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate (6, 1) before assigning row. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Bind (count, actual) to the same object as row. Rebinding one name and changing a shared object have different effects.",
+          "2": "Evaluate the arguments to abs and call it before binding routine_distance. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to abs and call it before binding urgent_distance. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate urgent_distance < routine_distance before assigning closer. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate the arguments to int and call it before binding predicted. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

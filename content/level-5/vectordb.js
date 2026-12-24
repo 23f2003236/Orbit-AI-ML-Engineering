@@ -199,7 +199,23 @@ registerChapter({
           "pgvector extends PostgreSQL with vector types, distance operations and optional approximate indexes."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 11,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to SentenceTransformer and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate ['I loved this movie, the acting was incredible.', 'This film i… before assigning sents. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate the arguments to model.encode and call it before binding emb. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute emb and emb.T before applying MatMult. Track units or tensor dimensions, then write the result beside C.",
+          "14": "Call np.set_printoptions and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Bind (label, row) to each item of zip(['S0', 'S1', 'S2', 'S3'], C). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Embedding Models",
@@ -391,7 +407,27 @@ registerChapter({
           "An embedding model defines the vector space. Both sides of a search must use compatible representations."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate ['What documents do I need to open a savings account?', 'To ope… before assigning texts. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate the arguments to SentenceTransformer and call it before binding mini. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to SentenceTransformer and call it before binding bge. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to mini.encode and call it before binding em. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to bge.encode and call it before binding eb. Check the returned type. A function that mutates in place may return None.",
+          "14": "Call np.set_printoptions and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Bind (name, e) to each item of [('MiniLM-L6-v2 (384d)', em), ('bge-small-en-v1.5 (384d)', eb)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute e and e.T before applying MatMult. Track units or tensor dimensions, then write the result beside C.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Bind (l, row) to each item of zip(['A', 'B', 'C', 'D'], C). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Similarity — Cosine & Dot",
@@ -565,7 +601,26 @@ registerChapter({
           "pgvector extends PostgreSQL with vector types, distance operations and optional approximate indexes."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "3": "Compute rng.normal(size=384) and 3.0 before applying Mult. Track units or tensor dimensions, then write the result beside q.",
+          "4": "Evaluate the arguments to rng.normal and call it before binding docs. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute docs[0] / np.linalg.norm(docs[0]) and 10 before applying Mult. Track units or tensor dimensions, then write the result beside docs[0].",
+          "7": "Compute q and np.linalg.norm(q) before applying Div. Track units or tensor dimensions, then write the result beside qn.",
+          "8": "Compute docs and np.linalg.norm(docs, axis=1, keepdims=True) before applying Div. Track units or tensor dimensions, then write the result beside dn.",
+          "10": "Compute docs and q before applying MatMult. Track units or tensor dimensions, then write the result beside dot.",
+          "11": "Compute dn and qn before applying MatMult. Track units or tensor dimensions, then write the result beside cos.",
+          "12": "Evaluate the arguments to np.linalg.norm and call it before binding l2. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Vector DB Landscape",
@@ -755,7 +810,29 @@ registerChapter({
           "A vector database stores representations and metadata and provides similarity search plus data management."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 10,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate (100000, 384) before assigning (N, D). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate the arguments to rng.normal(size=(N, D)).astype and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "5": "Update x using np.linalg.norm(x, axis=1, keepdims=True). Compare before and after. Mutable objects may also change through another reference.",
+          "6": "Update q using np.linalg.norm(q). Compare before and after. Mutable objects may also change through another reference.",
+          "9": "Call flat.add and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Compute time.perf_counter() - t0 and 1000 before applying Mult. Track units or tensor dimensions, then write the result beside t_flat.",
+          "13": "Evaluate the arguments to faiss.IndexHNSWFlat and call it before binding hnsw. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute time.perf_counter() and t0 before applying Sub. Track units or tensor dimensions, then write the result beside t_build.",
+          "15": "Evaluate 64 before assigning hnsw.hnsw.efSearch. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Compute time.perf_counter() - t0 and 1000 before applying Mult. Track units or tensor dimensions, then write the result beside t_h.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Evaluate the arguments to len and call it before binding overlap. Check the returned type. A function that mutates in place may return None.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Chroma Deep Dive",
@@ -901,7 +978,25 @@ registerChapter({
           "Chroma organizes documents, identifiers, vectors and metadata into searchable collections."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 4,
+        "guide": {
+          "3": "Call shutil.rmtree and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Evaluate the arguments to chromadb.PersistentClient and call it before binding client. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to client.get_or_create_collection and call it before binding col. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to SentenceTransformer and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate ['Refunds are processed within 5-7 business days.', 'Digital go… before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Evaluate [{'topic': 'refunds', 'updated': 20261101}, {'topic': 'refunds'… before assigning metas. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "23": "Call col.add and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "27": "Evaluate the arguments to col.query and call it before binding r. Check the returned type. A function that mutates in place may return None.",
+          "29": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "30": "Bind (doc, dist, meta) to each item of zip(r['documents'][0], r['distances'][0], r['metadatas'][0]). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "31": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "FAISS Deep Dive",
@@ -1071,7 +1166,33 @@ registerChapter({
           "FAISS is a library of vector indexes and search algorithms that applications can embed."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate (50000, 384, 200) before assigning (N, D, K). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate the arguments to rng.normal(size=(K, D)).astype and call it before binding centers. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to rng.integers and call it before binding which. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to (centers[which] + rng.normal(size=(N, D)) * 0.15).astype and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "7": "Update x using np.linalg.norm(x, axis=1, keepdims=True). Compare before and after. Mutable objects may also change through another reference.",
+          "9": "Call flat.add and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Evaluate the arguments to flat.search and call it before binding (Dref, Iref). Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate [] before assigning results. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Bind (name, idx) to each item of [('Flat', faiss.IndexFlatIP(D)), ('IVF-Flat nlist=128', faiss.I…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "25": "Bind r to each item of results. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "16": "Evaluate the arguments to time.perf_counter and call it before binding t0. Check the returned type. A function that mutates in place may return None.",
+          "17": "Enter this branch only if name.startswith('IVF') is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "21": "Compute time.perf_counter() - t0 and 1000 before applying Mult. Track units or tensor dimensions, then write the result beside tb.",
+          "22": "Compute time.perf_counter() - t0 and 1000 before applying Mult. Track units or tensor dimensions, then write the result beside tq.",
+          "23": "Evaluate the arguments to float and call it before binding rec. Check the returned type. A function that mutates in place may return None.",
+          "24": "Call results.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Evaluate 8 before assigning idx.nprobe. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "20": "Call idx.add and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Pinecone & Qdrant",
@@ -1256,7 +1377,25 @@ registerChapter({
           "FAISS is a library of vector indexes and search algorithms that applications can embed."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to SentenceTransformer and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to QdrantClient and call it before binding qc. Check the returned type. A function that mutates in place may return None.",
+          "7": "Call qc.create_collection and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Evaluate ['Refunds are processed within 5-7 business days.', 'Digital go… before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Evaluate ['refunds', 'refunds', 'shipping', 'warranty'] before assigning topics. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Call qc.upsert and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "20": "Evaluate the arguments to qc.query_points and call it before binding res. Check the returned type. A function that mutates in place may return None.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "23": "Bind p to each item of res.points. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "26": "Evaluate the arguments to qc.query_points and call it before binding res2. Check the returned type. A function that mutates in place may return None.",
+          "29": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "pgvector — SQL Option",
@@ -1429,7 +1568,26 @@ registerChapter({
           "Embeddings place items in a learned coordinate space where proximity can capture useful relationships."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 8,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to SentenceTransformer and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate [('d0', 'refunds', 'Refunds are processed within 5-7 business d… before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Evaluate the arguments to model.encode and call it before binding emb. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate model.encode(['How long until my money comes back?'], normalize… before assigning q. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Compute 1 and emb @ q before applying Sub. Track units or tensor dimensions, then write the result beside dist.",
+          "16": "Build rows by iterating over zip(docs, dist). Follow one retained item through each filter and into the output.",
+          "19": "Evaluate sorted([r for r in rows if r[1] == 'refunds'], key=lambda r: r[… before assigning refunds. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Bind (did, topic, content, dd) to each item of refunds. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "26": "Bind (did, topic, content, dd) to each item of sorted(rows, key=lambda r: r[3])[:3]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Fuse keyword and vector rankings",
@@ -1514,7 +1672,28 @@ registerChapter({
           "Chroma organizes documents, identifiers, vectors and metadata into searchable collections."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "A flat index stores 1,024 vectors of width 768 in float32. How many MiB for the raw vectors alone?",
+        "4 bytes per value, 2²⁰ bytes per MiB.",
+        3.0,
+        "1024 × 768 × 4 / 1048576 = 3. Budget separately for graph links, metadata, replicas and index construction."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "7": "Evaluate the arguments to fuse and call it before binding result. Check the returned type. A function that mutates in place may return None.",
+          "8": "The invariant is result[0][0] == 'A' and fuse(['ABC', 'DB'])[0][0] == 'B'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "9": "Bind (doc, value) to each item of result. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "2": "Evaluate the arguments to defaultdict and call it before binding score. Check the returned type. A function that mutates in place may return None.",
+          "3": "Bind items to each item of lists. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "6": "Return sorted(score.items(), key=lambda x: (-x[1], x[0])) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Bind (rank, item) to each item of enumerate(dict.fromkeys(items), 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "5": "Update score[item] using 1 / (k + rank). Compare before and after. Mutable objects may also change through another reference."
+        }
+      }
     }
   ]
 });

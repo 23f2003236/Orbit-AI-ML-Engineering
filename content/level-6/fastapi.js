@@ -103,7 +103,15 @@ registerChapter({
           "Path parameters identify a resource. Query parameters commonly control filters, sorting or pagination."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to FastAPI and call it before binding app. Check the returned type. A function that mutates in place may return None.",
+          "6": "Return {'status': 'ok'} to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Path & Query Params",
@@ -198,7 +206,19 @@ registerChapter({
           "An in-memory API test sends requests through the application without starting a listening network server."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 4,
+        "guide": {
+          "4": "Enter this branch only if name != 'queue' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "6": "Evaluate {'name': name} before assigning result. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Enter this branch only if detail is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "9": "Return result to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "Stop the normal path with HTTPException(404, 'Unknown model'). Follow the nearest matching handler and check what state has already been written.",
+          "8": "Evaluate 0.15 before assigning result['cutoff']. Record its type and locate the first subsequent read. What shape or range does that read require?"
+        }
+      }
     },
     {
       "title": "Pydantic Models",
@@ -293,7 +313,16 @@ registerChapter({
           "An endpoint is an operation available at a method and path, such as GET /health."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 3,
+        "guide": {
+          "7": "Evaluate the arguments to Ticket.model_validate and call it before binding ticket. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to ConfigDict and call it before binding model_config. Check the returned type. A function that mutates in place may return None."
+        }
+      }
     },
     {
       "title": "Response Models",
@@ -388,7 +417,14 @@ registerChapter({
           "A response model describes and filters the public fields returned by an endpoint."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 9,
+        "guide": {
+          "9": "Return {'score': 0.33644, 'review': True, 'version': 'qw-1', 'debug': … to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Async Endpoints",
@@ -483,7 +519,16 @@ registerChapter({
           "An async handler can yield control while waiting for compatible nonblocking operations."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 4,
+        "guide": {
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Return name to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "8": "Return await asyncio.gather(lookup('features', 0.3), lookup('version',… to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "File Upload",
@@ -578,7 +623,17 @@ registerChapter({
           "A response model describes and filters the public fields returned by an endpoint."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate 'http://127.0.0.1:8000/v1/inspect' before assigning url. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind data to each item of [b'one\\ntwo\\n', b'x' * 65537]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "3": "Evaluate the arguments to httpx.post and call it before binding r. Check the returned type. A function that mutates in place may return None.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Middleware & CORS",
@@ -673,7 +728,15 @@ registerChapter({
           "Model serving wraps preprocessing, prediction and response formatting in a stable interface."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to client.options and call it before binding res. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Auth — JWT",
@@ -773,7 +836,25 @@ registerChapter({
           "A JWT is a token format for claims. Services must verify expected credentials and authorize each action."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to HTTPBearer and call it before binding scheme. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate os.environ['ISSUER_PUBLIC_KEY_PEM'] before assigning PUBLIC_KEY. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate os.environ['TOKEN_ISSUER'] before assigning ISSUER. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate the arguments to HTTPException and call it before binding denied. Check the returned type. A function that mutates in place may return None.",
+          "11": "Enter this branch only if not auth is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "19": "Evaluate the arguments to claims.get and call it before binding scopes. Check the returned type. A function that mutates in place may return None.",
+          "20": "Enter this branch only if not isinstance(scopes, str) or 'predict' not in scopes.split() is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "22": "Return claims['sub'] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "12": "Stop the normal path with denied. Follow the nearest matching handler and check what state has already been written.",
+          "14": "Evaluate the arguments to jwt.decode and call it before binding claims. Check the returned type. A function that mutates in place may return None.",
+          "21": "Stop the normal path with HTTPException(403, 'Missing permission'). Follow the nearest matching handler and check what state has already been written.",
+          "18": "Stop the normal path with denied. Follow the nearest matching handler and check what state has already been written."
+        }
+      }
     },
     {
       "title": "Serve an ML Model",
@@ -871,7 +952,12 @@ registerChapter({
           "Path parameters identify a resource. Query parameters commonly control filters, sorting or pagination."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Prove an API contract in memory",
@@ -955,7 +1041,28 @@ registerChapter({
           "An upload transfers file data, often as multipart form content. Limit size and validate the expected format."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "Each of 3 processes has a connection pool of 4 without overflow. What is the maximum connection count?",
+        "Each process owns a separate pool.",
+        12.0,
+        "3 × 4 = 12. Two overlapping deployments could open 24. Reserve capacity for migrations and health checks."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 10,
+        "guide": {
+          "10": "Evaluate the arguments to FastAPI and call it before binding api. Check the returned type. A function that mutates in place may return None.",
+          "14": "Return {'review': item.repeats >= 2, 'internal': 'ignored'} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "17": "Bind value to each item of [0, 2, 4, '2', -1, 5]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "18": "Evaluate the arguments to client.post and call it before binding r. Check the returned type. A function that mutates in place may return None.",
+          "19": "Evaluate type(value) == int and 0 <= value <= 4 before assigning expected. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "20": "The invariant is r.status_code == (200 if expected else 422). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "21": "Enter this branch only if expected is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "The invariant is r.json() == {'review': value >= 2}. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it."
+        }
+      }
     }
   ]
 });

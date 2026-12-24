@@ -87,7 +87,17 @@ registerChapter({
           "A client requests work. A server receives requests and sends responses. A local server runs on your own computer. A URL gives a client the address of a resource."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate 1000 before assigning values. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate 4 before assigning bytes_per_value. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute values and bytes_per_value before applying Mult. Track units or tensor dimensions, then write the result beside raw_bytes.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Files, folders, extensions and paths",
@@ -162,7 +172,16 @@ registerChapter({
           "The terminal is a window for text commands. A shell reads those commands. A Python interpreter reads Python statements. They accept different instructions."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 1,
+        "guide": {
+          "1": "Compute Path('notes') and 'hello.py' before applying Div. Track units or tensor dimensions, then write the result beside file.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Terminal, shell and interpreter",
@@ -237,7 +256,15 @@ registerChapter({
           "A file has a name and contents. A folder groups files. A path tells a program where to look. A file extension is a naming convention such as .py for Python source."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 1,
+        "guide": {
+          "0": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "From browser to server",
@@ -316,7 +343,17 @@ registerChapter({
           "A client requests work. A server receives requests and sends responses. A local server runs on your own computer. A URL gives a client the address of a resource."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate the arguments to urlsplit and call it before binding address. Check the returned type. A function that mutates in place may return None.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Audit the file you actually ran",
@@ -394,7 +431,22 @@ registerChapter({
           "A file has a name and contents. A folder groups files. A path tells a program where to look. A file extension is a naming convention such as .py for Python source."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "You have 12 GiB free. Downloading a 3 GiB archive creates 7 GiB of files before cleanup. How many GiB remain at peak disk use?",
+        "Both copies coexist.",
+        2.0,
+        "12 − 3 − 7 = 2. A second temporary 3 GiB copy would fail. Move the archive to another volume or stream the extraction."
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

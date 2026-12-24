@@ -184,7 +184,23 @@ registerChapter({
           "Prompt chaining passes an intermediate result into a later step with its own contract."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to chat and call it before binding vague. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Evaluate the arguments to chat and call it before binding structured. Check the returned type. A function that mutates in place may return None.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Evaluate the arguments to tok.apply_chat_template and call it before binding e. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to model.generate and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "11": "Return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_token… to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Zero-shot & Few-shot",
@@ -359,7 +375,23 @@ registerChapter({
           "Zero-shot prompting gives instructions alone. Few-shot prompting adds examples to demonstrate the mapping."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate ['Battery dies by noon but the camera is unreal.', 'The paperba… before assigning reviews. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Bind r to each item of reviews. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "7": "Evaluate the arguments to tok.apply_chat_template and call it before binding e. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to model.generate and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "11": "Return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_token… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "18": "Evaluate the arguments to chat and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Chain-of-Thought",
@@ -527,7 +559,24 @@ registerChapter({
           "A reasoning demonstration illustrates intermediate work. Verify observable calculations and evidence independently."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate 'A shopkeeper buys 12 pens for 240 rupees and sells each pen fo… before assigning q. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Evaluate the arguments to chat and call it before binding direct. Check the returned type. A function that mutates in place may return None.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Evaluate the arguments to chat and call it before binding cot. Check the returned type. A function that mutates in place may return None.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Evaluate the arguments to tok.apply_chat_template and call it before binding e. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to model.generate and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "11": "Return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_token… to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Role & System Prompts",
@@ -702,7 +751,17 @@ registerChapter({
           "A prompt defines the task, information available, constraints and expected response."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate 'You are a terse hardware support agent. Always answer in exact… before assigning SYS. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate 'My laptop charger is not working.' before assigning q. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Structured JSON Output",
@@ -872,7 +931,26 @@ registerChapter({
           "A prompt failure is a mismatch between intended behaviour and observed output on a defined input."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate 'Rohit Sharma booked a Deluxe Room for 3 nights from 2026-01-12… before assigning text. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate \"{'name': str, 'room_type': str, 'nights': int, 'checkin': str,… before assigning SCHEMA. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Evaluate the arguments to chat and call it before binding raw. Check the returned type. A function that mutates in place may return None.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Evaluate the arguments to tok.apply_chat_template and call it before binding e. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to model.generate and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "16": "Return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_token… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "23": "Evaluate the arguments to json.loads and call it before binding obj. Check the returned type. A function that mutates in place may return None.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Prompt Patterns Library",
@@ -1058,7 +1136,23 @@ registerChapter({
           "A reasoning demonstration illustrates intermediate work. Verify observable calculations and evidence independently."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to chat and call it before binding draft. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Evaluate the arguments to chat and call it before binding critic. Check the returned type. A function that mutates in place may return None.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Evaluate the arguments to tok.apply_chat_template and call it before binding e. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to model.generate and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "12": "Return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_token… to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Prompt Chaining",
@@ -1221,7 +1315,27 @@ registerChapter({
           "A prompt pattern is a reusable arrangement for a task such as extraction, comparison or revision."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate 'Hi team, the payment gateway is failing for UPI transactions s… before assigning email. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Evaluate the arguments to chat and call it before binding step1. Check the returned type. A function that mutates in place may return None.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Evaluate the arguments to chat and call it before binding step2. Check the returned type. A function that mutates in place may return None.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Evaluate the arguments to tok.apply_chat_template and call it before binding e. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to model.generate and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "12": "Return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_token… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "25": "Evaluate the arguments to json.loads and call it before binding obj. Check the returned type. A function that mutates in place may return None.",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "28": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Common Mistakes",
@@ -1398,7 +1512,35 @@ registerChapter({
           "A prompt pattern is a reusable arrangement for a task such as extraction, comparison or revision."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate [('My parcel arrived crushed and the seller ignores me.', 'nega… before assigning CASES. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "21": "Evaluate 'Classify the sentiment of this review. Review: \"{r}\"' before assigning V1. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "22": "Evaluate 'You are a review classifier. Output EXACTLY one word: positive… before assigning V2. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "24": "Evaluate 'Classify each review as positive, negative or neutral.\\n\\nRevi… before assigning V3. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "41": "Bind (name, v) to each item of [('V1 plain        ', V1), ('V2 constrained  ', V2), ('V3 few-s…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "7": "Evaluate the arguments to tok.apply_chat_template and call it before binding e. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to model.generate and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "12": "Return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_token… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "32": "Evaluate (0, []) before assigning (ok, misses). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "33": "Bind (r, gold) to each item of CASES. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "39": "Return (ok, misses) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "42": "Evaluate the arguments to score and call it before binding (ok, misses). Check the returned type. A function that mutates in place may return None.",
+          "43": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "44": "Bind (r, a) to each item of misses[:2]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "34": "Evaluate the arguments to chat and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "35": "Evaluate gold in a before assigning hit. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "36": "Update ok using hit. Compare before and after. Mutable objects may also change through another reference.",
+          "37": "Enter this branch only if not hit is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "45": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "38": "Call misses.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Regression-test a structured extraction prompt",
@@ -1483,7 +1625,33 @@ registerChapter({
           "Structured output constrains the response to a known shape. Application logic must still check its meaning."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "Two prompts run on the same 50 inputs. B alone passes 9, A alone passes 4. What is B’s net gain in percentage points?",
+        "Shared wins and losses cancel.",
+        10.0,
+        "(9−4)/50 = 0.10. Review all 13 disagreements. A high-cost regression can outweigh several cosmetic gains."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate [1250, None, 0] before assigning gold. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate {'A': ['{\"cents\":1250}', '{\"cents\":0}', '{\"cents\":false}'], 'B'… before assigning versions. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "17": "Bind (version, responses) to each item of versions.items(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "20": "The invariant is verdict('{\"cents\":false}', 0) == 'schema'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "11": "Enter this branch only if type(obj) != dict or set(obj) != {'cents'} is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "13": "Evaluate obj['cents'] before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Enter this branch only if n is not None and (type(n) != int or n < 0) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "16": "Return 'pass' if n == answer else 'value' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "18": "Build grades by iterating over zip(responses, gold, strict=True). Follow one retained item through each filter and into the output.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Evaluate the arguments to json.loads and call it before binding obj. Check the returned type. A function that mutates in place may return None.",
+          "12": "Return 'schema' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "15": "Return 'schema' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "10": "Return 'parse' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

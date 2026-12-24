@@ -218,7 +218,20 @@ registerChapter({
           "Distribution plots show where values concentrate, how far they spread and how heavy their tails are."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 7,
+        "guide": {
+          "4": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "11": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Call ax.set_title and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Distribution Plots",
@@ -370,7 +383,21 @@ registerChapter({
           "Faceting repeats one chart for each subset so group differences can be inspected side by side."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 5,
+        "guide": {
+          "4": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to np.clip and call it before binding scores. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "9": "Call sns.histplot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Call ax.set_xlabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Categorical Plots",
@@ -550,7 +577,22 @@ registerChapter({
           "A heatmap maps matrix values to colours. The colour scale defines which differences stand out."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 5,
+        "guide": {
+          "4": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "5": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate df['city'].value_counts().index before assigning order. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "11": "Call sns.countplot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Bind c to each item of ax.containers. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "15": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Call ax.bar_label and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Heatmaps",
@@ -687,7 +729,24 @@ registerChapter({
           "A heatmap maps matrix values to colours. The colour scale defines which differences stand out."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 6,
+        "guide": {
+          "5": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute 40 + 3.1 * df['hours'] + 0.25 * df['age'] and rng.normal(0, 6, 400) before applying Add. Track units or tensor dimensions, then write the result beside df['score'].",
+          "13": "Evaluate the arguments to df['score'].round and call it before binding df['score']. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to df.corr(numeric_only=True).round and call it before binding corr. Check the returned type. A function that mutates in place may return None.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Evaluate the arguments to np.triu and call it before binding mask. Check the returned type. A function that mutates in place may return None.",
+          "20": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "21": "Call sns.heatmap and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "25": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Pair & Joint Plots",
@@ -853,7 +912,22 @@ registerChapter({
           "A composition effect occurs when changing group proportions move an aggregate even if group performance stays fixed."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 6,
+        "guide": {
+          "5": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate 180 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute 20 + 6.5 * df['hours'] + 2.0 * df['sleep'] and rng.normal(0, 5, n) before applying Add. Track units or tensor dimensions, then write the result beside df['score'].",
+          "15": "Evaluate the arguments to sns.pairplot and call it before binding g. Check the returned type. A function that mutates in place may return None.",
+          "18": "Call g.figure.suptitle and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Regression Plots",
@@ -989,7 +1063,22 @@ registerChapter({
           "Distribution plots show where values concentrate, how far they spread and how heavy their tails are."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 5,
+        "guide": {
+          "4": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to rng.uniform and call it before binding hours. Check the returned type. A function that mutates in place may return None.",
+          "7": "Compute 22 + 6.2 * hours and rng.normal(0, 7, 160) before applying Add. Track units or tensor dimensions, then write the result beside score.",
+          "9": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "10": "Call sns.regplot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "Call ax.set_ylabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "FacetGrids",
@@ -1128,7 +1217,21 @@ registerChapter({
           "A palette assigns colours to groups or numeric levels. Ordered data needs an ordered visual scale."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 6,
+        "guide": {
+          "5": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to sns.relplot and call it before binding g. Check the returned type. A function that mutates in place may return None.",
+          "17": "Call g.set_axis_labels and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Call g.set_titles and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Custom Palettes",
@@ -1294,7 +1397,23 @@ registerChapter({
           "Categorical plots compare measurements or counts across named groups."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 6,
+        "guide": {
+          "6": "Evaluate the arguments to sns.color_palette and call it before binding pal. Check the returned type. A function that mutates in place may return None.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Evaluate the arguments to sns.color_palette and call it before binding brand. Check the returned type. A function that mutates in place may return None.",
+          "13": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "17": "Call sns.barplot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Separate composition from performance",
@@ -1382,7 +1501,28 @@ registerChapter({
           "A composition effect occurs when changing group proportions move an aggregate even if group performance stays fixed."
         ],
         2
-      ]
+      ],
+      "transfer": [
+        "Group A has 90 correct of 100. B has 1 of 10. What is pooled accuracy as a whole percent, rounded?",
+        "Pool counts before dividing.",
+        83.0,
+        "91 / 110 ≈ 82.73%. Averaging bar heights gives 50%, a different estimand that weights groups equally."
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate {'A': [(81, 90), (4, 10)], 'B': [(10, 10), (54, 90)]} before assigning data. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Bind (name, pairs) to each item of data.items(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "2": "Build rates by iterating over pairs. Follow one retained item through each filter and into the output.",
+          "3": "Compute sum((h for h, n in pairs)) and sum((n for h, n in pairs)) before applying Div. Track units or tensor dimensions, then write the result beside raw.",
+          "4": "Compute sum(rates) and 2 before applying Div. Track units or tensor dimensions, then write the result beside fixed.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Bind (group, rate) to each item of zip(['easy', 'hard'], rates). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "8": "The invariant is fixed == {'A': 0.65, 'B': 0.8}[name]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

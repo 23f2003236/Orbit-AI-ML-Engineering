@@ -161,7 +161,17 @@ registerChapter({
           "An API contract defines valid fields, version, errors and how clients follow a job.",
           "A token bucket permits a burst up to capacity, then admits requests at its refill rate."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate 3 before assigning tokens. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Bind job to each item of range(4). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to max and call it before binding tokens. Check the returned type. A function that mutates in place may return None."
+        }
+      }
     },
     {
       "title": "Store the truth and cache a copy",
@@ -312,7 +322,17 @@ registerChapter({
           "An index locates matching rows without necessarily scanning the whole table. Writes must maintain it.",
           "Redis can hold short-lived copies keyed by tenant, resource and version. Expiry limits how long stale values survive."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate {('shop', 1): '30 days'} before assigning cache. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate 2 before assigning revision. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate ('shop', revision) before assigning key. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Deliver work once despite repeated messages",
@@ -463,7 +483,18 @@ registerChapter({
           "A background job runs independently from the original web request.",
           "Idempotency means repeating the same logical operation has the same intended effect."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate the arguments to set and call it before binding seen. Check the returned type. A function that mutates in place may return None.",
+          "1": "Bind event to each item of [42, 42, 43]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "2": "Enter this branch only if event in seen is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "4": "Call seen.add and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Manage deadlines and streaming connections",
@@ -617,7 +648,16 @@ registerChapter({
           "A timeout bounds one wait. An overall deadline bounds the whole request.",
           "A load balancer distributes incoming work across healthy replicas."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Compute 900 - 300 and 100 before applying Sub. Track units or tensor dimensions, then write the result beside remaining.",
+          "1": "Evaluate 100 before assigning reserve. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Trace a release from build to alert",
@@ -768,7 +808,16 @@ registerChapter({
           "CI verifies changes. Delivery automation moves tested artifacts toward release.",
           "Metrics aggregate many events. Alerts fire when a defined condition warrants intervention."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate (6, 200) before assigning (failed, total). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Compute failed and total before applying Div. Track units or tensor dimensions, then write the result beside rate.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Accept one job under repeated delivery",
@@ -863,7 +912,33 @@ registerChapter({
           "PostgreSQL enforces relationships and uniqueness in tables. An index locates matching rows without necessarily scanning the whole table. Writes must maintain it."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "Three tenants submit the same operation ID twice each with identical payloads. How many jobs under a unique (tenant, operation) key?",
+        "Identify distinct composite keys.",
+        3.0,
+        "Three inserts and three replays. A unique operation ID alone would collapse tenants. Bind the payload hash and reject conflicting replays."
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate the arguments to sqlite3.connect and call it before binding db. Check the returned type. A function that mutates in place may return None.",
+          "2": "Call db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "The invariant is submit('a', 'r', 'one') == submit('a', 'r', 'one'). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "17": "The invariant is submit('b', 'r', 'one') != 1. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "25": "Call db.close and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Call submit and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "23": "Stop the normal path with AssertionError('conflicting reuse'). Follow the nearest matching handler and check what state has already been written.",
+          "7": "Call db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Evaluate the arguments to db.execute('SELECT id,body FROM jobs WHERE owner=? AND token=?'… and call it before binding (job, prior). Check the returned type. A function that mutates in place may return None.",
+          "13": "Enter this branch only if prior != body is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "15": "Return job to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Stop the normal path with ValueError('key conflict'). Follow the nearest matching handler and check what state has already been written."
+        }
+      }
     }
   ]
 });

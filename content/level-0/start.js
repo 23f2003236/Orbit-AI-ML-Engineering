@@ -83,7 +83,16 @@ registerChapter({
           "An application accepts input, does work and produces a result. AI engineering combines learned models with ordinary software, data and checks to solve a user’s problem."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate 12 before assigning age. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate 30 before assigning limit. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "What is learned and what is programmed?",
@@ -158,7 +167,16 @@ registerChapter({
           "A rule is a decision someone writes explicitly. A trained model learns a mapping by adjusting itself using examples. Inference means applying that learned mapping to new input."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 0,
+        "guide": {
+          "0": "Evaluate 0.82 before assigning score. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Read a program like a recipe",
@@ -237,7 +255,18 @@ registerChapter({
           "A program is a sequence of instructions. A variable gives a value a name. An expression computes a value, and a function such as print performs a named operation."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate 3 before assigning tickets. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate 4 before assigning minutes_each. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute tickets and minutes_each before applying Mult. Track units or tensor dimensions, then write the result beside total.",
+          "3": "Evaluate 5 before assigning tickets. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Trace a decision by hand",
@@ -319,7 +348,24 @@ registerChapter({
           "A rule is a decision someone writes explicitly. A trained model learns a mapping by adjusting itself using examples. Inference means applying that learned mapping to new input."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "A manual queue costs ₹12 per ticket. A draft costs ₹2, then review costs ₹6 on every ticket. How many rupees do 50 tickets save?",
+        "Price the whole workflow.",
+        200.0,
+        "50 × (12 − 2 − 6) = 200. If fixing one error costs ₹100, two errors consume the saving. Track corrections per 50 before expanding."
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate 20 before assigning budget. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Compute 6 and 9 before applying Add. Track units or tensor dimensions, then write the result beside spent.",
+          "2": "Compute budget and spent before applying Sub. Track units or tensor dimensions, then write the result beside remaining.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

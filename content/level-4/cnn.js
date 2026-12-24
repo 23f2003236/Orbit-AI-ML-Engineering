@@ -124,7 +124,23 @@ registerChapter({
           "Segmentation assigns a prediction to each pixel to describe object regions."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 5,
+        "guide": {
+          "5": "Evaluate the arguments to np.zeros and call it before binding img. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate [220, 40, 40] before assigning img[16:48, 16:48]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Evaluate the arguments to Image.fromarray and call it before binding pil. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to torch.from_numpy and call it before binding t. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Evaluate the arguments to t.permute and call it before binding chw. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute chw.unsqueeze(0).float() and 255.0 before applying Div. Track units or tensor dimensions, then write the result beside batch.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "The Convolution",
@@ -281,7 +297,24 @@ registerChapter({
           "Padding adds border positions. Stride is the step between adjacent filter positions."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to torch.zeros and call it before binding img. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate 1.0 before assigning img[:, :, :, :4]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Evaluate the arguments to torch.tensor([[1.0, 0.0, -1.0]]).view and call it before binding k. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to F.conv2d and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Evaluate the arguments to torch.nn.Conv2d and call it before binding conv. Check the returned type. A function that mutates in place may return None.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Evaluate the arguments to conv and call it before binding fm. Check the returned type. A function that mutates in place may return None."
+        }
+      }
     },
     {
       "title": "Padding & Strides",
@@ -402,7 +435,24 @@ registerChapter({
           "Padding adds border positions. Stride is the step between adjacent filter positions."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to torch.randn and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to torch.randn and call it before binding k. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Bind (name, args) to each item of [('valid', dict()), ('same', dict(padding=1)), ('stride2', dict…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "6": "Return (H + 2 * p - d * (k - 1) - 1) // s + 1 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "16": "Evaluate the arguments to F.conv2d and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Pooling Layers",
@@ -559,7 +609,22 @@ registerChapter({
           "Image tensors arrange pixel values by height, width and channel, often with a separate batch axis."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to torch.tensor([[1.0, 2.0, 5.0, 3.0], [4.0, 8.0, 2.0, 1.0], [0.0,… and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Evaluate the arguments to F.max_pool2d and call it before binding mp. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to F.avg_pool2d and call it before binding ap. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Evaluate the arguments to F.adaptive_avg_pool2d and call it before binding gap. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Classic Architectures",
@@ -754,7 +819,32 @@ registerChapter({
           "A convolutional architecture specifies how filters, downsampling and connections combine across layers."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 6,
+        "guide": {
+          "23": "Evaluate the arguments to Bottleneck and call it before binding blk. Check the returned type. A function that mutates in place may return None.",
+          "24": "Evaluate the arguments to torch.randn and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Call super().__init__ and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Evaluate the arguments to nn.Conv2d and call it before binding self.conv1. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to nn.BatchNorm2d and call it before binding self.bn1. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to nn.Conv2d and call it before binding self.conv2. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to nn.BatchNorm2d and call it before binding self.bn2. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to nn.Conv2d and call it before binding self.conv3. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to nn.BatchNorm2d and call it before binding self.bn3. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate None before assigning self.down. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Enter this branch only if stride != 1 or cin != 4 * mid is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "17": "Evaluate x if self.down is None else self.down(x) before assigning idt. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Evaluate the arguments to torch.relu and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "19": "Evaluate the arguments to torch.relu and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "20": "Evaluate the arguments to self.bn3 and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "21": "Return torch.relu(out + idt) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "14": "Evaluate the arguments to nn.Sequential and call it before binding self.down. Check the returned type. A function that mutates in place may return None."
+        }
+      }
     },
     {
       "title": "Transfer Learning",
@@ -913,7 +1003,27 @@ registerChapter({
           "Padding adds border positions. Stride is the step between adjacent filter positions."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate torchvision.models.ResNet18_Weights.DEFAULT before assigning weights. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate the arguments to torchvision.models.resnet18 and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Evaluate 4 before assigning K. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Evaluate the arguments to nn.Linear and call it before binding model.fc. Check the returned type. A function that mutates in place may return None.",
+          "13": "Bind p to each item of model.parameters(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "15": "Bind p to each item of model.fc.parameters(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "18": "Build trainable by iterating over model.named_parameters(). Follow one retained item through each filter and into the output.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "23": "Evaluate the arguments to torch.randn and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate False before assigning p.requires_grad. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Evaluate True before assigning p.requires_grad. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Data Augmentation",
@@ -1077,7 +1187,22 @@ registerChapter({
           "Augmentation creates varied training examples through transformations intended to preserve the target meaning."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 4,
+        "guide": {
+          "3": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Evaluate the arguments to torch.rand and call it before binding img. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to v2.Compose and call it before binding H. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Bind i to each item of range(3). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "18": "Evaluate the arguments to torch.equal and call it before binding flip_check. Check the returned type. A function that mutates in place may return None.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Evaluate the arguments to H and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Object Detection — YOLO",
@@ -1242,7 +1367,25 @@ registerChapter({
           "Augmentation creates varied training examples through transformations intended to preserve the target meaning."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 4,
+        "guide": {
+          "11": "Evaluate the arguments to torch.tensor and call it before binding gt. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to torch.tensor and call it before binding p1. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to torch.tensor and call it before binding p2. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to torch.tensor and call it before binding p3. Check the returned type. A function that mutates in place may return None.",
+          "15": "Bind (name, p) to each item of [('p1 tight', p1), ('p2 half-off', p2), ('p3 miss', p3)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "4": "Evaluate (torch.max(a[0], b[0]), torch.max(a[1], b[1])) before assigning (ix1, iy1). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate (torch.min(a[2], b[2]), torch.min(a[3], b[3])) before assigning (ix2, iy2). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Compute (ix2 - ix1).clamp(min=0) and (iy2 - iy1).clamp(min=0) before applying Mult. Track units or tensor dimensions, then write the result beside inter.",
+          "7": "Compute a[2] - a[0] and a[3] - a[1] before applying Mult. Track units or tensor dimensions, then write the result beside area_a.",
+          "8": "Compute b[2] - b[0] and b[3] - b[1] before applying Mult. Track units or tensor dimensions, then write the result beside area_b.",
+          "9": "Return inter / (area_a + area_b - inter + 1e-09) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Segmentation Intro",
@@ -1393,7 +1536,29 @@ registerChapter({
           "Transfer learning starts from previously learned features and adapts them to a new task."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 8,
+        "line": 3,
+        "guide": {
+          "12": "Evaluate 1 before assigning gt[20:40, 20:40]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Evaluate 1 before assigning pred[22:42, 22:42]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Evaluate the arguments to (pred == gt).float().mean and call it before binding acc. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Evaluate 1 before assigning tiny_gt[30:34, 30:34]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "19": "Evaluate 1 before assigning tiny_pred[30:34, 30:34]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to pred.float and call it before binding pred. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to (pred * gt).sum and call it before binding inter. Check the returned type. A function that mutates in place may return None.",
+          "5": "Return 2 * inter / (pred.sum() + gt.sum() + eps) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "8": "Evaluate the arguments to (pred * gt).sum and call it before binding inter. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to (pred + gt > 0).float().sum and call it before binding union. Check the returned type. A function that mutates in place may return None.",
+          "10": "Return inter / (union + eps) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Trace the receptive field of a network",
@@ -1481,7 +1646,28 @@ registerChapter({
           "Image tensors arrange pixel values by height, width and channel, often with a separate batch axis."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "An image side is 9 pixels. Kernel 3, stride 2, padding 1 on both sides and dilation 1. What is the output side?",
+        "Count valid starts in an 11-pixel padded row.",
+        5.0,
+        "Starts 0,2,4,6,8 fit. floor((9+2−3)/2)+1 = 5. Changing stride changes spatial size without changing kernel parameter count."
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "7": "Evaluate [(3, 1, 1), (2, 2, 1)] before assigning prefix. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "The invariant is trace(prefix + [(3, 1, 1)]) == 8. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "9": "The invariant is trace(prefix + [(3, 1, 2)]) == 12. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "1": "Evaluate 1 before assigning field. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind (k, stride, dilation) to each item of layers. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "6": "Return field to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Update field using (k - 1) * dilation * jump. Compare before and after. Mutable objects may also change through another reference.",
+          "4": "Update jump using stride. Compare before and after. Mutable objects may also change through another reference.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

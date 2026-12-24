@@ -103,7 +103,12 @@ registerChapter({
           "A Pod is a scheduling unit containing one or more containers sharing networking and selected storage."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Cluster Architecture",
@@ -198,7 +203,12 @@ registerChapter({
           "A cluster combines a control plane that coordinates desired state with workers that run workloads."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Pods",
@@ -293,7 +303,12 @@ registerChapter({
           "A Pod is a scheduling unit containing one or more containers sharing networking and selected storage."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 2,
+        "guide": {}
+      }
     },
     {
       "title": "Deployments & ReplicaSets",
@@ -388,7 +403,12 @@ registerChapter({
           "A Deployment manages revisions. A ReplicaSet maintains the requested number of matching pods."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Services & Ingress",
@@ -483,7 +503,12 @@ registerChapter({
           "A Service gives changing backends a stable endpoint. Ingress defines HTTP routing for a compatible controller."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "ConfigMaps & Secrets",
@@ -578,7 +603,12 @@ registerChapter({
           "A Helm chart packages templates and values for installing related Kubernetes resources."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Autoscaling — HPA",
@@ -676,7 +706,12 @@ registerChapter({
           "A Horizontal Pod Autoscaler adjusts replica counts using configured metrics and targets."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "kubectl Essentials",
@@ -771,7 +806,12 @@ registerChapter({
           "A rollout stalls when readiness and availability constraints prevent further progress."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 0,
+        "guide": {}
+      }
     },
     {
       "title": "Helm Charts",
@@ -866,7 +906,12 @@ registerChapter({
           "kubectl is a command-line client for inspecting and managing Kubernetes resources."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Predict a stalled rolling update",
@@ -950,7 +995,25 @@ registerChapter({
           "A Service gives changing backends a stable endpoint. Ingress defines HTTP routing for a compatible controller."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "A deployment has 8 desired replicas and maxSurge 25%. Ignoring terminating pods, how many pods can coexist?",
+        "Round surge upward, then add desired replicas.",
+        10.0,
+        "8 + ceil(2) = 10. A cluster sized for exactly eight can stall with zero unavailable. Check scheduling events and readiness separately."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {
+          "2": "Bind (old, new) to each item of [(2, 2), (2, 3)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "5": "The invariant is peaks(2, 2, 3) == [7, 8]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "6": "The invariant is not any((free >= 2 for free in [1, 1])). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "1": "Return [(replicas - i) * old + (i + 1) * new for i in range(replicas)] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Evaluate the arguments to peaks and call it before binding stages. Check the returned type. A function that mutates in place may return None.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

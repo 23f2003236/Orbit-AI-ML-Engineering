@@ -103,7 +103,12 @@ registerChapter({
           "A volume stores data separately from a container’s temporary writable layer."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Images vs Containers",
@@ -198,7 +203,12 @@ registerChapter({
           "An image is a reusable template. A container is an instance with its own runtime state."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Writing a Dockerfile",
@@ -293,7 +303,12 @@ registerChapter({
           "A multi-stage build copies selected outputs from a build environment into a separate runtime image."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Build & Run",
@@ -388,7 +403,12 @@ registerChapter({
           "Building creates an image. Running starts a process from that image with selected options."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Volumes & Persistence",
@@ -483,7 +503,12 @@ registerChapter({
           "A multi-stage build copies selected outputs from a build environment into a separate runtime image."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 3,
+        "guide": {}
+      }
     },
     {
       "title": "Networking",
@@ -578,7 +603,12 @@ registerChapter({
           "Compose describes multiple related services, networks and volumes in one configuration."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Docker Compose",
@@ -673,7 +703,12 @@ registerChapter({
           "Container networking provides isolated interfaces, service discovery and explicit port exposure."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Multi-stage Builds",
@@ -768,7 +803,12 @@ registerChapter({
           "A multi-stage build copies selected outputs from a build environment into a separate runtime image."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Push to Docker Hub",
@@ -863,7 +903,12 @@ registerChapter({
           "A container registry stores and distributes tagged images and content-addressed versions."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Compare two build-cache strategies",
@@ -947,7 +992,31 @@ registerChapter({
           "A multi-stage build copies selected outputs from a build environment into a separate runtime image."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "Three deployed images share a 600 MB base layer and each adds a unique 40 MB layer. How many MB of unique layer bytes on one host?",
+        "A shared digest is stored once.",
+        720.0,
+        "600 + 3 × 40 = 720. Rebuilding the base with a different digest changes the calculation. Inspect layer history before optimizing."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {
+          "8": "Evaluate [({'app', 'requirements'}, 2), (set(), 80), (set(), 2)] before assigning a. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate [({'requirements'}, 1), (set(), 80), ({'app'}, 1), (set(), 2)] before assigning b. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Bind change to each item of [{'app'}, {'requirements'}]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "12": "The invariant is rebuild(b, {'app'}) == 3. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "1": "Evaluate False before assigning invalid. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate 0 before assigning total. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Bind (inputs, cost) to each item of plan. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "7": "Return total to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Evaluate invalid or bool(inputs & changed) before assigning invalid. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Enter this branch only if invalid is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "6": "Update total using cost. Compare before and after. Mutable objects may also change through another reference."
+        }
+      }
     }
   ]
 });

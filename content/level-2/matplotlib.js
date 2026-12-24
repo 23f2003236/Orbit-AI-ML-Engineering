@@ -182,7 +182,23 @@ registerChapter({
           "A line connects ordered observations. Changing the order changes the story it tells."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "4": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Call ax.set_title and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Call ax.set_xlabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "Call ax.set_ylabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Call ax.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Call ax.grid and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Call fig.savefig and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Line Plots",
@@ -359,7 +375,25 @@ registerChapter({
           "A residual is observed value minus prediction. Structure in residuals can reveal systematic errors."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to np.arange and call it before binding epoch. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute 1.0 / (epoch + 1) and rng.normal(0, 0.02, 10) before applying Add. Track units or tensor dimensions, then write the result beside train.",
+          "6": "Compute 1.2 / (epoch + 1) and rng.normal(0, 0.03, 10) before applying Add. Track units or tensor dimensions, then write the result beside val.",
+          "8": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "9": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Call ax.set_ylabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Call ax.set_ylim and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "Call ax.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Scatter & Bubble",
@@ -517,7 +551,22 @@ registerChapter({
           "A figure contains plotting areas, each with axes that map data coordinates to visual positions."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to rng.uniform and call it before binding hours. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute 35 + 6.2 * hours and rng.normal(0, 8, 60) before applying Add. Track units or tensor dimensions, then write the result beside score.",
+          "7": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "8": "Call ax.scatter and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Call ax.set_xlabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Call ax.set_ylabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Bar & Pie Charts",
@@ -660,7 +709,30 @@ registerChapter({
           "A residual is observed value minus prediction. Structure in residuals can reveal systematic errors."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate ['Delhi', 'Mumbai', 'Chennai'] before assigning cities. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate the arguments to np.array and call it before binding online. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to np.array and call it before binding retail. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to np.arange and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate 0.36 before assigning w. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "11": "Call ax.bar and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Call ax.bar and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Call ax.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Evaluate the arguments to plt.subplots and call it before binding (fig2, ax2). Check the returned type. A function that mutates in place may return None.",
+          "17": "Call ax2.bar and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Call ax2.bar and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Bind (i, tot) to each item of enumerate(online + retail). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "21": "Call ax2.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "22": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Call ax2.text and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Histograms",
@@ -829,7 +901,21 @@ registerChapter({
           "A legend decodes visual marks. An annotation explains one specific observation or event."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to rng.normal and call it before binding data. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to ax.hist and call it before binding (n, edges, patches). Check the returned type. A function that mutates in place may return None.",
+          "10": "Call ax.set_ylabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Call ax.set_title and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Subplots & Grids",
@@ -988,7 +1074,23 @@ registerChapter({
           "A scatter plot shows paired observations. Bubble area can encode a third quantity."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate {'height': rng.normal(170, 9, 500), 'weight': rng.normal(68, 12… before assigning cols. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate the arguments to plt.subplots and call it before binding (fig, axs). Check the returned type. A function that mutates in place may return None.",
+          "11": "Bind (ax, (name, data)) to each item of zip(axs.flat, cols.items()). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "15": "Call fig.suptitle and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Call fig.tight_layout and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Call ax.hist and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Call ax.set_title and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Styling & Colors",
@@ -1151,7 +1253,21 @@ registerChapter({
           "A histogram counts observations inside intervals. Bin edges affect the visible shape."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 7,
+        "guide": {
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Call plt.style.use and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "8": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Call ax.set_title and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Call plt.style.use and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Legends & Annotations",
@@ -1283,7 +1399,23 @@ registerChapter({
           "Bars compare magnitudes against a baseline. Pie slices divide a meaningful whole."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.arange and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "5": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "Call ax.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Call ax.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Call ax.set_xlabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Call ax.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Expose drift with a residual plot",
@@ -1371,7 +1503,31 @@ registerChapter({
           "A residual is observed value minus prediction. Structure in residuals can reveal systematic errors."
         ],
         2
-      ]
+      ],
+      "transfer": [
+        "A plot changes from 96 to 98 with y limits 95 to 100. What percent of chart height does the change occupy?",
+        "Divide the change by the displayed range.",
+        40.0,
+        "2 / 5 = 40%. Label the zoom. A zero-based companion view and raw counts help the reader judge materiality."
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 4,
+        "guide": {
+          "1": "Call matplotlib.use and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Evaluate [8, 9, 10, 11, 12] before assigning actual. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Build resid by iterating over actual. Follow one retained item through each filter and into the output.",
+          "6": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "7": "Call ax.axhline and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Call ax.set and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Call fig.tight_layout and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Call fig.savefig and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Call plt.close and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "The invariant is mean(resid) == 0. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

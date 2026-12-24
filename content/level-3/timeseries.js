@@ -173,7 +173,24 @@ registerChapter({
           "Label delay is the interval between a prediction and the moment its true outcome becomes known."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to pd.date_range and call it before binding months. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to np.linspace and call it before binding trend. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to np.array and call it before binding seasonal. Check the returned type. A function that mutates in place may return None.",
+          "7": "Compute trend + seasonal and rng.normal(scale=2.0, size=48) before applying Add. Track units or tensor dimensions, then write the result beside y.",
+          "8": "Evaluate the arguments to pd.Series and call it before binding s. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to seasonal_decompose and call it before binding res. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Stationarity & Tests",
@@ -334,7 +351,20 @@ registerChapter({
           "Weak stationarity requires stable mean and variance and covariance determined by lag."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to np.arange and call it before binding t. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute 0.3 * t and rng.normal(scale=3.0, size=200) before applying Add. Track units or tensor dimensions, then write the result beside y_trend.",
+          "6": "Evaluate the arguments to rng.normal and call it before binding y_stat. Check the returned type. A function that mutates in place may return None.",
+          "8": "Bind (name, s) to each item of [('trending raw ', y_trend), ('trending diff', np.diff(y_trend)…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "11": "Evaluate the arguments to adfuller and call it before binding (stat, pval, *_). Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "ACF & PACF",
@@ -500,7 +530,25 @@ registerChapter({
           "Autocorrelation compares lagged values. Partial autocorrelation adjusts for intervening lags."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate 2000 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate the arguments to rng.normal and call it before binding eps. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to np.zeros and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "7": "Bind t to each item of range(1, n). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "10": "Evaluate the arguments to acf and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to pacf and call it before binding p. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute 0.8 * y[t - 1] and eps[t] before applying Add. Track units or tensor dimensions, then write the result beside y[t]."
+        }
+      }
     },
     {
       "title": "ARIMA & SARIMA",
@@ -679,7 +727,24 @@ registerChapter({
           "ARIMA models differenced series using past observations and errors. SARIMA adds seasonal terms."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate 300 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate the arguments to rng.normal and call it before binding eps. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to np.zeros and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "7": "Bind t to each item of range(1, n). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "10": "Evaluate the arguments to ARIMA(y, order=(1, 0, 1)).fit and call it before binding fit. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Evaluate the arguments to fit.get_forecast and call it before binding fc. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute 4 + 0.7 * y[t - 1] + eps[t] and 0.5 * eps[t - 1] before applying Add. Track units or tensor dimensions, then write the result beside y[t]."
+        }
+      }
     },
     {
       "title": "Facebook Prophet",
@@ -800,7 +865,22 @@ registerChapter({
           "Prophet models time with trend, seasonal components and optional event effects."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to pd.date_range and call it before binding days. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to np.arange and call it before binding t. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute 120 + 0.05 * t + 10 * np.sin(2 * np.pi * t / 7) + 18 * np.sin(2… and rng.normal(scale=4.0, size=730) before applying Add. Track units or tensor dimensions, then write the result beside y.",
+          "8": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "ML for Time Series",
@@ -974,7 +1054,29 @@ registerChapter({
           "A supervised forecast converts past observations into features and future observations into targets."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate 500 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate the arguments to np.arange and call it before binding t. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to pd.Series and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "12": "Bind lag to each item of (1, 2, 7, 14). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "Evaluate the arguments to y.shift(1).rolling(7).mean and call it before binding df['roll7_mean']. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate y.index.dayofweek before assigning df['dow']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Evaluate the arguments to df.dropna and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate the arguments to int and call it before binding split. Check the returned type. A function that mutates in place may return None.",
+          "19": "Evaluate (df.iloc[:split], df.iloc[split:]) before assigning (tr, te). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "20": "Evaluate the arguments to HistGradientBoostingRegressor(random_state=0).fit and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "22": "Evaluate the arguments to m.predict and call it before binding pred. Check the returned type. A function that mutates in place may return None.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Evaluate the arguments to y.shift and call it before binding df[f'lag_{lag}']. Check the returned type. A function that mutates in place may return None."
+        }
+      }
     },
     {
       "title": "LSTM Forecasting",
@@ -1098,7 +1200,21 @@ registerChapter({
           "Backtesting simulates past forecast decisions and scores the future outcomes they would have faced."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Bind (w, name) to each item of [(0.5, 'w=0.5 (typical sigmoid-region)'), (1.05, 'w=1.05 (sligh…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Evaluate the arguments to np.array and call it before binding grad. Check the returned type. A function that mutates in place may return None.",
+          "6": "Bind _ to each item of range(50). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute grad and w before applying Mult. Track units or tensor dimensions, then write the result beside grad."
+        }
+      }
     },
     {
       "title": "Backtesting & Metrics",
@@ -1274,7 +1390,34 @@ registerChapter({
           "Backtesting simulates past forecast decisions and scores the future outcomes they would have faced."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate 400 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate the arguments to pd.Series and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate the arguments to make_features and call it before binding feats. Check the returned type. A function that mutates in place may return None.",
+          "19": "Evaluate (14, 250, 60) before assigning (horizon, first_cutoff, step). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "21": "Evaluate [] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "22": "Bind cutoff to each item of range(first_cutoff, len(feats) - horizon, step). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "30": "Evaluate the arguments to pd.DataFrame and call it before binding ledger. Check the returned type. A function that mutates in place may return None.",
+          "31": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "32": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to s.shift and call it before binding df['lag_1']. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to s.shift and call it before binding df['lag_7']. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to s.shift(1).rolling(7).mean and call it before binding df['roll7']. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate s.index.dayofweek before assigning df['dow']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Return df.dropna() to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "23": "Evaluate feats.iloc[:cutoff] before assigning tr. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "24": "Evaluate feats.iloc[cutoff:cutoff + horizon] before assigning va. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "25": "Evaluate the arguments to HistGradientBoostingRegressor(random_state=0).fit and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "27": "Evaluate the arguments to mean_absolute_error and call it before binding mae. Check the returned type. A function that mutates in place may return None.",
+          "28": "Call rows.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Backtest with delayed labels",
@@ -1359,7 +1502,31 @@ registerChapter({
           "A time series records observations in order and may contain trend, repeating seasonal patterns and noise."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "At the end of day 20, a label needs observations through day t+3. What is the latest t with a complete training label?",
+        "Solve t + 3 ≤ 20.",
+        17.0,
+        "Rows 18–20 have unresolved outcomes. For a forecast made at the beginning of day 20, move the cutoff back another day."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {
+          "1": "Build demand by iterating over range(1, 13). Follow one retained item through each filter and into the output.",
+          "2": "Evaluate (1, 2) before assigning (lag, horizon). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Evaluate [] before assigning errors. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Bind now to each item of range(6, 11). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "11": "The invariant is mean(errors) == 3. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute now - horizon and lag before applying Sub. Track units or tensor dimensions, then write the result beside end.",
+          "6": "Evaluate demand[now - lag] before assigning pred. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Evaluate demand[now + horizon] before assigning truth. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Call errors.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "The invariant is end + horizon + lag <= now. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

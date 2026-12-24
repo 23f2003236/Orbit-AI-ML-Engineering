@@ -226,7 +226,19 @@ registerChapter({
           "Machine learning fits a rule from examples to generalize to future cases."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to np.array and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to np.array and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to LogisticRegression().fit and call it before binding clf. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to np.array and call it before binding new_mail. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Types of ML",
@@ -416,7 +428,21 @@ registerChapter({
           "Training fits parameters, validation informs choices and testing estimates performance after choices are frozen."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate X[:, 0] + X[:, 1] > 0 before assigning y_class. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Compute 3.0 * X[:, 0] - 1.5 * X[:, 1] and rng.normal(scale=0.1, size=200) before applying Add. Track units or tensor dimensions, then write the result beside y_reg.",
+          "9": "Evaluate the arguments to KNeighborsClassifier().fit and call it before binding clf. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to LinearRegression().fit and call it before binding reg. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "The ML Pipeline",
@@ -594,7 +620,18 @@ registerChapter({
           "Machine learning fits a rule from examples to generalize to future cases."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 8,
+        "guide": {
+          "8": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to Pipeline([('scale', StandardScaler()), ('clf', LogisticRegressi… and call it before binding pipe. Check the returned type. A function that mutates in place may return None.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Train · Val · Test",
@@ -767,7 +804,19 @@ registerChapter({
           "Training fits parameters, validation informs choices and testing estimates performance after choices are frozen."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 5,
+        "guide": {
+          "5": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to train_test_split and call it before binding (X_dev, X_test, y_dev, y_test). Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to train_test_split and call it before binding (X_train, X_val, y_train, y_val). Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to LogisticRegression(max_iter=1000).fit and call it before binding clf. Check the returned type. A function that mutates in place may return None.",
+          "16": "Bind (name, Xs, ys) to each item of [('train', X_train, y_train), ('val  ', X_val, y_val), ('test '…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Overfitting & Underfitting",
@@ -926,7 +975,24 @@ registerChapter({
           "An overfit model captures noise. An underfit model misses important structure even in training."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 6,
+        "guide": {
+          "6": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to rng.uniform(-3, 3, 60).reshape and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute np.sin(X[:, 0]) and rng.normal(scale=0.25, size=60) before applying Add. Track units or tensor dimensions, then write the result beside y.",
+          "10": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "12": "Bind deg to each item of (1, 3, 15). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "13": "Evaluate the arguments to PolynomialFeatures and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate (model.fit_transform(X_tr), model.transform(X_te)) before assigning (Xm_tr, Xm_te). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Evaluate the arguments to LinearRegression().fit and call it before binding fit. Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate the arguments to root_mean_squared_error and call it before binding tr. Check the returned type. A function that mutates in place may return None.",
+          "17": "Evaluate the arguments to root_mean_squared_error and call it before binding te. Check the returned type. A function that mutates in place may return None.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Bias–Variance Tradeoff",
@@ -1086,7 +1152,28 @@ registerChapter({
           "A fitted estimator learns from training data. A pipeline can fit preprocessing within each fold."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to rng.uniform(0, 4, 40).reshape and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute np.sin(X[:, 0]) and rng.normal(scale=0.2, size=40) before applying Add. Track units or tensor dimensions, then write the result beside y.",
+          "19": "Bind (name, f) to each item of [('linear (high bias)      ', lambda s: LinearRegression()), ('…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "9": "Evaluate [] before assigning errs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Bind s to each item of range(n_runs). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "17": "Return (np.mean(errs), np.std(errs)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "22": "Evaluate the arguments to test_mse and call it before binding (mean_e, std_e). Check the returned type. A function that mutates in place may return None.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Evaluate the arguments to rng.uniform(0, 4, 40).reshape and call it before binding Xs. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute np.sin(Xs[:, 0]) and rng.normal(scale=0.2, size=40) before applying Add. Track units or tensor dimensions, then write the result beside ys.",
+          "13": "Evaluate the arguments to model_factory(s).fit and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to np.linspace(0, 4, 500).reshape and call it before binding X_new. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to m.predict and call it before binding preds. Check the returned type. A function that mutates in place may return None.",
+          "16": "Call errs.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Cross-Validation",
@@ -1252,7 +1339,18 @@ registerChapter({
           "Cross-validation repeats fitting and evaluation on separate folds to assess a procedure."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 7,
+        "guide": {
+          "7": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to Pipeline and call it before binding pipe. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to cross_val_score and call it before binding scores. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "sklearn Workflow",
@@ -1405,7 +1503,18 @@ registerChapter({
           "Training fits parameters, validation informs choices and testing estimates performance after choices are frozen."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 5,
+        "guide": {
+          "5": "Evaluate the arguments to load_wine and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to RandomForestClassifier(n_estimators=200, random_state=0).fit and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Design a split that matches the job",
@@ -1493,7 +1602,29 @@ registerChapter({
           "A deployment-matched split holds out the kinds of future or unfamiliar examples your model will encounter."
         ],
         2
-      ]
+      ],
+      "transfer": [
+        "Eight patients contribute five visits each. If two entire patients form validation, how many training rows remain?",
+        "Split by identity before expanding visits.",
+        30.0,
+        "6 × 5 = 30. Random row splits can expose the same patient on both sides. Assert disjoint patient IDs."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate the arguments to list and call it before binding clients. Check the returned type. A function that mutates in place may return None.",
+          "1": "Build rows by iterating over enumerate(clients). Follow one retained item through each filter and into the output.",
+          "9": "The invariant is evaluate(rows[::2], rows[1::2]) == 1. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "10": "The invariant is evaluate(rows[:4], rows[4:]) == 0.5. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "3": "Evaluate the arguments to dict and call it before binding memory. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to int and call it before binding fallback. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute set(memory) and {u for u, y in test} before applying BitAnd. Track units or tensor dimensions, then write the result beside overlap.",
+          "6": "Compute sum((memory.get(u, fallback) == y for u, y in test)) and len(test) before applying Div. Track units or tensor dimensions, then write the result beside score.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Return score to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

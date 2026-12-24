@@ -163,7 +163,12 @@ registerChapter({
           "Ignore rules omit matching untracked files. A README explains how another person can reproduce your work."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Commits & History",
@@ -326,7 +331,12 @@ registerChapter({
           "A pull request proposes integrating a branch. Reviewers compare the diff and inspect automated checks."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Branching",
@@ -458,7 +468,12 @@ registerChapter({
           "Continuous integration runs checks in a fresh environment when selected repository events occur."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Merge Conflicts",
@@ -611,7 +626,12 @@ registerChapter({
           "A conflict means Git needs a human decision about competing changes. Resolve the intended behaviour, then test."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {}
+      }
     },
     {
       "title": "Remote & GitHub",
@@ -740,7 +760,12 @@ registerChapter({
           "A remote names another repository. Fetch downloads history and push publishes selected references."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Pull Requests",
@@ -877,7 +902,12 @@ registerChapter({
           "A branch is a movable name for a commit. New work moves that branch forward."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Gitignore & README",
@@ -1001,7 +1031,12 @@ registerChapter({
           "A remote names another repository. Fetch downloads history and push publishes selected references."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "GitHub Actions — CI",
@@ -1129,7 +1164,12 @@ registerChapter({
           "Continuous integration runs checks in a fresh environment when selected repository events occur."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 5,
+        "guide": {}
+      }
     },
     {
       "title": "Team Workflows",
@@ -1263,7 +1303,12 @@ registerChapter({
           "Bisection repeatedly tests a midpoint to narrow the first bad revision between known good and bad commits."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Bisect a metric regression",
@@ -1351,7 +1396,32 @@ registerChapter({
           "A branch is a movable name for a commit. New work moves that branch forward."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "Commit A contains 3 tests. You add 2 and stage the file, then add 4 more without staging. How many tests enter a plain git commit?",
+        "Inspect git diff --cached.",
+        5.0,
+        "The index holds 3 + 2. The remaining 4 stay in the working tree. A commit using -a would instead pick up tracked edits."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate [0.94, 0.94, 0.92, 0.91, 0.81, 0.83, 0.81, 0.79] before assigning scores. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate 'ABCDEFGH' before assigning revs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate (0, len(scores) - 1) before assigning (lo, hi). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "The invariant is scores[lo] >= 0.9 > scores[hi]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "4": "Recheck hi - lo > 1 before every iteration. Identify the update or exit that guarantees termination.",
+          "12": "The invariant is revs[hi] == 'E'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute lo + hi and 2 before applying FloorDiv. Track units or tensor dimensions, then write the result beside mid.",
+          "6": "Evaluate scores[mid] >= 0.9 before assigning passed. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Enter this branch only if passed is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "9": "Bind lo to the same object as mid. Rebinding one name and changing a shared object have different effects.",
+          "11": "Bind hi to the same object as mid. Rebinding one name and changing a shared object have different effects."
+        }
+      }
     }
   ]
 });

@@ -177,7 +177,22 @@ registerChapter({
           "An event is a set of possible outcomes. Its probability measures how much probability mass belongs to it."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate 200000 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate the arguments to rng.integers and call it before binding d1. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to rng.integers and call it before binding d2. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute d1 and d2 before applying Add. Track units or tensor dimensions, then write the result beside total.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Conditional Probability",
@@ -310,7 +325,18 @@ registerChapter({
           "Expectation is a probability-weighted average. Variance averages squared distance from that centre."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to list and call it before binding space. Check the returned type. A function that mutates in place may return None.",
+          "3": "Build even by iterating over space. Follow one retained item through each filter and into the output.",
+          "4": "Build eight by iterating over even. Follow one retained item through each filter and into the output.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Bayes' Theorem",
@@ -461,7 +487,22 @@ registerChapter({
           "A random variable assigns a number to each possible outcome."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "0": "Evaluate (0.001, 0.99, 0.99) before assigning (prev, sens, spec). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute sens * prev and (1 - spec) * (1 - prev) before applying Add. Track units or tensor dimensions, then write the result beside p_pos.",
+          "3": "Compute sens * prev and p_pos before applying Div. Track units or tensor dimensions, then write the result beside post.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Bind prev2 to the same object as post. Rebinding one name and changing a shared object have different effects.",
+          "9": "Compute sens * prev2 and (1 - spec) * (1 - prev2) before applying Add. Track units or tensor dimensions, then write the result beside p_pos2.",
+          "10": "Compute sens * prev2 and p_pos2 before applying Div. Track units or tensor dimensions, then write the result beside post2.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Random Variables",
@@ -614,7 +655,20 @@ registerChapter({
           "A random variable assigns a number to each possible outcome."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate 100000 before assigning sessions. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate the arguments to rng.poisson and call it before binding clicks. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to rng.lognormal and call it before binding latency. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to np.unique and call it before binding (vals, counts). Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "PMF · PDF · CDF",
@@ -738,7 +792,20 @@ registerChapter({
           "Mass assigns probabilities to discrete values, density integrates over intervals and a CDF accumulates probability up to a threshold."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to stats.binom and call it before binding d. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to stats.norm and call it before binding c. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Expectation & Variance",
@@ -876,7 +943,19 @@ registerChapter({
           "Expectation is a probability-weighted average. Variance averages squared distance from that centre."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate 1000000 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate the arguments to rng.integers and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Evaluate the arguments to rng.choice and call it before binding lot. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Key Distributions",
@@ -1080,7 +1159,20 @@ registerChapter({
           "Monte Carlo estimates a quantity by averaging results from repeated random simulations."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate 200000 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Monte Carlo",
@@ -1233,7 +1325,21 @@ registerChapter({
           "Monte Carlo estimates a quantity by averaging results from repeated random simulations."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate 2000000 before assigning N. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate (rng.random(N), rng.random(N)) before assigning (x, y). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate x * x + y * y <= 1.0 before assigning inside. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Compute 4.0 and inside.mean() before applying Mult. Track units or tensor dimensions, then write the result beside pi_hat.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Update an alert when the base rate shifts",
@@ -1321,7 +1427,26 @@ registerChapter({
           "Expectation is a probability-weighted average. Variance averages squared distance from that centre."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "Among 1000 cases, 10 are positive. A detector catches 9 and flags 81 negatives. What percent of alerts are genuine?",
+        "Condition on the 90 alerts.",
+        10.0,
+        "9 / (9 + 81) = 10%. Sensitivity is 9 / 10. Recalculate when prevalence changes, even with identical sensitivity."
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "5": "Bind p to each item of [0.1, 0.01]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "8": "The invariant is queue(0.01)[:2] == (90, 495). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "1": "Compute 10000 * prevalence and sensitivity before applying Mult. Track units or tensor dimensions, then write the result beside tp.",
+          "2": "Compute 10000 * (1 - prevalence) and fpr before applying Mult. Track units or tensor dimensions, then write the result beside fp.",
+          "3": "Return (tp, fp, tp / (tp + fp) if tp + fp else None) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "6": "Evaluate the arguments to queue and call it before binding (tp, fp, precision). Check the returned type. A function that mutates in place may return None.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

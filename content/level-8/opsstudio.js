@@ -136,7 +136,57 @@ registerChapter({
           "A trace represents one request as nested timed spans. A metric aggregates many events. A log records a particular occurrence."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 8,
+        "guide": {
+          "62": "Stop the normal path with SystemExit(main()). Follow the nearest matching handler and check what state has already been written.",
+          "7": "Evaluate [] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Bind (i, line) to each item of enumerate(Path(path).read_text(encoding='utf-8-sig').splitlines…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "19": "Stop the normal path with ValueError('empty suite'). Follow the nearest matching handler and check what state has already been written.",
+          "20": "Return rows to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "23": "Stop the normal path with ValueError('empty suite'). Follow the nearest matching handler and check what state has already been written.",
+          "24": "Evaluate the arguments to Counter and call it before binding counts. Check the returned type. A function that mutates in place may return None.",
+          "25": "Bind (i, (owner, q, gold)) to each item of enumerate(cases). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "34": "Evaluate the arguments to len and call it before binding n. Check the returned type. A function that mutates in place may return None.",
+          "35": "Evaluate the arguments to sum and call it before binding possible. Check the returned type. A function that mutates in place may return None.",
+          "36": "Return dict(size=n, accuracy=(n - len(errors)) / n, coverage=(counts['… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "43": "Return new['unsafe'] == 0 and new['accuracy'] >= old['accuracy'] and (… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "47": "Evaluate the arguments to argparse.ArgumentParser and call it before binding p. Check the returned type. A function that mutates in place may return None.",
+          "48": "Call p.add_argument and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "49": "Call p.add_argument and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "50": "Call p.add_argument and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "51": "Call p.add_argument and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "52": "Evaluate the arguments to p.parse_args and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "53": "Call p.error and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "56": "Evaluate the arguments to report and call it before binding old. Check the returned type. A function that mutates in place may return None.",
+          "57": "Evaluate {'current': lambda t, q: answer(t, q)[0], 'refuse': lambda t, q… before assigning fn. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "58": "Evaluate the arguments to report and call it before binding new. Check the returned type. A function that mutates in place may return None.",
+          "59": "Evaluate the arguments to passes and call it before binding ok. Check the returned type. A function that mutates in place may return None.",
+          "60": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "61": "Return int(a.enforce and (not ok)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "9": "Enter this branch only if not line.strip() is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "10": "Evaluate the arguments to json.loads and call it before binding row. Check the returned type. A function that mutates in place may return None.",
+          "11": "Enter this branch only if not isinstance(row, list) or len(row) != 3 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "13": "Bind (t, q, g) to the same object as row. Rebinding one name and changing a shared object have different effects.",
+          "14": "Enter this branch only if not all((isinstance(v, str) and v.strip() for v in (t, q))) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "16": "Enter this branch only if g is not None and (t, g) not in [(a, b) for a, b, *_ in DOCS] is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "18": "Call rows.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "26": "Evaluate the arguments to time.perf_counter_ns and call it before binding start. Check the returned type. A function that mutates in place may return None.",
+          "27": "Evaluate the arguments to fn and call it before binding got. Check the returned type. A function that mutates in place may return None.",
+          "28": "Call times.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "29": "Enter this branch only if got == gold is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "54": "Evaluate load_cases(a.file) if a.file else CASES before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Stop the normal path with ValueError(f'row {i} needs owner, question and label (null for …. Follow the nearest matching handler and check what state has already been written.",
+          "15": "Stop the normal path with ValueError(f'invalid input on row {i}'). Follow the nearest matching handler and check what state has already been written.",
+          "17": "Stop the normal path with ValueError(f'invalid source label on row {i}'). Follow the nearest matching handler and check what state has already been written.",
+          "30": "Update counts['refused' if gold is None else 'supported'] using 1. Compare before and after. Mutable objects may also change through another reference.",
+          "32": "Update counts['missed' if got is None else 'unsafe'] using 1. Compare before and after. Mutable objects may also change through another reference.",
+          "33": "Call errors.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "55": "Call p.error and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Quantify uncertainty with paired samples",
@@ -224,12 +274,29 @@ registerChapter({
           "A trace represents one request as nested timed spans. A metric aggregates many events. A log records a particular occurrence."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 7,
+        "guide": {
+          "14": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "5": "Evaluate the arguments to Random and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate [] before assigning deltas. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Bind (t, q, g) to each item of rows. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "11": "Stop the normal path with ValueError('supply labelled cases'). Follow the nearest matching handler and check what state has already been written.",
+          "12": "Evaluate the arguments to sorted and call it before binding draws. Check the returned type. A function that mutates in place may return None.",
+          "13": "Return tuple((round(v, 3) for v in (mean(deltas), draws[49], draws[194… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Evaluate the arguments to int and call it before binding old. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to int and call it before binding new. Check the returned type. A function that mutates in place may return None.",
+          "10": "Call deltas.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Instrument a request with OpenTelemetry and Prometheus",
       "definition": "A trace represents one request as nested timed spans. A metric aggregates many events. A log records a particular occurrence.",
-      "mins": 52,
+      "mins": 64,
       "tags": [
         "Evaluation, traces and performance",
         "Instrument a request with OpenTelemetry and Prometheus"
@@ -269,7 +336,7 @@ registerChapter({
           "p": "Run the console exporter and find the parent trace ID on a child span. Inspect bucket counts and the separate outcomes. To build a Grafana view, expose the registry on a private scrape endpoint, collect it with Prometheus and graph the per-second change of each counter. Send selected spans through a configured collector to a trace backend such as Langfuse only after checking the exported attributes."
         },
         {
-          "code": "\"\"\"Emit only bounded metadata to a local collector or the console.\"\"\"\nimport os,time\nfrom prometheus_client import CollectorRegistry,Counter,Histogram,generate_latest\nfrom opentelemetry.sdk.trace import TracerProvider\nfrom opentelemetry.sdk.trace.export import SimpleSpanProcessor,ConsoleSpanExporter\nfrom .policy import answer\n\nprovider=TracerProvider()\nprovider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))\ntrace=provider.get_tracer(\"orbitdesk\")\nregistry=CollectorRegistry()\nlatency=Histogram(\"orbit_service_seconds\",\"End to end\",registry=registry)\ncalls=Counter(\"orbit_requests\",\"Requests\",[\"outcome\"],registry=registry)\ndef instrumented(q):\n    with latency.time(),trace.start_as_current_span(\"request\") as parent:\n        with trace.start_as_current_span(\"policy.lookup\"):\n            key,text=answer(\"north\",q)\n        outcome=\"answered\" if key else \"abstain\"\n        parent.set_attribute(\"policy.version\",\"v3\")\n        parent.set_attribute(\"answer.outcome\",outcome)\n        calls.labels(outcome).inc()\n        return text\nif __name__==\"__main__\":\n    for q in (\"shipping\",\"shipping cost\"): instrumented(q)\n    print(generate_latest(registry).decode())\n    provider.shutdown()",
+          "code": "\"\"\"Emit only bounded metadata to a local collector or the console.\"\"\"\nimport os,time\nfrom prometheus_client import CollectorRegistry,Counter,Histogram,generate_latest\nfrom opentelemetry.sdk.trace import TracerProvider\nfrom opentelemetry.sdk.trace.export import SimpleSpanProcessor,ConsoleSpanExporter\nfrom .policy import answer\n\nprovider=TracerProvider()\nprovider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))\ntrace=provider.get_tracer(\"orbitdesk\")\nregistry=CollectorRegistry()\nlatency=Histogram(\"orbit_service_seconds\",\"End to end\",registry=registry)\ncalls=Counter(\"orbit_requests\",\"Requests\",[\"outcome\"],registry=registry)\ndef instrumented(q):\n    with latency.time(),trace.start_as_current_span(\"request\") as parent:\n        with trace.start_as_current_span(\"policy.lookup\"):\n            key,text=answer(\"north\",q)\n        outcome=\"answered\" if key else \"abstain\"\n        parent.set_attribute(\"policy.version\",\"v5\")\n        parent.set_attribute(\"answer.outcome\",outcome)\n        calls.labels(outcome).inc()\n        return text\nif __name__==\"__main__\":\n    for q in (\"shipping\",\"shipping cost\"): instrumented(q)\n    print(generate_latest(registry).decode())\n    provider.shutdown()",
           "lang": "python",
           "label": "orbitdesk/telemetry.py"
         },
@@ -334,6 +401,43 @@ registerChapter({
           ]
         },
         {
+          "h": "Reproduce an incident from the prompt version"
+        },
+        {
+          "p": "A prompt registry stores immutable prompt versions and movable labels such as staging and production. Resolve the label once per request. Record the resolved version together with the model revision, index snapshot, schema version and experiment ID. Logging a label alone loses the answer after its next move."
+        },
+        {
+          "p": "For a Langfuse-backed workflow, keep the prompt name and resolved numeric version with the generation trace. Capture token counts and a pseudonymous case ID. Compare the candidate and control on identical case IDs before moving a production label. Make cache expiry explicit so rollback has a measurable upper bound."
+        },
+        {
+          "p": "The local example models the same decision without network access. Both versions pass one of two cases. A stricter regression gate holds the candidate because the success moved to a different case. A real rollout needs an atomic, durable promotion record and separate latency gates."
+        },
+        {
+          "field": true,
+          "cmd": "uv run --frozen python -m orbitdesk.registry"
+        },
+        {
+          "label": "orbitdesk/registry.py",
+          "lang": "python",
+          "code": "\"\"\"Reproduce a release with immutable versions and an atomic active pointer.\"\"\"\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Release:\n    template:str\n    provider:str\n    index_rev:int\n    schema:int\n\ndef gate(old,new,budget):\n    # Each row is (case_id, passed, unauthorized, latency_ms, cost_in_cents).\n    if not old or not new:raise ValueError(\"empty run\")\n    def index(rows):\n        result={}\n        for key,ok,unsafe,ms,cost in rows:\n            if key in result or ms<0 or cost<0:raise ValueError(\"bad row\")\n            result[key]=(ok,unsafe,ms,cost)\n        return result\n    a,b=index(old),index(new)\n    if a.keys()!=b.keys():raise ValueError(\"unpaired cases\")\n    regressions=[key for key in a if a[key][0] and not b[key][0]]\n    money=sum(row[3] for row in b.values())\n    return (\"hold\" if regressions or money>budget or any(r[1] for r in b.values())\n            else \"canary\"),regressions,money\n\nif __name__==\"__main__\":\n    versions={1:Release(\"Quote {source}\",\"base\",4,1),\n              2:Release(\"Summarize {source}\",\"candidate\",4,1)}\n    old=[(\"question\",True,False,400,3),(\"unknown\",False,False,500,4)]\n    new=[(\"question\",False,False,150,2),(\"unknown\",True,False,140,2)]\n    decision,broken,cost=gate(old,new,7)\n    print(decision,broken,cost)\n    active=1 if decision==\"hold\" else 2\n    print(versions[active])",
+          "out": "hold ['question'] 4\nRelease(template='Quote {source}', provider='base', index_rev=4, schema=1)"
+        },
+        {
+          "h": "Try it before opening the solution"
+        },
+        {
+          "p": "One process caches a production label for 300 seconds. The team promises rollback within 60 seconds. Design a test that would invalidate that promise."
+        },
+        {
+          "fold": "Check your reasoning"
+        },
+        {
+          "p": "Warm the process immediately before switching the label back. Sample resolved versions every five seconds. If the old version survives beyond one minute, shorten the TTL or implement invalidation with acknowledgement. Confirm every serving process converges."
+        },
+        {
+          "endfold": true
+        },
+        {
           "iq": [
             {
               "q": "How do you diagnose a spike without storing prompts?",
@@ -357,7 +461,29 @@ registerChapter({
           "Concurrency counts in-flight work. Throughput counts completions per second. A percentile describes the distribution of individual observations."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 21,
+        "guide": {
+          "7": "Evaluate the arguments to TracerProvider and call it before binding provider. Check the returned type. A function that mutates in place may return None.",
+          "8": "Call provider.add_span_processor and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Evaluate the arguments to provider.get_tracer and call it before binding trace. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to CollectorRegistry and call it before binding registry. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to Histogram and call it before binding latency. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to Counter and call it before binding calls. Check the returned type. A function that mutates in place may return None.",
+          "22": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "23": "Call instrumented and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "25": "Call provider.shutdown and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Evaluate 'answered' if key else 'abstain' before assigning outcome. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Call parent.set_attribute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Call parent.set_attribute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "20": "Call calls.labels(outcome).inc and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Return text to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "16": "Evaluate the arguments to answer and call it before binding (key, text). Check the returned type. A function that mutates in place may return None."
+        }
+      }
     },
     {
       "title": "Test throughput with bounded clients",
@@ -449,7 +575,23 @@ registerChapter({
           "A trace represents one request as nested timed spans. A metric aggregates many events. A log records a particular occurrence."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 4,
+        "guide": {
+          "20": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "4": "Stop the normal path with SystemExit('set DEMO_NORTH for the local demo'). Follow the nearest matching handler and check what state has already been written.",
+          "5": "Evaluate 0 before assigning passed. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate the arguments to asyncio.Semaphore and call it before binding limit. Check the returned type. A function that mutates in place may return None.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Call asyncio.run and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Evaluate the arguments to time.perf_counter and call it before binding start. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate await c.post('/ask', json={'question': 'refund'}, headers={'x-d… before assigning r. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Update passed using int(r.status_code == 200 and r.json()['source'] == 'N1'). Compare before and after. Mutable objects may also change through another reference.",
+          "16": "Call times.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Calibrate a release judge",
@@ -509,7 +651,24 @@ registerChapter({
           "False acceptance is the fraction of truly bad answers incorrectly approved by a judge."
         ],
         2
-      ]
+      ],
+      "transfer": [
+        "A request has a 30 ms serial prefix, parallel spans of 70 and 90 ms, and a 20 ms suffix. What is wall time in ms with no overhead?",
+        "Take the slower parallel branch.",
+        140.0,
+        "30 + max(70,90) + 20 = 140. A sum of 210 double-counts overlap. Optimize the longest path first."
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate [(1, 1), (1, 0), (1, 1), (0, 1), (0, 0)] before assigning labels. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Build bad by iterating over labels. Follow one retained item through each filter and into the output.",
+          "2": "Stop the normal path with ValueError('need negative cases'). Follow the nearest matching handler and check what state has already been written.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "The invariant is sum(bad) / len(bad) == 0.5. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it."
+        }
+      }
     }
   ]
 });

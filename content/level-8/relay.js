@@ -128,7 +128,59 @@ registerChapter({
           "A stream is a sequence of partial events. A client needs an explicit signal to distinguish verified completion from interruption."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 6,
+        "guide": {
+          "6": "Bind word to each item of text.split(' '). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "11": "Evaluate provider == 'ollama' before assigning ollama. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Evaluate 'http://127.0.0.1:11434/api/chat' if ollama else 'http://127.0.… before assigning url. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Evaluate {'model': model, 'stream': True, 'messages': [{'role': 'user', … before assigning body. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Evaluate '' before assigning pending. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "34": "Enter this branch only if pending is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "37": "Evaluate time.perf_counter before assigning clock. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "38": "Evaluate the arguments to clock and call it before binding start. Check the returned type. A function that mutates in place may return None.",
+          "40": "Enter this branch only if await disconnected() is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "41": "Evaluate the arguments to retrieve and call it before binding (ranks, row). Check the returned type. A function that mutates in place may return None.",
+          "42": "Enter this branch only if row is None is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "45": "Bind (_, key, _, text, rev) to the same object as row. Rebinding one name and changing a shared object have different effects.",
+          "46": "Evaluate the arguments to text.split and call it before binding expected. Check the returned type. A function that mutates in place may return None.",
+          "47": "Enter this branch only if len(expected) > budget is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "50": "Evaluate 0 before assigning emitted. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "51": "Bind adapter to each item of [generate, excerpt] if generate is not excerpt else [excerpt]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "76": "Enter this branch only if current(db, owner, key, rev) != (text,) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "52": "Evaluate the arguments to adapter and call it before binding gen. Check the returned type. A function that mutates in place may return None.",
+          "17": "Call response.raise_for_status and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Bind line to each item of response.aiter_lines(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "54": "Recheck True before every iteration. Identify the update or exit that guarantees termination.",
+          "67": "Stop the normal path with EOFError. Follow the nearest matching handler and check what state has already been written.",
+          "19": "Enter this branch only if not line or line.startswith(':') is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "20": "Evaluate the arguments to line.removeprefix('data:').strip and call it before binding raw. Check the returned type. A function that mutates in place may return None.",
+          "21": "Enter this branch only if raw == '[DONE]' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "22": "Evaluate the arguments to json.loads and call it before binding event. Check the returned type. A function that mutates in place may return None.",
+          "23": "Stop the normal path with ValueError('provider failure'). Follow the nearest matching handler and check what state has already been written.",
+          "24": "Enter this branch only if ollama is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "28": "Stop the normal path with ValueError('oversize delta'). Follow the nearest matching handler and check what state has already been written.",
+          "29": "Recheck ' ' in pending before every iteration. Identify the update or exit that guarantees termination.",
+          "32": "Enter this branch only if ollama and event.get('done') is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "33": "Stop the normal path with EOFError('truncated stream'). Follow the nearest matching handler and check what state has already been written.",
+          "55": "Enter this branch only if await disconnected() is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "56": "Compute 12 and clock() - start before applying Sub. Track units or tensor dimensions, then write the result beside remaining.",
+          "57": "Stop the normal path with TimeoutError. Follow the nearest matching handler and check what state has already been written.",
+          "60": "Enter this branch only if await disconnected() is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "61": "Enter this branch only if current(db, owner, key, rev) != (text,) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "64": "Stop the normal path with ValueError. Follow the nearest matching handler and check what state has already been written.",
+          "65": "Update emitted using 1. Compare before and after. Mutable objects may also change through another reference.",
+          "70": "Enter this branch only if emitted or adapter is excerpt is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "25": "Update pending using event.get('message', {}).get('content') or ''. Compare before and after. Mutable objects may also change through another reference.",
+          "26": "Enter this branch only if event.get('choices') is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "30": "Evaluate the arguments to pending.split and call it before binding (token, pending). Check the returned type. A function that mutates in place may return None.",
+          "31": "Enter this branch only if token is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "58": "Evaluate await asyncio.wait_for(anext(gen), timeout=remaining) before assigning word. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "27": "Update pending using event['choices'][0]['delta'].get('content') or ''. Compare before and after. Mutable objects may also change through another reference."
+        }
+      }
     },
     {
       "title": "Budget retries and measure useful work",
@@ -217,7 +269,19 @@ registerChapter({
           "A state machine defines which transitions are legal and which events end a stream."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "5": "Bind case to each item of [(900, 0, 1, True), (350, 0, 1, True), (500, 2, 1, True), (900,…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "1": "Return 'mark incomplete' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "2": "Return 'fix request' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Return 'defer' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "4": "Return 'retry with remaining deadline' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Lab · Reconstruct client state from events",
@@ -297,7 +361,29 @@ registerChapter({
           "A deadline caps total elapsed time. A retry budget caps additional attempts. Both must include failed work."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "A verified excerpt contains 7 words. A stream diverges on word 5. Under prefix checking, how many correct words were sent before stopping?",
+        "Reject the first mismatch before emitting it.",
+        4.0,
+        "Only four deltas escaped. Send a stopped event and keep partial text out of verified history. Test what happens if revocation occurs just before the final event."
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 1,
+        "guide": {
+          "8": "Bind seq to each item of ['accepted delta verified', 'accepted delta', 'accepted stopped…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "10": "The invariant is consume(['accepted', 'verified', 'delta']) == 'protocol error'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "1": "Evaluate 'new' before assigning state. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind event to each item of events. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "7": "Return state if state in ('verified', 'stopped') else 'incomplete' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate 'open' before assigning state. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Enter this branch only if state == 'open' and event in ('delta', 'fallback') is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "5": "Bind state to the same object as event. Rebinding one name and changing a shared object have different effects.",
+          "6": "Return 'protocol error' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

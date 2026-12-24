@@ -103,7 +103,18 @@ registerChapter({
           "Serialization saves an object or graph in a transferable form. Only load pickle artifacts you trust."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to json.loads and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "3": "The invariant is len(m['weights']) == 3. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "4": "The invariant is all((math.isfinite(v) for v in m['weights'])). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "5": "The invariant is 0 <= m['cutoff'] <= 1. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Serve with FastAPI",
@@ -201,7 +212,12 @@ registerChapter({
           "Gradio connects input and output widgets to a callable for rapid model demonstrations."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 0,
+        "guide": {}
+      }
     },
     {
       "title": "Batch vs Real-time",
@@ -296,7 +312,19 @@ registerChapter({
           "Gradio connects input and output widgets to a callable for rapid model demonstrations."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to json.loads and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate {} before assigning out. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Bind (key, w, r) to each item of [('a', 42, 2), ('b', 10, 0)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Evaluate the arguments to Ticket and call it before binding ticket. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to score and call it before binding out[key, m['version']]. Check the returned type. A function that mutates in place may return None."
+        }
+      }
     },
     {
       "title": "Streamlit Demos",
@@ -391,7 +419,21 @@ registerChapter({
           "Serialization saves an object or graph in a transferable form. Only load pickle artifacts you trust."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 6,
+        "guide": {
+          "8": "Call st.title and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Evaluate the arguments to load and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "14": "Enter this branch only if submitted is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "6": "Return json.loads((ROOT / 'model.json').read_text()) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "11": "Evaluate the arguments to st.slider and call it before binding wait. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to st.slider and call it before binding repeats. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to st.form_submit_button and call it before binding submitted. Check the returned type. A function that mutates in place may return None.",
+          "15": "Call st.json and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Gradio Demos",
@@ -486,7 +528,21 @@ registerChapter({
           "Serverless services abstract resource management. Edge inference runs near the source of data."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to json.loads and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "12": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "6": "Enter this branch only if any((type(x) not in (int, float) or not float(x).is_integer() f… is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "9": "Evaluate the arguments to Ticket and call it before binding ticket. Check the returned type. A function that mutates in place may return None.",
+          "10": "Return score(model, **ticket.model_dump()) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "13": "Evaluate the arguments to gr.Interface and call it before binding demo. Check the returned type. A function that mutates in place may return None.",
+          "17": "Call demo.launch and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "Stop the normal path with ValueError('Use integer counts'). Follow the nearest matching handler and check what state has already been written."
+        }
+      }
     },
     {
       "title": "Optimization & Quantization",
@@ -581,7 +637,20 @@ registerChapter({
           "Quantization represents some values with fewer bits to reduce resource needs, potentially changing accuracy."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate [-1.0, 0.1, 0.7] before assigning weights. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate max(map(abs, weights)) / 127 or 1.0 before assigning scale. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Build q by iterating over weights. Follow one retained item through each filter and into the output.",
+          "3": "Build restored by iterating over q. Follow one retained item through each filter and into the output.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Deploy on Cloud",
@@ -676,7 +745,12 @@ registerChapter({
           "Batch inference processes groups of requests together. Online inference responds during an interaction."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Serverless & Edge",
@@ -774,7 +848,16 @@ registerChapter({
           "Serverless services abstract resource management. Edge inference runs near the source of data."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 2,
+        "guide": {
+          "2": "Compute [80] * 980 and [2080] * 20 before applying Add. Track units or tensor dimensions, then write the result beside samples.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Return sorted(samples)[ceil(p * len(samples)) - 1] to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Replay traffic before a canary promotion",
@@ -858,7 +941,27 @@ registerChapter({
           "Traffic replay runs recorded requests against a candidate without serving its outputs to users."
         ],
         2
-      ]
+      ],
+      "transfer": [
+        "A 5% canary sees exactly its share of 400 requests. Three canary requests fail. What is its failure rate in percent?",
+        "Use canary traffic as the denominator.",
+        15.0,
+        "3/20 = 15%. The aggregate contribution is only 0.75 percentage points. Compare like-for-like traffic and inspect failed traces before promotion."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 3,
+        "guide": {
+          "4": "Compute [70] * 94 and [400] * 6 before applying Add. Track units or tensor dimensions, then write the result beside latency.",
+          "5": "Compute [0.8] * 98 and [0.149, 0.151] before applying Add. Track units or tensor dimensions, then write the result beside old.",
+          "6": "Compute [0.8] * 98 and [0.151, 0.149] before applying Add. Track units or tensor dimensions, then write the result beside new.",
+          "7": "Evaluate the arguments to sum and call it before binding flips. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate p95(latency) <= 200 and flips <= 1 before assigning approved. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "The invariant is not approved and flips == 2. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Return sorted(values)[ceil(0.95 * len(values)) - 1] to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

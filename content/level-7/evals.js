@@ -164,7 +164,16 @@ registerChapter({
           "Error analysis groups failures by cause, severity and affected users.",
           "Prompt versioning identifies the exact template and context policy behind a result."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate {'routine': [1] * 10, 'exception': [0, 0]} before assigning cases. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Bind (k, v) to each item of cases.items(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Calibrate a judge against human decisions",
@@ -315,7 +324,16 @@ registerChapter({
           "Pairwise evaluation compares two candidates under the same conditions.",
           "Faithfulness measures whether claims are supported by the supplied evidence."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate [2, 0, 1, 0] before assigning human. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate [2, 2, 1, 0] before assigning judge. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Score retrieval and actions separately",
@@ -466,7 +484,17 @@ registerChapter({
           "Context precision evaluates how much retrieved material is useful, sometimes with ranking weights.",
           "Tool accuracy tests the chosen operation, arguments and authorized outcome."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate {'A', 'B'} before assigning required. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate {'A', 'C', 'D'} before assigning found. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate the arguments to len and call it before binding hit. Check the returned type. A function that mutates in place may return None.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Gate releases on the path taken",
@@ -617,7 +645,16 @@ registerChapter({
           "An evaluation gate in CI compares measured results to release requirements.",
           "Adversarial evaluation uses controlled edge cases to verify specified boundaries."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate ['read', 'approve', 'write', 'write'] before assigning events. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate events.count('write') == 1 and events.index('approve') < events… before assigning ok. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Learn from real traffic without fooling yourself",
@@ -768,7 +805,15 @@ registerChapter({
           "An A/B test assigns eligible users consistently to alternative experiences.",
           "Cost and latency metrics quantify the price and time of a useful outcome."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 0,
+        "guide": {
+          "0": "Bind (cost, wins) to each item of [(40, 80), (54, 90)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Reject a misleading aggregate improvement",
@@ -863,7 +908,30 @@ registerChapter({
           "A golden set contains reviewed inputs and acceptance criteria, including valid abstentions. Error analysis groups failures by cause, severity and affected users."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "A judge passes 80 items, of which 12 fail human review. What percent of judge passes were false approvals?",
+        "Condition on judge passes.",
+        15.0,
+        "12/80 = 15%. This estimates false discovery among passes. Computing false positive rate also needs the total human failures."
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "0": "Evaluate [('simple', 0, 1), ('simple', 0, 1), ('simple', 1, 1), ('must_a… before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "The invariant is gate(rows) == 'hold'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "11": "The invariant is gate([]) == 'insufficient evidence'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "12": "The invariant is gate([('must_abstain', 1, 1)]) == 'eligible'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "3": "Enter this branch only if not any((r[0] == 'must_abstain' for r in rows)) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "5": "Evaluate the arguments to sum and call it before binding delta. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to any and call it before binding harm. Check the returned type. A function that mutates in place may return None.",
+          "7": "Return 'hold' if harm or delta < 0 else 'eligible' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "4": "Return 'insufficient evidence' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

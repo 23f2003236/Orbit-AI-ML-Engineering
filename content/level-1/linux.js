@@ -143,7 +143,12 @@ registerChapter({
           "A shell interprets commands, expands names and connects standard input, output and error streams."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 8,
+        "line": 2,
+        "guide": {}
+      }
     },
     {
       "title": "File System",
@@ -292,7 +297,12 @@ registerChapter({
           "A shell interprets commands, expands names and connects standard input, output and error streams."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "File Operations",
@@ -419,7 +429,12 @@ registerChapter({
           "SSH provides an authenticated encrypted connection for running a shell on a remote machine."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 16,
+        "line": 2,
+        "guide": {}
+      }
     },
     {
       "title": "Permissions",
@@ -580,7 +595,12 @@ registerChapter({
           "A Bash script saves shell commands as a reusable program with arguments and exit status."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Processes & Jobs",
@@ -754,7 +774,12 @@ registerChapter({
           "A process is a running program. A shell job tracks one or more related processes."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 13,
+        "line": 7,
+        "guide": {}
+      }
     },
     {
       "title": "grep · sed · awk",
@@ -904,7 +929,12 @@ registerChapter({
           "A shell interprets commands, expands names and connects standard input, output and error streams."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 12,
+        "line": 2,
+        "guide": {}
+      }
     },
     {
       "title": "SSH & Remote",
@@ -1052,7 +1082,12 @@ registerChapter({
           "SSH provides an authenticated encrypted connection for running a shell on a remote machine."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Package Managers",
@@ -1187,7 +1222,12 @@ registerChapter({
           "A Bash script saves shell commands as a reusable program with arguments and exit status."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Bash Scripting",
@@ -1308,7 +1348,12 @@ registerChapter({
           "The filesystem is a tree rooted at /. A relative path starts at your current directory."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Build a streaming log filter",
@@ -1393,7 +1438,34 @@ registerChapter({
           "A streaming filter processes each record as it arrives, bounding memory when the input is large."
         ],
         2
-      ]
+      ],
+      "transfer": [
+        "An input file has 11 newline-terminated rows including one header. A filter keeps half the data rows. How many output rows without a header?",
+        "Remove the header first.",
+        5.0,
+        "Apply tail -n +2 before the predicate. wc -l counts newline characters, so check the final newline when validating real exports."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 3,
+        "guide": {
+          "16": "Evaluate the arguments to io.StringIO and call it before binding errors. Check the returned type. A function that mutates in place may return None.",
+          "17": "Evaluate ['{\"loss\":0.2}', 'broken', '{\"loss\":0.6}'] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Evaluate the arguments to summarize and call it before binding report. Check the returned type. A function that mutates in place may return None.",
+          "19": "The invariant is report == {'mean': 0.4, 'count': 2}. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate (0, 0.0) before assigning (count, total). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Bind (i, line) to each item of enumerate(lines, 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "Return {'mean': total / count if count else None, 'count': count} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "12": "Update total using x. Compare before and after. Mutable objects may also change through another reference.",
+          "13": "Update count using 1. Compare before and after. Mutable objects may also change through another reference.",
+          "6": "Evaluate json.loads(line)['loss'] before assigning x. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Enter this branch only if type(x) not in (int, float) or not math.isfinite(x) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "8": "Stop the normal path with ValueError(). Follow the nearest matching handler and check what state has already been written.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

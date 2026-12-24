@@ -37,7 +37,7 @@ def test_replay(tmp_path):
 
 def test_limits():
     with pytest.raises(ValueError): research("north",list("12345"))
-    assert metrics(["a","a","b"],{"a","b"})==(1,1,1)
+    assert metrics(["a","a","b"],{"a","b"})[:2]==(.5,1)
     assert fuse(["a","b"],["c","b"])[0]=="b"
 
 def test_circuit():

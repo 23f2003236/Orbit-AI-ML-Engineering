@@ -197,7 +197,46 @@ registerChapter({
           "A vision application coordinates image preparation, model input limits and validation of the result."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 11,
+        "guide": {
+          "4": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "22": "Evaluate (ImgEnc(), TxtEnc()) before assigning (img_enc, txt_enc). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "23": "Evaluate the arguments to torch.optim.Adam and call it before binding opt. Check the returned type. A function that mutates in place may return None.",
+          "26": "Evaluate 32 before assigning n_per. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "27": "Evaluate ([], [], []) before assigning (imgs, texts, labels). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "28": "Bind k to each item of range(3). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "35": "Evaluate the arguments to torch.stack and call it before binding texts. Check the returned type. A function that mutates in place may return None.",
+          "36": "Evaluate the arguments to torch.tensor and call it before binding labels. Check the returned type. A function that mutates in place may return None.",
+          "39": "Bind epoch to each item of range(200). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "50": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "51": "Bind r to each item of range(3). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "53": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "29": "Bind _ to each item of range(n_per). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "40": "Evaluate (img_enc(imgs), txt_enc(texts)) before assigning (ie, te). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "41": "Compute ie @ te.T and 10.0 before applying Mult. Track units or tensor dimensions, then write the result beside logits.",
+          "42": "Bind targets to the same object as labels. Rebinding one name and changing a shared object have different effects.",
+          "43": "Compute F.cross_entropy(logits, targets) + F.cross_entropy(logits.T, ta… and 2 before applying Div. Track units or tensor dimensions, then write the result beside loss.",
+          "44": "Call opt.step and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "45": "Enter this branch only if (epoch + 1) % 100 == 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "49": "Compute img_enc(imgs[:3]) and txt_enc(texts[:3]).T before applying MatMult. Track units or tensor dimensions, then write the result beside S.",
+          "52": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Call super().__init__ and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Evaluate the arguments to nn.Sequential and call it before binding self.net. Check the returned type. A function that mutates in place may return None.",
+          "13": "Return F.normalize(self.net(x), dim=-1) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "17": "Call super().__init__ and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Evaluate the arguments to nn.Sequential and call it before binding self.net. Check the returned type. A function that mutates in place may return None.",
+          "20": "Return F.normalize(self.net(x), dim=-1) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "30": "Evaluate 2.0 before assigning base[k]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "31": "Call imgs.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "32": "Evaluate 0.5 before assigning t[(k + 1) % 3]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "33": "Call texts.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "34": "Call labels.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "46": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Vision-Language Models",
@@ -392,7 +431,36 @@ registerChapter({
           "A vision-language model links visual representations to language for tasks such as describing or answering questions."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to Image.new and call it before binding img. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to ImageDraw.Draw and call it before binding d. Check the returned type. A function that mutates in place may return None.",
+          "6": "Call d.ellipse and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Call d.rectangle and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "Call d.polygon and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Compute np.asarray(img).astype(np.float32) and 255.0 before applying Div. Track units or tensor dimensions, then write the result beside arr.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Evaluate 16 before assigning P. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Evaluate arr.shape before assigning (H, W, C). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Evaluate (H // P, W // P) before assigning (GH, GW). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "17": "Evaluate the arguments to arr.reshape and call it before binding patches. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate the arguments to patches.transpose and call it before binding patches. Check the returned type. A function that mutates in place may return None.",
+          "19": "Evaluate the arguments to patches.reshape and call it before binding patch_vecs. Check the returned type. A function that mutates in place may return None.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "25": "Evaluate the arguments to rng.normal and call it before binding W_proj. Check the returned type. A function that mutates in place may return None.",
+          "26": "Compute patch_vecs and W_proj before applying MatMult. Track units or tensor dimensions, then write the result beside tokens.",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "30": "Evaluate the arguments to patch_vecs.reshape(GH, GW, -1).std and call it before binding density. Check the returned type. A function that mutates in place may return None.",
+          "31": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "32": "Bind r to each item of range(GH). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "33": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "CLIP",
@@ -651,7 +719,60 @@ registerChapter({
           "CLIP learns compatible image and text representations from paired examples using a contrastive objective."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 12,
+        "line": 8,
+        "guide": {
+          "6": "Call np.random.seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "Evaluate {'red': (200, 40, 40), 'blue': (40, 70, 200), 'green': (30, 150… before assigning COLORS. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate ['circle', 'square', 'triangle'] before assigning SHAPES. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "20": "Evaluate ['red', 'blue', 'green', 'circle', 'square', 'triangle', 'a', '… before assigning VOCAB. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "22": "Build WORD2IDX by iterating over enumerate(VOCAB). Follow one retained item through each filter and into the output.",
+          "46": "Evaluate (ImageEncoder(), TextEncoder()) before assigning (img_enc, txt_enc). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "47": "Evaluate the arguments to torch.optim.Adam and call it before binding opt. Check the returned type. A function that mutates in place may return None.",
+          "49": "Build pairs by iterating over COLORS. Follow one retained item through each filter and into the output.",
+          "50": "Evaluate 360 before assigning N. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "51": "Evaluate [] before assigning data. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "52": "Bind _ to each item of range(N). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "57": "Evaluate (24, 120) before assigning (B, EPOCHS). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "58": "Bind epoch to each item of range(EPOCHS). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "74": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Evaluate the arguments to Image.new and call it before binding img. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to ImageDraw.Draw and call it before binding d. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate COLORS[color] before assigning c. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Call d.ellipse and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Return torch.tensor(np.asarray(img, dtype=np.float32) / 255.0).permute… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "25": "Evaluate the arguments to f'the {color} {shape} shape is a {color} {shape}'.split and call it before binding words. Check the returned type. A function that mutates in place may return None.",
+          "26": "Return torch.tensor([WORD2IDX[w] for w in words]) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "53": "Evaluate list(COLORS)[np.random.randint(3)] before assigning c. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "54": "Evaluate SHAPES[np.random.randint(3)] before assigning s. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "55": "Call data.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "59": "Evaluate the arguments to torch.randperm and call it before binding perm. Check the returned type. A function that mutates in place may return None.",
+          "60": "Evaluate 0.0 before assigning tot. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "61": "Bind i to each item of range(0, N, B). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "71": "Enter this branch only if (epoch + 1) % 40 == 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "16": "Call d.rectangle and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "30": "Call super().__init__ and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "31": "Evaluate the arguments to nn.Sequential and call it before binding self.net. Check the returned type. A function that mutates in place may return None.",
+          "36": "Return F.normalize(self.net(x), dim=-1) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "40": "Call super().__init__ and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "41": "Evaluate the arguments to nn.Embedding and call it before binding self.emb. Check the returned type. A function that mutates in place may return None.",
+          "42": "Evaluate the arguments to nn.Sequential and call it before binding self.net. Check the returned type. A function that mutates in place may return None.",
+          "44": "Return F.normalize(self.net(self.emb(ids)).mean(dim=1), dim=-1) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "62": "Evaluate perm[i:i + B] before assigning idx. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "63": "Evaluate the arguments to torch.stack and call it before binding imgs. Check the returned type. A function that mutates in place may return None.",
+          "64": "Evaluate the arguments to torch.stack and call it before binding caps. Check the returned type. A function that mutates in place may return None.",
+          "65": "Evaluate (img_enc(imgs), txt_enc(caps)) before assigning (ie, te). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "66": "Compute ie @ te.T and 10.0 before applying Mult. Track units or tensor dimensions, then write the result beside logits.",
+          "67": "Evaluate the arguments to torch.arange and call it before binding targets. Check the returned type. A function that mutates in place may return None.",
+          "68": "Compute F.cross_entropy(logits, targets) + F.cross_entropy(logits.T, ta… and 2 before applying Div. Track units or tensor dimensions, then write the result beside loss.",
+          "69": "Call opt.step and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "70": "Update tot using loss.item(). Compare before and after. Mutable objects may also change through another reference.",
+          "72": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Call d.polygon and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Image Generation — Diffusion",
@@ -853,7 +974,30 @@ registerChapter({
           "A diffusion generator learns a reverse process that progressively removes noise to produce a sample."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 5,
+        "guide": {
+          "2": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Evaluate 40 before assigning T. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate the arguments to torch.linspace and call it before binding betas. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute 1 and betas before applying Sub. Track units or tensor dimensions, then write the result beside alphas.",
+          "7": "Evaluate the arguments to torch.cumprod and call it before binding alpha_bar. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Bind t to each item of [0, 5, 10, 20, 30, 39]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "15": "Evaluate the arguments to torch.tensor and call it before binding x0. Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate the arguments to torch.tensor and call it before binding t. Check the returned type. A function that mutates in place may return None.",
+          "17": "Evaluate the arguments to alpha_bar[t].view and call it before binding ab. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate the arguments to torch.randn_like and call it before binding eps. Check the returned type. A function that mutates in place may return None.",
+          "19": "Compute ab.sqrt() * x0 and (1 - ab).sqrt() * eps before applying Add. Track units or tensor dimensions, then write the result beside x_t.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Evaluate the arguments to alpha_bar[t].item and call it before binding ab. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "OCR & Document AI",
@@ -1036,7 +1180,45 @@ registerChapter({
           "Optical character recognition maps image regions to text. Layout analysis preserves spatial relationships."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to Image.new and call it before binding img. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to ImageDraw.Draw and call it before binding d. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to ImageFont.truetype and call it before binding font. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to ImageFont.truetype and call it before binding font_b. Check the returned type. A function that mutates in place may return None.",
+          "8": "Call d.text and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Call d.text and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Call d.text and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Call d.text and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Call d.text and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Call img.save and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Evaluate the arguments to pytesseract.image_to_string and call it before binding text. Check the returned type. A function that mutates in place may return None.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "23": "Evaluate {} before assigning fields. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "24": "Enter this branch only if (m := re.search('INVOICE\\\\s*#\\\\s*([A-Z0-9-]+)', text)) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "26": "Enter this branch only if (m := re.search('Item:\\\\s*(.+)', text)) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "28": "Enter this branch only if (m := re.search('Qty:\\\\s*(\\\\d+)', text)) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "30": "Enter this branch only if (m := re.search('Price:\\\\s*([\\\\d.]+)', text)) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "32": "Enter this branch only if (m := re.search('Total:\\\\s*([\\\\d.]+)', text)) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "34": "Enter this branch only if (m := re.search('Due:\\\\s*([\\\\d-]+)', text)) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "37": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "38": "Bind (k, v) to each item of fields.items(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "40": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "41": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "25": "Evaluate the arguments to m.group and call it before binding fields['invoice_id']. Check the returned type. A function that mutates in place may return None.",
+          "27": "Evaluate the arguments to m.group(1).strip and call it before binding fields['item']. Check the returned type. A function that mutates in place may return None.",
+          "29": "Evaluate the arguments to int and call it before binding fields['qty']. Check the returned type. A function that mutates in place may return None.",
+          "31": "Evaluate the arguments to float and call it before binding fields['unit_price']. Check the returned type. A function that mutates in place may return None.",
+          "33": "Evaluate the arguments to float and call it before binding fields['total']. Check the returned type. A function that mutates in place may return None.",
+          "35": "Evaluate the arguments to m.group and call it before binding fields['due']. Check the returned type. A function that mutates in place may return None.",
+          "39": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Multimodal RAG",
@@ -1186,7 +1368,63 @@ registerChapter({
           "A vision application coordinates image preparation, model input limits and validation of the result."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 9,
+        "guide": {
+          "7": "Call np.random.seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Evaluate {'red': (200, 40, 40), 'blue': (40, 70, 200), 'green': (30, 150… before assigning COLORS. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Evaluate ['circle', 'square', 'triangle'] before assigning SHAPES. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Build pairs by iterating over COLORS. Follow one retained item through each filter and into the output.",
+          "23": "Evaluate the arguments to SentenceTransformer and call it before binding st. Check the returned type. A function that mutates in place may return None.",
+          "24": "Build captions by iterating over pairs. Follow one retained item through each filter and into the output.",
+          "25": "Evaluate the arguments to st.encode and call it before binding cap_emb. Check the returned type. A function that mutates in place may return None.",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "29": "Evaluate ['red', 'blue', 'green', 'circle', 'square', 'triangle', 'a', '… before assigning VOCAB. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "31": "Build WORD2IDX by iterating over enumerate(VOCAB). Follow one retained item through each filter and into the output.",
+          "53": "Evaluate (ImageEncoder(), TextEncoder()) before assigning (img_enc, txt_enc). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "54": "Evaluate the arguments to torch.optim.Adam and call it before binding opt. Check the returned type. A function that mutates in place may return None.",
+          "55": "Evaluate (360, 24) before assigning (N, B). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "56": "Evaluate [] before assigning data. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "57": "Bind _ to each item of range(N). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "61": "Bind epoch to each item of range(120). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "71": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "73": "Evaluate the arguments to torch.stack and call it before binding gallery. Check the returned type. A function that mutates in place may return None.",
+          "76": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "79": "Bind (i, (c, s)) to each item of enumerate(pairs). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "Evaluate the arguments to Image.new and call it before binding img. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to ImageDraw.Draw and call it before binding d. Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate COLORS[color] before assigning c. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "17": "Call d.ellipse and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "20": "Return torch.tensor(np.asarray(img, dtype=np.float32) / 255.0).permute… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "33": "Evaluate the arguments to f'the {color} {shape} shape is a {color} {shape}'.split and call it before binding words. Check the returned type. A function that mutates in place may return None.",
+          "34": "Return torch.tensor([WORD2IDX[w] for w in words]) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "58": "Evaluate list(COLORS)[np.random.randint(3)] before assigning c. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "59": "Evaluate SHAPES[np.random.randint(3)] before assigning s. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "60": "Call data.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "62": "Evaluate the arguments to torch.randperm and call it before binding perm. Check the returned type. A function that mutates in place may return None.",
+          "63": "Bind i to each item of range(0, N, B). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "75": "Evaluate the arguments to img_enc and call it before binding vis_emb. Check the returned type. A function that mutates in place may return None.",
+          "80": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Call d.rectangle and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "38": "Call super().__init__ and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "39": "Evaluate the arguments to nn.Sequential and call it before binding self.net. Check the returned type. A function that mutates in place may return None.",
+          "43": "Return F.normalize(self.net(x), dim=-1) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "47": "Call super().__init__ and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "48": "Evaluate the arguments to nn.Embedding and call it before binding self.emb. Check the returned type. A function that mutates in place may return None.",
+          "49": "Evaluate the arguments to nn.Sequential and call it before binding self.net. Check the returned type. A function that mutates in place may return None.",
+          "51": "Return F.normalize(self.net(self.emb(ids)).mean(dim=1), dim=-1) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "64": "Evaluate perm[i:i + B] before assigning idx. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "65": "Evaluate the arguments to torch.stack and call it before binding imgs. Check the returned type. A function that mutates in place may return None.",
+          "66": "Evaluate the arguments to torch.stack and call it before binding caps. Check the returned type. A function that mutates in place may return None.",
+          "67": "Compute img_enc(imgs) @ txt_enc(caps).T and 10.0 before applying Mult. Track units or tensor dimensions, then write the result beside logits.",
+          "68": "Evaluate the arguments to torch.arange and call it before binding targets. Check the returned type. A function that mutates in place may return None.",
+          "69": "Compute F.cross_entropy(logits, targets) + F.cross_entropy(logits.T, ta… and 2 before applying Div. Track units or tensor dimensions, then write the result beside loss.",
+          "70": "Call opt.step and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Call d.polygon and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Building VLM Apps",
@@ -1367,7 +1605,74 @@ registerChapter({
           "A diffusion generator learns a reverse process that progressively removes noise to produce a sample."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate '1' before assigning os.environ['HF_HUB_OFFLINE']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Call np.random.seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Evaluate {'red': (200, 40, 40), 'blue': (40, 70, 200), 'green': (30, 150… before assigning COLORS. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Evaluate ['circle', 'square', 'triangle'] before assigning SHAPES. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Build pairs by iterating over COLORS. Follow one retained item through each filter and into the output.",
+          "24": "Evaluate ['red', 'blue', 'green', 'circle', 'square', 'triangle', 'a', '… before assigning VOCAB. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "26": "Build WORD2IDX by iterating over enumerate(VOCAB). Follow one retained item through each filter and into the output.",
+          "47": "Evaluate (ImageEncoder(), TextEncoder()) before assigning (img_enc, txt_enc). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "48": "Evaluate the arguments to torch.optim.Adam and call it before binding opt. Check the returned type. A function that mutates in place may return None.",
+          "49": "Evaluate (360, 24) before assigning (N, B). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "50": "Evaluate [] before assigning data. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "51": "Bind _ to each item of range(N). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "55": "Bind epoch to each item of range(120). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "67": "Evaluate the arguments to make_image and call it before binding query_img. Check the returned type. A function that mutates in place may return None.",
+          "72": "Evaluate pairs[int(sims.argmax())] before assigning best. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "73": "Evaluate the arguments to torch.softmax(sims * 10, dim=0).max().item and call it before binding conf. Check the returned type. A function that mutates in place may return None.",
+          "74": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "77": "Evaluate f'Image content (verified by vision model): a {best[0]} {best[1… before assigning context. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "80": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "81": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding llm. Check the returned type. A function that mutates in place may return None.",
+          "82": "Call llm.eval and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "84": "Evaluate 'What shape is in the image and what color is it?' before assigning question. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "85": "Evaluate [{'role': 'system', 'content': 'Answer using ONLY the provided … before assigning msgs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "89": "Evaluate the arguments to tok.apply_chat_template and call it before binding text. Check the returned type. A function that mutates in place may return None.",
+          "90": "Evaluate the arguments to tok and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
+          "93": "Evaluate the arguments to tok.decode(out[0][enc['input_ids'].shape[1]:], skip_special_tok… and call it before binding answer. Check the returned type. A function that mutates in place may return None.",
+          "94": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "95": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "98": "Evaluate best[0] in answer.lower() and best[1] in answer.lower() before assigning grounded. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "99": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Evaluate the arguments to Image.new and call it before binding img. Check the returned type. A function that mutates in place may return None.",
+          "17": "Evaluate the arguments to ImageDraw.Draw and call it before binding d. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate COLORS[color] before assigning c. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "19": "Call d.ellipse and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "22": "Return torch.tensor(np.asarray(img, dtype=np.float32) / 255.0).permute… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "28": "Return torch.tensor([WORD2IDX[w] for w in f'the {color} {shape} shape … to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "52": "Evaluate list(COLORS)[np.random.randint(3)] before assigning c. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "53": "Evaluate SHAPES[np.random.randint(3)] before assigning s. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "54": "Call data.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "56": "Evaluate the arguments to torch.randperm and call it before binding perm. Check the returned type. A function that mutates in place may return None.",
+          "57": "Bind i to each item of range(0, N, B). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "69": "Evaluate the arguments to img_enc and call it before binding img_e. Check the returned type. A function that mutates in place may return None.",
+          "70": "Evaluate the arguments to txt_enc and call it before binding txt_e. Check the returned type. A function that mutates in place may return None.",
+          "71": "Evaluate the arguments to (img_e @ txt_e.T).squeeze and call it before binding sims. Check the returned type. A function that mutates in place may return None.",
+          "92": "Evaluate the arguments to llm.generate and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "20": "Call d.rectangle and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "32": "Call super().__init__ and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "33": "Evaluate the arguments to nn.Sequential and call it before binding self.net. Check the returned type. A function that mutates in place may return None.",
+          "37": "Return F.normalize(self.net(x), dim=-1) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "41": "Call super().__init__ and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "42": "Evaluate the arguments to nn.Embedding and call it before binding self.emb. Check the returned type. A function that mutates in place may return None.",
+          "43": "Evaluate the arguments to nn.Sequential and call it before binding self.net. Check the returned type. A function that mutates in place may return None.",
+          "45": "Return F.normalize(self.net(self.emb(ids)).mean(dim=1), dim=-1) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "58": "Evaluate perm[i:i + B] before assigning idx. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "59": "Evaluate the arguments to torch.stack and call it before binding imgs. Check the returned type. A function that mutates in place may return None.",
+          "60": "Evaluate the arguments to torch.stack and call it before binding caps. Check the returned type. A function that mutates in place may return None.",
+          "61": "Compute img_enc(imgs) @ txt_enc(caps).T and 10.0 before applying Mult. Track units or tensor dimensions, then write the result beside logits.",
+          "62": "Evaluate the arguments to torch.arange and call it before binding targets. Check the returned type. A function that mutates in place may return None.",
+          "63": "Compute F.cross_entropy(logits, targets) + F.cross_entropy(logits.T, ta… and 2 before applying Div. Track units or tensor dimensions, then write the result beside loss.",
+          "64": "Call opt.step and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Call d.polygon and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Map OCR boxes back onto a document",
@@ -1452,7 +1757,30 @@ registerChapter({
           "Multimodal retrieval can select text, images or page regions as evidence for a response."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "An image is resized to 224 × 224 and split into non-overlapping 16 × 16 patches. How many patch tokens before special tokens?",
+        "Count patches on both axes.",
+        196.0,
+        "14 × 14 = 196. Doubling both sides creates four times as many patches and up to sixteen times as many dense attention pairs."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate 0.64 before assigning scale. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate (0, 160, 0, 160) before assigning pad. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Evaluate (1000, 500, 1000, 500) before assigning limits. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate [64, 224, 320, 288] before assigning box. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Evaluate the arguments to invert and call it before binding page. Check the returned type. A function that mutates in place may return None.",
+          "11": "Build restored by iterating over zip(page, pad). Follow one retained item through each filter and into the output.",
+          "12": "The invariant is all((isclose(a, b) for a, b in zip(restored, box))). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "13": "The invariant is invert([0, 5, 40, 100]) is None. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Build b by iterating over zip(box, pad, limits, strict=True). Follow one retained item through each filter and into the output.",
+          "7": "Return b if b[0] < b[2] and b[1] < b[3] else None to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

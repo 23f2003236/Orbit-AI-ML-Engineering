@@ -168,7 +168,19 @@ registerChapter({
           "A function maps inputs to outputs. Average slope divides a change in output by the corresponding input change."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 3,
+        "guide": {
+          "5": "Evaluate 3.0 before assigning a. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Bind h to each item of (1.0, 0.1, 0.01, 0.001, 1e-06). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Return x * x to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "7": "Compute f(a + h) - f(a) and h before applying Div. Track units or tensor dimensions, then write the result beside secant.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Derivatives",
@@ -330,7 +342,19 @@ registerChapter({
           "A derivative is the limiting local rate of change as the step approaches zero."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to symbols and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Partial Derivatives",
@@ -468,7 +492,21 @@ registerChapter({
           "A partial derivative varies one input while holding all others fixed."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to symbols and call it before binding (x, y). Check the returned type. A function that mutates in place may return None.",
+          "3": "Compute x ** 2 and 3 * y ** 2 before applying Add. Track units or tensor dimensions, then write the result beside f.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Evaluate 1e-06 before assigning h. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Return xv ** 2 + 3 * yv ** 2 to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Chain Rule",
@@ -592,7 +630,22 @@ registerChapter({
           "Backpropagation reuses downstream derivatives while traversing a computation graph in reverse."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to symbols and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "3": "Compute x ** 2 and 1 before applying Add. Track units or tensor dimensions, then write the result beside u.",
+          "4": "Evaluate the arguments to exp and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to diff and call it before binding dy_dx. Check the returned type. A function that mutates in place may return None.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Evaluate (diff(u, x), diff(y, u)) before assigning (du_dx, dy_du). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Gradients",
@@ -713,7 +766,25 @@ registerChapter({
           "The gradient collects all first partial derivatives into one vector."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 3,
+        "guide": {
+          "15": "Evaluate the arguments to np.array and call it before binding w. Check the returned type. A function that mutates in place may return None.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute np.linalg.norm(grad_f(w) - numeric_grad(w)) and max(np.linalg.norm(grad_f(w)), 1e-08) before applying Div. Track units or tensor dimensions, then write the result beside rel.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Return w[0] ** 2 + 3 * w[1] ** 2 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "6": "Return np.array([2 * w[0], 6 * w[1]]) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "9": "Evaluate the arguments to np.zeros_like and call it before binding g. Check the returned type. A function that mutates in place may return None.",
+          "10": "Bind i to each item of range(len(w)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "13": "Return g to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "11": "Bind e[i] to the same object as h. Rebinding one name and changing a shared object have different effects.",
+          "12": "Compute f(w + e) - f(w - e) and 2 * h before applying Div. Track units or tensor dimensions, then write the result beside g[i]."
+        }
+      }
     },
     {
       "title": "Gradient Descent",
@@ -862,7 +933,23 @@ registerChapter({
           "Gradient descent adjusts parameters against the gradient to reduce a differentiable objective locally."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 5,
+        "guide": {
+          "5": "Evaluate the arguments to np.array and call it before binding w. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate 0.18 before assigning eta. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Bind t to each item of range(9). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Return w[0] ** 2 + 5 * w[1] ** 2 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Return np.array([2 * w[0], 10 * w[1]]) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "9": "Enter this branch only if t % 2 == 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "11": "Compute w and eta * g(w) before applying Sub. Track units or tensor dimensions, then write the result beside w.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Learning Rate",
@@ -999,7 +1086,21 @@ registerChapter({
           "A derivative is the limiting local rate of change as the step approaches zero."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate (1000, 50) before assigning (total, warmup). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Evaluate (0.0003, 3e-06) before assigning (eta_max, eta_min). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Bind s to each item of (0, 25, 49, 50, 300, 700, 999). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "6": "Enter this branch only if step < warmup is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "8": "Compute step - warmup and total - warmup before applying Div. Track units or tensor dimensions, then write the result beside t.",
+          "9": "Return eta_min + 0.5 * (eta_max - eta_min) * (1 + np.cos(np.pi * t)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Return eta_max * (step + 1) / warmup to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Backprop Intuition",
@@ -1148,7 +1249,34 @@ registerChapter({
           "Backpropagation reuses downstream derivatives while traversing a computation graph in reverse."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to (X[:, 0] * X[:, 1] > 0).astype(float).reshape and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to np.zeros and call it before binding b1. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to np.zeros and call it before binding b2. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate 0.5 before assigning eta. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Bind step to each item of range(3001). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "10": "Return np.maximum(z, 0) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "13": "Evaluate the arguments to relu and call it before binding a1. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute a1 @ W2 and b2 before applying Add. Track units or tensor dimensions, then write the result beside z2.",
+          "15": "Compute 1 and 1 + np.exp(-z2) before applying Div. Track units or tensor dimensions, then write the result beside p.",
+          "16": "Evaluate -np.mean(y * np.log(p + 1e-12) + (1 - y) * np.log(1 - p + 1e-12… before assigning L. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Compute p - y and len(X) before applying Div. Track units or tensor dimensions, then write the result beside dL_dz2.",
+          "19": "Evaluate the arguments to dL_dz2.sum and call it before binding gb2. Check the returned type. A function that mutates in place may return None.",
+          "20": "Compute dL_dz2 and W2.T before applying MatMult. Track units or tensor dimensions, then write the result beside da1.",
+          "21": "Compute da1 and z1 > 0 before applying Mult. Track units or tensor dimensions, then write the result beside dz1.",
+          "22": "Evaluate the arguments to dz1.sum and call it before binding gb1. Check the returned type. A function that mutates in place may return None.",
+          "24": "Update b1 using eta * gb1. Compare before and after. Mutable objects may also change through another reference.",
+          "25": "Enter this branch only if step % 1000 == 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "26": "Evaluate the arguments to float and call it before binding acc. Check the returned type. A function that mutates in place may return None.",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Catch a broken gradient numerically",
@@ -1236,7 +1364,27 @@ registerChapter({
           "A numerical gradient check compares an analytic derivative with small finite differences at a smooth point."
         ],
         2
-      ]
+      ],
+      "transfer": [
+        "For loss (w−3)² at w=1 and learning rate 0.25, what is w after one gradient step?",
+        "Derivative is 2(w−3).",
+        2.0,
+        "Gradient −4 gives 1 − 0.25 × (−4) = 2. Loss falls from 4 to 1. Reversing the sign would give 0 and loss 9."
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "4": "Bind w to each item of [2.0, -2.0]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "1": "Return (w * w - 1) ** 2 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Return (loss(w + h) - loss(w - h)) / (2 * h) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "Compute 4 * w and w * w - 1 before applying Mult. Track units or tensor dimensions, then write the result beside analytic.",
+          "6": "Evaluate the arguments to check and call it before binding numeric. Check the returned type. A function that mutates in place may return None.",
+          "7": "Compute abs(numeric - analytic) and max(1, abs(numeric), abs(analytic)) before applying Div. Track units or tensor dimensions, then write the result beside error.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "The invariant is error < 1e-07. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it."
+        }
+      }
     }
   ]
 });

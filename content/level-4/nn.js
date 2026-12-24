@@ -170,7 +170,20 @@ registerChapter({
           "Stable cross-entropy computes loss from logits with a shifted log-sum-exp to avoid overflow."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 2,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.array and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to np.array and call it before binding w. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate 0.3 before assigning b. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Compute w @ x and b before applying Add. Track units or tensor dimensions, then write the result beside z.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Return 1.0 if z > 0 else 0.0 to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Activation Functions",
@@ -385,7 +398,23 @@ registerChapter({
           "An activation function transforms a layer’s output, allowing stacked layers to express nonlinear relationships."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to torch.tensor and call it before binding z. Check the returned type. A function that mutates in place may return None.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Bind (name, fn) to each item of [('sigmoid', F.sigmoid), ('relu', F.relu), ('gelu', F.gelu)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "11": "Evaluate the arguments to torch.tensor and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "12": "Call fn(x).backward and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Forward Propagation",
@@ -548,7 +577,24 @@ registerChapter({
           "A manual training loop makes the forward pass, derivative calculation and parameter update explicit."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 3,
+        "guide": {
+          "6": "Evaluate the arguments to np.array and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to np.array and call it before binding W1. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to np.zeros and call it before binding b1. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to np.random.default_rng(0).normal and call it before binding W2. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to np.zeros and call it before binding b2. Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate the arguments to layer and call it before binding H. Check the returned type. A function that mutates in place may return None.",
+          "17": "Evaluate the arguments to layer and call it before binding logits. Check the returned type. A function that mutates in place may return None.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Compute A @ W and b before applying Add. Track units or tensor dimensions, then write the result beside Z.",
+          "4": "Return np.tanh(Z) if g == 'tanh' else Z to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Loss Functions",
@@ -725,7 +771,21 @@ registerChapter({
           "A loss converts prediction errors into the objective minimized during learning."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to torch.tensor and call it before binding pred. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to torch.tensor and call it before binding true. Check the returned type. A function that mutates in place may return None.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Evaluate the arguments to torch.tensor and call it before binding pred2. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Backpropagation",
@@ -847,7 +907,44 @@ registerChapter({
           "Backpropagation computes how each parameter contributed locally to the loss through the chain rule."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 8,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.array and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to np.array and call it before binding W1. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to np.array and call it before binding b1. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to np.array and call it before binding W2. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate 0.05 before assigning b2. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate 1.0 before assigning y_true. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Compute W1.T @ x and b1 before applying Add. Track units or tensor dimensions, then write the result beside z1.",
+          "13": "Evaluate the arguments to np.tanh and call it before binding a1. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute W2 @ a1 and b2 before applying Add. Track units or tensor dimensions, then write the result beside yhat.",
+          "15": "Compute yhat - y_true and 2 before applying Pow. Track units or tensor dimensions, then write the result beside loss.",
+          "18": "Compute 2 and yhat - y_true before applying Mult. Track units or tensor dimensions, then write the result beside dL_dyhat.",
+          "19": "Compute dL_dyhat and a1 before applying Mult. Track units or tensor dimensions, then write the result beside dL_dW2.",
+          "20": "Bind dL_db2 to the same object as dL_dyhat. Rebinding one name and changing a shared object have different effects.",
+          "21": "Compute dL_dyhat and W2 before applying Mult. Track units or tensor dimensions, then write the result beside dL_da1.",
+          "22": "Compute dL_da1 and 1 - a1 ** 2 before applying Mult. Track units or tensor dimensions, then write the result beside dL_dz1.",
+          "23": "Evaluate the arguments to np.outer and call it before binding dL_dW1. Check the returned type. A function that mutates in place may return None.",
+          "24": "Bind dL_db1 to the same object as dL_dz1. Rebinding one name and changing a shared object have different effects.",
+          "27": "Evaluate the arguments to torch.tensor and call it before binding tx. Check the returned type. A function that mutates in place may return None.",
+          "28": "Evaluate the arguments to torch.tensor and call it before binding tW1. Check the returned type. A function that mutates in place may return None.",
+          "29": "Evaluate the arguments to torch.tensor and call it before binding tb1. Check the returned type. A function that mutates in place may return None.",
+          "30": "Evaluate the arguments to torch.tensor and call it before binding tW2. Check the returned type. A function that mutates in place may return None.",
+          "31": "Evaluate the arguments to torch.tensor and call it before binding tb2. Check the returned type. A function that mutates in place may return None.",
+          "32": "Compute tx @ tW1 and tb1 before applying Add. Track units or tensor dimensions, then write the result beside tz1.",
+          "33": "Evaluate the arguments to torch.tanh and call it before binding ta1. Check the returned type. A function that mutates in place may return None.",
+          "34": "Compute ta1 @ tW2 and tb2 before applying Add. Track units or tensor dimensions, then write the result beside ty.",
+          "35": "Compute ty - y_true and 2 before applying Pow. Track units or tensor dimensions, then write the result beside tl.",
+          "36": "Call tl.backward and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "38": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "39": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "40": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "41": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Optimizers — SGD & Adam",
@@ -1029,7 +1126,30 @@ registerChapter({
           "An activation function transforms a layer’s output, allowing stacked layers to express nonlinear relationships."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 3,
+        "guide": {
+          "2": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "3": "Evaluate the arguments to torch.randn and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to (X[:, 0] * X[:, 1] > 0).float().unsqueeze and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to nn.Sequential and call it before binding net. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to nn.BCEWithLogitsLoss and call it before binding loss_fn. Check the returned type. A function that mutates in place may return None.",
+          "8": "Bind lr to each item of [0.1, 0.01, 0.001, 0.0001]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "9": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Evaluate the arguments to nn.Sequential and call it before binding net. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to torch.optim.Adam and call it before binding opt. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate [] before assigning losses. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Bind step to each item of range(300). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "18": "Evaluate the arguments to ((net(X) > 0).float() == y).float().mean().item and call it before binding acc. Check the returned type. A function that mutates in place may return None.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Call opt.zero_grad and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Evaluate the arguments to loss_fn and call it before binding loss. Check the returned type. A function that mutates in place may return None.",
+          "16": "Call opt.step and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Call losses.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Dropout & Regularization",
@@ -1197,7 +1317,30 @@ registerChapter({
           "A manual training loop makes the forward pass, derivative calculation and parameter update explicit."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to make_moons and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to train_test_split and call it before binding (Xtr, Xte, ytr, yte). Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate (torch.tensor(Xtr).float(), torch.tensor(Xte).float()) before assigning (Xtr, Xte). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Evaluate (torch.tensor(ytr), torch.tensor(yte)) before assigning (ytr, yte). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Bind (name, p, wd) to each item of [('no reg ', 0.0, 0.0), ('dropout', 0.4, 0.0), ('wd     ', 0.0,…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "10": "Return nn.Sequential(nn.Linear(2, 256), nn.ReLU(), nn.Dropout(p), nn.L… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "16": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Evaluate the arguments to build and call it before binding net. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate the arguments to torch.optim.AdamW and call it before binding opt. Check the returned type. A function that mutates in place may return None.",
+          "19": "Evaluate the arguments to nn.CrossEntropyLoss and call it before binding loss_fn. Check the returned type. A function that mutates in place may return None.",
+          "20": "Bind step to each item of range(600). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "23": "Call net.eval and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Call opt.zero_grad and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "22": "Call opt.step and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "25": "Evaluate the arguments to (net(Xtr).argmax(1) == ytr).float().mean().item and call it before binding tr_acc. Check the returned type. A function that mutates in place may return None.",
+          "26": "Evaluate the arguments to (net(Xte).argmax(1) == yte).float().mean().item and call it before binding te_acc. Check the returned type. A function that mutates in place may return None."
+        }
+      }
     },
     {
       "title": "Batch Normalization",
@@ -1348,7 +1491,29 @@ registerChapter({
           "Stable cross-entropy computes loss from logits with a shifted log-sum-exp to avoid overflow."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "2": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "3": "Evaluate the arguments to nn.BatchNorm1d and call it before binding bn. Check the returned type. A function that mutates in place may return None.",
+          "4": "Call bn.train and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "5": "Bind i to each item of range(3). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Call bn.eval and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Evaluate the arguments to torch.tensor and call it before binding x_eval. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Call bn.train and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Evaluate the arguments to torch.randn and call it before binding xb. Check the returned type. A function that mutates in place may return None.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute torch.randn(64, 4) * 2.5 and i before applying Add. Track units or tensor dimensions, then write the result beside x.",
+          "7": "Evaluate the arguments to bn and call it before binding _. Check the returned type. A function that mutates in place may return None.",
+          "17": "Call bn and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Build One from Scratch",
@@ -1502,7 +1667,47 @@ registerChapter({
           "Backpropagation computes how each parameter contributed locally to the loss through the chain rule."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to make_moons and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to train_test_split and call it before binding (Xtr, Xte, ytr, yte). Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate np.eye(2)[ytr] before assigning Ytr. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate [2, 16, 16, 2] before assigning dims. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Build W by iterating over zip(dims[:-1], dims[1:]). Follow one retained item through each filter and into the output.",
+          "12": "Build b by iterating over zip(dims[:-1], dims[1:]). Follow one retained item through each filter and into the output.",
+          "34": "Evaluate 0.5 before assigning lr. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "35": "Bind epoch to each item of range(1, 501). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "45": "Evaluate the arguments to forward and call it before binding (pte, _). Check the returned type. A function that mutates in place may return None.",
+          "46": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Evaluate the arguments to np.tanh and call it before binding a1. Check the returned type. A function that mutates in place may return None.",
+          "17": "Evaluate the arguments to np.tanh and call it before binding a2. Check the returned type. A function that mutates in place may return None.",
+          "18": "Compute a2 @ W[2] and b[2] before applying Add. Track units or tensor dimensions, then write the result beside z3.",
+          "19": "Evaluate the arguments to np.exp and call it before binding e. Check the returned type. A function that mutates in place may return None.",
+          "20": "Compute e and e.sum(1, keepdims=True) before applying Div. Track units or tensor dimensions, then write the result beside p.",
+          "21": "Return (p, (X, a1, a2, p)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "24": "Bind (X, a1, a2, p) to the same object as cache. Rebinding one name and changing a shared object have different effects.",
+          "25": "Evaluate the arguments to len and call it before binding n. Check the returned type. A function that mutates in place may return None.",
+          "26": "Compute p - Y and n before applying Div. Track units or tensor dimensions, then write the result beside dz3.",
+          "27": "Evaluate (a2.T @ dz3, dz3.sum(0)) before assigning g3. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "28": "Compute dz3 @ W[2].T and 1 - a2 ** 2 before applying Mult. Track units or tensor dimensions, then write the result beside dz2.",
+          "29": "Evaluate (a1.T @ dz2, dz2.sum(0)) before assigning g2. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "30": "Compute dz2 @ W[1].T and 1 - a1 ** 2 before applying Mult. Track units or tensor dimensions, then write the result beside dz1.",
+          "31": "Evaluate (X.T @ dz1, dz1.sum(0)) before assigning g1. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "32": "Return [g1, g2, g3] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "36": "Evaluate the arguments to forward and call it before binding (p, cache). Check the returned type. A function that mutates in place may return None.",
+          "37": "Evaluate -np.log(p[np.arange(len(Ytr)), ytr]).mean() before assigning loss. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "38": "Enter this branch only if epoch % 100 == 0 or epoch == 1 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "41": "Bind ((Wi, bi), (gWi, gbi)) to each item of zip(zip(W, b), backward(Ytr, cache)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "39": "Evaluate the arguments to (p.argmax(1) == ytr).mean and call it before binding acc. Check the returned type. A function that mutates in place may return None.",
+          "40": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "42": "Update Wi using lr * gWi. Compare before and after. Mutable objects may also change through another reference.",
+          "43": "Update bi using lr * gbi. Compare before and after. Mutable objects may also change through another reference."
+        }
+      }
     },
     {
       "title": "Make cross-entropy survive extreme logits",
@@ -1587,7 +1792,28 @@ registerChapter({
           "Backpropagation computes how each parameter contributed locally to the loss through the chain rule."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "A fully connected layer has 5 inputs and 3 outputs with one bias per output. How many trainable scalars?",
+        "Each output owns five weights plus one offset.",
+        18.0,
+        "5 × 3 + 3 = 18. Batch size changes activation memory, while all rows reuse these same parameters."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "9": "Evaluate the arguments to cross_entropy and call it before binding loss. Check the returned type. A function that mutates in place may return None.",
+          "10": "The invariant is isclose(loss, cross_entropy([0, -1, -2], 1)). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Evaluate the arguments to max and call it before binding peak. Check the returned type. A function that mutates in place may return None.",
+          "3": "Build shifted by iterating over z. Follow one retained item through each filter and into the output.",
+          "4": "Evaluate the arguments to sum and call it before binding denom. Check the returned type. A function that mutates in place may return None.",
+          "5": "Build grad by iterating over enumerate(shifted). Follow one retained item through each filter and into the output.",
+          "6": "The invariant is abs(sum(grad)) < 1e-12. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "7": "Return log(denom) - shifted[target] to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

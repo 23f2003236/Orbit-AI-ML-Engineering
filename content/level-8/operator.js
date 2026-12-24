@@ -64,7 +64,7 @@ registerChapter({
         },
         {
           "lang": "python",
-          "code": "\"\"\"Durable review queue with a synthetic local effect. No external writes.\"\"\"\nimport sqlite3,json\nfrom .knowledge import current,retrieve,connect,publish,DOCS\n\ndef init(db):\n    db.executescript(\"\"\"\n    CREATE TABLE IF NOT EXISTS tickets(\n        owner TEXT, op TEXT, payload TEXT, state TEXT, PRIMARY KEY(owner,op));\n    CREATE TABLE IF NOT EXISTS notices(\n        owner TEXT, op TEXT, message TEXT, PRIMARY KEY(owner,op));\n    \"\"\")\ndef propose(db,owner,op,question):\n    _,row=retrieve(db,owner,question)\n    if not row:return \"clarify\"\n    _,key,_,text,rev=row\n    payload=json.dumps([question,key,rev,text])\n    with db:\n        ins=db.execute(\"INSERT OR IGNORE INTO tickets VALUES (?,?,?,'waiting')\",(owner,op,payload))\n        old=db.execute(\"SELECT payload,state FROM tickets WHERE owner=? AND op=?\",(owner,op)).fetchone()\n        if old[0]!=payload:raise ValueError(\"different proposal\")\n        return old[1]\ndef approve(db,owner,op,reviewer):\n    if reviewer!=\"demo-supervisor\":raise PermissionError\n    with db:\n        db.execute(\"BEGIN IMMEDIATE\")\n        row=db.execute(\"SELECT payload,state FROM tickets WHERE owner=? AND op=?\",(owner,op)).fetchone()\n        if not row:return \"unknown\"\n        if row[1]==\"sent\":return \"already sent\"\n        q,key,rev,text=json.loads(row[0])\n        if current(db,owner,key,rev)!=(text,):return \"recheck\"\n        db.execute(\"INSERT INTO notices VALUES (?,?,?)\",(owner,op,text))\n        db.execute(\"UPDATE tickets SET state='sent' WHERE owner=? AND op=?\",(owner,op))\n        return \"sent\"\nif __name__==\"__main__\":\n    db=connect(\":memory:\")\n    publish(db,DOCS)\n    init(db)\n    print(propose(db,\"north\",\"ticket-1\",\"return window\"))\n    for _ in range(2):print(approve(db,\"north\",\"ticket-1\",\"demo-supervisor\"))\n    db.close()",
+          "code": "\"\"\"Durable review queue with a synthetic local effect. No external writes.\"\"\"\nimport sqlite3,json\nfrom .knowledge import current,retrieve,connect,publish,DOCS\n\ndef init(db):\n    db.executescript(\"\"\"\n    CREATE TABLE IF NOT EXISTS tickets(\n        owner TEXT, op TEXT, payload TEXT, state TEXT, PRIMARY KEY(owner,op));\n    CREATE TABLE IF NOT EXISTS notices(\n        owner TEXT, op TEXT, message TEXT, PRIMARY KEY(owner,op));\n    \"\"\")\ndef propose(db,owner,op,question):\n    _,row=retrieve(db,owner,question)\n    if not row:return \"clarify\"\n    _,key,_,text,rev=row\n    payload=json.dumps([question,key,rev,text])\n    with db:\n        ins=db.execute(\"INSERT OR IGNORE INTO tickets VALUES (?,?,?,'waiting')\",(owner,op,payload))\n        old=db.execute(\"SELECT payload,state FROM tickets WHERE owner=? AND op=?\",(owner,op)).fetchone()\n        if old[0]!=payload:raise ValueError(\"different proposal\")\n        return old[1]\ndef approve(db,owner,op,reviewer):\n    if reviewer!=\"demo-supervisor\":raise PermissionError\n    with db:\n        db.execute(\"BEGIN IMMEDIATE\")\n        row=db.execute(\"SELECT payload,state FROM tickets WHERE owner=? AND op=?\",(owner,op)).fetchone()\n        if not row:return \"unknown\"\n        if row[1]==\"sent\":return \"already sent\"\n        q,key,rev,text=json.loads(row[0])\n        _,fresh=retrieve(db,owner,q)\n        if not fresh or fresh[1]!=key or fresh[4]!=rev or current(db,owner,key,rev)!=(text,):\n            return \"recheck\"\n        db.execute(\"INSERT INTO notices VALUES (?,?,?)\",(owner,op,text))\n        db.execute(\"UPDATE tickets SET state='sent' WHERE owner=? AND op=?\",(owner,op))\n        return \"sent\"\nif __name__==\"__main__\":\n    db=connect(\":memory:\")\n    publish(db,DOCS)\n    init(db)\n    print(propose(db,\"north\",\"ticket-1\",\"return window\"))\n    for _ in range(2):print(approve(db,\"north\",\"ticket-1\",\"demo-supervisor\"))\n    db.close()",
           "label": "orbitdesk/support.py"
         },
         {
@@ -128,7 +128,41 @@ registerChapter({
           "An intent is a proposed action bound to an actor, payload and stable operation ID. A durable workflow records progress so a restart can resume without repeating a completed effect."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 13,
+        "guide": {
+          "35": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "5": "Call db.executescript and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Evaluate the arguments to retrieve and call it before binding (_, row). Check the returned type. A function that mutates in place may return None.",
+          "13": "Return 'clarify' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "14": "Bind (_, key, _, text, rev) to the same object as row. Rebinding one name and changing a shared object have different effects.",
+          "15": "Evaluate the arguments to json.dumps and call it before binding payload. Check the returned type. A function that mutates in place may return None.",
+          "22": "Stop the normal path with PermissionError. Follow the nearest matching handler and check what state has already been written.",
+          "36": "Evaluate the arguments to connect and call it before binding db. Check the returned type. A function that mutates in place may return None.",
+          "37": "Call publish and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "38": "Call init and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "39": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "40": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "41": "Call db.close and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Evaluate the arguments to db.execute and call it before binding ins. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate the arguments to db.execute('SELECT payload,state FROM tickets WHERE owner=? AND… and call it before binding old. Check the returned type. A function that mutates in place may return None.",
+          "19": "Stop the normal path with ValueError('different proposal'). Follow the nearest matching handler and check what state has already been written.",
+          "20": "Return old[1] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "24": "Call db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "25": "Evaluate the arguments to db.execute('SELECT payload,state FROM tickets WHERE owner=? AND… and call it before binding row. Check the returned type. A function that mutates in place may return None.",
+          "26": "Return 'unknown' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "27": "Return 'already sent' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "28": "Evaluate the arguments to json.loads and call it before binding (q, key, rev, text). Check the returned type. A function that mutates in place may return None.",
+          "29": "Evaluate the arguments to retrieve and call it before binding (_, fresh). Check the returned type. A function that mutates in place may return None.",
+          "30": "Enter this branch only if not fresh or fresh[1] != key or fresh[4] != rev or (current(db,… is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "32": "Call db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "33": "Call db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "34": "Return 'sent' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "31": "Return 'recheck' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Connect a tool and supervise a handoff",
@@ -225,7 +259,24 @@ registerChapter({
           "A unique database constraint rejects duplicate keys even if the caller forgets to check for a previous request."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "8": "Evaluate the arguments to dict and call it before binding state. Check the returned type. A function that mutates in place may return None.",
+          "9": "Bind rev to each item of [2, 3, 4]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "11": "The invariant is reconcile(state, dict(state, source='S1')) == 'conflict'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "1": "Enter this branch only if incoming['task'] != local['task'] is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "3": "Enter this branch only if incoming['rev'] < local['rev'] is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "5": "Enter this branch only if incoming['rev'] == local['rev'] is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Return 'verify artifact' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Return 'different task' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "4": "Return 'late' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "6": "Return 'duplicate' if incoming == local else 'conflict' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Lab · Prove exactly one local effect",
@@ -305,7 +356,26 @@ registerChapter({
           "A capability is a narrowly defined operation. A handoff transfers responsibility for a task and carries its correlation ID, revision and evidence references."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "A supervisor approves one operation twice after a timeout. The first transaction committed. How many new notices does the second call insert?",
+        "Read the persisted state before writing.",
+        0.0,
+        "The retry observes sent. Assert one total row after reopening the database. A process-local set would forget the earlier commit."
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate the arguments to sqlite3.connect and call it before binding db. Check the returned type. A function that mutates in place may return None.",
+          "2": "Call db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "3": "Bind (shop, op) to each item of [('n', '7'), ('n', '7'), ('s', '7'), ('n', '8'), ('n', '8')]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "The invariant is db.execute('select count(*) from ledger').fetchone()[0] == 3. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "8": "Call db.close and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "5": "Call db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     }
   ]
 });

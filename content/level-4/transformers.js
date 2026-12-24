@@ -170,12 +170,35 @@ registerChapter({
           "A transformer updates token representations through attention and feed-forward blocks with residual connections."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 8,
+        "line": 3,
+        "guide": {
+          "1": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "3": "Evaluate (32, 64, 128) before assigning (B, D, H). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate the arguments to torch.randn and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to torch.zeros and call it before binding h. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute torch.randn(D, H) and 0.1 before applying Mult. Track units or tensor dimensions, then write the result beside Wx.",
+          "9": "Compute torch.randn(H, H) and 0.1 before applying Mult. Track units or tensor dimensions, then write the result beside Wh.",
+          "10": "Evaluate the arguments to time.perf_counter and call it before binding t0. Check the returned type. A function that mutates in place may return None.",
+          "11": "Bind t to each item of range(512). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "13": "Compute time.perf_counter() and t0 before applying Sub. Track units or tensor dimensions, then write the result beside t_loop.",
+          "16": "Compute torch.randn(D, H) and 0.1 before applying Mult. Track units or tensor dimensions, then write the result beside W.",
+          "17": "Evaluate the arguments to time.perf_counter and call it before binding t0. Check the returned type. A function that mutates in place may return None.",
+          "18": "Compute x and W before applying MatMult. Track units or tensor dimensions, then write the result beside y.",
+          "19": "Compute time.perf_counter() and t0 before applying Sub. Track units or tensor dimensions, then write the result beside t_par.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Evaluate the arguments to torch.tanh and call it before binding h. Check the returned type. A function that mutates in place may return None."
+        }
+      }
     },
     {
       "title": "Self-Attention",
       "definition": "Self-attention constructs queries, keys and values from the same sequence and mixes permitted values by relevance.",
-      "mins": 16,
+      "mins": 28,
       "tags": [
         "self-attention",
         "query key value",
@@ -263,6 +286,43 @@ registerChapter({
           }
         },
         {
+          "h": "Cache keys and values one token at a time"
+        },
+        {
+          "p": "Picture each token arriving with three vectors. Its query asks which earlier tokens matter, the keys are what it can match, and values supply the content it mixes. This head uses identity keys and queries. Swapping the two input coordinates produces its values. You can calculate every number with a calculator."
+        },
+        {
+          "p": "For the second token the scores are 0 and 1/√2. Subtract the largest score before exponentiating. The normalized weights are about 0.3302 and 0.6698. The values are [0,1] and [1,0], so the output is [0.6698,0.3302]. Changing the third token must leave both earlier outputs unchanged."
+        },
+        {
+          "p": "A full prefix pass spends 1, then 3, then 6 comparisons. A cached pass spends 1, then 2, then 3. This counts attention scores for sequential decoding. It excludes projections, prefill batching, memory transfers and kernel overhead. Each new query still reads a growing prefix."
+        },
+        {
+          "field": true,
+          "cmd": "uv run --frozen python -m orbitdesk.attention_lab"
+        },
+        {
+          "label": "orbitdesk/attention_lab.py",
+          "lang": "python",
+          "code": "\"\"\"One causal attention head. Standard library only. Run python -m orbitdesk.attention_lab.\"\"\"\nfrom math import sqrt, exp, isclose\nfrom itertools import accumulate\n\ndef dot(x,y):\n    return sum(a*b for a,b in zip(x,y,strict=True))\n\ndef read(q,cache):\n    if not cache or not q:raise ValueError(\"empty sequence\")\n    scores=[dot(q,key)/sqrt(len(q)) for key,_ in cache]\n    peak=max(scores)\n    weights=[exp(s-peak) for s in scores]\n    z=sum(weights)\n    probs=[w/z for w in weights]\n    values=[v for _,v in cache]\n    return probs,[dot(probs,col) for col in zip(*values,strict=True)]\n\ndef project(x):\n    # Fixed projections Wq = Wk = I. Wv swaps the two coordinates.\n    a,b=x\n    return (a,b),(a,b),(b,a)\n\ndef full(xs):\n    rows=[project(x) for x in xs]\n    kv=[(k,v) for _,k,v in rows]\n    # A prefix slice implements masking. Future keys never enter the denominator.\n    return [read(q,kv[:i+1])[1] for i,(q,_,_) in enumerate(rows)]\n\ndef generate(xs):\n    cache=[]\n    for x in xs:\n        q,k,v=project(x)\n        cache.append((k,v))\n        yield read(q,cache)[1]\n\nif __name__==\"__main__\":\n    xs=[(1,0),(0,1),(1,1)]\n    cached=list(generate(xs))\n    repeated=[full(xs[:i])[-1] for i in range(1,len(xs)+1)]\n    assert cached==repeated\n    assert full(xs)[:2]==full(xs[:2]+[(100,1)])[:2]\n    for row in cached:print([round(v,4) for v in row])\n    sizes=range(1,len(xs)+1)\n    print(\"score pairs, full prefixes vs cached\",sum(accumulate(sizes)),sum(sizes))",
+          "out": "[0.0, 1.0]\n[0.6698, 0.3302]\n[0.7517, 0.7517]\nscore pairs, full prefixes vs cached 10 6"
+        },
+        {
+          "h": "Try it before opening the solution"
+        },
+        {
+          "p": "Append a fourth token [2,0]. Predict the total comparisons for both paths. Then corrupt the cache by swapping the first two values while leaving their keys in place. Which equivalence test catches it?"
+        },
+        {
+          "fold": "Check your reasoning"
+        },
+        {
+          "p": "Full prefixes cost 1+3+6+10 = 20 pairs. The cache costs 1+2+3+4 = 10. Compare the cached output to the last row of each full pass. A shape check alone will miss swapped values. In a real model also preserve layer, position, adapter and sequence identity on cache reuse."
+        },
+        {
+          "endfold": true
+        },
+        {
           "iq": [
             {
               "q": "Why three matrices (Q, K, V) instead of just using X directly for everything?",
@@ -310,7 +370,27 @@ registerChapter({
           "Position information lets attention distinguish token order or relative distance."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 3,
+        "guide": {
+          "1": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "3": "Evaluate (4, 8) before assigning (T, d). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate the arguments to torch.randn and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute torch.randn(d, d) and 0.5 before applying Mult. Track units or tensor dimensions, then write the result beside Wq.",
+          "7": "Compute torch.randn(d, d) and 0.5 before applying Mult. Track units or tensor dimensions, then write the result beside Wk.",
+          "8": "Compute torch.randn(d, d) and 0.5 before applying Mult. Track units or tensor dimensions, then write the result beside Wv.",
+          "10": "Evaluate (X @ Wq, X @ Wk, X @ Wv) before assigning (Q, K, V). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Compute Q @ K.T and d ** 0.5 before applying Div. Track units or tensor dimensions, then write the result beside scores.",
+          "12": "Evaluate the arguments to F.softmax and call it before binding attn. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute attn and V before applying MatMult. Track units or tensor dimensions, then write the result beside out.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Multi-Head Attention",
@@ -466,7 +546,36 @@ registerChapter({
           "Multiple heads learn separate projections so several relationships can be represented simultaneously."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 6,
+        "guide": {
+          "1": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Evaluate the arguments to torch.randn and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "22": "Evaluate the arguments to MHA and call it before binding mha. Check the returned type. A function that mutates in place may return None.",
+          "23": "Evaluate the arguments to mha and call it before binding (out, att). Check the returned type. A function that mutates in place may return None.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "29": "Evaluate the arguments to sum and call it before binding n_split. Check the returned type. A function that mutates in place may return None.",
+          "30": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "31": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Call super().__init__ and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "The invariant is d_model % h == 0. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "7": "Evaluate (h, d_model // h) before assigning (self.h, self.dh). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate (nn.Linear(d_model, d_model) for _ in range(3)) before assigning (self.Wq, self.Wk, self.Wv). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate the arguments to nn.Linear and call it before binding self.Wo. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate x.shape before assigning (B, T, d). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Evaluate (self.Wq(x), self.Wk(x), self.Wv(x)) before assigning (q, k, v). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Evaluate the arguments to q.view(B, T, self.h, self.dh).transpose and call it before binding q. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to k.view(B, T, self.h, self.dh).transpose and call it before binding k. Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate the arguments to v.view(B, T, self.h, self.dh).transpose and call it before binding v. Check the returned type. A function that mutates in place may return None.",
+          "17": "Evaluate the arguments to F.softmax and call it before binding att. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate the arguments to (att @ v).transpose(1, 2).contiguous().view and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "19": "Return (self.Wo(y), att) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Positional Encoding",
@@ -629,7 +738,27 @@ registerChapter({
           "Position information lets attention distinguish token order or relative distance."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 3,
+        "guide": {
+          "1": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "3": "Evaluate (5, 16) before assigning (T, d). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate the arguments to torch.randn and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "7": "Compute torch.randn(d, d) and 0.3 before applying Mult. Track units or tensor dimensions, then write the result beside Wq.",
+          "8": "Compute torch.randn(d, d) and 0.3 before applying Mult. Track units or tensor dimensions, then write the result beside Wk.",
+          "9": "Compute F.softmax(X @ Wq @ (X @ Wk).T, -1) and X before applying MatMult. Track units or tensor dimensions, then write the result beside attn_out.",
+          "11": "Evaluate the arguments to torch.tensor and call it before binding perm. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate X[perm] before assigning Xp. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Compute F.softmax(Xp @ Wq @ (Xp @ Wk).T, -1) and Xp before applying MatMult. Track units or tensor dimensions, then write the result beside attn_out_p.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Encoder & Decoder",
@@ -785,7 +914,32 @@ registerChapter({
           "Self-attention constructs queries, keys and values from the same sequence and mixes permitted values by relevance."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 7,
+        "guide": {
+          "1": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Evaluate (64, 10, 4) before assigning (d, T, B). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "19": "Evaluate the arguments to torch.randn and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "20": "Evaluate the arguments to Block and call it before binding blk. Check the returned type. A function that mutates in place may return None.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Evaluate the arguments to blk and call it before binding h1. Check the returned type. A function that mutates in place may return None.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "26": "Update x2[:, 0] using 10.0. Compare before and after. Mutable objects may also change through another reference.",
+          "27": "Compute (blk(x2) - blk(x))[:, 0].norm() and (x2 - x)[:, 0].norm() before applying Div. Track units or tensor dimensions, then write the result beside delta.",
+          "28": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Call super().__init__ and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Evaluate the arguments to nn.LayerNorm and call it before binding self.ln1. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to nn.MultiheadAttention and call it before binding self.mha. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to nn.LayerNorm and call it before binding self.ln2. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to nn.Sequential and call it before binding self.ffn. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to self.mha and call it before binding (a, _). Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute x and a before applying Add. Track units or tensor dimensions, then write the result beside x.",
+          "15": "Compute x and self.ffn(self.ln2(x)) before applying Add. Track units or tensor dimensions, then write the result beside x.",
+          "16": "Return x to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "BERT vs GPT",
@@ -946,7 +1100,27 @@ registerChapter({
           "A causal mask removes access to future positions before attention weights are normalized."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 4,
+        "guide": {
+          "1": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "3": "Evaluate 6 before assigning T. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate the arguments to torch.randn and call it before binding scores. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to F.softmax and call it before binding p_bidir. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to torch.triu and call it before binding causal. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to F.softmax and call it before binding p_clm. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Evaluate the arguments to torch.triu and call it before binding future. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Tokenization — BPE",
@@ -1085,7 +1259,50 @@ registerChapter({
           "Scaled dot-product attention converts similarities to normalized weights and sums value vectors."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 4,
+        "guide": {
+          "40": "Evaluate 'low low low low low lower lower newest newest newest newest ne… before assigning corpus. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "41": "Evaluate the arguments to train_bpe and call it before binding merges. Check the returned type. A function that mutates in place may return None.",
+          "42": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "43": "Bind m to each item of merges. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "45": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "46": "Bind w to each item of ['newest', 'widest', 'lower', 'lowest', 'slowest']. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "4": "Evaluate the arguments to Counter and call it before binding vocab. Check the returned type. A function that mutates in place may return None.",
+          "5": "Build seqs by iterating over vocab. Follow one retained item through each filter and into the output.",
+          "6": "Evaluate [] before assigning merges. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Recheck len(merges) < n_merges before every iteration. Identify the update or exit that guarantees termination.",
+          "26": "Return merges to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "29": "Compute list(word) and ['</w>'] before applying Add. Track units or tensor dimensions, then write the result beside sym.",
+          "30": "Bind (a, b) to each item of merges. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "38": "Return sym to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "44": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "47": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Evaluate the arguments to Counter and call it before binding pairs. Check the returned type. A function that mutates in place may return None.",
+          "10": "Bind (w, freq) to each item of vocab.items(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "Enter this branch only if not pairs is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "15": "Evaluate pairs.most_common(1)[0] before assigning (best, _). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Call merges.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Bind w to each item of seqs. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "31": "Evaluate ([], 0) before assigning (out, i). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "32": "Recheck i < len(sym) before every iteration. Identify the update or exit that guarantees termination.",
+          "37": "Bind sym to the same object as out. Rebinding one name and changing a shared object have different effects.",
+          "11": "Evaluate seqs[w] before assigning sym. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Bind (a, b) to each item of zip(sym, sym[1:]). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "19": "Evaluate (seqs[w], [], 0) before assigning (sym, out, i). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "20": "Recheck i < len(sym) before every iteration. Identify the update or exit that guarantees termination.",
+          "25": "Evaluate the arguments to tuple and call it before binding seqs[w]. Check the returned type. A function that mutates in place may return None.",
+          "33": "Enter this branch only if i < len(sym) - 1 and sym[i] == a and (sym[i + 1] == b) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "13": "Update pairs[a, b] using freq. Compare before and after. Mutable objects may also change through another reference.",
+          "21": "Enter this branch only if i < len(sym) - 1 and (sym[i], sym[i + 1]) == best is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "34": "Update i using 2. Compare before and after. Mutable objects may also change through another reference.",
+          "36": "Update i using 1. Compare before and after. Mutable objects may also change through another reference.",
+          "22": "Update i using 2. Compare before and after. Mutable objects may also change through another reference.",
+          "24": "Update i using 1. Compare before and after. Mutable objects may also change through another reference."
+        }
+      }
     },
     {
       "title": "Attention Math Walkthrough",
@@ -1274,7 +1491,20 @@ registerChapter({
           "A causal mask removes access to future positions before attention weights are normalized."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to torch.tensor and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to torch.eye and call it before binding Wv. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate (X @ Wq, X @ Wk, X @ Wv) before assigning (Q, K, V). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Bind (i, r) to each item of enumerate(X.tolist()). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Prove a causal mask blocks the future",
@@ -1365,7 +1595,28 @@ registerChapter({
           "An encoder builds contextual representations. An autoregressive decoder predicts using only the permitted prefix and optional encoder information."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "Causal attention has 4 positions including the current token. How many query-key pairs are visible in one head?",
+        "Sum the lower triangle including the diagonal.",
+        10.0,
+        "1+2+3+4 = 10. Six future entries must receive zero probability. Apply the mask before softmax and test that row sums remain one."
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 2,
+        "guide": {
+          "7": "Evaluate the arguments to head and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to head and call it before binding b. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to head and call it before binding open_head. Check the returned type. A function that mutates in place may return None.",
+          "10": "The invariant is isclose(a, b) and open_head > 99. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Evaluate scores[:stop] before assigning active. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Evaluate the arguments to max and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "4": "Build weights by iterating over active. Follow one retained item through each filter and into the output.",
+          "5": "Return sum((w * v for w, v in zip(weights, values))) / sum(weights) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

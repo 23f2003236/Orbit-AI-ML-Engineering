@@ -178,7 +178,20 @@ registerChapter({
           "A Series is a labelled one-dimensional collection. A DataFrame aligns several columns on one row index."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to pd.Series and call it before binding s1. Check the returned type. A function that mutates in place may return None.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Evaluate the arguments to pd.Series and call it before binding temps. Check the returned type. A function that mutates in place may return None.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Reading CSV & JSON",
@@ -373,7 +386,17 @@ registerChapter({
           "A Boolean mask keeps rows where a condition is true. Sorting rearranges them by chosen keys."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to StringIO and call it before binding csv. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to pd.read_csv and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "loc & iloc",
@@ -509,7 +532,18 @@ registerChapter({
           "A Series is a labelled one-dimensional collection. A DataFrame aligns several columns on one row index."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Filtering & Sorting",
@@ -638,7 +672,19 @@ registerChapter({
           "Grouping splits records by key, applies an operation to each group and combines the results."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "GroupBy Power",
@@ -786,7 +832,17 @@ registerChapter({
           "A join audit checks counts, unmatched keys and totals before downstream reports use merged records."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Merge & Join",
@@ -978,7 +1034,19 @@ registerChapter({
           "Pivot spreads categories across columns. Melt gathers columns into variable and value pairs."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to pd.DataFrame and call it before binding orders. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to pd.DataFrame and call it before binding rates. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to orders.merge and call it before binding inner. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Evaluate the arguments to orders.merge and call it before binding left. Check the returned type. A function that mutates in place may return None.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Pivot & Melt",
@@ -1107,7 +1175,16 @@ registerChapter({
           "Pivot spreads categories across columns. Melt gathers columns into variable and value pairs."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to pd.DataFrame and call it before binding wide. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to wide.melt and call it before binding long. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Missing Data",
@@ -1289,7 +1366,17 @@ registerChapter({
           "loc selects by label. iloc selects by integer position, starting at zero."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Time Series Basics",
@@ -1466,7 +1553,22 @@ registerChapter({
           "A time index organizes observations chronologically. Resampling aggregates them into regular intervals."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to pd.to_datetime and call it before binding df['date']. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to df.set_index and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Evaluate df.index.dayofweek before assigning df['dow']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Evaluate df.index.month before assigning df['month']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Audit a join before trusting revenue",
@@ -1551,7 +1653,29 @@ registerChapter({
           "A Series is a labelled one-dimensional collection. A DataFrame aligns several columns on one row index."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "One key appears twice in the left table and three times in the right. How many rows for that key after an inner merge?",
+        "Each left record pairs with every matching right record.",
+        6.0,
+        "2 × 3 = 6. Use validate=\"many_to_one\" when the right side is a dimension table. Inspect duplicates before choosing a winner."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate the arguments to pd.DataFrame and call it before binding orders. Check the returned type. A function that mutates in place may return None.",
+          "2": "Evaluate the arguments to pd.DataFrame and call it before binding lookup. Check the returned type. A function that mutates in place may return None.",
+          "3": "The invariant is orders.id.notna().all() and lookup.id.notna().all(). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Evaluate the arguments to lookup.drop_duplicates and call it before binding clean. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to orders.merge and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to out.loc[out['_merge'] == 'left_only', 'id'].tolist and call it before binding missing. Check the returned type. A function that mutates in place may return None.",
+          "9": "The invariant is len(out) == len(orders) and out.amount.sum() == orders.amount.s…. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "10": "The invariant is missing == ['B']. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

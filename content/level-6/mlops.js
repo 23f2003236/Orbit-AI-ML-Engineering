@@ -106,7 +106,12 @@ registerChapter({
           "The ML lifecycle connects experimentation, validation, deployment, monitoring and subsequent changes."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Experiment Tracking — MLflow",
@@ -202,7 +207,20 @@ registerChapter({
           "Monitoring collects signals over time. An alert identifies a condition requiring action."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 4,
+        "guide": {
+          "2": "Call mlflow.set_tracking_uri and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "3": "Call mlflow.set_experiment and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Evaluate the arguments to json.loads and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "6": "Call mlflow.log_params and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Call mlflow.set_tag and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "Call mlflow.log_metrics and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Call mlflow.log_artifact and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Data Versioning — DVC",
@@ -297,7 +315,12 @@ registerChapter({
           "The ML lifecycle connects experimentation, validation, deployment, monitoring and subsequent changes."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 2,
+        "guide": {}
+      }
     },
     {
       "title": "Model Registry",
@@ -392,7 +415,16 @@ registerChapter({
           "A registry organizes model versions, metadata and references used by release workflows."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate the arguments to MlflowClient and call it before binding client. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to client.get_model_version_by_alias and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "CI/CD for ML",
@@ -487,7 +519,12 @@ registerChapter({
           "Reproducibility is the ability to repeat a result within defined tolerances from recorded inputs."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Drift — Data & Model",
@@ -582,7 +619,19 @@ registerChapter({
           "Data versioning links a reproducible dataset snapshot to code without requiring large files in Git."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "1": "Enter this branch only if min(a + b) < 0 or not sum(a) or (not sum(b)) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "3": "Evaluate (sum(a), sum(b)) before assigning (p, q). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Return sum((abs(x / p - y / q) for x, y in zip(a, b, strict=True))) / 2 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "2": "Stop the normal path with ValueError('Need two nonempty histograms'). Follow the nearest matching handler and check what state has already been written."
+        }
+      }
     },
     {
       "title": "Monitoring & Alerts",
@@ -677,7 +726,18 @@ registerChapter({
           "Monitoring collects signals over time. An alert identifies a condition requiring action."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate 20000 before assigning eligible. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate the arguments to int and call it before binding allowed. Check the returned type. A function that mutates in place may return None.",
+          "3": "Compute 50 + 30 and 10 before applying Sub. Track units or tensor dimensions, then write the result beside bad.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Reproducibility Checklist",
@@ -772,7 +832,20 @@ registerChapter({
           "Experiment tracking records configuration, measurements and artifacts under a run identifier."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to Path('model.json').read_bytes and call it before binding raw. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to json.loads and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to score and call it before binding result. Check the returned type. A function that mutates in place may return None.",
+          "6": "The invariant is abs(result['score'] - 0.33644) < 1e-05. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "7": "The invariant is result['review'] and result['version'] == 'qw-1'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Block a bad model before promotion",
@@ -856,7 +929,33 @@ registerChapter({
           "Continuous integration checks changes and delivery automation prepares or promotes tested releases."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "A gate requires ≥95% success over 200 checks. How many failures are allowed?",
+        "Find the smallest passing integer count.",
+        10.0,
+        "190 must pass. Mark missing checks explicitly. Dropping timeouts from the denominator makes a failing release look healthier."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "13": "Bind ms to each item of [220, None, 180, float('nan')]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "16": "The invariant is review(dict(cost=50, p95_ms=180, parity=True)) == []. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "2": "Evaluate [] before assigning failures. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Bind (key, limit) to each item of [('cost', 55), ('p95_ms', 200)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "9": "Enter this branch only if record.get('parity') is not True is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "11": "Return failures to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "14": "Evaluate the arguments to review and call it before binding result. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Evaluate the arguments to record.get and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "5": "Enter this branch only if type(x) not in (int, float) or not math.isfinite(x) or x < 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "10": "Call failures.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Call failures.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Enter this branch only if x > limit is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "8": "Call failures.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     }
   ]
 });

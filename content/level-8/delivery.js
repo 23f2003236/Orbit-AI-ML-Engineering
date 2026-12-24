@@ -15,7 +15,7 @@ registerChapter({
     {
       "title": "Budget device memory and test quantization",
       "definition": "Quantization represents a value with fewer bits and a scale. An inference server also needs temporary tensors and stored keys and values for previous tokens.",
-      "mins": 26,
+      "mins": 31,
       "tags": [
         "Capacity, drift and release decisions",
         "Budget device memory and test quantization"
@@ -75,6 +75,33 @@ registerChapter({
           ]
         },
         {
+          "h": "Measure prefill and decoding independently"
+        },
+        {
+          "p": "Run a local OpenAI-compatible vLLM service with one fixed model revision. Compare short prompts of 128 tokens and long prompts of 2048 with 64 generated tokens. For each length warm up, then sweep concurrency 1, 4 and 16. Record the actual prompt and output token counts reported by the runtime. Run cold and warm prefix trials separately."
+        },
+        {
+          "p": "Timestamp submission, the first nonempty content delta and completion with a monotonic clock. For a request finishing at 2.2 s with first content at 0.4 s and 61 generated tokens, the mean time per subsequent token is 1.8/60 = 30 ms. Streaming chunks can contain several tokens. Do not count chunks as tokens."
+        },
+        {
+          "p": "Repeat with a compatible quantized checkpoint. Hold hardware, workload, sampling and tokenizer fixed. Record model bytes, peak memory, failures, p95 first-token time and pass rate on the same evaluation IDs. A smaller checkpoint may use a slower kernel. Include allocator headroom and the KV cache."
+        },
+        {
+          "h": "Try it before opening the solution"
+        },
+        {
+          "p": "The system completes 12 requests of 64 tokens each in a shared 8-second window. One request has only one output token in another run. What can you report?"
+        },
+        {
+          "fold": "Check your reasoning"
+        },
+        {
+          "p": "Aggregate throughput in the first run is 768/8 = 96 output tokens per second. The second request has no inter-token interval. Report its first-token time and leave time per subsequent token undefined."
+        },
+        {
+          "endfold": true
+        },
+        {
           "iq": [
             {
               "q": "Why can four-bit weights still run out of memory?",
@@ -98,7 +125,33 @@ registerChapter({
           "Quantization represents a value with fewer bits and a scale. An inference server also needs temporary tensors and stored keys and values for previous tokens."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 5,
+        "guide": {
+          "6": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "3": "Compute weights * bits + 7 and 8 before applying FloorDiv. Track units or tensor dimensions, then write the result beside raw.",
+          "4": "Compute 2 * layers * kv_heads * width * 2 * context and users before applying Mult. Track units or tensor dimensions, then write the result beside kv.",
+          "5": "Return (round(raw / 2 ** 30, 2), round(kv / 2 ** 30, 2)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Enter this branch only if '--run' in sys.argv is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "10": "Evaluate 'cuda' if torch.cuda.is_available() else 'cpu' before assigning device. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Evaluate the arguments to torch.randn and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute x.abs().max() and 127 before applying Div. Track units or tensor dimensions, then write the result beside scale.",
+          "14": "Evaluate the arguments to (x / scale).round().clamp(-127, 127).to and call it before binding codes. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute codes.float() and scale before applying Mult. Track units or tensor dimensions, then write the result beside y.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Bind m to each item of (x, y). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "18": "Bind _ to each item of range(3). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "19": "Call torch.cuda.synchronize and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "20": "Evaluate the arguments to time.perf_counter and call it before binding start. Check the returned type. A function that mutates in place may return None.",
+          "21": "Bind _ to each item of range(20). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "22": "Call torch.cuda.synchronize and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Detect distribution shift and service breaches",
@@ -190,7 +243,22 @@ registerChapter({
           "Total variation distance is half the sum of absolute differences in category proportions. It ranges from zero for identical distributions to one for disjoint support."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 3,
+        "guide": {
+          "11": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "3": "Stop the normal path with ValueError('missing requests'). Follow the nearest matching handler and check what state has already been written.",
+          "4": "Evaluate the arguments to sorted and call it before binding safe. Check the returned type. A function that mutates in place may return None.",
+          "5": "Return {'n': len(ms), 'p95': safe[ceil(0.95 * len(ms)) - 1], 'breaches… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "8": "Evaluate (Counter(left), Counter(right)) before assigning (a, b). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Stop the normal path with ValueError('empty slice'). Follow the nearest matching handler and check what state has already been written.",
+          "10": "Return 0.5 * sum((abs(a[k] / len(left) - b[k] / len(right)) for k in a… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Plan a reversible cloud deployment",
@@ -302,7 +370,23 @@ registerChapter({
           "A canary sends a controlled fraction of real traffic to a candidate. A shadow copies requests without exposing its answer or allowing writes. Rollback routes traffic back to a known working version."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 3,
+        "guide": {
+          "9": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "3": "Return 'stop: policy' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "4": "Evaluate (stats(reference), stats(candidate)) before assigning (base, new). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Return 'collect more' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "6": "Return 'stop: SLO' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "7": "Return 'stop: tail' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "8": "Return 'review quality' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "10": "Compute [100] and 100 before applying Mult. Track units or tensor dimensions, then write the result beside control.",
+          "11": "Bind candidate to each item of [[110] * 100, [130] * 100, [100] * 98 + [None] * 2]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Calculate required replicas under failure",
@@ -362,7 +446,24 @@ registerChapter({
           "Headroom leaves capacity unused in steady state. An extra replica can cover a single worker loss."
         ],
         2
-      ]
+      ],
+      "transfer": [
+        "A service needs 90 requests/s. Each replica sustains 40 at saturation and the target utilization is 75%. How many replicas survive the load if one is down, including the spare?",
+        "Divide by usable throughput, round up and add one.",
+        4.0,
+        "ceil(90 / 30) + 1 = 4. Drain one replica in staging, then check queue age and tail latency. Equal distribution is an assumption."
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "4": "Evaluate the arguments to provision and call it before binding n. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "The invariant is (n - 1) * 10 * 0.7 >= 48. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "2": "Stop the normal path with ValueError. Follow the nearest matching handler and check what state has already been written.",
+          "3": "Return max(1, ceil(rps / (rate * target))) + 1 to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

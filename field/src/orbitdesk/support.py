@@ -27,7 +27,9 @@ def approve(db,owner,op,reviewer):
         if not row:return "unknown"
         if row[1]=="sent":return "already sent"
         q,key,rev,text=json.loads(row[0])
-        if current(db,owner,key,rev)!=(text,):return "recheck"
+        _,fresh=retrieve(db,owner,q)
+        if not fresh or fresh[1]!=key or fresh[4]!=rev or current(db,owner,key,rev)!=(text,):
+            return "recheck"
         db.execute("INSERT INTO notices VALUES (?,?,?)",(owner,op,text))
         db.execute("UPDATE tickets SET state='sent' WHERE owner=? AND op=?",(owner,op))
         return "sent"

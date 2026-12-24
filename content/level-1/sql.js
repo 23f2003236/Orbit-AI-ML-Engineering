@@ -125,7 +125,12 @@ registerChapter({
           "A window function computes across related rows while retaining each individual row."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 8,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Filtering & Sorting",
@@ -240,7 +245,12 @@ registerChapter({
           "A point-in-time join uses only information available when each prediction would have been made."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Joins",
@@ -371,7 +381,12 @@ registerChapter({
           "A join combines matching rows from two relations. Multiple matches create multiple result rows."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {}
+      }
     },
     {
       "title": "GROUP BY & HAVING",
@@ -479,7 +494,12 @@ registerChapter({
           "GROUP BY collects rows sharing keys. HAVING filters groups after aggregation."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 7,
+        "guide": {}
+      }
     },
     {
       "title": "Subqueries & CTEs",
@@ -616,12 +636,17 @@ registerChapter({
           "A point-in-time join uses only information available when each prediction would have been made."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Window Functions",
       "definition": "A window function computes across related rows while retaining each individual row.",
-      "mins": 22,
+      "mins": 27,
       "tags": [
         "OVER",
         "PARTITION BY",
@@ -722,6 +747,30 @@ registerChapter({
           }
         },
         {
+          "h": "Interview lab · reconstruct five request histories"
+        },
+        {
+          "p": "Download the field kit. Run <code>python interview_lab.py</code> from its root to display five request rows, duplicate citations, ten questions and expected rows. Write <code>my_queries.py</code> with a list named <code>answers</code> containing your ten SQL strings. Run <code>python interview_lab.py --attempt</code>. Inspect the supplied queries only after your attempt."
+        },
+        {
+          "p": "Two requests tie at 70 ms for shop N. For a single winner, sort by measured latency descending, then ID ascending. For every tied winner use a rank over latency alone. A secondary ID inside that rank would destroy the tie."
+        },
+        {
+          "h": "Try it before opening the solution"
+        },
+        {
+          "p": "A dashboard spends 9 cents on shop N before joining citations. How much would a naive sum after a left join report?"
+        },
+        {
+          "fold": "Check your reasoning"
+        },
+        {
+          "p": "Request a costs 2 cents and appears three times. b contributes 5 and e contributes 2 even though it has no references. The naive sum is 13. Aggregate spend at request grain before joining. SUM(DISTINCT cents) loses e because its price equals a."
+        },
+        {
+          "endfold": true
+        },
+        {
           "iq": [
             {
               "q": "Window functions vs GROUP BY — the one-line difference?",
@@ -758,7 +807,12 @@ registerChapter({
           "A window function computes across related rows while retaining each individual row."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 9,
+        "guide": {}
+      }
     },
     {
       "title": "Indexes & Speed",
@@ -900,7 +954,12 @@ registerChapter({
           "An index is an extra lookup structure that can speed reads at the cost of storage and writes."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Normalization",
@@ -1037,7 +1096,12 @@ registerChapter({
           "A point-in-time join uses only information available when each prediction would have been made."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 7,
+        "guide": {}
+      }
     },
     {
       "title": "NoSQL — MongoDB",
@@ -1219,7 +1283,12 @@ registerChapter({
           "SELECT describes which values to return from a relation. Each result row follows the selected expressions."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {}
+      }
     },
     {
       "title": "Point-in-time joins for training data",
@@ -1304,7 +1373,24 @@ registerChapter({
           "A point-in-time join uses only information available when each prediction would have been made."
         ],
         2
-      ]
+      ],
+      "transfer": [
+        "Orders A and B have 3 and 0 matching items. How many rows does a LEFT JOIN return before grouping?",
+        "A left row survives an empty match.",
+        4.0,
+        "A contributes three, B one null-extended row. COUNT(item_id) gives 3 when item IDs are non-null. COUNT(*) gives 4."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate the arguments to sqlite3.connect and call it before binding db. Check the returned type. A function that mutates in place may return None.",
+          "2": "Call db.executescript and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "Evaluate the arguments to db.execute('\\nWITH ranked AS (\\n SELECT p.id, h.bal,\\n ROW_NUMB… and call it before binding rows. Check the returned type. A function that mutates in place may return None.",
+          "18": "The invariant is rows == [(1, 40), (2, 90), (3, None)]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

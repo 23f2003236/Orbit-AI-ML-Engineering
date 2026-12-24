@@ -265,7 +265,25 @@ registerChapter({
           "A model family groups related releases. Capabilities, interfaces and deployment options can differ by version."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 14,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to tok and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Evaluate the arguments to torch.softmax and call it before binding probs. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to torch.topk and call it before binding top. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Bind (i, p) to each item of zip(top.indices.tolist(), top.values.tolist()). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "11": "Evaluate model(**enc).logits[0, -1] before assigning logits. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Tokens & Context Windows",
@@ -451,7 +469,21 @@ registerChapter({
           "A large language model learns statistical patterns in token sequences and can generate text by repeated prediction."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate 'Aggregate roots enforce invariants! 🚀 भारत' before assigning text. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Bind name to each item of ['cl100k_base', 'o200k_base']. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "10": "Evaluate the arguments to tiktoken.get_encoding and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Evaluate the arguments to tiktoken.get_encoding and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to enc.encode and call it before binding ids. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Pretraining vs Fine-tuning",
@@ -627,7 +659,19 @@ registerChapter({
           "A token is a model-specific text unit. A context window limits how many units a request can use together."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 10,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate [{'role': 'system', 'content': 'You are a terse SQL expert.'}, … before assigning messages. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate the arguments to tok.apply_chat_template and call it before binding rendered. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Temperature & Sampling",
@@ -836,7 +880,23 @@ registerChapter({
           "A key-value cache retains earlier attention projections so autoregressive decoding can reuse them."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to tok and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Bind T to each item of [0.2, 0.8, 1.6]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "8": "Evaluate model(**enc).logits[0, -1] before assigning logits. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Evaluate the arguments to torch.softmax and call it before binding p. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to torch.topk and call it before binding t. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to ', '.join and call it before binding row. Check the returned type. A function that mutates in place may return None.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Hallucinations & Limits",
@@ -1021,7 +1081,24 @@ registerChapter({
           "A large language model learns statistical patterns in token sequences and can generate text by repeated prediction."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Evaluate [{'role': 'user', 'content': q}] before assigning msgs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate the arguments to tok.apply_chat_template and call it before binding e. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to model.generate and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "12": "Return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_token… to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "GPT · Gemini · Llama · Claude",
@@ -1284,7 +1361,23 @@ registerChapter({
           "A key-value cache retains earlier attention projections so autoregressive decoding can reuse them."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 11,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate (400, 17, 70) before assigning (TOTAL_B, ACTIVE_B, DENSE_B). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Bind (prec, bytes_per_p) to each item of [('fp16/bf16', 2), ('int8', 1), ('int4', 0.5)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute TOTAL_B and bytes_per_p before applying Mult. Track units or tensor dimensions, then write the result beside gb_total.",
+          "9": "Compute DENSE_B and bytes_per_p before applying Mult. Track units or tensor dimensions, then write the result beside gb_dense.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "APIs & Pricing",
@@ -1449,7 +1542,17 @@ registerChapter({
           "A model family groups related releases. Capabilities, interfaces and deployment options can differ by version."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate {'model': 'gpt-5.1', 'messages': [{'role': 'system', 'content':… before assigning request. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Picking the Right Model",
@@ -1635,7 +1738,28 @@ registerChapter({
           "Model selection compares candidates on representative tasks under quality, latency, privacy and cost constraints."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate [('What is the refund window for physical items?', ['30 days'])… before assigning EVAL. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "22": "Evaluate 0 before assigning passed. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "23": "Bind (q, keys) to each item of EVAL. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "29": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "30": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Evaluate the arguments to tok.apply_chat_template and call it before binding e. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to model.generate and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "11": "Return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_token… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "24": "Evaluate the arguments to ask and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "25": "Evaluate the arguments to any and call it before binding ok. Check the returned type. A function that mutates in place may return None.",
+          "26": "Update passed using ok. Compare before and after. Mutable objects may also change through another reference.",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "28": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Budget the KV cache before serving",
@@ -1726,7 +1850,23 @@ registerChapter({
           "A key-value cache retains earlier attention projections so autoregressive decoding can reuse them."
         ],
         2
-      ]
+      ],
+      "transfer": [
+        "An 8192-token window reserves 1024 for generation, 512 for instructions and 256 for wrappers. How many tokens remain for evidence and question?",
+        "Subtract every reservation once.",
+        6400.0,
+        "8192 − 1792 = 6400. Recount after rendering the final chat template, including tool schemas and any appended history."
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "2": "Bind b to each item of [1, 4]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "4": "The invariant is gib(8192, 1, 32) == 4. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "1": "Return 2 * layers * heads * width * bytes_each * tokens * batch / 2 **… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

@@ -103,7 +103,12 @@ registerChapter({
           "An agent project demonstrates controlled tool selection, stopping and recovery."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "ML Prediction Web App",
@@ -198,7 +203,20 @@ registerChapter({
           "A retrieval chatbot answers from selected documents and exposes supporting sources."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate the arguments to train and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "2": "Evaluate [('b', 42, 2), ('a', 42, 2), ('c', 5, 0)] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Enter this branch only if k < 0 or len({r[0] for r in rows}) != len(rows) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "6": "Build scored by iterating over rows. Follow one retained item through each filter and into the output.",
+          "7": "Return sorted(scored, key=lambda pair: (-pair[1], pair[0]))[:k] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "Stop the normal path with ValueError('Invalid budget or duplicate ID'). Follow the nearest matching handler and check what state has already been written."
+        }
+      }
     },
     {
       "title": "RAG Chatbot",
@@ -293,7 +311,17 @@ registerChapter({
           "An end-to-end operations project connects reproducible training with deployment and observable checks."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 4,
+        "guide": {
+          "0": "Evaluate [('policy-2', ['policy-2', 'intro'], True), ('refund', ['intro'… before assigning cases. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Build answerable by iterating over cases. Follow one retained item through each filter and into the output.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Computer Vision App",
@@ -388,7 +416,19 @@ registerChapter({
           "A retrieval chatbot answers from selected documents and exposes supporting sources."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 2,
+        "guide": {
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate (max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b… before assigning overlap. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate the arguments to area and call it before binding inter. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute area(a) + area(b) and inter before applying Sub. Track units or tensor dimensions, then write the result beside union.",
+          "7": "Return inter / union if union else 0 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "2": "Return max(0, x[2] - x[0]) * max(0, x[3] - x[1]) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "AI Agent Project",
@@ -483,7 +523,25 @@ registerChapter({
           "An agent project demonstrates controlled tool selection, stopping and recovery."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "1": "Evaluate [] before assigning trace. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind name to each item of actions. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "10": "Return ('incomplete', trace) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Enter this branch only if len(trace) >= budget is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "5": "Enter this branch only if name not in {'lookup', 'draft'} is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Call trace.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "Enter this branch only if name == 'draft' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "4": "Return ('budget', trace) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "6": "Return ('blocked', trace) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "9": "Return ('review', trace) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "End-to-End MLOps Project",
@@ -578,7 +636,24 @@ registerChapter({
           "An agent project demonstrates controlled tool selection, stopping and recovery."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "9": "The invariant is gate(43, 67, True) == ['capacity']. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "10": "The invariant is gate(42, 39, False) == ['parity']. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "1": "Evaluate [] before assigning failures. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Enter this branch only if cost > 55 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "4": "Enter this branch only if alerts > 40 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "6": "Enter this branch only if not parity is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "8": "Return failures to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Call failures.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "5": "Call failures.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Call failures.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Live Demos & Deployment",
@@ -673,7 +748,12 @@ registerChapter({
           "An evidence table links every portfolio claim to a specific test, artifact or reproducible measurement."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "READMEs that Sell",
@@ -768,7 +848,12 @@ registerChapter({
           "A project README explains purpose, setup, evaluation, limitations and reproduction steps."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Build an evidence table for a portfolio claim",
@@ -855,7 +940,23 @@ registerChapter({
           "A vision application translates image input into a verifiable decision or annotation."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "A demo reports 90 successes in 100 requests. Ten successes were cache hits and all other requests were misses. What is the number of successful uncached requests?",
+        "Separate response paths.",
+        80.0,
+        "90 − 10 = 80 successes over 90 misses. Publish both denominators and a cold-start command so reviewers can reproduce the claim."
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "0": "Bind cost to each item of [1, 5, 20]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "3": "The invariant is 41 + 2 * 5 == 51. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "1": "Evaluate {'none': 32 * cost, 'all': 68, 'model': 41 + 2 * cost} before assigning losses. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

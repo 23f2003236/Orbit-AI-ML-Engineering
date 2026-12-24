@@ -38,7 +38,7 @@ with sync_playwright() as pw:
             assert page.locator('#view-topic .round').count()==3
         with page.expect_download() as file:
             page.locator('#view-topic [data-fieldkit]').first.click()
-        assert file.value.path().read_bytes()==(root/'assets/downloads/Orbit-V4-Field-Kit.zip').read_bytes()
+        assert file.value.path().read_bytes()==(root/'assets/downloads/Orbit-V5-Field-Kit.zip').read_bytes()
         assert not errors,errors
         page.close()
         print("Browser checks passed at",width)

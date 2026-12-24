@@ -103,7 +103,17 @@ registerChapter({
           "Versioning manages changes to an interface. Documentation describes the contract callers depend on."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 2,
+        "guide": {
+          "2": "Bind _ to each item of range(3). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "3": "Evaluate the arguments to time.perf_counter and call it before binding start. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to client.get and call it before binding r. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "HTTP Methods",
@@ -198,7 +208,12 @@ registerChapter({
           "An idempotency record maps repeated attempts for the same logical operation to one recorded result."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Status Codes",
@@ -293,7 +308,19 @@ registerChapter({
           "Rate limiting bounds demand. Caching reuses valid earlier results to reduce repeated work."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate the arguments to Random and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Enter this branch only if status not in {429, 502, 503, 504} or attempt >= 3 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "5": "Evaluate the arguments to rng.uniform and call it before binding wait. Check the returned type. A function that mutates in place may return None.",
+          "6": "Return wait if wait < remaining else None to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "4": "Return None to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Headers & JSON",
@@ -388,7 +415,19 @@ registerChapter({
           "Rate limiting bounds demand. Caching reuses valid earlier results to reduce repeated work."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate the arguments to httpx.post and call it before binding r. Check the returned type. A function that mutates in place may return None.",
+          "4": "Call r.raise_for_status and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "5": "The invariant is r.headers['content-type'].split(';')[0] == 'application/json'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "6": "Evaluate the arguments to r.json and call it before binding data. Check the returned type. A function that mutates in place may return None.",
+          "7": "The invariant is type(data['review']) is bool. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "REST Design Rules",
@@ -483,7 +522,12 @@ registerChapter({
           "Versioning manages changes to an interface. Documentation describes the contract callers depend on."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Testing with Postman",
@@ -578,7 +622,12 @@ registerChapter({
           "Rate limiting bounds demand. Caching reuses valid earlier results to reduce repeated work."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 2,
+        "guide": {}
+      }
     },
     {
       "title": "Versioning & Docs",
@@ -673,7 +722,17 @@ registerChapter({
           "A resource-oriented API exposes stable identifiers and operations with consistent meanings."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate the arguments to httpx.get('http://127.0.0.1:8000/openapi.json', timeout=3).json and call it before binding doc. Check the returned type. A function that mutates in place may return None.",
+          "2": "Evaluate doc['paths']['/v1/predict']['post'] before assigning operation. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Rate Limiting & Caching",
@@ -768,7 +827,21 @@ registerChapter({
           "Rate limiting bounds demand. Caching reuses valid earlier results to reduce repeated work."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate (3.0, 0.0) before assigning (tokens, last). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Bind now to each item of [0, 0, 0, 0, 1]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "2": "Evaluate the arguments to min and call it before binding tokens. Check the returned type. A function that mutates in place may return None.",
+          "3": "Bind last to the same object as now. Rebinding one name and changing a shared object have different effects.",
+          "4": "Evaluate tokens >= 1 before assigning allowed. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Enter this branch only if allowed is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Update tokens using 1. Compare before and after. Mutable objects may also change through another reference."
+        }
+      }
     },
     {
       "title": "Handle a lost job-creation response",
@@ -852,7 +925,31 @@ registerChapter({
           "Versioning manages changes to an interface. Documentation describes the contract callers depend on."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "A client allows 3 total attempts. Each takes 200 ms. Backoffs are 100 and 200 ms. What is the worst elapsed time in ms?",
+        "Include the two pauses.",
+        900.0,
+        "600 + 300 = 900. An 800 ms deadline cannot fit this schedule. Use a shared remaining-time budget and retry writes only with replay protection."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate {} before assigning receipts. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Evaluate [submit('a', 17, {'file': 'A'}), submit('a', 17, {'file': 'A'})… before assigning results. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "The invariant is results == [(201, 1), (200, 1), (409, None), (201, 2)]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate (owner, key) before assigning identity. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate the arguments to json.dumps and call it before binding payload. Check the returned type. A function that mutates in place may return None.",
+          "5": "Enter this branch only if identity in receipts is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "8": "Compute len(receipts) and 1 before applying Add. Track units or tensor dimensions, then write the result beside job.",
+          "9": "Evaluate (payload, job) before assigning receipts[identity]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Return (201, job) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "6": "Evaluate receipts[identity] before assigning (old, job). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Return (200, job) if old == payload else (409, None) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

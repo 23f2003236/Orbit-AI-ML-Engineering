@@ -4,6 +4,18 @@
 
 Orbit runs as a static site. GitHub Pages publishes the root of main. No dependencies or build step are required to read the book.
 
+## V5 study tools
+
+Each lesson includes a line reconstruction, scratchpad and self-assessment. Numeric cases are shared by chapter. The first exercise compares text with outer whitespace trimmed. Python walkthroughs use generated notes for selected statements. Use Export JSON before switching sites. Version 5 reads V2–V4 progress and leaves old backups intact.
+
+## Orbit tutor
+
+Local mode ranks lesson text in the browser. On GitHub Pages and the production Worker the optional AI checkbox sends the question, previous AI question and lesson ID to Cloudflare. The Worker resolves the lesson context and sends it to NVIDIA. The app keeps chat in memory only. Avoid sensitive input. Failures fall back to labeled book excerpts.
+
+Cloudflare Workers Builds uses the repository root and `npx wrangler deploy`. The custom build copies index.html, assets, content, css and js into dist. Configure NVIDIA_API_KEY as a runtime Secret in production Worker settings. Never put keys in the source or build variables. Change the GitHub origin and Worker URL together in worker/index.mjs and js/tutor.js when forking. A missing secret disables remote inference.
+
+Run `node --test tools/tutor.test.mjs`, `python tools/workshop-check.py` (Edge and Playwright), and `npx wrangler deploy --dry-run`. These tests simulate NVIDIA responses. Per-location request limits are approximate. The public endpoint requires a provider quota and monitoring before scaling. Add authenticated access and a global spending cap for paid usage.
+
 ## Local preview
 
 Open index.html directly with the full project folder available. For HTTP testing, run `python -m http.server 8000 --bind 127.0.0.1` in the repository root and visit http://127.0.0.1:8000/. Progress is local to the browser, origin and path.
@@ -30,7 +42,7 @@ Open index.html directly with the full project folder available. For HTTP testin
 
 Scripts use relative URLs and share an ordered classic-script environment so the same folder works from disk and from a project subpath. Keep new application scripts before js/main.js and after their dependencies. Keep the stylesheet order intact when changing the theme.
 
-## Orbit V4 field projects
+## Orbit V5 field projects
 
 Read the [field kit guide](field/README.md) and [three-service runbook](field/RUNBOOK.md). The browser reader runs on Pages. The API, local model adapters, protocol demos and disposable data stores run on the student's computer.
 

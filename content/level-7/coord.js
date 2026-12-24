@@ -164,7 +164,16 @@ registerChapter({
           "An agent loop repeatedly chooses an action from current state and inspects the observation.",
           "A plan names dependencies and exit criteria before execution."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "1": "Return 'clarify' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "2": "Return 'track' if verified else 'verify' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Choose what the model gets to remember",
@@ -315,7 +324,15 @@ registerChapter({
           "Short-term state holds information for the current task.",
           "Context engineering selects and orders instructions, state, evidence and tools for a call."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 0,
+        "guide": {
+          "0": "Evaluate [('language', True), ('temporary_address', False)] before assigning facts. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Connect tools and delegate tasks",
@@ -466,7 +483,16 @@ registerChapter({
           "An MCP client negotiates capabilities and sends protocol requests on behalf of a host.",
           "A2A is a protocol for communication and task exchange between agent systems."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate {'search', 'export'} before assigning available. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate {'search'} before assigning granted. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Hand off state without losing commitments",
@@ -617,7 +643,17 @@ registerChapter({
           "A handoff transfers responsibility plus the minimum required state.",
           "A checkpoint records a consistent workflow state for later resumption."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate {} before assigning done. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Bind (task, value) to each item of [('ship', 1), ('bill', 2), ('bill', 2)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Bind done[task] to the same object as value. Rebinding one name and changing a shared object have different effects."
+        }
+      }
     },
     {
       "title": "Stop safely when an action is uncertain",
@@ -768,7 +804,16 @@ registerChapter({
           "A stop rule limits time, steps, spend or repeated nonprogress.",
           "Computer-use agents operate through a user interface whose visible state may change between steps."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate ('order-7', 50) before assigning approved. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Bind current to each item of [('order-7', 50), ('order-7', 70)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Resume a paused agent with fresh approval",
@@ -863,7 +908,34 @@ registerChapter({
           "An MCP server exposes agreed capabilities such as tools or resources. An MCP client negotiates capabilities and sends protocol requests on behalf of a host."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "A delegated job yields event IDs 1,2,2,4 followed by 3. What is the contiguous checkpoint immediately before 3 arrives?",
+        "Persist gaps separately from the acknowledged prefix.",
+        2.0,
+        "Ignore the replay of 2. Buffer 4 until 3 arrives, then advance to 4. A max-ID checkpoint alone would skip the missing event after restart."
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "0": "Evaluate {} before assigning ledger. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate ('case-8', 40) before assigning review. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "The invariant is commit('e', ('case-8', 50), review) == 'needs review'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "The invariant is len(ledger) == 1. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "13": "Evaluate ('case-8', 50) before assigning new. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "The invariant is commit('e', new, new) == 'conflict'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Enter this branch only if requested != approved is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "4": "Enter this branch only if op in ledger is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "6": "Bind ledger[op] to the same object as requested. Rebinding one name and changing a shared object have different effects.",
+          "7": "Return 'committed' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Return 'needs review' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "Return 'confirmed' if ledger[op] == requested else 'conflict' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

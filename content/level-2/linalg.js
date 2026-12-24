@@ -172,7 +172,20 @@ registerChapter({
           "A dot product sums corresponding products. Both direction and length can influence its value."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.array and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to np.array and call it before binding b. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to np.array and call it before binding v. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Matrices",
@@ -334,7 +347,19 @@ registerChapter({
           "Cosine similarity compares the directions of two nonzero vectors independently of their lengths."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.array and call it before binding A. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to np.array and call it before binding v. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Matrix Multiplication",
@@ -498,7 +523,18 @@ registerChapter({
           "An eigenvector keeps its direction up to a scalar factor under a transformation. The factor is its eigenvalue."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.array and call it before binding A. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to np.array and call it before binding B. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Dot Product",
@@ -622,7 +658,21 @@ registerChapter({
           "A vector is an ordered list of coordinates representing a point, direction or feature record."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.array and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to np.array and call it before binding b. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to float and call it before binding dot. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute dot and np.linalg.norm(a) * np.linalg.norm(b) before applying Div. Track units or tensor dimensions, then write the result beside cos_t.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Linear Systems",
@@ -789,7 +839,19 @@ registerChapter({
           "A linear system asks which unknowns satisfy several linear equations at once."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.array and call it before binding A. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to np.array and call it before binding b. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to np.linalg.solve and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Eigenvalues & Vectors",
@@ -939,7 +1001,21 @@ registerChapter({
           "A dot product sums corresponding products. Both direction and length can influence its value."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.array and call it before binding A. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to np.linalg.eig and call it before binding (vals, vecs). Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Bind i to each item of range(2). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "11": "Compute A and vecs[:, i] before applying MatMult. Track units or tensor dimensions, then write the result beside lhs.",
+          "12": "Compute vals[i] and vecs[:, i] before applying Mult. Track units or tensor dimensions, then write the result beside rhs.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Norms & Distances",
@@ -1089,7 +1165,21 @@ registerChapter({
           "An eigenvector keeps its direction up to a scalar factor under a transformation. The factor is its eigenvalue."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.array and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to np.array and call it before binding b. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Evaluate the arguments to np.linalg.norm and call it before binding d2. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to np.linalg.norm and call it before binding d1. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "SVD",
@@ -1213,7 +1303,20 @@ registerChapter({
           "Cosine similarity compares the directions of two nonzero vectors independently of their lengths."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to rng.normal and call it before binding A. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to np.linalg.svd and call it before binding (U, S, Vt). Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Cosine Similarity",
@@ -1364,7 +1467,20 @@ registerChapter({
           "A norm measures size. Applying a norm to the difference between two vectors gives a distance."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.array and call it before binding doc. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to np.array and call it before binding q_short. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to np.array and call it before binding q_other. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b))) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Diagnose an ill-conditioned fit",
@@ -1449,7 +1565,29 @@ registerChapter({
           "Matrix multiplication computes row-column dot products. The two inner dimensions must match."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "Query [2,1] scores documents [1,0] and [1,3]. What is the larger raw dot product?",
+        "Multiply corresponding components and sum.",
+        5.0,
+        "Scores are 2 and 5. Cosines are 2/√5 and 5/√50. Normalization reverses the winner, so use the metric assumed during training."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate the arguments to np.array and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "2": "Evaluate the arguments to np.array and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "3": "Compute y and [0, 0.01, 0] before applying Add. Track units or tensor dimensions, then write the result beside z.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Bind lam to each item of [0, 0.1]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "12": "The invariant is np.linalg.norm(fit(z, 0.1) - fit(y, 0.1)) < 0.01. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "5": "Evaluate the arguments to np.vstack and call it before binding A. Check the returned type. A function that mutates in place may return None.",
+          "6": "Return np.linalg.lstsq(A, np.r_[target, 0, 0], rcond=None)[0] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "9": "Compute fit(z, lam) and fit(y, lam) before applying Sub. Track units or tensor dimensions, then write the result beside change.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

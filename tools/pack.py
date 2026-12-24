@@ -3,7 +3,7 @@ from pathlib import Path
 import zipfile,sys,io
 root=Path(__file__).resolve().parents[1]
 field=root/'field'
-output=root/'assets/downloads/Orbit-V4-Field-Kit.zip'
+output=root/'assets/downloads/Orbit-V5-Field-Kit.zip'
 patterns=['src/orbitdesk/*.py','tests/test_*.py','infra/*.json','infra/*.tf','infra/*.sql','infra/*.yml','infra/stage/*.tf','documents/*.jsonl','documents/policy.md','*.md','*.py','pyproject.toml','uv.lock','models.txt','Dockerfile','compose.yaml','.github/workflows/test.yml']
 paths=sorted({p.relative_to(field).as_posix() for pattern in patterns for p in field.glob(pattern)})
 archive=io.BytesIO()

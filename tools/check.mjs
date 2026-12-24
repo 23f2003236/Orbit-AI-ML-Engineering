@@ -44,11 +44,16 @@ const chapters = runInContext('DATA.chapters',context);
 for (const id of chapterOrder) {
   INTRO[id].slice(3).forEach(visit);
   const count = chapters.find(c=>c.id===id).topics.length;
+  assert(CONTENT[id+':'+(count-1)].transfer,'Missing transfer '+id);
   assert(CONTENT[id+':'+(count-1)]?.blocks.some(b=>b.code),'Missing lab '+id);
 }
 for (const [key,lesson] of Object.entries(CONTENT)) {
   assert(DEFS[key] && CHECKS[key]?.length===5 && QUIZ[key]?.[1]?.length===3,key);
   for(const block of lesson.blocks) if(block.bridge) visit(block.bridge);
+  const w=lesson.workshop, code=lesson.blocks[w.block].code.split(/\r?\n/);
+  assert(code[w.line]?.trim(),'Missing reconstruction '+key);
+  for(const row of Object.keys(w.guide))assert(code[row]?.trim(),key+' '+row);
+  if(lesson.transfer)assert(Number.isFinite(lesson.transfer[2])&&lesson.transfer.length===4,key);
 }
 tracks.forEach(t=>t[3].split(' ').forEach(visit));
 sessions.forEach(t=>visit(t[2]));
@@ -78,7 +83,7 @@ for(const [,path] of html.matchAll(/(?:src|href)="([^"#]+)"/g)){
     assert(statSync(resolve(root,dirname(path),url)).isFile(),url);
   }
 }
-for(const kit of ['Orbit-V4-Field-Kit.zip','QueueWise-Level-6.zip'])
+for(const kit of ['Orbit-V5-Field-Kit.zip','QueueWise-Level-6.zip'])
   assert(statSync(resolve(root,'assets/downloads',kit)).size>0);
 if (original!==html) {
   assert(process.argv.includes('--write'),'Run node tools/check.mjs --write to update index.html');

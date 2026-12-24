@@ -215,7 +215,21 @@ registerChapter({
           "Big O describes an upper bound on how resource use grows with input size, ignoring constant factors."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate xs[0] before assigning a. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind x to each item of xs. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "4": "Bind i to each item of range(len(xs)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "8": "Return None to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Return x to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "Bind j to each item of range(len(xs)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "6": "Enter this branch only if xs[i] + xs[j] == target is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Return (i, j) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Arrays & Strings",
@@ -330,7 +344,20 @@ registerChapter({
           "A tree branches from a root. A search tree orders values so comparisons can eliminate subtrees."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate [3, 1, 4, 1, 5] before assigning xs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate 42 before assigning xs[0]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Call sorted and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Call xs.count and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "5": "Evaluate 'hello world' before assigning s. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Call '-'.join and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Call s.lower and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Linked Lists",
@@ -483,7 +510,26 @@ registerChapter({
           "A linked list connects nodes by references. Reaching a distant item requires following links."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Evaluate [] before assigning out. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Recheck head before every iteration. Identify the update or exit that guarantees termination.",
+          "10": "Return out to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "13": "Evaluate the arguments to ListNode and call it before binding head. Check the returned type. A function that mutates in place may return None.",
+          "14": "Bind v to each item of values[1:]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "17": "Return head to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "2": "Bind self.val to the same object as val. Rebinding one name and changing a shared object have different effects.",
+          "3": "Bind self.next to the same object as next. Rebinding one name and changing a shared object have different effects.",
+          "8": "Call out.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Evaluate head.next before assigning head. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Evaluate the arguments to ListNode and call it before binding cur.next. Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate cur.next before assigning cur. Record its type and locate the first subsequent read. What shape or range does that read require?"
+        }
+      }
     },
     {
       "title": "Stacks & Queues",
@@ -592,7 +638,29 @@ registerChapter({
           "Sorting orders items. Binary search repeatedly halves a sorted search interval."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 9,
+        "guide": {
+          "0": "Evaluate [] before assigning stack. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Call stack.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "2": "Call stack.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "3": "Call stack.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Evaluate {')': '(', ']': '[', '}': '{'} before assigning pairs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Evaluate [] before assigning stack. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Bind ch to each item of s. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "17": "Return not stack to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "12": "Enter this branch only if ch in '([{' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "13": "Call stack.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "Enter this branch only if ch in pairs is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "15": "Enter this branch only if not stack or stack.pop() != pairs[ch] is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "16": "Return False to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Hashing & Maps",
@@ -739,7 +807,22 @@ registerChapter({
           "A tree branches from a root. A search tree orders values so comparisons can eliminate subtrees."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Evaluate the arguments to defaultdict and call it before binding groups. Check the returned type. A function that mutates in place may return None.",
+          "10": "Bind word to each item of ['eat', 'tea', 'tan', 'ate']. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "1": "Evaluate {} before assigning freq. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind ch to each item of s. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "4": "Return freq to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "11": "Call groups[''.join(sorted(word))].append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "3": "Compute freq.get(ch, 0) and 1 before applying Add. Track units or tensor dimensions, then write the result beside freq[ch]."
+        }
+      }
     },
     {
       "title": "Recursion",
@@ -846,7 +929,20 @@ registerChapter({
           "Recursion solves a problem through smaller calls. A base case gives a direct answer and ends the chain."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "1": "Enter this branch only if n <= 1 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "3": "Return n * factorial(n - 1) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "6": "Return n to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "7": "Return fib(n - 1) + fib(n - 2) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "2": "Return 1 to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Trees & BST",
@@ -980,7 +1076,26 @@ registerChapter({
           "Big O describes an upper bound on how resource use grows with input size, ignoring constant factors."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "5": "Enter this branch only if node is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "11": "Enter this branch only if node is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "17": "Enter this branch only if node is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "2": "Evaluate (val, left, right) before assigning (self.val, self.left, self.right). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Call inorder and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Call inorder and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Call preorder and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "Call preorder and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Call postorder and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Call postorder and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Graphs — BFS & DFS",
@@ -1126,7 +1241,19 @@ registerChapter({
           "Sorting orders items. Binary search repeatedly halves a sorted search interval."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 10,
+        "guide": {
+          "0": "Evaluate {'A': ['B', 'C'], 'B': ['A', 'D'], 'C': ['A', 'E'], 'D': ['B'],… before assigning graph. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Evaluate the arguments to defaultdict and call it before binding g. Check the returned type. A function that mutates in place may return None.",
+          "11": "Bind (u, v) to each item of edges. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "Return g to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "12": "Call g[u].append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Call g[v].append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Sorting & Searching",
@@ -1286,7 +1413,22 @@ registerChapter({
           "A tree branches from a root. A search tree orders values so comparisons can eliminate subtrees."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate [5, 1, 4, 1, 5] before assigning nums. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate the arguments to sorted and call it before binding new. Check the returned type. A function that mutates in place may return None.",
+          "2": "Call nums.sort and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Evaluate ['banana', 'Cherry', 'apple'] before assigning words. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Evaluate [('Aarav', 24), ('Diya', 19), ('Kabir', 31)] before assigning users. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Dynamic Programming",
@@ -1442,7 +1584,21 @@ registerChapter({
           "Big O describes an upper bound on how resource use grows with input size, ignoring constant factors."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Return 1 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Return climb(n - 1) + climb(n - 2) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "9": "Return 1 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "10": "Return climb_memo(n - 1) + climb_memo(n - 2) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "14": "Evaluate (1, 1) before assigning (a, b). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Bind _ to each item of range(n - 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "17": "Return b to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "16": "Evaluate (b, a + b) before assigning (a, b). Record its type and locate the first subsequent read. What shape or range does that read require?"
+        }
+      }
     },
     {
       "title": "Keep the top k scores in a stream",
@@ -1527,7 +1683,33 @@ registerChapter({
           "Dynamic programming saves solutions to overlapping subproblems so each state needs solving only once."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "Binary search checks the middle element before discarding half. For 15 sorted distinct keys, how many probes in the worst successful lookup?",
+        "Follow sizes 15 → 7 → 3 → 1.",
+        4.0,
+        "Each probe includes the final singleton. Verify by counting comparisons for the largest key, then test the empty input separately."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 3,
+        "guide": {
+          "14": "Evaluate [(4, 'a'), (1, 'b'), (7, 'c'), (7, 'd'), (3, 'e')] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "The invariant is top(rows, 2) == [(7, 'c'), (7, 'd')]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "16": "The invariant is top(rows, 0) == []. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Enter this branch only if k <= 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "5": "Evaluate [] before assigning heap. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Bind (i, (score, name)) to each item of enumerate(rows). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "12": "Return [(s, name) for s, _, name in sorted(heap, reverse=True)] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "4": "Return [] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "7": "Evaluate (score, -i, name) before assigning item. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Enter this branch only if len(heap) < k is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "9": "Call heapq.heappush and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Enter this branch only if item > heap[0] is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "11": "Call heapq.heapreplace and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     }
   ]
 });

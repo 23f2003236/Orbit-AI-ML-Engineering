@@ -185,7 +185,19 @@ registerChapter({
           "An outlier is extreme relative to a reference group. Investigate its origin before clipping it."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to OneHotEncoder and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
+          "7": "Call enc.fit and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Scaling & Normalization",
@@ -351,7 +363,17 @@ registerChapter({
           "Scaling changes feature magnitudes. Normalization can also refer to rescaling each sample to unit length."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to np.array and call it before binding col. Check the returned type. A function that mutates in place may return None.",
+          "6": "Bind (name, sc) to each item of [('Standard ', StandardScaler()), ('MinMax  ', MinMaxScaler()),…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "10": "Evaluate sc.fit_transform(col).ravel()[:4] before assigning out. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Missing Values",
@@ -520,7 +542,24 @@ registerChapter({
           "Target encoding replaces categories with estimated outcome statistics from other eligible observations."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 7,
+        "guide": {
+          "7": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate 1000 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate the arguments to rng.normal and call it before binding income. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to np.column_stack and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate rng.random(n) < (income > 65) * 0.8 before assigning mask. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Evaluate np.nan before assigning X[mask, 0]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Evaluate the arguments to (income > 55).astype and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "16": "Bind add_ind to each item of (False, True). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "17": "Evaluate [('imp', SimpleImputer(strategy='median', add_indicator=add_ind… before assigning steps. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "21": "Evaluate the arguments to cross_val_score and call it before binding s. Check the returned type. A function that mutates in place may return None.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Outlier Handling",
@@ -685,7 +724,24 @@ registerChapter({
           "Calendar and elapsed-time features express cycles and durations relative to a known prediction time."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to rng.exponential and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to np.percentile and call it before binding (q1, q3). Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute q3 and q1 before applying Sub. Track units or tensor dimensions, then write the result beside iqr.",
+          "7": "Compute x < q1 - 1.5 * iqr and x > q3 + 1.5 * iqr before applying BitOr. Track units or tensor dimensions, then write the result beside iqr_flags.",
+          "9": "Compute x - x.mean() and x.std() before applying Div. Track units or tensor dimensions, then write the result beside z.",
+          "10": "Evaluate np.abs(z) > 3 before assigning z_flags. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Feature Selection",
@@ -850,7 +906,22 @@ registerChapter({
           "Scaling changes feature magnitudes. Normalization can also refer to rescaling each sample to unit length."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate 600 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate the arguments to np.column_stack and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to (X[:, 0] + 0.2 * X[:, 3] > 0).astype and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to VarianceThreshold(threshold=0.0).fit and call it before binding vt. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Evaluate the arguments to mutual_info_classif and call it before binding mi. Check the returned type. A function that mutates in place may return None.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Binning & Transforms",
@@ -1012,7 +1083,20 @@ registerChapter({
           "Binning groups continuous values into intervals. A transform such as a logarithm changes their scale."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to rng.exponential and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Evaluate the arguments to np.log1p and call it before binding xl. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Datetime Features",
@@ -1188,7 +1272,21 @@ registerChapter({
           "Calendar and elapsed-time features express cycles and durations relative to a known prediction time."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to pd.to_datetime and call it before binding ts. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate df['ts'].dt.hour before assigning df['hour']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate df['ts'].dt.dayofweek before assigning df['dow']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Evaluate df['ts'].dt.month before assigning df['month']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate the arguments to (df['dow'] >= 5).astype and call it before binding df['is_weekend']. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate (df['ts'] - df['ts'].min()).dt.days before assigning df['days_from_start']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Target Encoding",
@@ -1362,7 +1460,23 @@ registerChapter({
           "Target encoding replaces categories with estimated outcome statistics from other eligible observations."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate 600 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate the arguments to rng.choice and call it before binding city. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to rng.integers and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to df['city'].map and call it before binding naive. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to cross_val_score and call it before binding s. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Build leakage-safe target statistics",
@@ -1450,7 +1564,29 @@ registerChapter({
           "Calendar and elapsed-time features express cycles and durations relative to a known prediction time."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "Training values are 2 and 6. Test contains 100. What mean should a fitted training imputer store?",
+        "Fit before touching held-out data.",
+        4.0,
+        "(2 + 6) / 2 = 4. Inside cross-validation, refit per training fold. A globally fitted imputer leaks validation statistics."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "0": "Evaluate [('A', 0), ('B', 1), ('A', 1), ('C', 0)] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate [] before assigning result. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Bind (i, (key, _)) to each item of enumerate(rows). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "10": "The invariant is result == [0.667, 0.5, 0.333, 0.5]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Compute sum((y for _, y in train)) and len(train) before applying Div. Track units or tensor dimensions, then write the result beside prior.",
+          "3": "Build vals by iterating over train. Follow one retained item through each filter and into the output.",
+          "4": "Return (sum(vals) + m * prior) / (len(vals) + m) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "8": "Build train by iterating over enumerate(rows). Follow one retained item through each filter and into the output.",
+          "9": "Call result.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     }
   ]
 });

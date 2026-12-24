@@ -15,7 +15,7 @@ registerChapter({
     {
       "title": "Design an authenticated request boundary",
       "definition": "A trusted identity adapter determines who is calling. A response schema limits what the application sends back.",
-      "mins": 52,
+      "mins": 57,
       "tags": [
         "Databases, HTTP and background workers",
         "Design an authenticated request boundary"
@@ -148,6 +148,33 @@ registerChapter({
           "solution": "No. Confirm the token is intended for this API and that the current actor may approve this exact proposal. Check the latest record and log the outcome. Test an expired reviewer alongside a valid ordinary reader."
         },
         {
+          "h": "Make authorization survive the database boundary"
+        },
+        {
+          "p": "An authenticated user can still lack access to a specific record. Verify issuer, audience, expiry and signature with an established identity library. Resolve tenant membership on the server. At the database boundary bind tenant and object ID together. Use the same scope for caches, background jobs and follow-up events."
+        },
+        {
+          "p": "Test two identities that both own a record called 17. Give each a distinct synthetic marker. Alternate calls through the same connection pool and check that responses, errors and cache hits contain only the expected marker. With transaction-scoped database roles, verify the next borrower starts clean."
+        },
+        {
+          "p": "The field service uses synthetic environment keys. For a production design, document rotation overlap, denial behavior during identity outages and which claims a worker rechecks after queue delay."
+        },
+        {
+          "h": "Try it before opening the solution"
+        },
+        {
+          "p": "A user loses membership between job submission and completion. Where should the final check happen?"
+        },
+        {
+          "fold": "Check your reasoning"
+        },
+        {
+          "p": "Re-evaluate current membership before reading evidence and before publishing the result. Scope the polling endpoint independently. A signed old job payload proves submission history, while access depends on current authorization."
+        },
+        {
+          "endfold": true
+        },
+        {
           "iq": [
             {
               "q": "Send the same request under both shop identities. What should differ?",
@@ -171,7 +198,58 @@ registerChapter({
           "Idempotency means a retry of the same intent leaves the intended effect unchanged."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 19,
+        "guide": {
+          "24": "Evaluate the arguments to FastAPI and call it before binding app. Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate the arguments to os.getenv and call it before binding path. Check the returned type. A function that mutates in place may return None.",
+          "17": "Evaluate the arguments to connect and call it before binding db. Check the returned type. A function that mutates in place may return None.",
+          "26": "Evaluate the arguments to ConfigDict and call it before binding model_config. Check the returned type. A function that mutates in place may return None.",
+          "34": "Return None to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "35": "Build matches by iterating over ('north', 'south'). Follow one retained item through each filter and into the output.",
+          "37": "Return matches[0] if len(matches) == 1 else None to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "40": "Evaluate the arguments to identity and call it before binding tenant. Check the returned type. A function that mutates in place may return None.",
+          "41": "Stop the normal path with HTTPException(401, 'No unique demo identity'). Follow the nearest matching handler and check what state has already been written.",
+          "47": "Return Result(source=source, text=text) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "51": "Return {'status': 'up'} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "55": "Return respond(body, x_demo_key) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "59": "Evaluate the arguments to identity and call it before binding tenant. Check the returned type. A function that mutates in place may return None.",
+          "60": "Stop the normal path with HTTPException(401, 'No unique demo identity'). Follow the nearest matching handler and check what state has already been written.",
+          "61": "Evaluate uuid.uuid4().hex before assigning trace. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "62": "Evaluate the arguments to os.getenv and call it before binding provider. Check the returned type. A function that mutates in place may return None.",
+          "63": "Stop the normal path with HTTPException(503, 'Unknown route'). Follow the nearest matching handler and check what state has already been written.",
+          "64": "Stop the normal path with HTTPException(503, 'Missing model'). Follow the nearest matching handler and check what state has already been written.",
+          "65": "Evaluate excerpt if provider == 'excerpt' else partial(local_provider, p… before assigning adapter. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "74": "Return StreamingResponse(stream(), media_type='text/event-stream', hea… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "78": "Evaluate the arguments to identity and call it before binding tenant. Check the returned type. A function that mutates in place may return None.",
+          "79": "Stop the normal path with HTTPException(401). Follow the nearest matching handler and check what state has already been written.",
+          "80": "Stop the normal path with HTTPException(503, 'Configure a persistent fixture'). Follow the nearest matching handler and check what state has already been written.",
+          "89": "Evaluate the arguments to identity and call it before binding tenant. Check the returned type. A function that mutates in place may return None.",
+          "90": "Stop the normal path with HTTPException(401). Follow the nearest matching handler and check what state has already been written.",
+          "91": "Enter this branch only if not x_reviewer or identity(x_reviewer) or (not secrets.compare_… is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "93": "Stop the normal path with HTTPException(503). Follow the nearest matching handler and check what state has already been written.",
+          "100": "Evaluate the arguments to ws.headers.get and call it before binding key. Check the returned type. A function that mutates in place may return None.",
+          "101": "Enter this branch only if not identity(key) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "19": "Call publish and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Call db.close and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "43": "Evaluate the arguments to retrieve and call it before binding (_, row). Check the returned type. A function that mutates in place may return None.",
+          "44": "Evaluate (None, 'No single supported answer. Please clarify.') before assigning (source, text). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "45": "Enter this branch only if row and current(db, tenant, row[1], row[4]) == (row[3],) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "82": "Call support.init and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "92": "Stop the normal path with HTTPException(403). Follow the nearest matching handler and check what state has already been written.",
+          "95": "Call support.init and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "96": "Return {'state': support.approve(db, tenant, op, 'demo-supervisor')} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "106": "Evaluate the arguments to Ask.model_validate_json and call it before binding body. Check the returned type. A function that mutates in place may return None.",
+          "46": "Evaluate (row[1], row[3]) before assigning (source, text). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "68": "Evaluate the arguments to produce and call it before binding flow. Check the returned type. A function that mutates in place may return None.",
+          "83": "Return {'state': support.propose(db, tenant, op, body.question)} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "70": "Bind (event, fields) to each item of flow. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "84": "Stop the normal path with HTTPException(409, 'Intent changed'). Follow the nearest matching handler and check what state has already been written.",
+          "71": "Call logging.getLogger('uvicorn.error').info and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "ORM sessions, migrations and pooling",
@@ -259,7 +337,23 @@ registerChapter({
           "A trusted identity adapter determines who is calling. A response schema limits what the application sends back."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 28,
+        "guide": {
+          "28": "Call demo and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Evaluate 'policy' before assigning __tablename__. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Evaluate (UniqueConstraint('tenant', 'code'),) before assigning __table_args__. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Evaluate the arguments to create_engine and call it before binding engine. Check the returned type. A function that mutates in place may return None.",
+          "19": "Call Base.metadata.create_all and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Call s.add_all and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "23": "Evaluate the arguments to Operations and call it before binding ops. Check the returned type. A function that mutates in place may return None.",
+          "24": "Call ops.add_column and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Transactional outbox and webhook delivery",
@@ -347,7 +441,31 @@ registerChapter({
           "A broker delivers tasks. A result store lets a caller retrieve progress or output. A cache is a reusable copy with explicitly limited validity."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 14,
+        "guide": {
+          "25": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "26": "Evaluate the arguments to Jobs and call it before binding q. Check the returned type. A function that mutates in place may return None.",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "28": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "29": "Call q.flush and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "30": "Call q.flush and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Bind self.db to the same object as db. Rebinding one name and changing a shared object have different effects.",
+          "5": "Call self.db.executescript and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Bind (owner, key) to each item of self.db.execute(\"select tenant,token from outbox where status='…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "13": "Evaluate the arguments to self.db.execute and call it before binding row. Check the returned type. A function that mutates in place may return None.",
+          "14": "Enter this branch only if not row.rowcount is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "18": "Call self.db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Return 'new' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "22": "Call send and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Evaluate the arguments to self.db.execute('select payload from jobs where tenant=? and to… and call it before binding old. Check the returned type. A function that mutates in place may return None.",
+          "16": "Stop the normal path with ValueError('key reused for a different payload'). Follow the nearest matching handler and check what state has already been written.",
+          "17": "Return 'repeat' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "24": "Call self.db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Redis, Celery and stale results",
@@ -435,7 +553,26 @@ registerChapter({
           "An ORM maps rows to program objects. A migration evolves stored schema. A connection pool reuses database connections across units of work."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 10,
+        "guide": {
+          "3": "Evaluate the arguments to os.getenv and call it before binding endpoint. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to Celery and call it before binding app. Check the returned type. A function that mutates in place may return None.",
+          "6": "Call app.conf.update and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "10": "Stop the normal path with ValueError('unknown fixture'). Follow the nearest matching handler and check what state has already been written.",
+          "11": "Evaluate answer(owner, 'refund')[1] before assigning result. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Enter this branch only if endpoint is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "18": "Return result to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Evaluate the arguments to Redis.from_url and call it before binding r. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate f'demo:{owner}:{revision}:refund:{job}' before assigning key. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Call r.set and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Return r.get(key) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Replay requests across accounts",
@@ -495,7 +632,28 @@ registerChapter({
           "Idempotency means a retry of the same intent leaves the intended effect unchanged."
         ],
         2
-      ]
+      ],
+      "transfer": [
+        "An outbox worker sends 12 events, then replays the last 4 after a crash. With stable IDs and atomic deduplication how many durable effects?",
+        "Count unique IDs, including the first delivery.",
+        12.0,
+        "16 deliveries produce 12 effects. Store the processed ID and local effect in one transaction. For remote effects pass an idempotency key downstream."
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "6": "Evaluate {} before assigning db. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Bind (owner, n) to each item of [('a', 1), ('a', 1), ('a', 2), ('b', 2)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "9": "The invariant is len(db) == 2. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "1": "Evaluate (owner, key) before assigning scope. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Enter this branch only if scope in db is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "4": "Bind db[scope] to the same object as body. Rebinding one name and changing a shared object have different effects.",
+          "5": "Return 'accepted' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Return 'replay' if db[scope] == body else 'conflict' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

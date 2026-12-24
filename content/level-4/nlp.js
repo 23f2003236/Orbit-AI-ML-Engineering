@@ -178,7 +178,31 @@ registerChapter({
           "An NLP pipeline links annotation rules, data splits, text processing, modelling and evaluation."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate '<p>Heyyyy @admin!!! Check https://spam.example.com/deal?utm=x … before assigning raw. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "19": "Evaluate the arguments to clean and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Evaluate the arguments to html.unescape and call it before binding text. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to re.sub and call it before binding text. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to unicodedata.normalize and call it before binding text. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to re.sub and call it before binding text. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to re.sub and call it before binding text. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to re.sub and call it before binding text. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to re.sub and call it before binding text. Check the returned type. A function that mutates in place may return None.",
+          "14": "Enter this branch only if not keep_emoji is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "16": "Evaluate the arguments to re.sub('\\\\s+', ' ', text).strip and call it before binding text. Check the returned type. A function that mutates in place may return None.",
+          "17": "Return text to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "15": "Evaluate the arguments to ''.join and call it before binding text. Check the returned type. A function that mutates in place may return None."
+        }
+      }
     },
     {
       "title": "Tokenization",
@@ -339,7 +363,23 @@ registerChapter({
           "Tokenization splits a string into units a downstream pipeline can represent."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate \"Don't panic: the server's up-time is 99.9%!\" before assigning s. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate the arguments to s.split and call it before binding words. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to re.findall and call it before binding regex_t. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to list and call it before binding chars. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "BoW & TF-IDF",
@@ -508,7 +548,33 @@ registerChapter({
           "Word embeddings map words to learned numeric vectors that reflect patterns of use."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 7,
+        "guide": {
+          "2": "Evaluate ['the cat sat on the mat', 'the dog sat on the log', 'cats and … before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Evaluate the arguments to sorted and call it before binding vocab. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to len and call it before binding N. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Evaluate the arguments to np.zeros and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "13": "Bind (i, d) to each item of enumerate(docs). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Bind i to each item of range(N). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "22": "Evaluate the arguments to (X > 0).sum and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "23": "Compute np.log((1 + N) / (1 + df)) and 1 before applying Add. Track units or tensor dimensions, then write the result beside idf.",
+          "24": "Compute X and idf before applying Mult. Track units or tensor dimensions, then write the result beside tfidf.",
+          "25": "Evaluate the arguments to (X > 0).sum and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "26": "Compute np.log((1 + N) / (1 + df)) and 1 before applying Add. Track units or tensor dimensions, then write the result beside idf.",
+          "27": "Bind w to each item of ['the', 'cat', 'friends']. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "29": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Bind w to each item of d.split(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "28": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Update X[i, vocab.index(w)] using 1. Compare before and after. Mutable objects may also change through another reference."
+        }
+      }
     },
     {
       "title": "Word Embeddings",
@@ -668,7 +734,39 @@ registerChapter({
           "Text classification assigns one or more predefined labels to a text."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 3,
+        "guide": {
+          "1": "Call np.set_printoptions and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "3": "Evaluate ['cat dog puppy kitten pet', 'dog puppy bark fetch', 'cat kitte… before assigning corpus. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Evaluate the arguments to sorted and call it before binding words. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to len and call it before binding V. Check the returned type. A function that mutates in place may return None.",
+          "13": "Build idx by iterating over enumerate(words). Follow one retained item through each filter and into the output.",
+          "14": "Evaluate 2 before assigning W. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Evaluate the arguments to np.zeros and call it before binding C. Check the returned type. A function that mutates in place may return None.",
+          "17": "Bind d to each item of corpus. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "25": "Evaluate the arguments to C.sum and call it before binding tot. Check the returned type. A function that mutates in place may return None.",
+          "26": "Compute C.sum(1, keepdims=True) @ C.sum(0, keepdims=True) and tot before applying Div. Track units or tensor dimensions, then write the result beside marg.",
+          "29": "Evaluate the arguments to np.where and call it before binding PPMI. Check the returned type. A function that mutates in place may return None.",
+          "32": "Evaluate the arguments to np.linalg.svd and call it before binding (U, s, Vt). Check the returned type. A function that mutates in place may return None.",
+          "33": "Compute U[:, :4] and s[:4] before applying Mult. Track units or tensor dimensions, then write the result beside E.",
+          "34": "Compute E and np.linalg.norm(E, axis=1, keepdims=True) + 1e-09 before applying Div. Track units or tensor dimensions, then write the result beside En.",
+          "42": "Bind w to each item of ['cat', 'gpu']. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "18": "Evaluate the arguments to d.split and call it before binding toks. Check the returned type. A function that mutates in place may return None.",
+          "19": "Bind (i, t) to each item of enumerate(toks). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "28": "Evaluate the arguments to np.log and call it before binding PMI. Check the returned type. A function that mutates in place may return None.",
+          "37": "Compute En and En[idx[w]] before applying MatMult. Track units or tensor dimensions, then write the result beside sims.",
+          "38": "Evaluate -1 before assigning sims[idx[w]]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "39": "Evaluate np.argsort(-sims)[:k] before assigning top. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "40": "Return [(words[i], round(float(sims[i]), 2)) for i in top] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "43": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Bind j to each item of range(max(0, i - W), min(len(toks), i + W + 1)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "21": "Enter this branch only if j != i is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "22": "Update C[idx[t], idx[toks[j]]] using 1. Compare before and after. Mutable objects may also change through another reference."
+        }
+      }
     },
     {
       "title": "Text Classification",
@@ -825,7 +923,22 @@ registerChapter({
           "Word embeddings map words to learned numeric vectors that reflect patterns of use."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate [('my account is locked out', 'account'), ('cannot reset my pas… before assigning train. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Evaluate [('locked out again after password change', 'account'), ('uploa… before assigning test. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "25": "Evaluate the arguments to make_pipeline and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "26": "Call model.fit and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "27": "Evaluate the arguments to model.predict and call it before binding pred. Check the returned type. A function that mutates in place may return None.",
+          "28": "Compute sum((p == g for p, (_, g) in zip(pred, test))) and len(test) before applying Div. Track units or tensor dimensions, then write the result beside acc.",
+          "29": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "30": "Bind ((t, gold), p) to each item of zip(test, pred). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "31": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Named Entity Recognition",
@@ -971,7 +1084,30 @@ registerChapter({
           "Named entity recognition locates text spans and labels their type, such as organization or location."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate ['Angela', 'Merkel', 'visited', 'Microsoft', 'in', 'Redmond', '… before assigning tokens. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate ['B-PER', 'I-PER', 'O', 'B-ORG', 'O', 'B-LOC', 'O', 'B-DATE', '… before assigning tags. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Bind (t, g) to each item of zip(tokens, tags). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "8": "Evaluate ([], [], None) before assigning (spans, cur, ctype). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Bind (i, (t, g)) to each item of enumerate(zip(tokens, tags)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "18": "Call spans.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Enter this branch only if g.startswith('B-') is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "11": "Call spans.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Evaluate ([t], g[2:]) before assigning (cur, ctype). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Enter this branch only if g.startswith('I-') and cur and (ctype == g[2:]) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "14": "Call cur.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Call spans.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Evaluate ([], None) before assigning (cur, ctype). Record its type and locate the first subsequent read. What shape or range does that read require?"
+        }
+      }
     },
     {
       "title": "Sentiment Analysis",
@@ -1120,7 +1256,43 @@ registerChapter({
           "An NLP pipeline links annotation rules, data splits, text processing, modelling and evaluation."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 7,
+        "guide": {
+          "2": "Evaluate {'love': 3, 'great': 3, 'excellent': 4, 'good': 2, 'nice': 2, '… before assigning LEX. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Evaluate {'not', 'no', 'never', 'hardly', 'barely'} before assigning NEGATORS. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate {'very': 1.5, 'really': 1.4, 'extremely': 1.8, 'so': 1.3} before assigning INTENSIFIERS. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "36": "Evaluate ['The camera is great and battery life is excellent', 'Terrible… before assigning reviews. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "43": "Bind r to each item of reviews. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "11": "Evaluate (0.0, []) before assigning (total, hits). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Evaluate the arguments to re.findall and call it before binding words. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate 0 before assigning negate. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Evaluate 1.0 before assigning boost. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Bind w to each item of words. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "34": "Return (total, hits) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "44": "Evaluate the arguments to score and call it before binding (s, h). Check the returned type. A function that mutates in place may return None.",
+          "45": "Evaluate 'POS' if s > 0.5 else 'NEG' if s < -0.5 else 'MIX/NEU' before assigning label. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "46": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "47": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Enter this branch only if w in NEGATORS is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "19": "Enter this branch only if w in INTENSIFIERS is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "22": "Enter this branch only if w in LEX is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "32": "Enter this branch only if negate > 0 and w not in LEX is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "17": "Evaluate 3 before assigning negate. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "20": "Update boost using INTENSIFIERS[w]. Compare before and after. Mutable objects may also change through another reference.",
+          "23": "Compute LEX[w] and boost before applying Mult. Track units or tensor dimensions, then write the result beside v.",
+          "24": "Enter this branch only if negate > 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "27": "Update total using v. Compare before and after. Mutable objects may also change through another reference.",
+          "28": "Call hits.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "29": "Evaluate 1.0 before assigning boost. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "31": "Evaluate the arguments to max and call it before binding boost. Check the returned type. A function that mutates in place may return None.",
+          "33": "Update negate using 1. Compare before and after. Mutable objects may also change through another reference.",
+          "25": "Compute -v and 0.8 before applying Mult. Track units or tensor dimensions, then write the result beside v.",
+          "26": "Update negate using 1. Compare before and after. Mutable objects may also change through another reference."
+        }
+      }
     },
     {
       "title": "NLP Project Flow",
@@ -1270,7 +1442,37 @@ registerChapter({
           "An NLP pipeline links annotation rules, data splits, text processing, modelling and evaluation."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 7,
+        "guide": {
+          "5": "Call random.seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Evaluate {'account': [\"can't access my account\", 'password reset not wor… before assigning templates. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "17": "Evaluate ([], []) before assigning (docs, labels). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Bind (lab, ts) to each item of templates.items(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "24": "Call random.shuffle and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "25": "Build labels by iterating over perm. Follow one retained item through each filter and into the output.",
+          "26": "Evaluate the arguments to int and call it before binding split. Check the returned type. A function that mutates in place may return None.",
+          "28": "Evaluate the arguments to TfidfVectorizer and call it before binding vec. Check the returned type. A function that mutates in place may return None.",
+          "29": "Evaluate the arguments to vec.transform and call it before binding Xte. Check the returned type. A function that mutates in place may return None.",
+          "30": "Evaluate the arguments to LogisticRegression(max_iter=1000).fit and call it before binding clf. Check the returned type. A function that mutates in place may return None.",
+          "31": "Evaluate the arguments to clf.predict and call it before binding pred. Check the returned type. A function that mutates in place may return None.",
+          "32": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "33": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "34": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "35": "Evaluate the arguments to sorted and call it before binding order. Check the returned type. A function that mutates in place may return None.",
+          "36": "Evaluate the arguments to confusion_matrix and call it before binding cm. Check the returned type. A function that mutates in place may return None.",
+          "37": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "38": "Bind (name, row) to each item of zip(order, cm). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "19": "Bind t to each item of ts. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "39": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Bind variant to each item of range(6). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "21": "Evaluate the arguments to random.choice and call it before binding noise. Check the returned type. A function that mutates in place may return None.",
+          "22": "Call docs.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "23": "Call labels.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Audit a classifier with minimal pairs",
@@ -1355,7 +1557,27 @@ registerChapter({
           "A minimal pair changes one meaningful detail to isolate a model behaviour."
         ],
         2
-      ]
+      ],
+      "transfer": [
+        "In a corpus of 3 documents a term appears 8 times in one document only. What is its document frequency?",
+        "Count containing documents.",
+        1.0,
+        "Repeating a term changes TF. Unsmoothed IDF remains log(3 / 1). Test a repeated-token document to catch implementations using total occurrences."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "6": "Evaluate [('good', True), ('good!', True), ('not good', False), ('not ba… before assigning cases. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Bind flip to each item of [False, True]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "10": "The invariant is not classify('not only good but excellent', True). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "2": "Evaluate the arguments to re.findall and call it before binding words. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate 'good' in words before assigning good. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Return not good if flip and 'not' in words else good to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "8": "Build failures by iterating over cases. Follow one retained item through each filter and into the output.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

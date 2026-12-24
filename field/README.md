@@ -1,6 +1,14 @@
-# Orbit V4 field kit
+# Orbit V5 field kit
 
 These exercises use local synthetic data. You can read the HTML book offline. Initial dependency installation and optional model downloads need internet access. Use Python 3.13. Keep the directory structure. Run commands from the extracted directory containing pyproject.toml. Do not put private data or production secrets into these demonstrations.
+
+## V5 practice sequence
+
+- Run `python interview_lab.py` and implement ten SQLite queries in my_queries.py as a list named answers. Match the displayed order and run `python interview_lab.py --attempt`. Compare query plans and vary the input after passing.
+- After setup use `uv run --frozen python -m orbitdesk.attention_lab`. Append a fourth token. Explain why cached decoding requires ten score pairs while repeated full prefixes require twenty.
+- Run preference, lifecycle and registry the same way. Swap preference labels, race a stale completion with cancellation and raise the budget. Predict each outcome. Inspect tests/test_labs.py.
+- Run `uv run --frozen python -m orbitdesk.benchmark documents/v5.jsonl --enforce`. The 24 development cases include refund timing, return windows and ambiguous requests. Hold out fresh examples before comparing releases. The English rules have limited coverage.
+- In a disposable copy remove one guard and predict which tests in tests/test_v5.py fail. Restore it and add your own boundary.
 
 ## First hour
 

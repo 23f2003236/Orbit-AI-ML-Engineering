@@ -305,7 +305,17 @@ registerChapter({
           "A variable is a name referring to a value. Its type determines whether + adds numbers or joins text."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 12,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate 'Ada' before assigning name. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate 2 before assigning lessons. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Variables & Data Types",
@@ -561,7 +571,23 @@ registerChapter({
           "A variable is a name referring to a value. Its type determines whether + adds numbers or joins text."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 8,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate 25 before assigning age. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate 91.5 before assigning score. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate 'Aarav' before assigning name. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Evaluate True before assigning is_hired. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate None before assigning skills. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Control Flow",
@@ -789,7 +815,22 @@ registerChapter({
           "A decorator wraps a callable. A generator yields one result at a time and resumes when asked."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 2,
+        "guide": {
+          "0": "Evaluate 78 before assigning score. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Enter this branch only if score >= 90 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate 'A+' before assigning grade. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Enter this branch only if score >= 75 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "5": "Evaluate 'A' before assigning grade. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Enter this branch only if score >= 60 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Evaluate 'B' before assigning grade. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate 'C' before assigning grade. Record its type and locate the first subsequent read. What shape or range does that read require?"
+        }
+      }
     },
     {
       "title": "Functions",
@@ -999,7 +1040,19 @@ registerChapter({
           "An interpreter reads your program. Syntax is the grammar it accepts. Indented lines form a block."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Return f'{greeting}, {name}!' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "9": "Compute 1 and 1 before applying Add. Track units or tensor dimensions, then write the result beside x."
+        }
+      }
     },
     {
       "title": "Data Structures",
@@ -1221,7 +1274,23 @@ registerChapter({
           "A collection groups values. Lists preserve order, sets remove duplicates and dictionaries look up values by key."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "0": "Evaluate ['python', 'sql', 'git'] before assigning skills. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Call skills.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "3": "Call skills.insert and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Evaluate 'Linux' before assigning skills[0]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Call skills.remove and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Evaluate the arguments to skills.pop and call it before binding last. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "OOP & Classes",
@@ -1486,7 +1555,19 @@ registerChapter({
           "A class defines how instances store data and behave. Two tickets can share methods while keeping separate status."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "10": "Evaluate the arguments to ModelCard and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Bind self.name to the same object as name. Rebinding one name and changing a shared object have different effects.",
+          "5": "Bind self.params_m to the same object as params_m. Rebinding one name and changing a shared object have different effects.",
+          "8": "Return f'{self.name}: {self.params_m}M params' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Modules & pip",
@@ -1718,7 +1799,17 @@ registerChapter({
           "Control flow decides which instructions run. Use if for decisions and for to repeat work over records."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 4,
+        "guide": {
+          "6": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Call train_model and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Call _demo and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "File Handling",
@@ -1965,7 +2056,19 @@ registerChapter({
           "An exception signals that an operation failed. Catch the specific failure you can recover from."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 7,
+        "guide": {
+          "2": "Call f.write and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "3": "Call f.write and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Evaluate the arguments to f.read and call it before binding text. Check the returned type. A function that mutates in place may return None.",
+          "11": "Bind line to each item of f. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "16": "Evaluate the arguments to f.readlines and call it before binding lines. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Exceptions",
@@ -2188,7 +2291,18 @@ registerChapter({
           "An exception signals that an operation failed. Catch the specific failure you can recover from."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Return a / b to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Return None to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Decorators & Generators",
@@ -2398,7 +2512,19 @@ registerChapter({
           "A collection groups values. Lists preserve order, sets remove duplicates and dictionaries look up values by key."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Bind fn to each item of (shout, whisper). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "0": "Return s.upper() to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "1": "Return s.lower() to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Return fn(x) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Async Python",
@@ -2593,7 +2719,21 @@ registerChapter({
           "A decorator wraps a callable. A generator yields one result at a time and resumes when asked."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 4,
+        "guide": {
+          "7": "Evaluate the arguments to time.perf_counter and call it before binding t0. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate await fetch(1) if False else None before assigning r1. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Call asyncio.run and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Return f'done {i}' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "13": "Evaluate the arguments to time.perf_counter and call it before binding t0. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate await asyncio.gather(fetch(1), fetch(2), fetch(3)) before assigning results. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Test a data contract with unittest",
@@ -2681,7 +2821,35 @@ registerChapter({
           "A coroutine can pause at await so another task can run while the first waits for I/O."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "a = [[1]], b = a.copy(). After b[0].append(2) and b.append([3]), what is len(a[0])?",
+        "Draw two outer lists pointing at one inner list.",
+        2.0,
+        "The nested list is shared. The outer append changes only b. Compare id(a[0]) with id(b[0]), then try copying each inner list."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 3,
+        "guide": {
+          "22": "Evaluate the arguments to unittest.TestResult and call it before binding result. Check the returned type. A function that mutates in place may return None.",
+          "23": "Evaluate the arguments to unittest.defaultTestLoader.loadTestsFromTestCase and call it before binding ContractSuite. Check the returned type. A function that mutates in place may return None.",
+          "24": "Call ContractSuite.run and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "26": "The invariant is result.wasSuccessful(). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "3": "Enter this branch only if type(p) not in (float, int) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "5": "Enter this branch only if not 0 <= p <= 1 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Return p >= 0.7 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "4": "Stop the normal path with TypeError('expected a number'). Follow the nearest matching handler and check what state has already been written.",
+          "6": "Stop the normal path with ValueError('invalid probability'). Follow the nearest matching handler and check what state has already been written.",
+          "11": "Call self.assertFalse and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Call self.assertTrue and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Call self.assertTrue and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Bind p to each item of (float('nan'), -0.1, 1.1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "20": "Call review and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Call review and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     }
   ]
 });

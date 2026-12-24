@@ -180,7 +180,21 @@ registerChapter({
           "Clustering groups observations according to a chosen notion of similarity."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to StandardScaler().fit_transform and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Evaluate the arguments to np.linalg.norm and call it before binding D. Check the returned type. A function that mutates in place may return None.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "K-Means",
@@ -355,7 +369,20 @@ registerChapter({
           "Cluster count controls granularity. Stability, usefulness and separation can suggest different choices."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to make_blobs and call it before binding (X, _). Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to KMeans(n_clusters=2, n_init=1, max_iter=1, init='random', rando… and call it before binding km. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Evaluate the arguments to KMeans(n_clusters=2, n_init=10, random_state=42).fit and call it before binding km. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Hierarchical Clustering",
@@ -539,7 +566,17 @@ registerChapter({
           "Cluster count controls granularity. Stability, usefulness and separation can suggest different choices."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to make_blobs and call it before binding (X, _). Check the returned type. A function that mutates in place may return None.",
+          "6": "Bind k to each item of (2, 3, 4, 6). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "7": "Evaluate the arguments to AgglomerativeClustering(n_clusters=k).fit and call it before binding ac. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "DBSCAN",
@@ -710,7 +747,19 @@ registerChapter({
           "Clustering groups observations according to a chosen notion of similarity."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 6,
+        "guide": {
+          "6": "Evaluate the arguments to make_moons and call it before binding (X, true). Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to KMeans(2, n_init='auto', random_state=0).fit_predict and call it before binding km. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to make_pipeline(StandardScaler(), DBSCAN(eps=0.2, min_samples=5))… and call it before binding db. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "PCA",
@@ -879,7 +928,20 @@ registerChapter({
           "Anomaly detection scores how unusual a point appears relative to a reference distribution."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 5,
+        "guide": {
+          "5": "Evaluate the arguments to load_breast_cancer and call it before binding (X, _). Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to StandardScaler().fit_transform and call it before binding Xs. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to PCA().fit and call it before binding pca. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate pca.explained_variance_ratio_ before assigning evr. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "t-SNE & UMAP",
@@ -1065,7 +1127,21 @@ registerChapter({
           "Principal component analysis finds orthogonal directions capturing large amounts of variance."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 6,
+        "guide": {
+          "6": "Evaluate the arguments to load_digits and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to StandardScaler().fit_transform and call it before binding Xs. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to PCA(n_components=2).fit_transform and call it before binding p2. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to TSNE(n_components=2, perplexity=30, random_state=0, init='pca')… and call it before binding t2. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Anomaly Detection",
@@ -1251,7 +1327,22 @@ registerChapter({
           "Cluster count controls granularity. Stability, usefulness and separation can suggest different choices."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to np.vstack and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to IsolationForest(contamination=0.005, random_state=0).fit and call it before binding iso. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to iso.score_samples and call it before binding score. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to iso.predict and call it before binding flag. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Choosing the Right K",
@@ -1417,7 +1508,23 @@ registerChapter({
           "Anomaly detection scores how unusual a point appears relative to a reference distribution."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 5,
+        "guide": {
+          "5": "Evaluate the arguments to make_blobs and call it before binding (X, _). Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate ([], []) before assigning (inertias, sils). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Bind k to each item of range(2, 11). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "13": "Evaluate the arguments to np.array and call it before binding inertias. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute -np.diff(inertias) and inertias[:-1] before applying Div. Track units or tensor dimensions, then write the result beside drops.",
+          "15": "Bind (i, k) to each item of enumerate(range(2, 11)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "9": "Evaluate the arguments to KMeans(k, n_init='auto', random_state=0).fit and call it before binding km. Check the returned type. A function that mutates in place may return None.",
+          "10": "Call inertias.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Call sils.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Compare partitions without trusting labels",
@@ -1502,7 +1609,27 @@ registerChapter({
           "Principal component analysis finds orthogonal directions capturing large amounts of variance."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "Point (2,3) joins centroid (0,0). How much does it contribute to squared Euclidean inertia before any centroid update?",
+        "Square each coordinate difference.",
+        13.0,
+        "4 + 9 = 13. Multiplying the second feature by ten raises the term to 904. Choose units deliberately before clustering."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "8": "Evaluate [0, 0, 1, 1] before assigning a. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "The invariant is stability(a, [8, 8, 7, 7]) == 1. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "10": "The invariant is stability(a, [3, 3, 3, 4]) == 0.25. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Return {(i, j) for i, j in combinations(range(len(labels)), 2) if labe… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "The invariant is len(a) == len(b). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "6": "Evaluate (pairs(a), pairs(b)) before assigning (x, y). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Return len(x & y) / len(x | y) if x | y else 1.0 to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

@@ -201,7 +201,19 @@ registerChapter({
           "A paired bootstrap resamples matched examples together to estimate variability in a difference."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 8,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.array and call it before binding sal. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Distributions",
@@ -391,7 +403,18 @@ registerChapter({
           "A distribution describes how often or how likely different values or ranges are."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to stats.norm and call it before binding n. Check the returned type. A function that mutates in place may return None.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Sampling & CLT",
@@ -578,7 +601,18 @@ registerChapter({
           "Descriptive statistics summarize the observed centre, spread and shape of data."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to rng.exponential and call it before binding pop. Check the returned type. A function that mutates in place may return None.",
+          "5": "Bind n to each item of (10, 100, 1000, 10000). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "6": "Build means by iterating over range(500). Follow one retained item through each filter and into the output.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Hypothesis Testing",
@@ -778,7 +812,20 @@ registerChapter({
           "Descriptive statistics summarize the observed centre, spread and shape of data."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to rng.normal and call it before binding load. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to stats.ttest_1samp and call it before binding (t, p). Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute load.mean() and 800 before applying Sub. Track units or tensor dimensions, then write the result beside d.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "p-values & CI",
@@ -937,7 +984,23 @@ registerChapter({
           "A p-value measures tail probability under a null model. Confidence intervals come from procedures with stated long-run coverage."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 8,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to rng.normal and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to x.std and call it before binding s. Check the returned type. A function that mutates in place may return None.",
+          "7": "Compute s and np.sqrt(n) before applying Div. Track units or tensor dimensions, then write the result beside se.",
+          "8": "Evaluate the arguments to stats.norm.ppf and call it before binding z. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate (xb - z * se, xb + z * se) before assigning (lo, hi). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Evaluate the arguments to np.array and call it before binding boots. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to np.percentile and call it before binding bq. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Correlation",
@@ -1096,7 +1159,17 @@ registerChapter({
           "A distribution describes how often or how likely different values or ranges are."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute 35 + 4.5 * df['hours'] and rng.normal(0, 3, 500) before applying Add. Track units or tensor dimensions, then write the result beside df['score'].",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "A/B Testing",
@@ -1262,7 +1335,17 @@ registerChapter({
           "A hypothesis test compares a statistic to what a specified null model predicts."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to proportions_ztest and call it before binding (z, p). Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Interview Traps",
@@ -1440,7 +1523,17 @@ registerChapter({
           "A p-value measures tail probability under a null model. Confidence intervals come from procedures with stated long-run coverage."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 1,
+        "guide": {
+          "0": "Compute [1] * 9 and [0] before applying Add. Track units or tensor dimensions, then write the result beside accepted.",
+          "1": "Compute accepted and [0] * 10 before applying Add. Track units or tensor dimensions, then write the result beside all_cases.",
+          "2": "Bind xs to each item of (accepted, all_cases). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Paired bootstrap for a model comparison",
@@ -1525,7 +1618,26 @@ registerChapter({
           "A p-value measures tail probability under a null model. Confidence intervals come from procedures with stated long-run coverage."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "Four user scores are 1, 2, 3 and 94. What is the median?",
+        "Average the two middle order statistics.",
+        2.5,
+        "The mean is 25. For typical experience use the median, and retain tail metrics to expose the user at 94."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate ([5, 4, 2, 6, 1, 3], [3, 3, 3, 4, 3, 2]) before assigning (old, new). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Build delta by iterating over zip(old, new, strict=True). Follow one retained item through each filter and into the output.",
+          "4": "Evaluate the arguments to Random and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to sorted and call it before binding means. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate (means[125], means[4874]) before assigning (low, high). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "The invariant is low < 0 < high. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

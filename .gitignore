@@ -12,3 +12,8 @@ __pycache__/
 *.tfplan
 *.pt
 *.egg-info/
+
+.dev.vars*
+.wrangler/
+dist/
+node_modules/

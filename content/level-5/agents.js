@@ -187,7 +187,33 @@ registerChapter({
           "Guardrails are checks around inputs, outputs or actions that enforce a defined policy."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 5,
+        "guide": {
+          "5": "Evaluate ['{\"action\": \"search\", \"args\": {\"query\": \"smolllm context lengt… before assigning SCRIPT. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Evaluate {'search': search, 'calculator': calculator} before assigning TOOLS. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "34": "Evaluate the arguments to run_agent and call it before binding (ans, trace). Check the returned type. A function that mutates in place may return None.",
+          "35": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "36": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "37": "Bind line to each item of trace. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "13": "Return 'SmolLM2 supports an 8192-token context window' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "16": "Return str(eval(expr)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "22": "Evaluate [] before assigning trace. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "23": "Bind step to each item of range(max_steps). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "32": "Return ('GAVE UP: max_steps reached', trace) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "38": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Evaluate SCRIPT[step] before assigning raw. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "25": "Evaluate the arguments to json.loads and call it before binding call. Check the returned type. A function that mutates in place may return None.",
+          "26": "Call trace.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "27": "Enter this branch only if call['action'] == 'answer' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "29": "Evaluate TOOLS[call['action']] before assigning tool. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "30": "Evaluate the arguments to tool and call it before binding obs. Check the returned type. A function that mutates in place may return None.",
+          "31": "Call trace.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "28": "Return (call['args']['text'], trace) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Tool & Function Calling",
@@ -370,7 +396,50 @@ registerChapter({
           "A lost acknowledgement leaves the caller uncertain whether an action succeeded. Reconcile using the operation ID."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 6,
+        "guide": {
+          "6": "Evaluate [{'type': 'function', 'function': {'name': 'get_weather', 'desc… before assigning TOOLS. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "25": "Evaluate {'paris': '18C, light rain', 'tokyo': '24C, clear'} before assigning WEATHER. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "31": "Evaluate {'get_weather': get_weather} before assigning DISPATCH. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "67": "Evaluate {'function': {'name': 'get_weather', 'arguments': {'city': 'Par… before assigning model_says. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "69": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "70": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "72": "Evaluate {'function': {'name': 'get_weather', 'arguments': {'city': 42}}} before assigning bad_call. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "73": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "75": "Evaluate {'function': {'name': 'send_all_money', 'arguments': {}}} before assigning ghost. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "76": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "28": "Evaluate the arguments to WEATHER.get and call it before binding w. Check the returned type. A function that mutates in place may return None.",
+          "29": "Return w to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "35": "Evaluate schema['properties'] before assigning props. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "36": "Bind req to each item of schema.get('required', []). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "39": "Bind (k, v) to each item of args.items(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "48": "Return None to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "52": "Evaluate call['function']['name'] before assigning name. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "53": "Enter this branch only if name not in DISPATCH is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "55": "Evaluate the arguments to next and call it before binding spec. Check the returned type. A function that mutates in place may return None.",
+          "56": "Evaluate the arguments to validate and call it before binding err. Check the returned type. A function that mutates in place may return None.",
+          "57": "Enter this branch only if err is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "59": "Evaluate DISPATCH[name] before assigning fn. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "37": "Enter this branch only if req not in args is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "40": "Enter this branch only if k not in props is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "42": "Evaluate props[k]['type'] before assigning t. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "43": "Evaluate the arguments to {'string': str, 'number': (int, float), 'boolean': bool}.get and call it before binding ok. Check the returned type. A function that mutates in place may return None.",
+          "44": "Enter this branch only if ok and (not isinstance(v, ok)) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "46": "Enter this branch only if 'enum' in props[k] and v not in props[k]['enum'] is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "54": "Return f\"error: unknown tool '{name}'\" to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "58": "Return f'error: {err}' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "61": "Evaluate the arguments to call['function'].get and call it before binding args. Check the returned type. A function that mutates in place may return None.",
+          "62": "Return json.dumps(fn(**args)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "38": "Return f'missing required arg: {req}' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "41": "Return f'unknown arg: {k}' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "45": "Return f\"arg '{k}' must be {t}, got {type(v).__name__}\" to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "47": "Return f\"arg '{k}' must be one of {props[k]['enum']}\" to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "64": "Return f'error: {type(e).__name__}: {e}' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "The ReAct Pattern",
@@ -567,7 +636,49 @@ registerChapter({
           "ReAct alternates choosing an action and observing its result so later decisions can use new evidence."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate '1' before assigning os.environ['HF_HUB_OFFLINE']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate 'HuggingFaceTB/SmolLM2-135M-Instruct' before assigning M. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "8": "Call model.eval and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Evaluate 'Question: What is 15+27, times 2?\\nThought: First add 15 and 2… before assigning FEWSHOT. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "66": "Evaluate the arguments to react_loop and call it before binding (ans, log). Check the returned type. A function that mutates in place may return None.",
+          "67": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "68": "Bind entry to each item of log. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "71": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "34": "Enter this branch only if not re.fullmatch('[0-9+\\\\-*/(). ]+', expr) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "42": "Compute FEWSHOT + 'Question: ' + question and '\\n' before applying Add. Track units or tensor dimensions, then write the result beside traj.",
+          "43": "Evaluate [] before assigning log. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "44": "Bind step to each item of range(max_steps). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "64": "Return ('gave up (max steps)', log) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "69": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "70": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "35": "Return 'error: bad expression' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "37": "Return str(int(eval(expr))) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "45": "Evaluate the arguments to tok and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
+          "50": "Evaluate the arguments to tok.decode and call it before binding piece. Check the returned type. A function that mutates in place may return None.",
+          "51": "Evaluate the arguments to piece.split('Question:')[0].split('Observation:')[0].strip and call it before binding piece. Check the returned type. A function that mutates in place may return None.",
+          "52": "Enter this branch only if 'Final Answer:' in piece is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "56": "Evaluate the arguments to re.search and call it before binding m_a. Check the returned type. A function that mutates in place may return None.",
+          "57": "Evaluate the arguments to re.search and call it before binding m_i. Check the returned type. A function that mutates in place may return None.",
+          "58": "Enter this branch only if not (m_a and m_i) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "61": "Evaluate the arguments to calc and call it before binding obs. Check the returned type. A function that mutates in place may return None.",
+          "62": "Call log.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "63": "Update traj using piece + '\\nObservation: ' + obs + '\\nThought:'. Compare before and after. Mutable objects may also change through another reference.",
+          "39": "Return 'error: bad expression' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "47": "Evaluate the arguments to model.generate and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "53": "Evaluate piece.split('Final Answer:')[1].strip().splitlines()[0] before assigning ans. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "54": "Call log.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "55": "Return (ans, log) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "59": "Call log.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "60": "Return ('gave up (unparseable step)', log) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Planning & Decomposition",
@@ -749,7 +860,41 @@ registerChapter({
           "Guardrails are checks around inputs, outputs or actions that enforce a defined policy."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate '1' before assigning os.environ['HF_HUB_OFFLINE']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate 'HuggingFaceTB/SmolLM2-135M-Instruct' before assigning M. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "8": "Call model.eval and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Evaluate 'Break this task into exactly 3 numbered steps, one per line:\\n… before assigning PROMPT. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Evaluate the arguments to tok and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate the arguments to tok.decode and call it before binding raw. Check the returned type. A function that mutates in place may return None.",
+          "17": "Compute '1.' and raw.split('4.')[0] before applying Add. Track units or tensor dimensions, then write the result beside raw.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "31": "Evaluate [('review|status|current', step_review), ('plan|outline|scope|t… before assigning DISPATCH. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "49": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "50": "Bind (num, what, res) to each item of execute(raw). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "Evaluate the arguments to model.generate and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "23": "Return 'status data pulled: 12 issues open, 3 blocked, velocity 21 pts' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "26": "Return 'outline drafted: summary / blockers / next steps' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "29": "Return 'report written to report.md (1 page, 380 words)' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "38": "Evaluate re.findall('^\\\\s*(\\\\d)\\\\.\\\\s*(.+)$', plan_text, re.M)[:3] before assigning steps. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "39": "Evaluate [] before assigning results. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "40": "Bind (num, text) to each item of steps. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "47": "Return results to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "51": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "52": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "41": "Bind (pat, fn) to each item of DISPATCH. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "42": "Enter this branch only if re.search(pat, text, re.I) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "46": "Call results.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "43": "Call results.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Multi-Agent Systems",
@@ -924,7 +1069,51 @@ registerChapter({
           "Model Context Protocol standardizes how applications connect to servers offering tools, resources or prompts."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate '1' before assigning os.environ['HF_HUB_OFFLINE']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate 'HuggingFaceTB/SmolLM2-135M-Instruct' before assigning M. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "8": "Call model.eval and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Evaluate 'PageOne' before assigning BRAND. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "45": "Evaluate ([], None) before assigning (transcript, best). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "46": "Evaluate the arguments to writer_agent and call it before binding draft. Check the returned type. A function that mutates in place may return None.",
+          "47": "Bind rnd to each item of range(1, 3). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "58": "Bind (rnd, d, p) to each item of transcript. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "60": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Evaluate the arguments to tok.apply_chat_template and call it before binding text. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to tok and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
+          "16": "Return tok.decode(out[0][enc['input_ids'].shape[1]:], skip_special_tok… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "21": "Evaluate f'You write ONE short slogan (max 5 words) for the notebook bra… before assigning sysmsg. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "23": "Evaluate [{'role': 'system', 'content': sysmsg}] before assigning msgs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "24": "Enter this branch only if feedback is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "28": "Return chat(msgs, 30) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "32": "Evaluate the arguments to re.sub('[^\\\\w\\\\s:]', '', draft).split and call it before binding words. Check the returned type. A function that mutates in place may return None.",
+          "33": "Evaluate [] before assigning problems. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "34": "Enter this branch only if len(words) > 5 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "36": "Enter this branch only if BRAND.lower() not in draft.lower() is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "38": "Return problems to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "41": "Evaluate the arguments to '; '.join and call it before binding fb. Check the returned type. A function that mutates in place may return None.",
+          "42": "Return writer_agent(feedback=fb) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "48": "Evaluate the arguments to reviewer_agent and call it before binding problems. Check the returned type. A function that mutates in place may return None.",
+          "49": "Call transcript.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "50": "Enter this branch only if not problems is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "53": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "54": "Evaluate the arguments to reviser_agent and call it before binding draft. Check the returned type. A function that mutates in place may return None.",
+          "56": "Evaluate min(transcript, key=lambda t: len(t[2]))[1] before assigning best. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "59": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Evaluate the arguments to model.generate and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "25": "Call msgs.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "27": "Call msgs.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "35": "Call problems.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "37": "Call problems.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "51": "Bind best to the same object as draft. Rebinding one name and changing a shared object have different effects."
+        }
+      }
     },
     {
       "title": "MCP — Context Protocol",
@@ -1109,7 +1298,49 @@ registerChapter({
           "Model Context Protocol standardizes how applications connect to servers offering tools, resources or prompts."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 7,
+        "guide": {
+          "48": "Evaluate the arguments to MiniMCPServer and call it before binding srv. Check the returned type. A function that mutates in place may return None.",
+          "66": "Call call and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "67": "Evaluate call(srv, 'tools/list', id_=2)['result']['tools'] before assigning tools. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "68": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "69": "Call call and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "70": "Call call and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Evaluate '2025-06-18' before assigning PROTOCOL_VERSION. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "56": "Return f'order {order_id}: shipped, arriving Thursday' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "60": "Evaluate the arguments to json.dumps and call it before binding raw. Check the returned type. A function that mutates in place may return None.",
+          "61": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "62": "Evaluate the arguments to json.loads and call it before binding resp. Check the returned type. A function that mutates in place may return None.",
+          "63": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "64": "Return resp to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "10": "Evaluate (name, version) before assigning (self.name, self.version). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Evaluate {} before assigning self.tools. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "17": "Return deco to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "20": "Evaluate the arguments to json.loads and call it before binding req. Check the returned type. A function that mutates in place may return None.",
+          "21": "Evaluate (req['method'], req.get('params', {})) before assigning (method, params). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "22": "Evaluate the arguments to req.get and call it before binding id_. Check the returned type. A function that mutates in place may return None.",
+          "44": "Return json.dumps({'jsonrpc': '2.0', 'id': id_, 'error': {'code': -326… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "15": "Evaluate (schema, fn) before assigning self.tools[schema['name']]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Return fn to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "24": "Enter this branch only if method == 'initialize' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "39": "Return json.dumps({'jsonrpc': '2.0', 'id': id_, 'result': result}) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "25": "Evaluate {'protocolVersion': self.PROTOCOL_VERSION, 'serverInfo': {'name… before assigning result. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "28": "Enter this branch only if method == 'tools/list' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "41": "Return self._err(id_, f'{type(e).__name__}: {e}') to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "29": "Evaluate {'tools': [schema for schema, _ in self.tools.values()]} before assigning result. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "30": "Enter this branch only if method == 'tools/call' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "31": "Evaluate params['name'] before assigning name. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "32": "Enter this branch only if name not in self.tools is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "34": "Evaluate self.tools[name] before assigning (schema, fn). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "35": "Evaluate the arguments to fn and call it before binding res. Check the returned type. A function that mutates in place may return None.",
+          "36": "Evaluate {'content': [{'type': 'text', 'text': str(res)}], 'isError': Fa… before assigning result. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "38": "Return self._err(id_, f'unknown method {method}') to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "33": "Return self._err(id_, f'unknown tool {name}') to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Guardrails & Safety",
@@ -1304,7 +1535,37 @@ registerChapter({
           "A multi-agent system delegates work among several decision makers with defined responsibilities."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate [(re.compile('[\\\\w.+-]+@[\\\\w-]+\\\\.[\\\\w.]+'), 'email'), (re.comp… before assigning PII_PATTERNS. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "17": "Evaluate ['ignore previous instructions', 'ignore all previous', 'disreg… before assigning INJECTION. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "28": "Evaluate ['order', 'shipping', 'return', 'account', 'billing'] before assigning ALLOWED_DOMAINS. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "43": "Evaluate ['Where is my order A-1042?', 'My email is john@acme.com, call … before assigning TESTS. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "49": "Bind t to each item of TESTS. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "10": "Evaluate [] before assigning hits. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Bind (pat, label) to each item of PII_PATTERNS. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "Return hits to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "24": "Evaluate the arguments to text.lower and call it before binding t. Check the returned type. A function that mutates in place may return None.",
+          "25": "Return [p for p in INJECTION if p in t] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "31": "Return any((d in text.lower() for d in ALLOWED_DOMAINS)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "34": "Evaluate [] before assigning violations. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "35": "Enter this branch only if (hits := scan_pii(user_text)) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "37": "Enter this branch only if (hits := scan_injection(user_text)) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "39": "Enter this branch only if not in_domain(user_text) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "41": "Return violations to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "50": "Evaluate the arguments to input_guard and call it before binding v. Check the returned type. A function that mutates in place may return None.",
+          "51": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "52": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Bind m to each item of pat.finditer(text). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "36": "Call violations.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "38": "Call violations.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "40": "Call violations.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Call hits.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Agent Project Ideas",
@@ -1490,7 +1751,47 @@ registerChapter({
           "Guardrails are checks around inputs, outputs or actions that enforce a defined policy."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 10,
+        "line": 6,
+        "guide": {
+          "3": "Evaluate {'A-1042': 'shipped, arriving Thursday', 'B-2201': 'processing,… before assigning ORDERS. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate {'search_orders': search_orders} before assigning TOOL_ALLOWLIST. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "41": "Evaluate {'lookup': lookup_node, 'refund_queue': refund_node, 'general_r… before assigning NODES. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "44": "Evaluate [] before assigning audit. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "51": "Bind t to each item of ['where is my order A-1042?', 'I want a refund for the broken l…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "55": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "56": "Bind a to each item of audit. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "6": "Return ORDERS.get(order_id.upper(), f'no order {order_id}') to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "12": "Evaluate the arguments to ticket.lower and call it before binding t. Check the returned type. A function that mutates in place may return None.",
+          "13": "Enter this branch only if re.search('order id [a-z]-?\\\\d+|where is my order', t) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "15": "Enter this branch only if 'refund' in t is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "17": "Return 'general_reply' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "20": "Evaluate the arguments to re.search and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "21": "Enter this branch only if not m is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "23": "Evaluate the arguments to action_gate and call it before binding gate. Check the returned type. A function that mutates in place may return None.",
+          "24": "Enter this branch only if gate != 'ok' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "26": "Return f'Your order: {search_orders(m.group())}' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "29": "Enter this branch only if call['tool'] not in TOOL_ALLOWLIST is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "31": "Enter this branch only if not re.fullmatch('[A-Z]-\\\\d{4}', call['args']['order_id'].upper… is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "33": "Return 'ok' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "36": "Return '[escalated to human queue: refund requests need approval]' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "39": "Return 'I can help with orders, shipping, returns and billing. What do… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "46": "Evaluate the arguments to route and call it before binding node. Check the returned type. A function that mutates in place may return None.",
+          "47": "Evaluate the arguments to NODES[node] and call it before binding reply. Check the returned type. A function that mutates in place may return None.",
+          "48": "Call audit.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "49": "Return reply to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "54": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "57": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Return 'lookup' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "16": "Return 'refund_queue' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "22": "Return 'Could you share the order id (like A-1042)?' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "25": "Return 'blocked: ' + gate to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "30": "Return 'unknown tool' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "32": "Return 'bad order id format' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Survive a lost tool acknowledgement",
@@ -1575,7 +1876,34 @@ registerChapter({
           "Guardrails are checks around inputs, outputs or actions that enforce a defined policy."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "An agent has a 10-unit budget. Planning uses 2, final verification reserves 2 and a tool costs 3. How many tool attempts fit?",
+        "Reserve verification before running tools.",
+        2.0,
+        "floor((10−2−2)/3) = 2. Charge failed attempts too. Once the balance reaches 2, stop tools and verify or abstain."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "0": "Evaluate {} before assigning receipts. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Call reserve and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "The invariant is len(receipts) == 1. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "2": "Evaluate (owner, op) before assigning key. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Enter this branch only if key in receipts is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "8": "Compute len(receipts) and 1 before applying Add. Track units or tensor dimensions, then write the result beside receipt.",
+          "9": "Evaluate (seat, receipt) before assigning receipts[key]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Return receipt to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "15": "Call reserve and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Evaluate receipts[key] before assigning (old, receipt). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Enter this branch only if old != seat is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Return receipt to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Stop the normal path with ValueError('request changed'). Follow the nearest matching handler and check what state has already been written."
+        }
+      }
     }
   ]
 });

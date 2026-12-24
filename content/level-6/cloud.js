@@ -103,7 +103,12 @@ registerChapter({
           "Cloud platforms offer related resource categories with distinct identity, networking and billing rules."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "AWS Core — EC2 & S3",
@@ -198,7 +203,12 @@ registerChapter({
           "EC2 provides virtual machines. S3 stores objects addressed by bucket and key."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 0,
+        "guide": {}
+      }
     },
     {
       "title": "SageMaker Basics",
@@ -293,7 +303,12 @@ registerChapter({
           "Cloud platforms offer related resource categories with distinct identity, networking and billing rules."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "GCP & Azure Tour",
@@ -388,7 +403,12 @@ registerChapter({
           "EC2 provides virtual machines. S3 stores objects addressed by bucket and key."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "GPU Instances & Pricing",
@@ -483,7 +503,16 @@ registerChapter({
           "Cost control combines usage measurement, budgets and enforceable resource limits."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "2": "Bind machine to each item of [(1, 10, 1), (3, 60, 1), (3, 60, 0.1)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "1": "Return 1000 * rate / (3600 * busy_rps * utilization) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "IAM & Security Basics",
@@ -578,7 +607,12 @@ registerChapter({
           "Identity and access management controls which principals can perform actions on resources."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Cost Control",
@@ -676,7 +710,18 @@ registerChapter({
           "SageMaker offers managed infrastructure and tools for model development and deployment."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "1": "Compute 2 * 100 and D('0.40') before applying Mult. Track units or tensor dimensions, then write the result beside compute.",
+          "2": "Compute 50 and D('0.02') before applying Mult. Track units or tensor dimensions, then write the result beside storage.",
+          "3": "Compute 100 and D('0.08') before applying Mult. Track units or tensor dimensions, then write the result beside egress.",
+          "4": "Compute compute + storage and egress before applying Add. Track units or tensor dimensions, then write the result beside subtotal.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Deploy a Model on AWS",
@@ -771,7 +816,12 @@ registerChapter({
           "A cloud model rollout publishes a version, routes requests and monitors service behaviour."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Find the serving break-even point",
@@ -858,7 +908,24 @@ registerChapter({
           "The break-even volume is where two cost models are equal under stated capacity assumptions."
         ],
         2
-      ]
+      ],
+      "transfer": [
+        "A service runs two ₹6/hour replicas for 24 hours and sends 10 GB at ₹2/GB. What is the daily total in rupees?",
+        "Compute plus network.",
+        308.0,
+        "2 × 6 × 24 + 10 × 2 = 308. Add storage and idle standby separately. Divide by successful requests for comparable unit costs."
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate (D('72'), D('12'), D('0.0003')) before assigning (warm, base, rate). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute warm - base and rate before applying Div. Track units or tensor dimensions, then write the result beside n.",
+          "3": "The invariant is n == 200000. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "4": "Bind count to each item of [50000, 200000, 300000]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

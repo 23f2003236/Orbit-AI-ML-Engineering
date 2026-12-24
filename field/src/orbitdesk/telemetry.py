@@ -16,7 +16,7 @@ def instrumented(q):
         with trace.start_as_current_span("policy.lookup"):
             key,text=answer("north",q)
         outcome="answered" if key else "abstain"
-        parent.set_attribute("policy.version","v4")
+        parent.set_attribute("policy.version","v5")
         parent.set_attribute("answer.outcome",outcome)
         calls.labels(outcome).inc()
         return text

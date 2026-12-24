@@ -1,13 +1,14 @@
 "use strict";
 // Keep old storage untouched. Import only known fields and published lesson IDs.
-const dbKey='ai-book/v4/'+location.pathname;
+const dbKey='ai-book/v5/'+location.pathname;
 function normalizeProgress(raw) {
   if (!raw || !raw.done || !raw.saved || !raw.wrong ||
       ![raw.done,raw.saved,raw.wrong].every(x=>typeof x==='object'&&!Array.isArray(x)))
     throw Error('Expected an Orbit progress backup');
-  const result={done:{},saved:{},wrong:{},reviews:{},scores:{},pending:{},ratings:{},evidence:{},last:''};
+  const result={practice:{},done:{},saved:{},wrong:{},reviews:{},scores:{},pending:{},ratings:{},evidence:{},last:''};
   if (typeof raw.last==='string' && Object.hasOwn(CONTENT,raw.last)) result.last=raw.last;
   for(const k of ready){
+    if(Number.isInteger(raw.practice?.[k]))result.practice[k]=raw.practice[k]&7;
     for(const field of ['done','saved']) if(raw[field][k]) result[field][k]=true;
     const score=raw.scores?.[k], review=raw.reviews?.[k];
     if(Array.isArray(score)) result.scores[k]=score.slice(0,3).map(n=>n===1||n===0?n:null);
@@ -28,11 +29,11 @@ function normalizeProgress(raw) {
 }
 let state=normalizeProgress({done:{},saved:{},wrong:{}}),persist=true;
 try {
-  for(const version of [4,3,2]){
+  for(const version of [5,4,3,2]){
     const raw=localStorage.getItem('ai-book/v'+version+'/'+location.pathname);
     if(!raw)continue;
     state=normalizeProgress(JSON.parse(raw));
-    if(version!==4)localStorage.setItem(dbKey,JSON.stringify(state));
+    if(version!==5)localStorage.setItem(dbKey,JSON.stringify(state));
     break;
   }
 } catch(e){persist=false}
@@ -49,7 +50,7 @@ function progressControls(){
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-backup]')){
     const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([JSON.stringify({version:4,state})],{type:'application/json'}));
+    a.href=URL.createObjectURL(new Blob([JSON.stringify({version:5,state})],{type:'application/json'}));
     a.download='orbit-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   }
   if(e.target.closest('[data-restore]'))$('#progressFile').click();
@@ -61,7 +62,7 @@ document.addEventListener('change',async e=>{
   try{
     if(file.size>2000000)throw Error('Backup is too large');
     const data=JSON.parse(await file.text());
-    if(data.version!==undefined&&![2,3,4].includes(data.version))throw Error('Unknown backup version');
+    if(data.version!==undefined&&![2,3,4,5].includes(data.version))throw Error('Unknown backup version');
     const fresh=normalizeProgress(data.state??data);
     if(!confirm('Replace current progress with this backup? '+Object.keys(fresh.done).length+' completed lessons.'))return;
     localStorage.setItem(dbKey,JSON.stringify(fresh));

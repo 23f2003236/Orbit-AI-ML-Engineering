@@ -161,7 +161,15 @@ registerChapter({
           "A fallback is an alternative path used under specified failure conditions.",
           "Rate limits constrain requests, tokens or concurrent activity over a period."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 0,
+        "guide": {
+          "0": "Bind size to each item of [1000, 3000, 6000]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Choose what can be safely reused",
@@ -312,7 +320,16 @@ registerChapter({
           "A prefix cache reuses computation for compatible token prefixes but still generates a fresh continuation.",
           "Context management decides which instructions, documents and history enter each request."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate {('north', 'v2', 'returns'): 7} before assigning cache. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Bind t to each item of ['north', 'south']. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Break latency into observable stages",
@@ -463,7 +480,15 @@ registerChapter({
           "Streaming exposes partial output as it becomes available.",
           "Throughput measures work per time across requests while latency measures a single request’s wait."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 0,
+        "guide": {
+          "0": "Evaluate the arguments to sum and call it before binding first. Check the returned type. A function that mutates in place may return None.",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Design a resumable background pipeline",
@@ -614,7 +639,15 @@ registerChapter({
           "Async processing separates acceptance from later completion.",
           "An idempotent tool prevents redelivery from duplicating a committed effect."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate {0, 1, 2} before assigning completed. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Compare architectures by cost per success",
@@ -768,7 +801,15 @@ registerChapter({
           "Observability connects outcomes to events, traces, resource use and versions.",
           "Optimization looks for the lowest sustainable cost satisfying required quality and latency."
         ]
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 0,
+        "guide": {
+          "0": "Bind (price, solved) to each item of [(0.03, 50), (0.05, 90)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Compare a cascade against a single model",
@@ -863,7 +904,30 @@ registerChapter({
           "Retrieval supplies external facts. Training can adapt repeated behaviours. Observability connects outcomes to events, traces, resource use and versions."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "A router spends ₹1 on every request and escalates 15% to a ₹6 model. What is total cost for exactly 100 requests?",
+        "An escalation pays for both calls.",
+        190.0,
+        "100 + 15 × 6 = 190. Compare to ₹600 for the larger model alone and check critical misses separately on requests that never escalated."
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate [(0.96, 1, 1), (0.93, 0, 1), (0.65, 0, 1), (0.52, 0, 0)] before assigning cases. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Bind threshold to each item of (0, 0.8, 0.95, 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "The invariant is compare(0.95) == (3, 19). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "3": "Evaluate 0 before assigning cost. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Bind (confidence, small, big) to each item of cases. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "8": "Return (wins, cost) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Evaluate confidence < t before assigning escalate. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Update cost using 1 + 5 * escalate. Compare before and after. Mutable objects may also change through another reference.",
+          "7": "Update wins using big if escalate else small. Compare before and after. Mutable objects may also change through another reference."
+        }
+      }
     }
   ]
 });

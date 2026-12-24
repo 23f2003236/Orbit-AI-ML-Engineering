@@ -153,7 +153,12 @@ registerChapter({
           "A breakpoint pauses a running program so you can inspect values before the next line executes."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Essential Extensions",
@@ -299,7 +304,17 @@ registerChapter({
           "Source control in the editor shows the differences between saved files, staged changes and commits."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {
+          "3": "Call score and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Call score and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "5": "Call score and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "1": "Return sum((r['acc'] for r in rows)) / len(rows) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Virtual Envs — venv & Conda",
@@ -460,7 +475,12 @@ registerChapter({
           "A clean run starts with empty process memory and recreates every required variable in execution order."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Jupyter Notebooks",
@@ -582,7 +602,15 @@ registerChapter({
           "A breakpoint pauses a running program so you can inspect values before the next line executes."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to pd.read_csv and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "3": "Call df.head and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Colab & Kaggle",
@@ -706,7 +734,12 @@ registerChapter({
           "Extensions add editor capabilities. A linter flags suspicious code while a formatter rewrites its layout."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Debugging in VS Code",
@@ -839,7 +872,19 @@ registerChapter({
           "Source control in the editor shows the differences between saved files, staged changes and commits."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 1,
+        "guide": {
+          "6": "Evaluate [91, 78, 85] before assigning marks. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "1": "Evaluate 0 before assigning total. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind s to each item of scores. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "4": "Return total / len(scores) - 1 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Update total using s. Compare before and after. Mutable objects may also change through another reference."
+        }
+      }
     },
     {
       "title": "Git Integration",
@@ -958,7 +1003,12 @@ registerChapter({
           "Source control in the editor shows the differences between saved files, staged changes and commits."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 9,
+        "line": 1,
+        "guide": {}
+      }
     },
     {
       "title": "Copilot & AI Assist",
@@ -1087,7 +1137,12 @@ registerChapter({
           "An AI completion proposes code from surrounding context. You own the tests and review before accepting it."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 6,
+        "guide": {}
+      }
     },
     {
       "title": "Reproduce a notebook run in a clean process",
@@ -1172,7 +1227,27 @@ registerChapter({
           "A clean run starts with empty process memory and recreates every required variable in execution order."
         ],
         2
-      ]
+      ],
+      "transfer": [
+        "Editor, notebook and terminal use paths A, B and A respectively. Packages exist only in A. How many of the three must switch to use A?",
+        "Print sys.executable in each runtime.",
+        1.0,
+        "Select kernel A for the notebook and restart it. Reinstalling in A changes nothing for a process still running B."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 3,
+        "guide": {
+          "8": "Evaluate the arguments to clean_run and call it before binding first. Check the returned type. A function that mutates in place may return None.",
+          "9": "Build _ by iterating over range(100). Follow one retained item through each filter and into the output.",
+          "10": "Evaluate the arguments to clean_run and call it before binding second. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to random.Random(17).sample and call it before binding local. Check the returned type. A function that mutates in place may return None.",
+          "12": "The invariant is first == second == str(local). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate 'import random; print(random.Random(17).sample(range(20), 4))' before assigning script. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Return subprocess.check_output([sys.executable, '-I', '-c', script], t… to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     }
   ]
 });

@@ -118,7 +118,23 @@ registerChapter({
           "A semantic layer maps a user's vocabulary to approved metric definitions. Parameter binding passes values separately from the statement structure."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 3,
+        "guide": {
+          "10": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "3": "Evaluate {'total': 'SELECT COUNT(*) FROM events WHERE owner=?', 'unresol… before assigning statements. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Stop the normal path with ValueError('unknown metric'). Follow the nearest matching handler and check what state has already been written.",
+          "6": "Return db.execute(statements[label], (tenant,)).fetchone()[0] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "9": "Return {'how many cases': 'total', 'how many open cases': 'unresolved'… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "11": "Evaluate the arguments to sqlite3.connect and call it before binding db. Check the returned type. A function that mutates in place may return None.",
+          "12": "Call db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Call db.executemany and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "Bind q to each item of ['How many cases', 'How many open cases']. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Transcribe a request and retrieve a page by meaning",
@@ -268,7 +284,35 @@ registerChapter({
           "Word error rate divides the minimum count of insertions, deletions and substitutions by the reference length."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 13,
+        "line": 6,
+        "guide": {
+          "22": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "9": "Evaluate the arguments to pipeline and call it before binding transcribe. Check the returned type. A function that mutates in place may return None.",
+          "10": "Return transcribe(waveform)['text'] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "15": "Evaluate 'openai/clip-vit-base-patch32' before assigning checkpoint. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Evaluate the arguments to CLIPModel.from_pretrained(checkpoint).eval and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "17": "Evaluate the arguments to AutoProcessor.from_pretrained and call it before binding proc. Check the returned type. A function that mutates in place may return None.",
+          "18": "Build files by iterating over paths. Follow one retained item through each filter and into the output.",
+          "21": "Return sorted(zip(paths, score.tolist()), key=lambda x: -x[1]) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "25": "Evaluate the arguments to argparse.ArgumentParser and call it before binding p. Check the returned type. A function that mutates in place may return None.",
+          "26": "Call p.add_argument and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "27": "Call p.add_argument and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "28": "Call p.add_argument and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "29": "Evaluate the arguments to p.parse_args and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "30": "Enter this branch only if a.wav is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "6": "Enter this branch only if (w.getnchannels(), w.getsampwidth(), w.getframerate()) != (1, 2… is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "8": "Compute np.frombuffer(w.readframes(w.getnframes()), dtype='<i2').astype… and 32768 before applying Div. Track units or tensor dimensions, then write the result beside waveform.",
+          "20": "Evaluate model(**proc(text=[query], images=files, return_tensors='pt', p… before assigning score. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "31": "Evaluate the arguments to voice and call it before binding question. Check the returned type. A function that mutates in place may return None.",
+          "32": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "33": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Stop the normal path with ValueError('need mono 16 kHz signed 16-bit PCM'). Follow the nearest matching handler and check what state has already been written.",
+          "34": "Call p.error and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Evaluate a speech correction",
@@ -328,7 +372,30 @@ registerChapter({
           "A semantic layer maps a user's vocabulary to approved metric definitions. Parameter binding passes values separately from the statement structure."
         ],
         1
-      ]
+      ],
+      "transfer": [
+        "A transcript substitutes 2 words, inserts 1 and deletes 1 against 20 reference words. What is WER in percent?",
+        "Sum edit counts before dividing.",
+        20.0,
+        "(2+1+1)/20 = 20%. Inspect the actual edits. Losing the word “no” may matter more than several harmless fillers."
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 1,
+        "guide": {
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "The invariant is wer('send', 'please send it') == 2. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "1": "Evaluate (reference.split(), heard.split()) before assigning (a, b). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Stop the normal path with ValueError('empty reference'). Follow the nearest matching handler and check what state has already been written.",
+          "3": "Evaluate the arguments to list and call it before binding row. Check the returned type. A function that mutates in place may return None.",
+          "4": "Bind (i, x) to each item of enumerate(a, 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "9": "Return row[-1] / len(a) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "Evaluate [i] before assigning nxt. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Bind (j, y) to each item of enumerate(b, 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "8": "Bind row to the same object as nxt. Rebinding one name and changing a shared object have different effects.",
+          "7": "Call nxt.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     }
   ]
 });

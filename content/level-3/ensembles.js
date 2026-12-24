@@ -176,7 +176,19 @@ registerChapter({
           "An ensemble combines multiple predictions to reduce particular errors when models provide complementary information."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 6,
+        "guide": {
+          "6": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to DecisionTreeClassifier(random_state=0).fit and call it before binding tree. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to RandomForestClassifier(n_estimators=25, random_state=0).fit and call it before binding forest. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Bagging",
@@ -337,7 +349,19 @@ registerChapter({
           "Stacking trains a combiner on out-of-fold predictions. Blending commonly uses a separate holdout."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 6,
+        "guide": {
+          "6": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to BaggingClassifier(DecisionTreeClassifier(random_state=None), n_… and call it before binding bag. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Random Forest",
@@ -527,7 +551,18 @@ registerChapter({
           "A random forest trains many trees with randomness in examples and available split features."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 6,
+        "guide": {
+          "6": "Evaluate the arguments to load_wine and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to RandomForestClassifier(n_estimators=300, oob_score=True, random… and call it before binding rf. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "AdaBoost",
@@ -688,7 +723,20 @@ registerChapter({
           "AdaBoost increases emphasis on misclassified examples during sequential training."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 6,
+        "guide": {
+          "6": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to AdaBoostClassifier(DecisionTreeClassifier(max_depth=1), n_estim… and call it before binding ada. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to DecisionTreeClassifier(max_depth=1, random_state=0).fit and call it before binding stump. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Gradient Boosting",
@@ -852,7 +900,24 @@ registerChapter({
           "XGBoost implements regularized boosting with efficient split search and second-order loss information."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to rng.uniform and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute np.sin(X[:, 0]) and rng.normal(scale=0.15, size=80) before applying Add. Track units or tensor dimensions, then write the result beside y.",
+          "7": "Evaluate the arguments to np.full and call it before binding F. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate 0.5 before assigning lr. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Bind m to each item of range(4). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "10": "Compute y and F before applying Sub. Track units or tensor dimensions, then write the result beside resid.",
+          "11": "Evaluate the arguments to DecisionTreeRegressor(max_depth=2, random_state=m).fit and call it before binding h. Check the returned type. A function that mutates in place may return None.",
+          "12": "Update F using lr * h.predict(X). Compare before and after. Mutable objects may also change through another reference.",
+          "13": "Evaluate the arguments to np.sqrt and call it before binding rmse. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "XGBoost",
@@ -1025,7 +1090,20 @@ registerChapter({
           "Disagreement measures how often models differ. Its value depends on which one is correct when they differ."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 6,
+        "guide": {
+          "6": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_tmp, y_tr, y_tmp). Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to train_test_split and call it before binding (X_val, X_te, y_val, y_te). Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to XGBClassifier and call it before binding clf. Check the returned type. A function that mutates in place may return None.",
+          "15": "Call clf.fit and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "LightGBM & CatBoost",
@@ -1211,7 +1289,18 @@ registerChapter({
           "Bagging fits models on resampled training sets and combines their predictions."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 8,
+        "guide": {
+          "8": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "11": "Bind (name, clf) to each item of [('XGBoost ', XGBClassifier(n_estimators=300, max_depth=4, eval…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "18": "Call clf.fit and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Stacking & Blending",
@@ -1371,7 +1460,20 @@ registerChapter({
           "LightGBM often grows leaves by gain. CatBoost offers ordered techniques for handling categorical signals."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 9,
+        "guide": {
+          "9": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to StackingClassifier and call it before binding stack. Check the returned type. A function that mutates in place may return None.",
+          "22": "Evaluate the arguments to cross_val_score and call it before binding s_single. Check the returned type. A function that mutates in place may return None.",
+          "24": "Evaluate the arguments to cross_val_score and call it before binding s_stack. Check the returned type. A function that mutates in place may return None.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Measure the value of disagreement",
@@ -1456,7 +1558,26 @@ registerChapter({
           "LightGBM often grows leaves by gain. CatBoost offers ordered techniques for handling categorical signals."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "Three equally weighted models predict 0.1, 0.4 and 0.7. What is the mean probability?",
+        "Average probabilities before thresholding.",
+        0.4,
+        "1.2 / 3 = 0.4. At threshold 0.35 soft voting predicts positive. At 0.45 both soft voting and majority vote predict negative."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate [2, -2, 2, -2] before assigning a. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind (name, b) to each item of {'B': a, 'C': [2, 2, -2, -2]}.items(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "3": "Evaluate the arguments to list and call it before binding pairs. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to mean and call it before binding shared. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to mean and call it before binding mse. Check the returned type. A function that mutates in place may return None.",
+          "6": "The invariant is mse == (4 + 4 + 2 * shared) / 4. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

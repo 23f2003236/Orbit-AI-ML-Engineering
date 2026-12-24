@@ -20,19 +20,32 @@ TERMS = {
     "password": "password credentials login reset",
 }
 ALIASES = {
-    "money back": "refund", "send it back": "return",
+    "send my order back": "return order", "send my item back": "return item",
+    "send the order back": "return order", "send my purchase back": "return purchase",
+    "sending my order back": "return order", "money back": "refund", "send it back": "return",
     "send this back": "return", "sending it back": "return", "send back": "return", "sending back": "return", "ship time": "delivery",
     "forgot my passcode": "reset", "get a reimbursement": "refund",
 }
 # Only three fields are attested by the supplied corpus. Reject unknown qualifiers.
 COMMON=set("a an the my our this it i we do does can could will would is are have to get how what when where please tell me about your policy for".split())
 FIELDS={
- "returns": set("return returns refund refunds item product window period long many days before wait deadline last".split()),
+ "returns": set("return returns refund refunds item product order purchase window period long many days before wait deadline last".split()),
  "delivery":set("delivery shipping arrives arrive delivered shipment parcel package time take takes many days working soon long".split()),
  "password":set("password credentials login reset change forgot recover update".split())
 }
 def supported_field(q):
-    if re.search(r"[^a-zA-Z ?!.,\\t]",q):return None
+    if re.search(r"[^a-zA-Z ?!.,\t]",q):return None
+    raw=set(words(q))
+    # "When will I get my refund?" asks about settlement, not eligibility.
+    money=raw.intersection({"refund","refunds","reimbursement"}) or {"money","back"}<=raw
+    if money and raw.intersection({"when","long","soon","days","time","period","arrive","receive","will","wait","where"}):
+        return None
+    if "login" in raw and not raw.intersection({"password","credentials"}):
+        return None
+    if "where" in raw and not raw.intersection({"password","credentials","reset"}):
+        return None
+    if re.search(r"\bhow (do|can|to|should)\b",q.lower()) and "return" in expand(q):
+        return None
     meaning=set(expand(q))-COMMON
     for topic,allowed in FIELDS.items():
         if not meaning or not meaning<=allowed:continue
@@ -144,7 +157,7 @@ if __name__=="__main__":
     a=parser.parse_args()
     print("12 regression cases: correct, missed, unsupported")
     print("v2",evaluate(CASES,baseline))
-    print("v4",evaluate(CASES,lambda t,q:answer(t,q)[0],a.demo))
+    print("v5",evaluate(CASES,lambda t,q:answer(t,q)[0],a.demo))
     if a.model:
         try:
             print("local",evaluate(CASES,lambda t,q:answer(t,q,a.model)[0],a.demo))

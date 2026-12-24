@@ -132,12 +132,66 @@ registerChapter({
           "A release record captures the baseline, candidate, frozen acceptance criteria, observed exceptions, owner and recovery procedure."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 29,
+        "guide": {
+          "7": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "Call torch.set_num_threads and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Evaluate [('return item', 0), ('return parcel', 0), ('send back', 0), ('… before assigning base. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Evaluate [('send back', 0), ('return box', 0), ('change password', 2), (… before assigning train. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Evaluate [('reset box', 1), ('reset parcel now', 1), ('return item now',… before assigning held. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Build vocab by iterating over enumerate(sorted({w for x, y in base + train for w in x.split()…. Follow one retained item through each filter and into the output.",
+          "40": "Evaluate the arguments to Small and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "41": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "42": "Call model.eval().requires_grad_ and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "52": "Evaluate the arguments to batch and call it before binding (x, y). Check the returned type. A function that mutates in place may return None.",
+          "53": "Evaluate the arguments to Adapter and call it before binding delta. Check the returned type. A function that mutates in place may return None.",
+          "54": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Build ids by iterating over data. Follow one retained item through each filter and into the output.",
+          "18": "Return (torch.tensor([row + [0] * (3 - len(row)) for row in ids]), tor… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "33": "Evaluate the arguments to torch.optim.AdamW and call it before binding opt. Check the returned type. A function that mutates in place may return None.",
+          "34": "Bind _ to each item of range(steps). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "39": "Return round(loss.item(), 4) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "56": "Compute Path(tmp) and 'head.pt' before applying Div. Track units or tensor dimensions, then write the result beside path.",
+          "57": "Call torch.save and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "58": "Evaluate the arguments to Adapter and call it before binding restored. Check the returned type. A function that mutates in place may return None.",
+          "59": "Call restored.load_state_dict and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "60": "Evaluate the arguments to batch and call it before binding (test, gold). Check the returned type. A function that mutates in place may return None.",
+          "61": "Evaluate the arguments to model.encode and call it before binding h. Check the returned type. A function that mutates in place may return None.",
+          "62": "The invariant is torch.allclose(delta(h), restored(h)). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "63": "Build template by iterating over held. Follow one retained item through each filter and into the output.",
+          "64": "Evaluate the arguments to model.encode and call it before binding neighbors. Check the returned type. A function that mutates in place may return None.",
+          "65": "Evaluate nn.functional.normalize before assigning normalize. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "66": "Evaluate y[(normalize(h) @ normalize(neighbors).T).argmax(1)] before assigning nearest. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "67": "Bind (name, output) to each item of [('frozen', model.head(h).argmax(1)), ('explicit rewrite', mode…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "71": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Call super().__init__ and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "23": "Evaluate the arguments to nn.Embedding and call it before binding self.emb. Check the returned type. A function that mutates in place may return None.",
+          "24": "Evaluate the arguments to nn.TransformerEncoderLayer and call it before binding self.block. Check the returned type. A function that mutates in place may return None.",
+          "25": "Evaluate the arguments to nn.Linear and call it before binding self.head. Check the returned type. A function that mutates in place may return None.",
+          "27": "Evaluate the arguments to x.eq and call it before binding mask. Check the returned type. A function that mutates in place may return None.",
+          "28": "Evaluate the arguments to self.block and call it before binding hidden. Check the returned type. A function that mutates in place may return None.",
+          "29": "Return (hidden * (~mask).unsqueeze(-1)).sum(1) / (~mask).sum(1, keepdi… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "30": "Return self.head(self.encode(x)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "35": "Call opt.zero_grad and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "36": "Evaluate the arguments to cross_entropy and call it before binding loss. Check the returned type. A function that mutates in place may return None.",
+          "37": "Call loss.backward and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "38": "Call opt.step and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "46": "Call super().__init__ and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "47": "Evaluate the arguments to nn.Linear and call it before binding self.down. Check the returned type. A function that mutates in place may return None.",
+          "48": "Evaluate the arguments to nn.Linear and call it before binding self.up. Check the returned type. A function that mutates in place may return None.",
+          "49": "Call nn.init.zeros_ and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "51": "Return model.head(h) + self.up(self.down(h)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "70": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Stage a failed release and roll it back",
       "definition": "A rollback restores a known working combination of application, model, configuration and evidence revision.",
-      "mins": 35,
+      "mins": 40,
       "tags": [
         "Model experiments and release engineering",
         "Stage a failed release and roll it back"
@@ -227,6 +281,30 @@ registerChapter({
           "solution": "The earlier code still reads the removed column. Expand schema first, backfill and support both readers. Move traffic and wait through the rollback window before removing the old column."
         },
         {
+          "h": "Rehearse a rollback with a schema change"
+        },
+        {
+          "p": "An application rollback can fail when a migration removed a column the old build still reads. Expand the schema first, deploy compatible readers and dual writes, backfill in bounded batches, verify counts, and switch reads. Remove the old column only after the rollback window closes."
+        },
+        {
+          "p": "In a disposable staging environment, inspect the Terraform plan for replacement or deletion. Pin the image digest. Watch rollout status, then test a real synthetic request through the service. Record the database revision, model, prompt and index snapshot alongside the image. A successful readiness probe alone cannot validate retrieval quality."
+        },
+        {
+          "h": "Try it before opening the solution"
+        },
+        {
+          "p": "The new reader fails after 20% of rows were backfilled. Which state do you restore?"
+        },
+        {
+          "fold": "Check your reasoning"
+        },
+        {
+          "p": "Route traffic to the compatible previous reader, pause the backfill, keep both columns and reconcile writes made after cutover. Avoid overwriting live rows with an old snapshot. Replay an old and a new request, then measure time until the release and data agree."
+        },
+        {
+          "endfold": true
+        },
+        {
           "iq": [
             {
               "q": "Your green schema removed a column read by blue. Why might rollback fail?",
@@ -250,7 +328,36 @@ registerChapter({
           "A rollback restores a known working combination of application, model, configuration and evidence revision."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 18,
+        "guide": {
+          "36": "Call main and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Call os.environ.update and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Evaluate the arguments to load_cases and call it before binding rows. Check the returned type. A function that mutates in place may return None.",
+          "25": "Bind slot to each item of ['blue', 'green']. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "27": "Evaluate the arguments to route and call it before binding blue. Check the returned type. A function that mutates in place may return None.",
+          "29": "Evaluate the arguments to route and call it before binding bad. Check the returned type. A function that mutates in place may return None.",
+          "30": "Stop the normal path with RuntimeError('gate missed a broken release'). Follow the nearest matching handler and check what state has already been written.",
+          "31": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "32": "The invariant is route('blue')['supported'] == blue['supported']. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "34": "The invariant is passes(blue, route('green'), 0.9). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "35": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Evaluate {'north': 'n-demo', 'south': 's-demo'}[tenant] before assigning key. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Evaluate the arguments to client.post and call it before binding r. Check the returned type. A function that mutates in place may return None.",
+          "17": "Call r.raise_for_status and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Return r.json()['source'] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "20": "Evaluate the arguments to str and call it before binding os.environ['DEMO_STORE']. Check the returned type. A function that mutates in place may return None.",
+          "21": "The invariant is client.get('/ready').status_code == 200. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "22": "Evaluate the arguments to report and call it before binding counts. Check the returned type. A function that mutates in place may return None.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Return counts to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "28": "Call revoke and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "33": "Call publish and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "26": "Call ingest and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     },
     {
       "title": "Lab · Write a release decision under uncertainty",
@@ -334,7 +441,25 @@ registerChapter({
           "A rollback restores a known working combination of application, model, configuration and evidence revision."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "A release improves 18 cases and breaks 6 on a paired set of 120. What is the net gain in percentage points?",
+        "Use the full paired denominator.",
+        10.0,
+        "(18 − 6)/120 = 10 percentage points. Examine all six regressions by risk. A single unauthorized action can veto this release."
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 1,
+        "guide": {
+          "0": "Compute [('common', True, True)] * 95 + [('rare', True, False)] * 2 and [('rare', False, True)] * 3 before applying Add. Track units or tensor dimensions, then write the result beside rows.",
+          "1": "Bind group to each item of ['common', 'rare', 'all']. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Build sample by iterating over rows. Follow one retained item through each filter and into the output.",
+          "3": "Build scores by iterating over (1, 2). Follow one retained item through each filter and into the output.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     }
   ]
 });

@@ -227,7 +227,23 @@ registerChapter({
           "An ndarray stores indexed elements. dtype controls representation, range and bytes per element."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate [1, 2, 3, 4] before assigning py_list. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Evaluate the arguments to np.array and call it before binding arr. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Creating Arrays",
@@ -430,7 +446,21 @@ registerChapter({
           "Indexing picks elements and slicing selects intervals. Basic array slices usually share the original storage."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.array and call it before binding v. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to np.array and call it before binding M. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Evaluate the arguments to np.array and call it before binding mixed. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Evaluate the arguments to np.array and call it before binding ragged_try. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Indexing & Slicing",
@@ -576,7 +606,20 @@ registerChapter({
           "Indexing picks elements and slicing selects intervals. Basic array slices usually share the original storage."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.arange(1, 13).reshape and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Broadcasting",
@@ -775,7 +818,20 @@ registerChapter({
           "Array constructors build grids, constants or sequences with a chosen shape and element type."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to np.array and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Evaluate the arguments to np.arange(1, 7).reshape and call it before binding M. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to np.array and call it before binding row. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Evaluate the arguments to np.array and call it before binding col. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Vectorization",
@@ -968,7 +1024,22 @@ registerChapter({
           "Broadcasting aligns trailing dimensions, expanding dimensions of length one conceptually to match."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.array and call it before binding prices. Check the returned type. A function that mutates in place may return None.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Evaluate the arguments to np.array and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to np.array and call it before binding b. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Reshape & Stack",
@@ -1161,7 +1232,22 @@ registerChapter({
           "Vectorization applies compiled array operations to many values in a single expression."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.arange and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to a.reshape and call it before binding M. Check the returned type. A function that mutates in place may return None.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Evaluate the arguments to M.reshape and call it before binding flat. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to a.reshape and call it before binding col. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Evaluate the arguments to np.arange(2 * 2 * 3).reshape and call it before binding img. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Aggregations",
@@ -1364,7 +1450,22 @@ registerChapter({
           "A reduction collapses selected axes to summaries such as sums, maxima or averages."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.array and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Random Numbers",
@@ -1570,7 +1671,19 @@ registerChapter({
           "An ndarray stores indexed elements. dtype controls representation, range and bytes per element."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 3,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Nearest neighbours under a memory budget",
@@ -1655,7 +1768,35 @@ registerChapter({
           "A pseudorandom generator produces a sequence reproducible under the same algorithm, state and operations."
         ],
         0
-      ]
+      ],
+      "transfer": [
+        "A (4,1) prediction minus a (4,) target silently produces how many residuals?",
+        "Align dimensions from the right.",
+        16.0,
+        "The implicit shapes are (4,1) and (1,4). Reshape the target to (4,1) and assert shape equality before averaging."
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 1,
+        "guide": {
+          "1": "Evaluate the arguments to np.array and call it before binding Q. Check the returned type. A function that mutates in place may return None.",
+          "2": "Evaluate the arguments to np.array and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to np.full and call it before binding best. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to np.full and call it before binding index. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate 2 before assigning size. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Bind offset to each item of range(0, len(X), size). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "Evaluate the arguments to ((Q[:, None] - X) ** 2).sum(2).argmin and call it before binding ref. Check the returned type. A function that mutates in place may return None.",
+          "15": "The invariant is np.array_equal(index, ref). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Evaluate X[offset:offset + size] before assigning B. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Compute (Q * Q).sum(1)[:, None] + (B * B).sum(1) and 2 * Q @ B.T before applying Sub. Track units or tensor dimensions, then write the result beside D.",
+          "9": "Evaluate the arguments to D.argmin and call it before binding j. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate D[np.arange(len(Q)), j] before assigning values. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Evaluate values < best before assigning update. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Evaluate values[update] before assigning best[update]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Compute offset and j[update] before applying Add. Track units or tensor dimensions, then write the result beside index[update]."
+        }
+      }
     }
   ]
 });

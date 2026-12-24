@@ -190,7 +190,24 @@ registerChapter({
           "Matrix factorization predicts interactions through low-dimensional user and item factors."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 6,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "3": "Build users by iterating over range(200). Follow one retained item through each filter and into the output.",
+          "4": "Build items by iterating over range(500). Follow one retained item through each filter and into the output.",
+          "5": "Evaluate the arguments to rng.pareto and call it before binding w. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute w and w.sum() before applying Div. Track units or tensor dimensions, then write the result beside p.",
+          "7": "Evaluate the arguments to pd.DataFrame and call it before binding events. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute len(events) and len(users) * len(items) before applying Div. Track units or tensor dimensions, then write the result beside density.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Content-Based Filtering",
@@ -349,7 +366,21 @@ registerChapter({
           "Content filtering compares item attributes with a user profile built from prior preferences."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 4,
+        "guide": {
+          "4": "Evaluate the arguments to pd.DataFrame and call it before binding items. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to TfidfVectorizer and call it before binding vec. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to vec.fit_transform and call it before binding M. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to cosine_similarity and call it before binding sim. Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate the arguments to pd.DataFrame and call it before binding sim_df. Check the returned type. A function that mutates in place may return None.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Evaluate the arguments to sim_df['Space Odyssey'].sort_values(ascending=False)[1:4].round and call it before binding s. Check the returned type. A function that mutates in place may return None.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Collaborative Filtering",
@@ -508,7 +539,24 @@ registerChapter({
           "Collaborative filtering learns from interaction patterns shared by users or items."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to pd.DataFrame and call it before binding events. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate events.index[events.item == 'laptop'][:150] before assigning lap_users. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Evaluate the arguments to pd.DataFrame and call it before binding extra. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to pd.concat([events[['user', 'item']], extra]).drop_duplicates and call it before binding events. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to pd.crosstab(events.user, events.item).astype and call it before binding co. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to (co > 0).astype and call it before binding co. Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate the arguments to pd.DataFrame and call it before binding cosim. Check the returned type. A function that mutates in place may return None.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Evaluate the arguments to cosim['laptop'].sort_values(ascending=False)[1:4].round and call it before binding s. Check the returned type. A function that mutates in place may return None.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Matrix Factorization",
@@ -675,7 +723,32 @@ registerChapter({
           "Cold start describes a new user or item with little interaction history."
         ],
         0
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to np.array and call it before binding R. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate (3, 0.01, 0.05) before assigning (K, lr, reg). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate the arguments to rng.normal and call it before binding P. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to rng.normal and call it before binding Q. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to R[R > 0].mean and call it before binding mu. Check the returned type. A function that mutates in place may return None.",
+          "12": "Bind epoch to each item of range(200). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "20": "Compute mu and P @ Q.T before applying Add. Track units or tensor dimensions, then write the result beside preds.",
+          "21": "Evaluate R > 0 before assigning known. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "22": "Evaluate the arguments to np.sqrt and call it before binding rmse. Check the returned type. A function that mutates in place may return None.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Bind u to each item of range(5). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "Bind i to each item of range(6). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "15": "Enter this branch only if R[u, i] == 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "16": "Compute R[u, i] and mu + P[u] @ Q[i] before applying Sub. Track units or tensor dimensions, then write the result beside err.",
+          "17": "Update P[u] using lr * (err * Q[i] - reg * P[u]). Compare before and after. Mutable objects may also change through another reference.",
+          "18": "Update Q[i] using lr * (err * P[u] - reg * Q[i]). Compare before and after. Mutable objects may also change through another reference."
+        }
+      }
     },
     {
       "title": "Embedding-Based Recsys",
@@ -840,7 +913,23 @@ registerChapter({
           "Reranking changes an existing order to incorporate constraints such as reducing near duplicates."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 5,
+        "line": 19,
+        "guide": {
+          "19": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "20": "Evaluate the arguments to rng.normal and call it before binding E_items. Check the returned type. A function that mutates in place may return None.",
+          "21": "Update E_items using np.linalg.norm(E_items, axis=1, keepdims=True). Compare before and after. Mutable objects may also change through another reference.",
+          "22": "Compute E_items[42] and rng.normal(scale=0.05, size=64) before applying Add. Track units or tensor dimensions, then write the result beside e_user.",
+          "23": "Update e_user using np.linalg.norm(e_user). Compare before and after. Mutable objects may also change through another reference.",
+          "25": "Compute E_items and e_user before applying MatMult. Track units or tensor dimensions, then write the result beside sims.",
+          "26": "Evaluate np.argsort(-sims)[:5] before assigning top. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "28": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "29": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Cold Start Problem",
@@ -1009,7 +1098,21 @@ registerChapter({
           "Collaborative filtering learns from interaction patterns shared by users or items."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to pd.DataFrame and call it before binding catalog. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to TfidfVectorizer().fit_transform and call it before binding M. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to (M @ M.T).toarray and call it before binding sim. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate {'Old Action Hit': 0.9} before assigning user_loves. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Compute 0.9 and M[0].toarray()[0] before applying Mult. Track units or tensor dimensions, then write the result beside u_vec.",
+          "14": "Evaluate the arguments to catalog['genres'].apply and call it before binding scores. Check the returned type. A function that mutates in place may return None.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+        }
+      }
     },
     {
       "title": "Ranking & Metrics",
@@ -1179,7 +1282,30 @@ registerChapter({
           "Content filtering compares item attributes with a user profile built from prior preferences."
         ],
         1
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 3,
+        "guide": {
+          "3": "Evaluate the arguments to pd.DataFrame and call it before binding ranking. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate 3 before assigning k. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate (ranking['relevance'] > 0).values before assigning hits. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate the arguments to hits[:k].mean and call it before binding prec_at_k. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute int(np.argmax(hits)) and 1 before applying Add. Track units or tensor dimensions, then write the result beside first_hit.",
+          "12": "Compute 1.0 and first_hit before applying Div. Track units or tensor dimensions, then write the result beside mrr.",
+          "14": "Evaluate the arguments to np.cumsum and call it before binding cum_hits. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute cum_hits[hits] and (np.arange(len(hits)) + 1)[hits] before applying Div. Track units or tensor dimensions, then write the result beside prec_at_hits.",
+          "16": "Evaluate the arguments to prec_at_hits.mean and call it before binding ap. Check the returned type. A function that mutates in place may return None.",
+          "20": "Evaluate the arguments to dcg and call it before binding dcg_val. Check the returned type. A function that mutates in place may return None.",
+          "21": "Evaluate np.sort(ranking['relevance'].values)[::-1][:k] before assigning ideal. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "22": "Compute dcg_val and dcg(ideal) before applying Div. Track units or tensor dimensions, then write the result beside ndcg.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Return np.sum((2 ** rels - 1) / np.log2(np.arange(len(rels)) + 2)) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Mini Project — MovieRec",
@@ -1296,7 +1422,26 @@ registerChapter({
           "A movie recommendation prototype connects an interaction history to candidate retrieval and ranking."
         ],
         2
-      ]
+      ],
+      "workshop": {
+        "block": 4,
+        "line": 2,
+        "guide": {
+          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate (500, 300) before assigning (n_users, n_items). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate np.sort(rng.pareto(1.5, n_items))[::-1] before assigning w. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate the arguments to np.cumsum and call it before binding cdf. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to pd.DataFrame({'user': rng.integers(0, n_users, 15000), 'item': … and call it before binding events. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to events.sort_values('ts').reset_index and call it before binding events. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to int and call it before binding cut. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate (events.iloc[:cut], events.iloc[cut:]) before assigning (train, test). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Evaluate the arguments to train.groupby('user')['item'].agg(set).to_dict and call it before binding seen. Check the returned type. A function that mutates in place may return None.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Return [i for i in candidates if i not in seen.get(user, set())] to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+        }
+      }
     },
     {
       "title": "Rerank for relevance and diversity",
@@ -1384,7 +1529,29 @@ registerChapter({
           "Reranking changes an existing order to incorporate constraints such as reducing near duplicates."
         ],
         2
-      ]
+      ],
+      "transfer": [
+        "Two relevant items exist. The returned list is X, A, A, B and gold is A, B. What is recall@3 as a percent?",
+        "Duplicates occupy slots but earn credit once.",
+        50.0,
+        "Only A appears in the first three slots. Deduplicating before truncating silently promotes B. Report duplicate rate alongside recall."
+      ],
+      "workshop": {
+        "block": 7,
+        "line": 1,
+        "guide": {
+          "0": "Evaluate {'A': 0.95, 'B': 0.92, 'C': 0.8} before assigning rel. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "1": "Evaluate {'AB': 0.98, 'AC': 0.1, 'BC': 0.15} before assigning sim. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "The invariant is rank(0.7) == ['A', 'C']. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate [] before assigning picked. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Recheck len(picked) < 2 before every iteration. Identify the update or exit that guarantees termination.",
+          "9": "Return picked to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "Evaluate the arguments to max and call it before binding penalty. Check the returned type. A function that mutates in place may return None.",
+          "6": "Return weight * rel[x] - (1 - weight) * penalty to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "8": "Call picked.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+        }
+      }
     }
   ]
 });
