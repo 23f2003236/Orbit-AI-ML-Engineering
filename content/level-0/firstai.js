@@ -1,0 +1,348 @@
+registerChapter({
+  "id": "firstai",
+  "level": "L0",
+  "name": "Debugging and your first model",
+  "icon": "",
+  "desc": "Replace guesswork with a repeatable experiment. Learn how to investigate an error, check a library claim and train a tiny classifier from examples.",
+  "intro": [
+    "Replace guesswork with a repeatable experiment. Learn how to investigate an error, check a library claim and train a tiny classifier from examples.",
+    "Make one mistake on purpose in a scratch file, describe what you observed and change one thing at a time.",
+    "observe → reduce → change → verify"
+  ],
+  "project": {
+    "title": "Ticket triage · When should a human decide?",
+    "tags": "Rules · classification · review",
+    "brief": "A support team uses a small count to estimate urgency. Values around five are ambiguous. Send those to a person and measure what happens to the automatic decisions. Start on paper. Revisit the code after Python functions and loops.",
+    "steps": [
+      "Draw six rows for counts 1, 4, 5, 6, 7 and 9. Give them labels 0, 1, 0, 1, 0 and 1. Here 1 means urgent.",
+      "With a margin of zero send exactly five to a person. Mark higher counts urgent and lower counts routine. Count a missed urgent case separately.",
+      "Repeat with a margin of one. Now four through six go to a person. Compare review work with missed urgent cases.",
+      "Run the file. The function chooses a label or None for a human decision. The outer loop repeats the experiment for three margins. Add one urgent example with a low count."
+    ],
+    "give": "Submit your six-row trace, one counterexample and a recommendation for a team with capacity for only three reviews.",
+    "review": "Margin one sends three to review and removes the urgent miss on this fixture. A calm but urgent message with a low count can still fail. A review is pending work and must not be counted as an automatic success.",
+    "code": "\"\"\"Triage, with a human review zone. No dependencies.\"\"\"\ncases = [(1,0), (4,1), (5,0), (6,1), (7,0), (9,1)]\ndef classify(n, margin):\n    if abs(n - 5) <= margin:\n        return None\n    return int(n > 5)\nfor margin in (0,1,2):\n    deferred = wrong = missed = 0\n    for count, label in cases:\n        result = classify(count, margin)\n        if result is None:\n            deferred += 1\n        elif result != label:\n            wrong += 1\n            if label == 1:\n                missed += 1\n    print(\"margin\", margin, \"to human\", deferred,\n          \"wrong automatic\", wrong, \"urgent misses\", missed)",
+    "out": "margin 0 to human 1 wrong automatic 2 urgent misses 1\nmargin 1 to human 3 wrong automatic 1 urgent misses 0\nmargin 2 to human 4 wrong automatic 0 urgent misses 0"
+  },
+  "lessons": [
+    {
+      "title": "Read an error without panic",
+      "definition": "An error message reports what failed. A traceback points to the chain of running code that led there. The final line normally names the exception and gives a clue.",
+      "mins": 8,
+      "tags": [
+        "Debugging and your first model",
+        "Read an error without panic"
+      ],
+      "blocks": [
+        {
+          "p": "Type print(&quot;2&quot; + 3) in a separate throwaway file. The quotes make the first value text. Adding text to a number has no defined meaning here. Read the last line first, then find your filename and line number. Check both types instead of randomly reinstalling Python."
+        },
+        {
+          "flow": [
+            [
+              "Step 1",
+              "Read error"
+            ],
+            [
+              "Step 2",
+              "Locate line"
+            ],
+            [
+              "Step 3",
+              "Compare types"
+            ],
+            [
+              "Step 4",
+              "Verify fix"
+            ]
+          ]
+        },
+        {
+          "h": "Predict the result"
+        },
+        {
+          "code": "value = \"2\"\nprint(type(value))\nprint(int(value) + 3)\nprint(value + str(3))",
+          "lang": "python",
+          "label": "Read from top to bottom",
+          "out": "<class 'str'>\n5\n23"
+        },
+        {
+          "h": "Trace the program"
+        },
+        {
+          "p": "The function type reports what kind of value it received. int converts suitable text to a whole number. str converts a value to text. Decide which meaning you want before fixing the bug. Both of these programs can run, but they give different results."
+        },
+        {
+          "h": "Check yourself"
+        },
+        {
+          "p": "Change the input to \"two\". What happens?"
+        },
+        {
+          "iq": [
+            {
+              "q": "Change the input to \"two\". What happens?",
+              "a": "int cannot parse that word as digits. It raises ValueError. Decide whether to reject the input or explicitly map allowed words to numbers."
+            }
+          ]
+        }
+      ],
+      "check": [
+        "Which expression computes a numeric total of five?",
+        "int(value) + 3",
+        "value + str(3)",
+        "A crash tells you something is wrong. A successful run can still produce the wrong result. Predict the intended answer first.",
+        1
+      ],
+      "quiz": [
+        "Read an error without panic",
+        [
+          "A feature is a measurable property of an input. A label is the answer supplied for training. A classifier predicts a category. A nearest-neighbour classifier copies the label of a similar example.",
+          "An evaluation set contains examples whose answers were not used to fit the predictor. A baseline is a simple alternative that the learned rule must earn the right to replace.",
+          "An error message reports what failed. A traceback points to the chain of running code that led there. The final line normally names the exception and gives a clue."
+        ],
+        2
+      ]
+    },
+    {
+      "title": "Learn a new library from its documentation",
+      "definition": "Documentation is the contract for a particular version. A function signature lists the inputs, while examples show selected ways to use them.",
+      "mins": 8,
+      "tags": [
+        "Debugging and your first model",
+        "Learn a new library from its documentation"
+      ],
+      "blocks": [
+        {
+          "p": "Open the official Python library reference for str.split. Find the separator and maxsplit arguments. Square brackets in a documentation signature often mark optional parts. They are not necessarily characters to type. Start with the smallest example and record the installed version before copying larger examples."
+        },
+        {
+          "flow": [
+            [
+              "Step 1",
+              "Find signature"
+            ],
+            [
+              "Step 2",
+              "Predict split"
+            ],
+            [
+              "Step 3",
+              "Try counterexample"
+            ],
+            [
+              "Step 4",
+              "Record result"
+            ]
+          ]
+        },
+        {
+          "h": "Predict the result"
+        },
+        {
+          "code": "line = \"billing:invoice:late\"\nprint(line.split(\":\"))\nprint(line.split(\":\", 1))\nprint(\"unknown\".split(\":\", 1))",
+          "lang": "python",
+          "label": "Read from top to bottom",
+          "out": "['billing', 'invoice', 'late']\n['billing', 'invoice:late']\n['unknown']"
+        },
+        {
+          "h": "Trace the program"
+        },
+        {
+          "p": "In a short support log the first colon separates the topic from the message. The second colon belongs to the message. The dot asks the text value to perform an operation. The number one limits splitting to a single cut. The brackets in the output show a list of pieces."
+        },
+        {
+          "h": "Check yourself"
+        },
+        {
+          "p": "How do you check the installed behaviour offline?"
+        },
+        {
+          "iq": [
+            {
+              "q": "How do you check the installed behaviour offline?",
+              "a": "Run help(str.split) in Python. Then keep a tiny example that demonstrates what you depend on. Compare the matching version of the reference when upgrading."
+            }
+          ]
+        }
+      ],
+      "check": [
+        "Will split always produce two fields with a maximum of one split?",
+        "No, the separator can be absent",
+        "Yes, it always pads missing fields",
+        "A maximum is an upper bound. Check the number of pieces before unpacking. When learning another library, repeat this process for empty inputs, invalid inputs and version-specific options.",
+        0
+      ],
+      "quiz": [
+        "Learn a new library from its documentation",
+        [
+          "An error message reports what failed. A traceback points to the chain of running code that led there. The final line normally names the exception and gives a clue.",
+          "A feature is a measurable property of an input. A label is the answer supplied for training. A classifier predicts a category. A nearest-neighbour classifier copies the label of a similar example.",
+          "Documentation is the contract for a particular version. A function signature lists the inputs, while examples show selected ways to use them."
+        ],
+        2
+      ]
+    },
+    {
+      "title": "A tiny model trained with examples",
+      "definition": "A feature is a measurable property of an input. A label is the answer supplied for training. A classifier predicts a category. A nearest-neighbour classifier copies the label of a similar example.",
+      "mins": 8,
+      "tags": [
+        "Debugging and your first model",
+        "A tiny model trained with examples"
+      ],
+      "blocks": [
+        {
+          "p": "We have two labelled tickets. A message with two urgent terms was marked routine. Another with eight was marked urgent. This is deliberately tiny. For a new message containing seven terms, compare the distance to each stored example. The closer one is eight. The training step here just stores the examples."
+        },
+        {
+          "flow": [
+            [
+              "Step 1",
+              "Input 7"
+            ],
+            [
+              "Step 2",
+              "Distances 5 and 1"
+            ],
+            [
+              "Step 3",
+              "Select closer"
+            ],
+            [
+              "Step 4",
+              "Urgent"
+            ]
+          ]
+        },
+        {
+          "h": "Predict the result"
+        },
+        {
+          "code": "routine = 2\nurgent = 8\nnew = 7\na = abs(new - routine)\nb = abs(new - urgent)\nprint(a, b)\nif a == b:\n    print(\"review\")\nelif a < b:\n    print(\"routine\")\nelse:\n    print(\"urgent\")",
+          "lang": "python",
+          "label": "Read from top to bottom",
+          "out": "5 1\nurgent"
+        },
+        {
+          "h": "Trace the program"
+        },
+        {
+          "p": "abs turns a difference into a nonnegative distance. The line beginning with if selects a branch. The indented print runs only under that branch. Equal distances route to a human. When you see a colon before an indented line, read those lines together."
+        },
+        {
+          "h": "Check yourself"
+        },
+        {
+          "p": "Move the urgent example from eight to ten. What changes at six?"
+        },
+        {
+          "iq": [
+            {
+              "q": "Move the urgent example from eight to ten. What changes at six?",
+              "a": "Both distances become four. A different training example changed a prediction without changing the algorithm."
+            }
+          ]
+        }
+      ],
+      "check": [
+        "Which input is a tie?",
+        "5",
+        "6",
+        "Five is three steps from both stored values. There is no reason to claim confidence here. A count of urgent terms is an imperfect feature and the labels are fictional.",
+        1
+      ],
+      "quiz": [
+        "A tiny model trained with examples",
+        [
+          "An error message reports what failed. A traceback points to the chain of running code that led there. The final line normally names the exception and gives a clue.",
+          "A feature is a measurable property of an input. A label is the answer supplied for training. A classifier predicts a category. A nearest-neighbour classifier copies the label of a similar example.",
+          "An evaluation set contains examples whose answers were not used to fit the predictor. A baseline is a simple alternative that the learned rule must earn the right to replace."
+        ],
+        1
+      ]
+    },
+    {
+      "title": "Build a ticket classifier and measure it",
+      "definition": "An evaluation set contains examples whose answers were not used to fit the predictor. A baseline is a simple alternative that the learned rule must earn the right to replace.",
+      "mins": 8,
+      "tags": [
+        "Debugging and your first model",
+        "Build a ticket classifier and measure it"
+      ],
+      "blocks": [
+        {
+          "p": "Use the two training examples from the previous lesson. Before running this lab, trace one row of the test list by hand. A pair such as (3,0) stores a feature and a known answer. Zero means routine and one means urgent. The loop looks at each pair once. An equality comparison is worth one point when true and zero when false."
+        },
+        {
+          "flow": [
+            [
+              "Step 1",
+              "Store examples"
+            ],
+            [
+              "Step 2",
+              "Predict five rows"
+            ],
+            [
+              "Step 3",
+              "Score both policies"
+            ],
+            [
+              "Step 4",
+              "Inspect miss"
+            ]
+          ]
+        },
+        {
+          "h": "Predict the result"
+        },
+        {
+          "setup": "firstai"
+        },
+        {
+          "code": "routine, urgent = 2, 8\ntests = [(1,0),(3,0),(6,1),(7,0),(9,1)]\ncorrect = 0\nbaseline = 0\nfor count, actual in tests:\n    predicted = int(abs(count-urgent) < abs(count-routine))\n    correct += int(predicted == actual)\n    baseline += int(actual == 0)\n    print(count, predicted, actual)\nprint(\"model\", correct, \"baseline\", baseline)",
+          "lang": "python",
+          "label": "Reference solution · run and modify",
+          "out": "1 0 0\n3 0 0\n6 1 1\n7 1 0\n9 1 1\nmodel 4 baseline 3"
+        },
+        {
+          "h": "Trace the program"
+        },
+        {
+          "p": "The list named tests is separate from the two stored values. For each row compare the distances. In this exercise ties go to routine. Count correct decisions and also count how well always choosing routine would perform. The print inside the loop exposes mistakes for you to inspect."
+        },
+        {
+          "h": "Check yourself"
+        },
+        {
+          "p": "Give an example of a real urgent case this feature might miss."
+        },
+        {
+          "iq": [
+            {
+              "q": "Give an example of a real urgent case this feature might miss.",
+              "a": "A calm message can describe a serious outage without using urgent words. Ask reviewers to label such examples before adding other features. You now have a reason to learn Python data structures."
+            }
+          ]
+        }
+      ],
+      "check": [
+        "Which count made the classifier disagree with the label?",
+        "7",
+        "9",
+        "The classifier gets four of five and the baseline gets three. One extra correct answer on five toy cases is weak evidence. Put the failure into a regression set and obtain new examples before claiming a general improvement.",
+        0
+      ],
+      "quiz": [
+        "Build a ticket classifier and measure it",
+        [
+          "A feature is a measurable property of an input. A label is the answer supplied for training. A classifier predicts a category. A nearest-neighbour classifier copies the label of a similar example.",
+          "An evaluation set contains examples whose answers were not used to fit the predictor. A baseline is a simple alternative that the learned rule must earn the right to replace.",
+          "Documentation is the contract for a particular version. A function signature lists the inputs, while examples show selected ways to use them."
+        ],
+        1
+      ]
+    }
+  ]
+});

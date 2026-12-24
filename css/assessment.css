@@ -1,0 +1,1 @@
+.reader .gate{display:flex;align-items:center;gap:12px;cursor:pointer;color:#f3efff;font:650 16px/1.5 var(--ui)}.gate input{width:20px;height:20px;flex:none;accent-color:#a493ff}#gateProgress{background:var(--vio)}.reader .studyTotal .bar{margin-top:14px}

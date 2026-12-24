@@ -1,0 +1,39 @@
+.studyShelf{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:23px 0 0}
+.studyShelf .tools{margin:0;gap:8px;flex-wrap:wrap}
+.studyShelf .tools button,.learner .tools button{font-size:12.5px;background:#11111d;color:#c8c6df;border-color:#2a2a40}
+.studyShelf .tools button:first-child,.learner .tools button:hover,.studyShelf .tools button:hover{color:#d9ccff;background:#211936;border-color:#534273}
+.studyShelf+.inert{display:none}
+#levels .stageHeader{margin-top:27px}
+#leveljump{gap:12px}
+#leveljump button{gap:7px;font-size:13px}
+.learner,.interviewCard,.milestone{border:1px solid #33304b;border-radius:15px;padding:20px 22px;background:linear-gradient(120deg,#171525,#10101b);color:#d8d8e6;overflow-wrap:anywhere}
+.learner{margin:22px 0 27px}
+.learner .kicker,.interviewCard small,.quizResult{font:600 11px/1.5 var(--mono);color:#bea9ff;text-transform:uppercase;letter-spacing:1.35px}
+.learner p,.practice .round p,.oralAnswer,.milestone p,.reader .sheetRow p{margin:10px 0 0;color:#d3d3e2;font:400 var(--readSize)/1.7 var(--readFont)}
+.syllabus .learner p,.milestone p,.reader .sheetRow p{font-size:15px}
+.learner summary,.round summary,.reader .milestone summary,.reader .sheetRow summary,.interviewCard summary{color:#d4c5ff;font:600 15px/1.55 var(--ui);cursor:pointer;overflow-wrap:anywhere;white-space:normal}
+.learner .tools,.reader .milestone .tools,.interviewCard .tools{margin:14px 0 0}
+.learner button,.reader .tools button,.reader .minilink{white-space:normal;text-align:left;overflow-wrap:anywhere;min-width:0}
+.learner pre,.quickref{font:500 14px/1.72 var(--mono);color:#c4edda;background:#0a0a11;padding:16px;border:1px solid #2d2b41;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.firstSteps{margin:15px 0}.firstSteps label{display:flex;align-items:center;gap:12px;margin:12px 0}.firstSteps input{accent-color:#ad91ff;max-width:55%}
+.milestone,.reader .milestone{margin:13px 0;padding:17px}.reader .milestone .rowlink{padding-inline:0}
+.sheetRow{padding:19px 0;border-top:1px solid #ffffff20;overflow-wrap:anywhere}
+.sheetRow details,.round details,.interviewCard details{margin:14px 0 0}
+.reader .conceptRow{display:flex;flex-direction:column;align-items:start;text-align:left;gap:6px;margin:13px 0;width:100%;padding:14px;line-height:1.55;overflow-wrap:anywhere}
+.conceptRow b{color:#c6afff}.conceptRow span{color:#d1d0e0;font:400 14px/1.6 var(--ui)}
+.quizResult{display:block;margin-top:6px}
+.practice .round{border-top:1px solid #343246;padding-top:16px;margin-top:18px;overflow-wrap:anywhere}
+.practice .round h3{font:660 18px/1.48 var(--ui);margin:0 0 14px;color:#f4f2ff}
+.practice .round .answers{display:grid;grid-template-columns:1fr;gap:9px}
+.practice .round .answers button{line-height:1.55;font-size:15px;white-space:normal}
+.practice .round .feedback{font-size:15px;line-height:1.6;margin:10px 0 0}
+.round button.right,.round .tools button.right{background:#12312a;color:#a4f2d5}
+.round code{white-space:pre-wrap;overflow-wrap:anywhere}
+.reader .rowlink>span:not(.mark){min-width:0;overflow-wrap:anywhere}
+.reader .trackRows .rowlink em{max-width:33%;white-space:normal}
+.reader .interviewCard h3{font-size:23px;line-height:1.4;margin:13px 0}
+.reader .tools.hubnav{gap:6px;margin:8px 0 16px}
+.hubnav button .ico{width:15px}
+@media(max-width:1150px){#leveljump{gap:22px}.studyShelf{margin-top:17px}.studyShelf .tools button{padding-inline:10px}}
+@media(max-width:670px){.studyShelf .hubnav{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:7px}.studyShelf .hubnav button{font-size:12px;gap:6px;white-space:nowrap;padding:9px;justify-content:center}.studyShelf .hubnav button:last-child{display:inline-flex}.learner,.reader .milestone,.interviewCard{padding:14px}.learner p,.practice .round p,.oralAnswer{font-size:min(var(--readSize),17px)}.reader .rowlink em{display:none}.reader .trackRows .rowlink{gap:8px}.reader .milestone .rowlink small{display:none}.reader .sheetRow p{font-size:14px}.reader .interviewCard h3{font-size:19px}.practice .round .answers button{font-size:14px}.practice .round h3{font-size:16px}.heroStats{gap:7px}}
+@media(max-width:355px){.studyShelf .hubnav button .ico{display:none}.studyShelf .hubnav button{font-size:11px}.heroStats{font-size:10px;gap:5px}}

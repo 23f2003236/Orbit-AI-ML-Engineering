@@ -1,0 +1,533 @@
+registerChapter({
+  "id": "agentsstudio",
+  "level": "L8",
+  "name": "Tools, handoffs and human approval",
+  "icon": "",
+  "desc": "A model can suggest an action. The host must decide whether that action is still allowed. Build a read path first, then introduce a single controlled change.",
+  "intro": [
+    "A model can suggest an action. The host must decide whether that action is still allowed. Build a read path first, then introduce a single controlled change.",
+    "Show that replaying an approval has no second effect. Change the amount between proposal and approval.",
+    "Practice · Show that replaying an approval has no second effect. Change the amount between proposal and approval.",
+    "coord:2",
+    "coord:4"
+  ],
+  "lessons": [
+    {
+      "title": "Connect a real MCP client and server",
+      "definition": "Model Context Protocol gives a host a standard way to discover and call tools. A transport carries the messages. Here a subprocess reads and writes protocol frames through standard streams.",
+      "mins": 26,
+      "tags": [
+        "Tools, handoffs and human approval",
+        "Connect a real MCP client and server"
+      ],
+      "blocks": [
+        {
+          "p": "A host owns the session and the permission boundary. A server describes a named capability with an input schema. Discovery establishes which tools exist. It does not grant permission to use them. Keep logs off stdout when that channel carries protocol messages."
+        },
+        {
+          "flow": [
+            [
+              "Stage 1",
+              "Spawn"
+            ],
+            [
+              "Stage 2",
+              "Initialize"
+            ],
+            [
+              "Stage 3",
+              "Discover"
+            ],
+            [
+              "Stage 4",
+              "Invoke"
+            ],
+            [
+              "Stage 5",
+              "Validate"
+            ]
+          ]
+        },
+        {
+          "field": "mcp_demo",
+          "cmd": "uv run --frozen --no-sync python -m orbitdesk.mcp_demo"
+        },
+        {
+          "h": "Follow the data"
+        },
+        {
+          "p": "Run mcp_demo from the extracted package. The client launches mcp_node under its own interpreter, negotiates a session, inspects the tool list and calls lookup. The server has one fixed demonstration scope. Check both the error flag and the sentence returned. No model is involved, so a failed assertion isolates the integration layer."
+        },
+        {
+          "code": "from mcp.server.fastmcp import FastMCP\nfrom orbitdesk.policy import answer\nserver=FastMCP(\"north-public-policy\")\n\n@server.tool()\ndef lookup(question:str)->str:\n    \"\"\"Return an approved public policy excerpt from the north shop only.\"\"\"\n    if len(question)>500: raise ValueError(\"too long\")\n    key,text=answer(\"north\",question)\n    return f\"{key or 'unknown'}: {text}\"\n\nif __name__==\"__main__\":\n    server.run(transport=\"stdio\")",
+          "lang": "python",
+          "label": "orbitdesk/mcp_node.py · server"
+        },
+        {
+          "code": "import asyncio,sys,os\nfrom mcp import ClientSession,StdioServerParameters\nfrom mcp.client.stdio import stdio_client\n\nasync def main():\n    params=StdioServerParameters(command=sys.executable,args=[\"-m\",\"orbitdesk.mcp_node\"],\n        env={\"PYTHONPATH\":os.getenv(\"PYTHONPATH\",\"\")})\n    async with stdio_client(params) as (reader,writer):\n        async with ClientSession(reader,writer) as session:\n            await session.initialize()\n            names=[x.name for x in (await session.list_tools()).tools]\n            assert names==[\"lookup\"]\n            result=await session.call_tool(\"lookup\",{\"question\":\"return window\"})\n            assert not result.isError\n            print(names,result.content[0].text)\n            assert \"30 days\" in result.content[0].text\n\nif __name__==\"__main__\": asyncio.run(main())",
+          "lang": "python",
+          "label": "orbitdesk/mcp_demo.py"
+        },
+        {
+          "h": "Change one assumption"
+        },
+        {
+          "task": "What breaks if the server exposes a second tool?",
+          "solution": "The inventory assertion fails. Inspect the new schema and keep a separate allowlist in the host. Exercise a denied call without sending it to the server."
+        },
+        {
+          "bridge": "coord:2",
+          "name": "the prerequisite",
+          "source": [
+            "Chapter reference",
+            "https://github.com/modelcontextprotocol/python-sdk"
+          ]
+        },
+        {
+          "iq": [
+            {
+              "q": "What breaks if the server exposes a second tool?",
+              "a": "The inventory assertion fails. Inspect the new schema and keep a separate allowlist in the host. Exercise a denied call without sending it to the server."
+            }
+          ]
+        }
+      ],
+      "check": [
+        "Discovery succeeds but the user lacks a grant. What next?",
+        "Reject the call at the host",
+        "Treat discovery as permission",
+        "The inventory assertion fails. Inspect the new schema and keep a separate allowlist in the host. Exercise a denied call without sending it to the server. Run mcp_demo from the extracted package.",
+        1
+      ],
+      "quiz": [
+        "Connect a real MCP client and server",
+        [
+          "A grant associates a user with access to a particular resource. A draft can become stale while generation is in progress.",
+          "Model Context Protocol gives a host a standard way to discover and call tools. A transport carries the messages. Here a subprocess reads and writes protocol frames through standard streams.",
+          "Fan-out splits independent questions into bounded work. Fan-in reconciles the returned evidence into one auditable result."
+        ],
+        1
+      ]
+    },
+    {
+      "title": "Coordinate evidence workers",
+      "definition": "Fan-out splits independent questions into bounded work. Fan-in reconciles the returned evidence into one auditable result.",
+      "mins": 26,
+      "tags": [
+        "Tools, handoffs and human approval",
+        "Coordinate evidence workers"
+      ],
+      "blocks": [
+        {
+          "p": "One question concerns a return and another concerns delivery. A third asks for a price the corpus does not give. A fluent combined paragraph could disguise the missing price. Keep a list of unresolved requests next to the evidence map and make the gaps visible to the caller."
+        },
+        {
+          "flow": [
+            [
+              "Stage 1",
+              "Plan"
+            ],
+            [
+              "Stage 2",
+              "Bound workers"
+            ],
+            [
+              "Stage 3",
+              "Read"
+            ],
+            [
+              "Stage 4",
+              "Reconcile"
+            ],
+            [
+              "Stage 5",
+              "Surface gaps"
+            ]
+          ]
+        },
+        {
+          "field": "research",
+          "cmd": "uv run --frozen --no-sync python -m orbitdesk.research"
+        },
+        {
+          "h": "Follow the data"
+        },
+        {
+          "p": "Inspect each ID before synthesizing. A repeated identical excerpt can be merged. Two different excerpts for a single ID require version checks. Compare elapsed time with sequential execution on an artificial slow read. Threads introduce overhead for these tiny local functions."
+        },
+        {
+          "code": "\"\"\"A bounded planner with independent read workers and cited extracts.\"\"\"\nfrom concurrent.futures import ThreadPoolExecutor\nfrom .policy import answer\ndef research(owner,questions):\n    pending=list(dict.fromkeys(questions))\n    if not 1<=len(pending)<=4: raise ValueError(\"scope\")\n    def read(q):return q,answer(owner,q)\n    with ThreadPoolExecutor(max_workers=2) as pool:\n        results=dict(pool.map(read,pending))\n    evidence={}; unresolved=[]\n    for q,(key,quote) in results.items():\n        if key is None: unresolved.append(q)\n        elif key in evidence and evidence[key]!=quote: raise ValueError(\"conflict\")\n        else: evidence[key]=quote\n    return evidence,unresolved\nif __name__==\"__main__\":\n    print(research(\"north\",[\"shipping\",\"refund\",\"shipping cost\"]))",
+          "lang": "python",
+          "label": "orbitdesk/research.py"
+        },
+        {
+          "h": "Change one assumption"
+        },
+        {
+          "task": "How would you tolerate a single slow source?",
+          "solution": "Give each worker the remaining deadline and keep successful excerpts. Report the unfinished question as unresolved. Test cleanup because cancelling a future cannot stop an already running blocking call."
+        },
+        {
+          "bridge": "coord:2",
+          "name": "the prerequisite",
+          "source": [
+            "Chapter reference",
+            "https://github.com/modelcontextprotocol/python-sdk"
+          ]
+        },
+        {
+          "iq": [
+            {
+              "q": "How would you tolerate a single slow source?",
+              "a": "Give each worker the remaining deadline and keep successful excerpts. Report the unfinished question as unresolved. Test cleanup because cancelling a future cannot stop an already running blocking call."
+            }
+          ]
+        }
+      ],
+      "check": [
+        "A missing price blocks only one answer. Which output is honest?",
+        "Cited partial answer with a named gap",
+        "Infer a price from the delivery time",
+        "Give each worker the remaining deadline and keep successful excerpts. Report the unfinished question as unresolved. Test cleanup because cancelling a future cannot stop an already running blocking call. Inspect each ID before synthesizing.",
+        1
+      ],
+      "quiz": [
+        "Coordinate evidence workers",
+        [
+          "Model Context Protocol gives a host a standard way to discover and call tools. A transport carries the messages. Here a subprocess reads and writes protocol frames through standard streams.",
+          "Fan-out splits independent questions into bounded work. Fan-in reconciles the returned evidence into one auditable result.",
+          "A grant associates a user with access to a particular resource. A draft can become stale while generation is in progress."
+        ],
+        1
+      ]
+    },
+    {
+      "title": "Approval as a transaction",
+      "definition": "An intent binds an identifier to a specific action. A confirmation is valid only for the approved payload, scope and lifetime.",
+      "mins": 26,
+      "tags": [
+        "Tools, handoffs and human approval",
+        "Approval as a transaction"
+      ],
+      "blocks": [
+        {
+          "p": "Suppose a reviewer sees 600 and the action changes to 700. A checkbox attached only to a task number can authorize the wrong amount. Store the proposed fields and compare them in the same transaction that applies a local effect. Record the reviewer independently of the model."
+        },
+        {
+          "flow": [
+            [
+              "Stage 1",
+              "Propose"
+            ],
+            [
+              "Stage 2",
+              "Check reviewer"
+            ],
+            [
+              "Stage 3",
+              "Compare"
+            ],
+            [
+              "Stage 4",
+              "Commit"
+            ],
+            [
+              "Stage 5",
+              "Replay"
+            ]
+          ]
+        },
+        {
+          "field": "tools",
+          "cmd": "uv run --frozen --no-sync python -m orbitdesk.tools"
+        },
+        {
+          "h": "Follow the data"
+        },
+        {
+          "p": "Trace the changed amount, original amount and duplicate in order. Inspect the unique constraint and transaction boundary. SQLite memory state ends with the process. Use a file for restart testing. A remote payment would require provider idempotency and reconciliation beyond this transaction."
+        },
+        {
+          "code": "\"\"\"Demonstrate approvals, expiration and atomic local effects.\"\"\"\nfrom dataclasses import dataclass\nimport sqlite3, time\n\n@dataclass(frozen=True)\nclass Intent:\n    op:str\n    recipient:str\n    cents:int\n\nclass Workflow:\n    def __init__(self,path=\":memory:\"):\n        self.db=sqlite3.connect(path)\n        self.db.execute(\"\"\"create table if not exists intents (\n        op text primary key,recipient text,cents integer,deadline real,state text)\"\"\")\n        self.db.execute(\"create table if not exists ledger(op text primary key,cents integer)\")\n    def propose(self,item,ttl=60):\n        if type(item.cents)!=int or not 0<item.cents<=10000: raise ValueError(\"amount\")\n        with self.db:\n            self.db.execute(\"insert into intents values(?,?,?,?,'pending')\",\n                (item.op,item.recipient,item.cents,time.time()+ttl))\n    def confirm(self,item,*,reviewer):\n        if reviewer!=\"human-reviewer\": raise PermissionError(\"independent review required\")\n        with self.db:\n            self.db.execute(\"begin immediate\")\n            row=self.db.execute(\"select recipient,cents,deadline,state from intents where op=?\",(item.op,)).fetchone()\n            if not row or row[:2]!=(item.recipient,item.cents): return \"review\"\n            if row[3]==\"done\": return \"already committed\"\n            if time.time()>row[2]: return \"expired\"\n            self.db.execute(\"insert into ledger values(?,?)\",(item.op,item.cents))\n            self.db.execute(\"update intents set state='done' where op=?\",(item.op,))\n            return \"committed\"\nif __name__==\"__main__\":\n    w=Workflow()\n    item=Intent(\"7\",\"shop\",600)\n    w.propose(item)\n    for candidate in [Intent(\"7\",\"shop\",700),item,item]:\n        print(w.confirm(candidate,reviewer=\"human-reviewer\"))",
+          "lang": "python",
+          "label": "orbitdesk/tools.py"
+        },
+        {
+          "h": "Change one assumption"
+        },
+        {
+          "task": "The process dies after a remote service accepted an action. How should a restart proceed?",
+          "solution": "Persist pending intent first. Query the service by the same operation key. Record a confirmed outcome or ask a human to resolve uncertainty before issuing another action."
+        },
+        {
+          "bridge": "coord:2",
+          "name": "the prerequisite",
+          "source": [
+            "Chapter reference",
+            "https://github.com/modelcontextprotocol/python-sdk"
+          ]
+        },
+        {
+          "iq": [
+            {
+              "q": "The process dies after a remote service accepted an action. How should a restart proceed?",
+              "a": "Persist pending intent first. Query the service by the same operation key. Record a confirmed outcome or ask a human to resolve uncertainty before issuing another action."
+            }
+          ]
+        }
+      ],
+      "check": [
+        "Does an atomic local insert guarantee one remote payment?",
+        "No, reconcile external effects separately",
+        "Yes, the database covers the network",
+        "Persist pending intent first. Query the service by the same operation key. Record a confirmed outcome or ask a human to resolve uncertainty before issuing another action. Trace the changed amount, original amount and duplicate in order.",
+        0
+      ],
+      "quiz": [
+        "Approval as a transaction",
+        [
+          "Fan-out splits independent questions into bounded work. Fan-in reconciles the returned evidence into one auditable result.",
+          "Model Context Protocol gives a host a standard way to discover and call tools. A transport carries the messages. Here a subprocess reads and writes protocol frames through standard streams.",
+          "An intent binds an identifier to a specific action. A confirmation is valid only for the approved payload, scope and lifetime."
+        ],
+        2
+      ]
+    },
+    {
+      "title": "Delegate with versioned artifacts",
+      "definition": "In an agent-to-agent exchange a task tracks work and an artifact carries a result. A revision distinguishes newer information from delayed delivery.",
+      "mins": 26,
+      "tags": [
+        "Tools, handoffs and human approval",
+        "Delegate with versioned artifacts"
+      ],
+      "blocks": [
+        {
+          "p": "Use a direct tool call for a bounded lookup. Delegate when another service owns progress, cancellation and a long-lived task. Agree on task identity, a capability description, authorized scopes and terminal states. The exercise implements merge semantics locally. A real A2A integration also needs negotiated protocol messages, transport and identity."
+        },
+        {
+          "flow": [
+            [
+              "Stage 1",
+              "Assign"
+            ],
+            [
+              "Stage 2",
+              "Receive artifact"
+            ],
+            [
+              "Stage 3",
+              "Compare revision"
+            ],
+            [
+              "Stage 4",
+              "Merge"
+            ]
+          ]
+        },
+        {
+          "field": "pipeline",
+          "cmd": "uv run --frozen --no-sync python -m orbitdesk.pipeline"
+        },
+        {
+          "h": "Follow the data"
+        },
+        {
+          "p": "The receiver gets revisions 2, 2, 1 and 3. The second delivery is harmless, the third is stale and the fourth replaces state. Now submit different evidence under revision 3. A conflict must remain visible for review. Persist the revision with the artifact in one conditional write."
+        },
+        {
+          "code": "\"\"\"Validated handoff envelope for an exercise. This is not an A2A wire client.\"\"\"\nfrom dataclasses import dataclass\n@dataclass(frozen=True)\nclass Artifact:\n    task:str\n    revision:int\n    evidence:tuple[str,...]\n\ndef merge(state,new):\n    old=state.get(new.task)\n    if old and old.revision>new.revision:return \"obsolete\"\n    if old==new:return \"duplicate\"\n    if old and old.revision==new.revision:raise ValueError(\"conflicting evidence\")\n    state[new.task]=new\n    return \"stored\"\nif __name__==\"__main__\":\n    state={}\n    for i in [2,2,1,3]:print(merge(state,Artifact(\"shipping\",i,(\"N2\",))))",
+          "lang": "python",
+          "label": "orbitdesk/pipeline.py"
+        },
+        {
+          "h": "Change one assumption"
+        },
+        {
+          "task": "Two workers propose distinct results for the same revision. Why avoid last arrival wins?",
+          "solution": "Arrival order depends on the network. Preserve both payloads for inspection and require an authoritative revision from the producer. Reject artifacts from tasks the caller cannot read."
+        },
+        {
+          "bridge": "coord:2",
+          "name": "the prerequisite",
+          "source": [
+            "Chapter reference",
+            "https://github.com/modelcontextprotocol/python-sdk"
+          ]
+        },
+        {
+          "iq": [
+            {
+              "q": "Two workers propose distinct results for the same revision. Why avoid last arrival wins?",
+              "a": "Arrival order depends on the network. Preserve both payloads for inspection and require an authoritative revision from the producer. Reject artifacts from tasks the caller cannot read."
+            }
+          ]
+        }
+      ],
+      "check": [
+        "A delayed revision 1 arrives after 2. Which remains active?",
+        "Revision 2",
+        "The most recent arrival",
+        "Arrival order depends on the network. Preserve both payloads for inspection and require an authoritative revision from the producer. Reject artifacts from tasks the caller cannot read. The receiver gets revisions 2, 2, 1 and 3.",
+        1
+      ],
+      "quiz": [
+        "Delegate with versioned artifacts",
+        [
+          "In an agent-to-agent exchange a task tracks work and an artifact carries a result. A revision distinguishes newer information from delayed delivery.",
+          "Fan-out splits independent questions into bounded work. Fan-in reconciles the returned evidence into one auditable result.",
+          "An intent binds an identifier to a specific action. A confirmation is valid only for the approved payload, scope and lifetime."
+        ],
+        0
+      ]
+    },
+    {
+      "title": "Recheck evidence before release",
+      "definition": "A grant associates a user with access to a particular resource. A draft can become stale while generation is in progress.",
+      "mins": 26,
+      "tags": [
+        "Tools, handoffs and human approval",
+        "Recheck evidence before release"
+      ],
+      "blocks": [
+        {
+          "p": "Draw three moments on paper. The reader is allowed to retrieve revision 2. A policy changes or access expires. The response is ready. A cache lookup based only on the question would reuse a draft after the grant disappeared. Bind it to identity, resource versions and the active policy."
+        },
+        {
+          "flow": [
+            [
+              "Stage 1",
+              "Read grants"
+            ],
+            [
+              "Stage 2",
+              "Generate"
+            ],
+            [
+              "Stage 3",
+              "Recheck"
+            ],
+            [
+              "Stage 4",
+              "Release or discard"
+            ]
+          ]
+        },
+        {
+          "field": "security",
+          "cmd": "uv run --frozen --no-sync python -m orbitdesk.security"
+        },
+        {
+          "h": "Follow the data"
+        },
+        {
+          "p": "Compare the three release decisions. A revision mismatch invalidates the draft even when the user is unchanged. The event serializer admits a small outcome vocabulary. Check the resulting log for accidental questions, keys and evidence. For streams, decide which content must be buffered before the first byte leaves."
+        },
+        {
+          "code": "\"\"\"Decisions use trusted host state. Never take grant lists from generated text.\"\"\"\nfrom dataclasses import dataclass\n@dataclass\nclass Draft:\n    text:str\n    principal:str\n    versions:dict[str,int]\n\ndef release(draft,principal,allowed):\n    if not draft.versions or draft.principal!=principal:return \"discard\"\n    if any(allowed.get(k)!=v for k,v in draft.versions.items()):return \"discard\"\n    return draft.text\n\ndef safe_event(event):\n    outcome=event.get(\"outcome\")\n    if outcome not in (\"ok\",\"review\",\"denied\"):outcome=\"unknown\"\n    return {\"outcome\":outcome}\n\nif __name__==\"__main__\":\n    x=Draft(\"30 days\",\"a\",{\"r\":2})\n    for grants in [{\"r\":2},{\"r\":3},{}]:\n        print(release(x,\"a\",grants))\n    print(safe_event({\"outcome\":\"ok\",\"raw\":\"private fixture\"}))",
+          "lang": "python",
+          "label": "orbitdesk/security.py"
+        },
+        {
+          "h": "Change one assumption"
+        },
+        {
+          "task": "How would you test revocation during a slow generation?",
+          "solution": "Use a barrier after retrieval. Revoke the fixture grant, release the barrier and assert the response, cache and trace contain no stale text. Also run a control where permission stays valid."
+        },
+        {
+          "bridge": "coord:2",
+          "name": "the prerequisite",
+          "source": [
+            "Chapter reference",
+            "https://github.com/modelcontextprotocol/python-sdk"
+          ]
+        },
+        {
+          "iq": [
+            {
+              "q": "How would you test revocation during a slow generation?",
+              "a": "Use a barrier after retrieval. Revoke the fixture grant, release the barrier and assert the response, cache and trace contain no stale text. Also run a control where permission stays valid."
+            }
+          ]
+        }
+      ],
+      "check": [
+        "Can cancelling a stream retract its first chunk?",
+        "No, check sensitive content before emission",
+        "Yes, closing the connection retracts bytes",
+        "Use a barrier after retrieval. Revoke the fixture grant, release the barrier and assert the response, cache and trace contain no stale text. Also run a control where permission stays valid. Compare the three release decisions.",
+        1
+      ],
+      "quiz": [
+        "Recheck evidence before release",
+        [
+          "A grant associates a user with access to a particular resource. A draft can become stale while generation is in progress.",
+          "Model Context Protocol gives a host a standard way to discover and call tools. A transport carries the messages. Here a subprocess reads and writes protocol frames through standard streams.",
+          "In an agent-to-agent exchange a task tracks work and an artifact carries a result. A revision distinguishes newer information from delayed delivery."
+        ],
+        0
+      ]
+    },
+    {
+      "title": "Enforce a bounded tool budget",
+      "definition": "A step budget limits how many actions a plan can start. Track failed attempts as well as successes.",
+      "mins": 22,
+      "tags": [
+        "Tools, handoffs and human approval",
+        "Enforce a bounded tool budget"
+      ],
+      "blocks": [
+        {
+          "h": "Your brief"
+        },
+        {
+          "p": "Insert an exception after charging the budget. How can a restart preserve the cap?"
+        },
+        {
+          "p": "Trace the supplied inputs by hand. Write your own solution from the brief, then compare the result with the reference. Save one failing case before repairing your version."
+        },
+        {
+          "setup": "agentsstudio"
+        },
+        {
+          "code": "def plan(actions, remaining):\n    used = 0\n    for action in actions:\n        if action != 'read': return used, 'denied'\n        if remaining <= 0: return used, 'limit'\n        remaining -= 1\n        used += 1\n    return used, 'done'\nprint(plan(['read']*4, 2))\nprint(plan(['write'], 2))\nassert plan(['read'],0) == (0,'limit')",
+          "lang": "python",
+          "label": "Reference solution · run and modify",
+          "out": "(2, 'limit')\n(0, 'denied')"
+        },
+        {
+          "h": "Review the result"
+        },
+        {
+          "task": "Insert an exception after charging the budget. How can a restart preserve the cap?",
+          "solution": "Persist reservations by task and step before dispatch. Count uncertain calls and reconcile by the same ID. This in-memory cap ends at restart."
+        },
+        {
+          "iq": [
+            {
+              "q": "Insert an exception after charging the budget. How can a restart preserve the cap?",
+              "a": "Persist reservations by task and step before dispatch. Count uncertain calls and reconcile by the same ID. This in-memory cap ends at restart."
+            }
+          ]
+        }
+      ],
+      "check": [
+        "A tool times out. Should the attempt count?",
+        "Yes, it may have run",
+        "No, only success consumes resources",
+        "Persist reservations by task and step before dispatch. Count uncertain calls and reconcile by the same ID. This in-memory cap ends at restart.",
+        0
+      ],
+      "quiz": [
+        "Enforce a bounded tool budget",
+        [
+          "An intent binds an identifier to a specific action. A confirmation is valid only for the approved payload, scope and lifetime.",
+          "A step budget limits how many actions a plan can start. Track failed attempts as well as successes.",
+          "Model Context Protocol gives a host a standard way to discover and call tools. A transport carries the messages. Here a subprocess reads and writes protocol frames through standard streams."
+        ],
+        1
+      ]
+    }
+  ]
+});

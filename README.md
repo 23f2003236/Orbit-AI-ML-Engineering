@@ -1,0 +1,31 @@
+# Orbit · AI/ML Engineering Masterbook
+
+[Open the book](https://23f2003236.github.io/Orbit-AI-ML-Engineering/)
+
+Orbit runs as a static site. GitHub Pages publishes the root of main. No dependencies or build step are required to read the book.
+
+## Local preview
+
+Open index.html directly with the full project folder available. For HTTP testing, run `python -m http.server 8000 --bind 127.0.0.1` in the repository root and visit http://127.0.0.1:8000/. Progress is local to the browser, origin and path.
+
+## Project layout
+
+| Path | Responsibility |
+| --- | --- |
+| index.html | Page shell and ordered deferred scripts |
+| css/ | Layout, fonts, brand icons, reader, math, practice and responsive overrides |
+| assets/ | Logos, cover, fonts, vendored KaTeX and downloadable practice ZIPs |
+| content/curriculum.js | Levels, navigation labels and chapter order |
+| content/level-0/ through content/level-8/ | One file per chapter, with lesson blocks, definitions, quizzes, labs and associated level project |
+| content/ | Shared study plan, interviews, credits and QueueWise model data |
+| js/catalog.js | Assembles the lookup tables used by the reader, search and practice tools |
+| js/ | Feature scripts for navigation, rendering, quizzes, projects, motion and saved progress |
+| tools/check.mjs | Node validation and chapter index maintenance |
+
+## Editing chapters
+
+1. Open the chapter file, for example `content/level-1/python.js`. Keep the chapter ID and existing lesson positions stable. The URL and saved progress use both. The last lesson is the chapter lab.
+2. For a new chapter, put a matching file in the level folder, call registerChapter once, and insert its ID in chapterOrder. Run `node tools/check.mjs --write` to refresh the script list and page totals. Check links if you move existing lessons.
+3. Run `node tools/check.mjs` with Node 20 or later. It checks chapter registration, lesson references, quizzes, scripts, local assets and the generated index section. Preview the edited lesson, try search and test the lab download before pushing.
+
+Scripts use relative URLs and share an ordered classic-script environment so the same folder works from disk and from a project subpath. Keep new application scripts before js/main.js and after their dependencies. Keep the stylesheet order intact when changing the theme.

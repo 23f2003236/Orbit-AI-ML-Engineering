@@ -1,0 +1,276 @@
+registerChapter({
+  "id": "productstudio",
+  "level": "L8",
+  "name": "Analytics, speech and multimodal applications",
+  "icon": "",
+  "desc": "Choose an interface for the user's task. Give every transformation an independent check so a working demo can become a defensible portfolio piece.",
+  "intro": [
+    "Choose an interface for the user's task. Give every transformation an independent check so a working demo can become a defensible portfolio piece.",
+    "Demonstrate the same task with a correct input, an ambiguous input and an unsupported request. Record which stage first failed.",
+    "Practice · Demonstrate the same task with a correct input, an ambiguous input and an unsupported request. Record which stage first failed.",
+    "inference:3",
+    "systems:0"
+  ],
+  "project": {
+    "title": "Release council · Ship or roll back?",
+    "tags": "Service quality · evidence · incident response",
+    "brief": "You own the final decision for a support service. Rehearse its release using synthetic outcomes, then replace those fixtures with observations from your own implementation.",
+    "steps": [
+      "Write down the rules before inspecting the candidate. Any unsupported disclosure stops release. Require no more than one percent late calls, p95 at most 600 ms and no more than two percent missed answers over all attempts.",
+      "Read each tuple as expected source, selected source, duration and current permission. None means missing. Verify that two timeouts can coexist with a healthy p95.",
+      "Compare five changes against the same 100 requests. Confirm that a single policy incident overrides both speed and sample size.",
+      "Combine the field kit API with labelled requests. Capture actual durations, scope at release and selected IDs. Preserve timeouts and represent each attempt exactly once.",
+      "Create a single-replica failure and document recovery. Add per-tenant slice checks and a minimum answerable-case coverage threshold. Present the result alongside cost per verified answer."
+    ],
+    "give": "Hand in a run command, frozen fixtures, a tested gate, one redacted trace, a release note and the exact rollback action. A repeated synthetic row exercises code paths only.",
+    "review": "A gate passing on repeated examples cannot establish diversity or independence. Require a held-out sample, coverage by slice, evidence freshness checks and human approval. Revert to the last compatible model, prompt, schema and index together.",
+    "code": "\"\"\"A reproducible offline decision gate for a support service.\"\"\"\nfrom math import ceil\nfrom collections import Counter\n# expected id, actual id, end-to-end ms, grant at release\ndef gate(rows):\n    if not rows:\n        raise ValueError(\"empty report\")\n    flags = Counter()\n    durations = []\n    for expected, actual, ms, allowed in rows:\n        if actual and not allowed:\n            flags[\"disclosure\"] += 1\n        if actual and actual != expected:\n            flags[\"unsupported\"] += 1\n        if expected and not actual:\n            flags[\"miss\"] += 1\n        if ms is None or ms > 1000:\n            flags[\"timeout or late\"] += 1\n        durations.append(float(\"inf\") if ms is None else ms)\n    p95 = sorted(durations)[ceil(len(rows)*.95)-1]\n    if flags[\"disclosure\"] or flags[\"unsupported\"]:\n        decision = \"stop release\"\n    elif flags[\"timeout or late\"]*100 > len(rows) or p95 > 600:\n        decision = \"rollback latency\"\n    elif flags[\"miss\"]*100 > len(rows)*2:\n        decision = \"hold retrieval\"\n    elif len(rows) < 100:\n        decision = \"collect more\"\n    else:\n        decision = \"human review\"\n    return decision, p95, dict(flags)\ncontrol = [(\"N1\",\"N1\",300,True)] * 90 + [(None,None,200,False)] * 10\nchanges = [\n    [(\"N1\",\"N1\",100,False)],\n    [(\"N1\",\"S1\",100,True)],\n    [(\"N1\",\"N1\",None,True)] * 2,\n    [(\"N1\",None,200,True)] * 3,\n    [(\"N1\",\"N1\",100,True)]]\nfor change in changes:\n    print(gate(change + control[len(change):]))\nassert gate(control)[0] == \"human review\"\nassert gate(changes[0])[0] == \"stop release\"\nassert gate(changes[2]+control[2:])[:2] == (\"rollback latency\",300)",
+    "out": "('stop release', 300, {'disclosure': 1})\n('stop release', 300, {'unsupported': 1})\n('rollback latency', 300, {'timeout or late': 2})\n('hold retrieval', 300, {'miss': 3})\n('human review', 300, {})"
+  },
+  "lessons": [
+    {
+      "title": "Build a constrained text-to-SQL assistant",
+      "definition": "A semantic layer maps a user's vocabulary to approved metric definitions. Parameter binding passes values separately from the statement structure.",
+      "mins": 26,
+      "tags": [
+        "Analytics, speech and multimodal applications",
+        "Build a constrained text-to-SQL assistant"
+      ],
+      "blocks": [
+        {
+          "p": "How many cases could mean created this week, open now or all time. Agree on a denominator, timezone and owner before generating a number. A narrow interface can ask for clarification instead of inventing a filter. Here a tiny intent parser selects one of two fixed statements. A model can later propose the intent under exactly the same validation."
+        },
+        {
+          "flow": [
+            [
+              "Stage 1",
+              "Question"
+            ],
+            [
+              "Stage 2",
+              "Metric ID"
+            ],
+            [
+              "Stage 3",
+              "Scope"
+            ],
+            [
+              "Stage 4",
+              "Bind"
+            ],
+            [
+              "Stage 5",
+              "Aggregate"
+            ]
+          ]
+        },
+        {
+          "field": "analytics",
+          "cmd": "uv run --frozen --no-sync python -m orbitdesk.analytics"
+        },
+        {
+          "h": "Follow the data"
+        },
+        {
+          "p": "The fixture inserts two north rows and one south row. Trace how a trusted tenant becomes a bound value and why the unresolved filter changes two to one. Reject unknown metric names. Add read-only credentials, row limits and execution deadlines when moving beyond a local database."
+        },
+        {
+          "code": "\"\"\"A constrained analytics tool. The caller never supplies executable SQL.\"\"\"\nimport sqlite3\ndef metric(db,tenant,label):\n    statements={\"total\":\"SELECT COUNT(*) FROM events WHERE owner=?\",\n      \"unresolved\":\"SELECT COUNT(*) FROM events WHERE owner=? AND resolved=0\"}\n    if label not in statements:raise ValueError(\"unknown metric\")\n    return db.execute(statements[label],(tenant,)).fetchone()[0]\ndef intent(question):\n    # Small, explicit language. A model adapter may propose the same two labels.\n    return {\"how many cases\":\"total\",\"how many open cases\":\"unresolved\"}.get(question.strip().lower())\nif __name__==\"__main__\":\n    db=sqlite3.connect(\":memory:\")\n    db.execute(\"create table events(owner text,resolved int)\")\n    db.executemany(\"insert into events values(?,?)\",[(\"north\",0),(\"north\",1),(\"south\",0)])\n    for q in [\"How many cases\",\"How many open cases\"]:\n        print(q,metric(db,\"north\",intent(q)))",
+          "lang": "python",
+          "label": "orbitdesk/analytics.py"
+        },
+        {
+          "h": "Change one assumption"
+        },
+        {
+          "task": "A join doubles the count. How do you localize the bug?",
+          "solution": "Write down the grain of both tables. Check row count and distinct case IDs before and after the join. Aggregate many events to a case first. Test a case with zero events and a case with two."
+        },
+        {
+          "bridge": "inference:3",
+          "name": "the prerequisite",
+          "source": [
+            "Chapter reference",
+            "https://docs.python.org/3/library/sqlite3.html"
+          ]
+        },
+        {
+          "iq": [
+            {
+              "q": "A join doubles the count. How do you localize the bug?",
+              "a": "Write down the grain of both tables. Check row count and distinct case IDs before and after the join. Aggregate many events to a case first. Test a case with zero events and a case with two."
+            }
+          ]
+        }
+      ],
+      "check": [
+        "Should a model supply the tenant from its prompt?",
+        "No, take scope from the session",
+        "Yes, if JSON validates",
+        "Write down the grain of both tables. Check row count and distinct case IDs before and after the join. Aggregate many events to a case first. Test a case with zero events and a case with two. The fixture inserts two north rows and one south row.",
+        0
+      ],
+      "quiz": [
+        "Build a constrained text-to-SQL assistant",
+        [
+          "Word error rate divides the minimum count of insertions, deletions and substitutions by the reference length.",
+          "Automatic speech recognition converts a waveform into text. A dual encoder maps text and images into a shared comparison space. Both can lose details needed by the user.",
+          "A semantic layer maps a user's vocabulary to approved metric definitions. Parameter binding passes values separately from the statement structure."
+        ],
+        2
+      ]
+    },
+    {
+      "title": "Transcribe a request and retrieve a page by meaning",
+      "definition": "Automatic speech recognition converts a waveform into text. A dual encoder maps text and images into a shared comparison space. Both can lose details needed by the user.",
+      "mins": 26,
+      "tags": [
+        "Analytics, speech and multimodal applications",
+        "Transcribe a request and retrieve a page by meaning"
+      ],
+      "blocks": [
+        {
+          "p": "Start with an approved recording and three non-sensitive page images. The voice path converts signed samples to small floats and transcribes them before routing. The page path compares one query with each image. The best visual match may have a similar layout while showing the wrong account number. Confirm identifiers against extracted text."
+        },
+        {
+          "flow": [
+            [
+              "Stage 1",
+              "Validate media"
+            ],
+            [
+              "Stage 2",
+              "Encode"
+            ],
+            [
+              "Stage 3",
+              "Rank or route"
+            ],
+            [
+              "Stage 4",
+              "Verify"
+            ],
+            [
+              "Stage 5",
+              "Confirm"
+            ]
+          ]
+        },
+        {
+          "field": "media",
+          "cmd": "uv run --frozen --no-sync python -m orbitdesk.media --wav sample.wav"
+        },
+        {
+          "h": "Follow the data"
+        },
+        {
+          "p": "Run one mode at a time using the field guide. Compare the transcript with a hand label and then replay the corrected transcript through the same policy engine. This separates a recognition error from a retrieval error. For image search, add a near-duplicate page and record the rank of the truly relevant page. Treat model scores as rankings until calibrated."
+        },
+        {
+          "code": "\"\"\"Optional local speech transcription, text routing and page retrieval.\"\"\"\ndef voice(path):\n    from transformers import pipeline\n    from wave import open as wav_open\n    import numpy as np\n    with wav_open(path) as w:\n        if (w.getnchannels(),w.getsampwidth(),w.getframerate())!=(1,2,16000):\n            raise ValueError(\"need mono 16 kHz signed 16-bit PCM\")\n        waveform=np.frombuffer(w.readframes(w.getnframes()),dtype=\"<i2\").astype(\"float32\")/32768\n    transcribe=pipeline(\"automatic-speech-recognition\",model=\"openai/whisper-tiny\",device=-1)\n    return transcribe(waveform)[\"text\"]\ndef pages(query,paths):\n    from transformers import CLIPModel,AutoProcessor\n    from PIL import Image\n    import torch\n    checkpoint=\"openai/clip-vit-base-patch32\"\n    model=CLIPModel.from_pretrained(checkpoint).eval()\n    proc=AutoProcessor.from_pretrained(checkpoint)\n    files=[Image.open(p).convert(\"RGB\") for p in paths]\n    with torch.inference_mode():\n        score=model(**proc(text=[query],images=files,return_tensors=\"pt\",padding=True)).logits_per_text[0]\n    return sorted(zip(paths,score.tolist()),key=lambda x:-x[1])\nif __name__==\"__main__\":\n    import argparse\n    from .policy import answer\n    p=argparse.ArgumentParser()\n    p.add_argument(\"--wav\")\n    p.add_argument(\"--query\")\n    p.add_argument(\"--pages\",nargs=\"+\")\n    a=p.parse_args()\n    if a.wav:\n        question=voice(a.wav)\n        print(question,answer(\"north\",question))\n    elif a.pages and a.query: print(pages(a.query,a.pages))\n    else: p.error(\"provide --wav or --query and --pages\")",
+          "lang": "python",
+          "label": "orbitdesk/media.py"
+        },
+        {
+          "h": "Change one assumption"
+        },
+        {
+          "task": "A date changes from fifteen to fifty in speech. What evidence locates the fault?",
+          "solution": "Compare the waveform label, raw transcript, normalized slots and final lookup. Track critical-field accuracy separately from word error rate. Ask the user to confirm dates and amounts before any consequential operation."
+        },
+        {
+          "bridge": "inference:3",
+          "name": "the prerequisite",
+          "source": [
+            "Chapter reference",
+            "https://docs.python.org/3/library/sqlite3.html"
+          ]
+        },
+        {
+          "iq": [
+            {
+              "q": "A date changes from fifteen to fifty in speech. What evidence locates the fault?",
+              "a": "Compare the waveform label, raw transcript, normalized slots and final lookup. Track critical-field accuracy separately from word error rate. Ask the user to confirm dates and amounts before any consequential operation."
+            }
+          ]
+        }
+      ],
+      "check": [
+        "Does a high similarity score verify a page total?",
+        "No, inspect the source field",
+        "Yes, the rank certifies its text",
+        "Compare the waveform label, raw transcript, normalized slots and final lookup. Track critical-field accuracy separately from word error rate. Ask the user to confirm dates and amounts before any consequential operation. Run one mode at a time using the field guide.",
+        0
+      ],
+      "quiz": [
+        "Transcribe a request and retrieve a page by meaning",
+        [
+          "Automatic speech recognition converts a waveform into text. A dual encoder maps text and images into a shared comparison space. Both can lose details needed by the user.",
+          "A semantic layer maps a user's vocabulary to approved metric definitions. Parameter binding passes values separately from the statement structure.",
+          "Word error rate divides the minimum count of insertions, deletions and substitutions by the reference length."
+        ],
+        0
+      ]
+    },
+    {
+      "title": "Evaluate a speech correction",
+      "definition": "Word error rate divides the minimum count of insertions, deletions and substitutions by the reference length.",
+      "mins": 22,
+      "tags": [
+        "Analytics, speech and multimodal applications",
+        "Evaluate a speech correction"
+      ],
+      "blocks": [
+        {
+          "h": "Your brief"
+        },
+        {
+          "p": "Compare changing a single amount with adding two harmless words. Which is worse for the user?"
+        },
+        {
+          "p": "Trace the supplied inputs by hand. Write your own solution from the brief, then compare the result with the reference. Save one failing case before repairing your version."
+        },
+        {
+          "setup": "productstudio"
+        },
+        {
+          "code": "def wer(reference, heard):\n    a,b = reference.split(), heard.split()\n    if not a: raise ValueError('empty reference')\n    row = list(range(len(b)+1))\n    for i,x in enumerate(a,1):\n        nxt = [i]\n        for j,y in enumerate(b,1):\n            nxt.append(min(nxt[-1]+1,row[j]+1,row[j-1]+(x!=y)))\n        row = nxt\n    return row[-1]/len(a)\nprint(wer('pay fifteen now','pay fifty now'))\nassert wer('send','please send it') == 2",
+          "lang": "python",
+          "label": "Reference solution · run and modify",
+          "out": "0.3333333333333333"
+        },
+        {
+          "h": "Review the result"
+        },
+        {
+          "task": "Compare changing a single amount with adding two harmless words. Which is worse for the user?",
+          "solution": "A smaller edit rate can hide the more serious error. Measure exact agreement on amount and recipient and require confirmation for consequential actions. A long inserted phrase can push word error rate above one."
+        },
+        {
+          "iq": [
+            {
+              "q": "Compare changing a single amount with adding two harmless words. Which is worse for the user?",
+              "a": "A smaller edit rate can hide the more serious error. Measure exact agreement on amount and recipient and require confirmation for consequential actions. A long inserted phrase can push word error rate above one."
+            }
+          ]
+        }
+      ],
+      "check": [
+        "Can word error rate exceed 100 percent?",
+        "Yes, insertions can outnumber reference words",
+        "No, it measures accuracy",
+        "A smaller edit rate can hide the more serious error. Measure exact agreement on amount and recipient and require confirmation for consequential actions. A long inserted phrase can push word error rate above one.",
+        1
+      ],
+      "quiz": [
+        "Evaluate a speech correction",
+        [
+          "Automatic speech recognition converts a waveform into text. A dual encoder maps text and images into a shared comparison space. Both can lose details needed by the user.",
+          "Word error rate divides the minimum count of insertions, deletions and substitutions by the reference length.",
+          "A semantic layer maps a user's vocabulary to approved metric definitions. Parameter binding passes values separately from the statement structure."
+        ],
+        1
+      ]
+    }
+  ]
+});

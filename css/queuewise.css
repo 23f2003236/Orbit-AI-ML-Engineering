@@ -1,0 +1,17 @@
+.qwfields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.qwfields label{font:500 14px/1.55 var(--ui);color:#d6d6d6}
+.qwfields input{display:block;margin-top:6px;width:100%;background:#080a0d;border:1px solid #3e4145;color:white;padding:8px 12px;border-radius:9px;font:18px var(--mono)}
+.qwmeter{height:10px;border-radius:6px;background:#282b30;position:relative;margin:19px 0}
+.qwmeter i{display:block;height:100%;border-radius:6px;background:var(--acc)}
+.qwmeter:after{content:"";position:absolute;left:15%;top:-4px;bottom:-4px;width:2px;background:white}
+.qwplay pre{padding:12px;background:#060809;border-radius:8px;font:13px/1.6 var(--mono);color:#a7e4c5;overflow-x:auto}
+.qwplay p{margin:12px 0;line-height:1.6;color:#d3d6db}
+.qwplay .qwresult{color:#fff;font-weight:600}
+.qwbanner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--accSoft);border-radius:14px;padding:17px 21px;margin:12px 0 22px;background:linear-gradient(125deg,var(--accBg),#090a0b)}
+.qwbanner strong{font:700 22px/1.3 var(--serif)}
+.qwbanner .tools{margin:0}
+.qwbanner p{font:14px/1.6 var(--ui);color:#ccc;margin-top:4px}
+#view-topic .qwNav{margin-top:0}
+.sources6{font:14px/1.6 var(--ui);color:#adafb2;margin:18px 0}
+.sources6 a{color:var(--acc);text-underline-offset:3px}
+@media(max-width:520px){.qwfields{grid-template-columns:1fr}.qwplay .tools button{padding:7px;font-size:12px}.qwbanner{padding:16px}.qwbanner .tools button{padding:7px}.reader header h2{font-size:20px}}
