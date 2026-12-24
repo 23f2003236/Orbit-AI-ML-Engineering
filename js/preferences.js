@@ -72,7 +72,7 @@ document.addEventListener('click',e=>{
  }
  if('pref'in d){state[d.pref]=+d.value;applyPrefs();saveState();settings()}
  if('move'in d||b.id==='motion'){toggleMotion();if(modal.open)settings()}
- if('focus'in d)document.documentElement.classList.toggle('focusRead');
+ if('focus'in d){state.focus=!document.documentElement.classList.contains('focusRead');document.documentElement.classList.toggle('focusRead',state.focus);saveState()}
  if('credits'in d)about();
  if(b.id==='upTop')window.scrollTo(0,0);
 });
@@ -81,7 +81,7 @@ function about(){
 }
 window.addEventListener('scroll',()=>$('#upTop').classList.toggle('visible',scrollY>960),{passive:true});
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){document.body.classList.remove('searching');if(!modal.open)document.documentElement.classList.remove('focusRead')}
+ if(e.key==='Escape'){document.body.classList.remove('searching');if(!modal.open&&document.documentElement.classList.contains('focusRead')){state.focus=false;document.documentElement.classList.remove('focusRead');saveState()}}
 });
 $('#reader').addEventListener('click',e=>{
  const r=modal.getBoundingClientRect();

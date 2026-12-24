@@ -894,7 +894,7 @@ registerChapter({
             },
             {
               "q": "Walk through inference decoding for a trained seq2seq translator.",
-              "a": "Encode source once → initial decoder state. Start with <BOS>; each step: embed the current token, run one decoder step, softmax to vocab, pick next token (greedy/beam/sample), append as next input; stop at <EOS> or max length. Every design decision lives in that loop: beam width, length penalty (beam favors short outputs without it), repetition blocking, and KV-caching in transformer descendants — all serving the same autoregressive core."
+              "a": "Encode source once → initial decoder state. Start with &lt;BOS&gt;; each step: embed the current token, run one decoder step, softmax to vocab, pick next token (greedy/beam/sample), append as next input; stop at &lt;EOS&gt; or max length. Every design decision lives in that loop: beam width, length penalty (beam favors short outputs without it), repetition blocking, and KV-caching in transformer descendants — all serving the same autoregressive core."
             },
             {
               "q": "Why do modern translation models still use encoder-decoder (T5, BART) while GPT is decoder-only?",

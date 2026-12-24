@@ -306,7 +306,7 @@ registerChapter({
             },
             {
               "q": "You ran a hard reset and lost work — what now?",
-              "a": "git reflog lists HEAD movements with the pre-reset hash; git reset --hard <hash> or a new branch at that hash restores everything. Committed work is almost never truly lost."
+              "a": "git reflog lists HEAD movements with the pre-reset hash; git reset --hard &lt;hash&gt; or a new branch at that hash restores everything. Committed work is almost never truly lost."
             }
           ]
         },
@@ -1002,7 +1002,7 @@ registerChapter({
           "iq": [
             {
               "q": "How do you stop tracking a file you accidentally committed?",
-              "a": "git rm --cached <file> removes it from the index while keeping it on disk, commit, push. Add the pattern to .gitignore in the same commit. History still contains the old version — for secrets, rotate them and rewrite history."
+              "a": "git rm --cached &lt;file&gt; removes it from the index while keeping it on disk, commit, push. Add the pattern to .gitignore in the same commit. History still contains the old version — for secrets, rotate them and rewrite history."
             },
             {
               "q": "What belongs in .env vs .env.example?",

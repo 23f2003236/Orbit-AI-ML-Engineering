@@ -26,6 +26,8 @@ def test_replay(tmp_path):
     x=Intent("1","a",100)
     w=Workflow(path)
     w.propose(x)
+    w.propose(x)
+    with pytest.raises(ValueError):w.propose(Intent("1","a",120))
     with pytest.raises(PermissionError):w.confirm(x,reviewer="model")
     assert w.confirm(Intent("1","a",120),reviewer="human-reviewer")=="review"
     assert w.confirm(x,reviewer="human-reviewer")=="committed"

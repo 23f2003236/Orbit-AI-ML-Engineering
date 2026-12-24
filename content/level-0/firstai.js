@@ -332,9 +332,6 @@ registerChapter({
           ]
         },
         {
-          "h": "Predict the result"
-        },
-        {
           "h": "Trace one row without a computer"
         },
         {
@@ -473,7 +470,7 @@ registerChapter({
         "Sixteen correct negatives give 80% accuracy, yet recall is 0/4. Add at least one known spam message to a smoke test."
       ],
       "workshop": {
-        "block": 7,
+        "block": 6,
         "line": 1,
         "guide": {
           "0": "Evaluate (6, 1) before assigning row. Record its type and locate the first subsequent read. What shape or range does that read require?",

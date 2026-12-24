@@ -8,12 +8,31 @@ function checkBlock(k){
 function showScore(el){
  const k=el.dataset.check,results=state.scores?.[k]||[];
  $('.quizResult',el).textContent=results.filter(v=>v===1).length+' / 3 checks · oral self-rated';
+ const rounds=$$('.round',el);
+ if(rounds[0]&&(results[0]===0||results[0]===1)){
+  if(results[0]===1){
+   const b=$('[data-pick="'+QUIZ[k][2]+'"]',rounds[0]);
+   if(b){b.setAttribute('aria-pressed','true');b.classList.add('right')}
+   $('.feedback',rounds[0]).textContent='Correct. '+QUIZ[k][1][QUIZ[k][2]];
+  }else $('.feedback',rounds[0]).textContent='Previously missed — try again.';
+ }
+ if(rounds[1]&&(results[1]===0||results[1]===1)){
+  const ok=results[1]===1,b=$('[data-answer="'+(ok?1:2)+'"]',rounds[1]);
+  if(b){b.setAttribute('aria-pressed','true');b.classList.toggle('right',ok)}
+  $('.feedback',rounds[1]).textContent=(ok?'Correct. ':'Try again. ')+CHECKS[k][3];
+ }
+ if(rounds[2]&&(results[2]===0||results[2]===1)){
+  const ok=results[2]===1,b=$('[data-grade="'+(ok?1:0)+'"]',rounds[2]);
+  if(b){b.setAttribute('aria-pressed','true');b.classList.toggle('right',ok)}
+  $('.feedback',rounds[2]).textContent=ok?'Self-assessed as ready.':'Saved for practice.';
+ }
 }
 function grade(b){
  const d=b.dataset,a=b.closest('[data-check]'),k=a.dataset.check;
  state.scores=state.scores||{};
  if('resetquiz'in d){
-  delete state.scores[k];saveState();a.innerHTML=new DOMParser().parseFromString(checkBlock(k),'text/html').body.firstChild.innerHTML;
+  delete state.scores[k];delete state.pending[k];delete state.wrong[k];
+  saveState();a.innerHTML=new DOMParser().parseFromString(checkBlock(k),'text/html').body.firstChild.innerHTML;
   const fresh=a;showScore(fresh);fresh.scrollIntoView({block:'start'});return
  }
  const i='pick'in d?0:'answer'in d?1:2;

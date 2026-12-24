@@ -29,14 +29,21 @@ function normalizeProgress(raw) {
 }
 let state=normalizeProgress({done:{},saved:{},wrong:{}}),persist=true;
 try {
-  for(const version of [5,4,3,2]){
-    const raw=localStorage.getItem('ai-book/v'+version+'/'+location.pathname);
-    if(!raw)continue;
-    state=normalizeProgress(JSON.parse(raw));
-    if(version!==5)localStorage.setItem(dbKey,JSON.stringify(state));
-    break;
-  }
+  localStorage.getItem(dbKey);
 } catch(e){persist=false}
+if (persist) {
+  for(const version of [5,4,3,2]){
+    try {
+      const raw=localStorage.getItem('ai-book/v'+version+'/'+location.pathname);
+      if(!raw)continue;
+      state=normalizeProgress(JSON.parse(raw));
+      if(version!==5){
+        try { localStorage.setItem(dbKey,JSON.stringify(state)); } catch(_){ persist=false; }
+      }
+      break;
+    } catch(_){}
+  }
+}
 function recordSkill(key,index,ok){
   const bit=1<<index;
   const mask=state.pending[key]||0;

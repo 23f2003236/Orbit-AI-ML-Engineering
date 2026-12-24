@@ -17,8 +17,12 @@ class Workflow:
     def propose(self,item,ttl=60):
         if type(item.cents)!=int or not 0<item.cents<=10000: raise ValueError("amount")
         with self.db:
-            self.db.execute("insert into intents values(?,?,?,?,'pending')",
+            self.db.execute("begin immediate")
+            cur=self.db.execute("insert or ignore into intents values(?,?,?,?,'pending')",
                 (item.op,item.recipient,item.cents,time.time()+ttl))
+            if not cur.rowcount:
+                old=self.db.execute("select recipient,cents from intents where op=?",(item.op,)).fetchone()
+                if old!=(item.recipient,item.cents): raise ValueError("conflicting proposal")
     def confirm(self,item,*,reviewer):
         if reviewer!="human-reviewer": raise PermissionError("independent review required")
         with self.db:

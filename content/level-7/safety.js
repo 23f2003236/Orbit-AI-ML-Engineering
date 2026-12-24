@@ -142,9 +142,6 @@ registerChapter({
           "endfold": true
         },
         {
-          "endfold": true
-        },
-        {
           "iq": [
             {
               "q": "How does the source of an instruction matter?",

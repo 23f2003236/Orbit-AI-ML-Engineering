@@ -58,7 +58,7 @@
      if(typed===target)credit(k,1);
    };
    $('#checkCase').onclick=()=>{
-     const s=$('#caseValue').value.trim(),ok=/^(?:\d+\.?\d*|\.\d+)$/.test(s)&&Number(s)===gold;
+     const s=$('#caseValue').value.trim(),ok=/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s)&&Math.abs(Number(s)-gold)<=1e-12;
      $('#caseResult').textContent=ok?'Correct. '+reason:'Try again. '+hint;
      if(ok)credit(lab,4);
    };
@@ -66,8 +66,8 @@
    $('#saveDraft').onclick=()=>{
      const a=document.createElement('a');
      a.href=URL.createObjectURL(new Blob([$('#scratch').value],{type:'text/plain'}));
-     a.download='orbit-'+k.replace(':','-')+'.'+({python:'py',sql:'sql',json:'json',yaml:'yaml'}[b.lang]||'txt');
-     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000);
+     a.download='orbit-'+k.replace(':','-')+'.'+({python:'py',sql:'sql',json:'json',yaml:'yaml',bash:'sh',powershell:'ps1',javascript:'js',toml:'toml',markdown:'md'}[b.lang]||'txt');
+     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),15000);
    };
  }
  document.addEventListener('click',e=>{

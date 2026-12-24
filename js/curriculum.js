@@ -66,7 +66,7 @@ function showView(name){
  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='view-'+name));
  document.body.dataset.view=name;
  $('#upTop').classList.remove('visible');
- document.documentElement.classList.remove('focusRead');
+ document.documentElement.classList.toggle('focusRead',name==='topic'&&!!state.focus);
 }
 function breadcrumb(c,topic){
  return '<nav class="bread" aria-label="Breadcrumb"><a href="'+levelLink(c)+'">'+ico('back')+esc(lvOf(c).name)+'</a>'+(topic?ico('chevron')+'<a href="#/ch/'+c.id+'">'+esc(c.name)+'</a>':'')+'</nav>';

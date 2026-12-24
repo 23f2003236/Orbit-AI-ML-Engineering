@@ -6,7 +6,15 @@ var sov = $('#sov'), sRes = $('#sovRes'), sInput = $('#searchInput');
 function searchText(c,i,t){
   const key=c.id+':'+i,l=CONTENT[key];
   if(!l)return t.toLowerCase();
-  return [t,c.name,DEFS[key],...l.tags,...l.blocks.map(b=>b.h||b.label||b.p||b.task||b.mcap||''),...l.blocks.filter(b=>b.code).map(b=>b.code),CHECKS[key][0]].join(' ').replace(/<[^>]{1,70}>/g,' ').toLowerCase();
+  const extra=l.blocks.flatMap(b=>[
+    b.h,b.sub,b.label,b.p,b.task,b.mcap,b.code,
+    b.note?.title,b.note?.text,
+    ...(b.list||[]),...(b.steps||[]),...(b.hw||[]),
+    ...(b.kgrid?b.kgrid.flatMap(x=>[x.t,x.d]):[]),
+    ...(b.table?[...b.table.head,...b.table.rows.flat(),b.table.cap]:[]),
+    ...(b.iq?b.iq.flatMap(x=>[x.q,x.a]):[])
+  ]);
+  return [t,c.name,DEFS[key],...l.tags,...extra,CHECKS[key][0]].filter(Boolean).join(' ').replace(/<[^>]{1,70}>/g,' ').toLowerCase();
 }
 function buildIdx(){
   DATA.chapters.forEach(function(c, i){
@@ -93,14 +101,3 @@ document.addEventListener('keydown', function(e){
   if((e.ctrlKey||e.metaKey) && (e.key||'').toLowerCase()==='k'){ e.preventDefault(); openSearch(); }
   if(e.key==='Escape') closeSov();
 });
-
-/* ================= BOOT ================= */
-function countUp(el, target){
-  var t0 = performance.now(), dur = 950;
-  var step = function(t){
-    var p = Math.min(1, (t-t0)/dur);
-    el.textContent = String(Math.round(target*(1-Math.pow(1-p,3))));
-    if(p<1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}

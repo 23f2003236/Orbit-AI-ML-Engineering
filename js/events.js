@@ -15,5 +15,4 @@ document.addEventListener('click',e=>{
   }
 
 });
-modal.addEventListener('click',e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)closeReader()});
 window.addEventListener('hashchange',closeReader);

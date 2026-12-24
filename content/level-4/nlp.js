@@ -43,7 +43,7 @@ registerChapter({
             "rows": [
               [
                 "HTML/boilerplate",
-                "<div>Click here</div>",
+                "&lt;div&gt;Click here&lt;/div&gt;",
                 "strip tags",
                 "may hold signal (titles)"
               ],
@@ -146,7 +146,7 @@ registerChapter({
             },
             {
               "q": "Where do cleaning pipelines usually break in production (not in the notebook)?",
-              "a": "Encodings (files arriving as latin-1/cp1252 and silently mojibaking — always decode with errors=\"replace\" and log), multilingual text hitting ASCII-only regexes, regex catastrophic backtracking on adversarial input, placeholder collisions (a document that legitimately contains \"<URL>\"), and order-of-operations bugs (stripping punctuation before URL removal leaves domain fragments). Every rule needs a unit test with real production samples — cleaning code is the most under-tested code in NLP."
+              "a": "Encodings (files arriving as latin-1/cp1252 and silently mojibaking — always decode with errors=\"replace\" and log), multilingual text hitting ASCII-only regexes, regex catastrophic backtracking on adversarial input, placeholder collisions (a document that legitimately contains \"&lt;URL&gt;\"), and order-of-operations bugs (stripping punctuation before URL removal leaves domain fragments). Every rule needs a unit test with real production samples — cleaning code is the most under-tested code in NLP."
             },
             {
               "q": "Defend or attack: \"Clean once at ingest, store the cleaned corpus, never keep raw.\"",
@@ -156,7 +156,7 @@ registerChapter({
         },
         {
           "hw": [
-            "Extend the clean() function with: hashtag splitting (#DeepLearning -> deep learning), collapse of ALL-CAPS runs to a <CAPS> marker, and a numbers-><NUM> option. Unit-test each on three adversarial samples you write yourself.",
+            "Extend the clean() function with: hashtag splitting (#DeepLearning -> deep learning), collapse of ALL-CAPS runs to a &lt;CAPS&gt; marker, and a numbers->&lt;NUM&gt; option. Unit-test each on three adversarial samples you write yourself.",
             "Build the two-vocab comparison for a 50-sentence corpus you assemble (mix news headlines and tweets). Report vocab sizes both ways and list the 10 most frequent tokens that collapse — then classify each as \"safe to merge\" or \"signal lost\".",
             "Run the ablation experiment with a THIRD variant: light cleaning + emoji-to-text mapping (use a 10-entry emoji map you define). Does sentiment-bearing emoji as a feature change anything on a tiny review set you write?",
             "Write a 150-word cleaning policy document for a customer-support ticket system: what you normalize, what you placeholder, what you preserve, and why — referencing at least three findings from this topic."
@@ -326,7 +326,7 @@ registerChapter({
               "a": "1) Subword tokenization — eliminates OOV structurally (transformers:6). 2) Lower min_freq / grow vocab — helps the genuinely-recurring tail. 3) Character-level fallback model or char-n-gram features (fastText-style) — robust for morphologically rich text. 4) Normalization passes (spell-check, slang mapping) — only if domain-appropriate. Never: silently dropping UNK tokens — that deletes evidence and corrupts the input distribution your model was trained on."
             },
             {
-              "q": "Why put <PAD> and <UNK> at indices 0 and 1?",
+              "q": "Why put &lt;PAD&gt; and &lt;UNK&gt; at indices 0 and 1?",
               "a": "Convention with teeth: index 0 reserved for padding means zero-vectors can double as \"no token\" in embedding-bag operations and masks; a fixed, low UNK id simplifies debugging (you see 1s in the input matrix and know exactly what happened). Modern tokenizers add BOS/EOS there too. The specific indices do not matter — the INVARIANCE does: every script in your pipeline can assume them."
             },
             {

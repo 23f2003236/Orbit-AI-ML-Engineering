@@ -30,6 +30,7 @@ def sections(file):
         for i,row in enumerate(doc.paragraphs):
             if row.text.strip(): yield f"paragraph-{i}",row.text
         for i,table in enumerate(doc.tables):
+            if not table.rows: continue
             header=[c.text for c in table.rows[0].cells]
             for j,r in enumerate(table.rows[1:]):
                 yield f"table-{i}-row-{j}", " | ".join(k+"="+c.text for k,c in zip(header,r.cells))
