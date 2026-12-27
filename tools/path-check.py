@@ -41,6 +41,10 @@ examples = {
     "diagnosis:6": "def rates(rows): return [a/(a+b) if a+b else None for a,b in rows]",
     "rag:6": "def recall(ids,gold,k): return len(set(ids[:k])&set(gold))/len(set(gold)) if gold else None",
     "pytorch:8": "def mean_loss(batches):\n    n=sum(n for x,n in batches)\n    return sum(x*n for x,n in batches)/n if n else None",
+    "jsonschemas:5": "def valid_events(rows):\n    out=[]\n    for r in rows:\n        if isinstance(r,dict) and set(r)=={'id','kind','count'} and isinstance(r['id'],str) and r['id'] and r['kind'] in {'click','buy'} and type(r['count']) is int and r['count']>=1:out.append(r['id'])\n    return out",
+    "llmapis:5": "def cache_cost(total,cached,input_rate,cached_rate):\n    vals=(total,cached,input_rate,cached_rate)\n    if any(isinstance(v,bool) or not isinstance(v,(int,float)) or v<0 for v in vals) or cached>total:return None\n    return ((total-cached)*input_rate+cached*cached_rate)/1_000_000",
+    "apps:5": "def read_session_cache(cache,key,session,rev):\n    e=cache.get(key)\n    return e.get('val') if isinstance(e,dict) and e.get('session')==session and e.get('rev')==rev else None",
+    "llmoops:5": "def release_gate(model_gb,kv_gb,overhead_gb,gpu_gb,kappa):\n    if min(model_gb,kv_gb,overhead_gb,gpu_gb,kappa)<0:return None\n    return 'ship' if model_gb+kv_gb+overhead_gb<=gpu_gb and kappa>=0.7 else 'block'",
 }
 
 

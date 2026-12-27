@@ -81,7 +81,7 @@ function openChallenge(k){
  $('#getTask').onclick=()=>{
    const a=document.createElement('a');
    a.href=URL.createObjectURL(new Blob([taskFile(k,$('#taskAnswer').value)],{type:'text/plain;charset=utf-8'}));
-   a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+   a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
  };
 }
 document.addEventListener('click',e=>{

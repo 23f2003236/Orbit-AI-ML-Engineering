@@ -66,7 +66,7 @@ registerChapter({
             },
             {
               "q": "Which comparison isolates a scaler change?",
-              "a": "The latter combines several causes and makes attribution ambiguous."
+              "a": "Use the same model and folds with only scaling changed; switching to new folds and a newly tuned model combines several causes and makes attribution ambiguous."
             }
           ]
         },
@@ -154,7 +154,7 @@ registerChapter({
             },
             {
               "q": "How do you know a phrase is overrepresented among errors?",
-              "a": "A common phrase appears in many correct predictions too."
+              "a": "Compare its error rate and support with a control sample, because a common phrase appears in many correct predictions too."
             }
           ]
         },
@@ -242,7 +242,7 @@ registerChapter({
             },
             {
               "q": "Should you refit the model after every permutation?",
-              "a": "Refitting asks a different question about the best model without that information."
+              "a": "No, keep parameters fixed. Refitting asks a different question about the best model without that information."
             }
           ]
         },
@@ -333,7 +333,7 @@ registerChapter({
             },
             {
               "q": "Does an attribution of five mean an intervention raises the outcome by five?",
-              "a": "The comparison changes model inputs without establishing a causal mechanism."
+              "a": "No, it explains the model relative to a reference; the comparison changes model inputs without establishing a causal mechanism."
             }
           ]
         },
@@ -421,7 +421,7 @@ registerChapter({
             },
             {
               "q": "What can a flat PDP conceal?",
-              "a": "Averages can cancel even large individual changes."
+              "a": "Opposing individual slopes, because averages across examples can cancel even large individual changes."
             }
           ]
         },
@@ -509,7 +509,7 @@ registerChapter({
             },
             {
               "q": "Which sample should choose the threshold?",
-              "a": "Searching test thresholds makes the final estimate optimistic."
+              "a": "Use a held-out validation split after calibration; searching test thresholds makes the final estimate optimistic."
             }
           ]
         },
@@ -598,7 +598,7 @@ registerChapter({
             },
             {
               "q": "Which statistic detects a higher burden of unnecessary alerts?",
-              "a": "Recall omits negative cases. Examine absolute affected counts as well as rates."
+              "a": "Check the false positive rate among negatives, because recall omits negative cases, and examine absolute affected counts as well as rates."
             }
           ]
         },
@@ -715,7 +715,7 @@ registerChapter({
             },
             {
               "q": "What should happen when the specialist slice vanishes?",
-              "a": "Missing evidence must not convert a failed policy into a pass."
+              "a": "Hold and investigate the missing evidence; missing evidence must not convert a failed policy into a pass."
             }
           ]
         },

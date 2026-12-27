@@ -26,5 +26,26 @@ const codingTasks = {
  'rag:6':['Retrieval coverage','Return the fraction of distinct gold documents present in the first k results. Repeated hits occupy slots. Empty gold means None.','recall(ids, gold, k)',[
    [[['a','a','b'],['a','b'],2],.5],[[[],['a'],3],0],[[['x'],[],1],null],[[['a'],['a','a'],1],1]]],
  'pytorch:8':['Weight unequal batches','Given [mean loss, size] pairs, return mean loss per example. Return None if total size is zero.','mean_loss(batches)',[
-   [[[[1,3],[5,1]]],2],[[[]],null],[[[[3,0]]],null],[[[[2,4],[4,4]]],3]]]
+   [[[[1,3],[5,1]]],2],[[[]],null],[[[[3,0]]],null],[[[[2,4],[4,4]]],3]]],
+ 'jsonschemas:5':['Validate event stream','Return accepted id values for dicts with exact keys id, kind, count, nonempty str id, kind in {"click","buy"}, and int count >= 1 (reject booleans).','valid_events(rows)',[
+   [[[{'id':'u1','kind':'click','count':2},{'id':'u2','kind':'buy','count':true},{'id':'','kind':'buy','count':1},{'id':'u3','kind':'buy','count':1,'extra':0}]],['u1']],
+   [[[{'id':'a','kind':'buy','count':1},{'id':'b','kind':'view','count':3},{'id':'c','kind':'click','count':0}]],['a']],
+   [[[]],[]],
+   [[['bad',{'id':'u4','kind':'click','count':2.5},{'id':'u5','kind':'click','count':'2'}]],[]]]],
+ 'llmapis:5':['Prompt cache cost','Return USD cost from total_tokens, cached_tokens, and per-1M rates (input_rate, cached_rate). Uncached = total - cached. Return None if cached > total or any value is negative or bool.','cache_cost(total, cached, input_rate, cached_rate)',[
+   [[1000000,600000,3.0,0.3],1.38],
+   [[500000,500000,2.0,0.2],0.1],
+   [[100,200,1.0,0.1],null],
+   [[100,-1,1.0,0.1],null],
+   [[true,0,1.0,0.1],null]]],
+ 'apps:5':['Session-safe cache key','Return cached val only when cache[key] is a dict whose session and rev match session and rev, else None.','read_session_cache(cache, key, session, rev)',[
+   [[{'q':{'session':'s1','rev':'v2','val':'ok'}},'q','s1','v2'],'ok'],
+   [[{'q':{'session':'s1','rev':'v2','val':'ok'}},'q','s2','v2'],null],
+   [[{'q':{'session':'s1','rev':'v2','val':'ok'}},'q','s1','v3'],null],
+   [[{},'q','s1','v2'],null]]],
+ 'llmoops:5':['Release gate fit','Return "ship" if model_gb + kv_gb + overhead_gb <= gpu_gb and kappa >= 0.7, else "block". Return None if any input is negative.','release_gate(model_gb, kv_gb, overhead_gb, gpu_gb, kappa)',[
+   [[14.0,4.0,2.0,24.0,0.75],'ship'],
+   [[14.0,8.5,2.0,24.0,0.85],'block'],
+   [[14.0,4.0,2.0,24.0,0.69],'block'],
+   [[14.0,-1.0,2.0,24.0,0.8],null]]]
 };

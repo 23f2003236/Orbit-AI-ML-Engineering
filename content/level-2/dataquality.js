@@ -92,7 +92,7 @@ registerChapter({
             },
             {
               "q": "A payment occurred yesterday but arrived tomorrow. Can it enter today’s training snapshot?",
-              "a": "Both the event and its visibility must satisfy the historical decision boundary."
+              "a": "Exclude it. Both the event and its visibility must satisfy the historical decision boundary."
             }
           ]
         },
@@ -180,7 +180,7 @@ registerChapter({
             },
             {
               "q": "Which field distinguishes a new cohort from duplicated deliveries?",
-              "a": "A repeated decision key can describe a retry. A later decision window can represent a legitimate new observation."
+              "a": "A stable decision key paired with the collection window distinguishes a new cohort from duplicated deliveries. A repeated decision key can describe a retry, whereas a later decision window can represent a legitimate new observation."
             }
           ]
         },
@@ -268,7 +268,7 @@ registerChapter({
             },
             {
               "q": "Revenue doubles after a join while the unique customer count stays fixed. What do you inspect?",
-              "a": "Distinct customer count can hide repeated purchases. Reconcile the original monetary total and per-key multiplicity."
+              "a": "Inspect matches per original row. Distinct customer count can hide repeated purchases, so reconcile the original monetary total and per-key multiplicity."
             }
           ]
         },
@@ -356,7 +356,7 @@ registerChapter({
             },
             {
               "q": "Which baseline reveals a change in measurement reliability?",
-              "a": "The post-imputation distribution hides the records that never arrived."
+              "a": "Missing fraction by source and period reveals a change in measurement reliability; the post-imputation distribution hides the records that never arrived."
             }
           ]
         },
@@ -444,7 +444,7 @@ registerChapter({
             },
             {
               "q": "Only contacted customers have labels. How should uncontacted customers enter evaluation?",
-              "a": "Absence of a measurement is not evidence of a negative outcome."
+              "a": "Track them as unobserved rather than negative, because absence of a measurement is not evidence of a negative outcome."
             }
           ]
         },
@@ -536,7 +536,7 @@ registerChapter({
             },
             {
               "q": "How do you measure the effect of a guideline change?",
-              "a": "Adjudication overwrites disagreements and makes a repeat score misleading."
+              "a": "Independently label a fresh sample before and after the change. Adjudication overwrites disagreements and makes a repeat score misleading."
             }
           ]
         },
@@ -624,7 +624,7 @@ registerChapter({
             },
             {
               "q": "A feature tracks the final resolution of a case. Its column has no missing values. Should you use it at opening?",
-              "a": "Completeness says nothing about what the system knew at opening."
+              "a": "Exclude it until availability at opening is proven, because completeness says nothing about what the system knew at opening."
             }
           ]
         },
@@ -734,7 +734,7 @@ registerChapter({
             },
             {
               "q": "How should duration enter the final feature matrix?",
-              "a": "At decision time this value does not exist. A model trained on duration can learn a shortcut unavailable to the caller."
+              "a": "Exclude it. At decision time this value does not exist, so a model trained on duration can learn a shortcut unavailable to the caller."
             }
           ]
         },
