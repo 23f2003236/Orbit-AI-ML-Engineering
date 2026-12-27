@@ -155,7 +155,7 @@ registerChapter({
         {
           "lang": "powershell",
           "label": "Optional AWS CLI · reads only from your own authorized bucket",
-          "code": "$bucket = \"YOUR_AUTHORIZED_BUCKET\"\naws sts get-caller-identity\naws s3api head-object --bucket $bucket --key models/qw-1/model.json\naws s3 cp \"s3://$bucket/models/qw-1/model.json\" ./candidate.json"
+          "code": "# Verify AWS caller identity and inspect candidate object metadata in S3\n$bucket = \"YOUR_AUTHORIZED_BUCKET\"\naws sts get-caller-identity\naws s3api head-object --bucket $bucket --key models/qw-1/model.json\n# Download the model artifact from the authorized S3 bucket\naws s3 cp \"s3://$bucket/models/qw-1/model.json\" ./candidate.json"
         },
         {
           "stage": "ADVANCED"
@@ -206,7 +206,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 0,
+        "line": 1,
         "guide": {}
       }
     },
@@ -455,7 +455,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Hypothetical rates in cost units · no live provider quotation",
-          "code": "def per_thousand(rate, busy_rps, utilization):\n    return 1000*rate/(3600*busy_rps*utilization)\nfor machine in [(1,10,1),(3,60,1),(3,60,.1)]:\n    print(machine,round(per_thousand(*machine),4))"
+          "code": "# Compute cost per 1,000 requests from hourly rate, RPS, and utilization\ndef per_thousand(rate, busy_rps, utilization):\n    return 1000*rate/(3600*busy_rps*utilization)\n# Compare unit request costs across high- and low-utilization profiles\nfor machine in [(1,10,1),(3,60,1),(3,60,.1)]:\n    print(machine,round(per_thousand(*machine),4))"
         },
         {
           "stage": "ADVANCED"
@@ -506,11 +506,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "2": "Bind machine to each item of [(1, 10, 1), (3, 60, 1), (3, 60, 0.1)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "1": "Return 1000 * rate / (3600 * busy_rps * utilization) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "4": "Bind machine to each item of [(1, 10, 1), (3, 60, 1), (3, 60, 0.1)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "2": "Return 1000 * rate / (3600 * busy_rps * utilization) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -659,7 +659,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Illustrative workload model · replace every rate with an approved estimate",
-          "code": "from decimal import Decimal as D\ncompute = 2*100*D(\"0.40\")\nstorage = 50*D(\"0.02\")\negress = 100*D(\"0.08\")\nsubtotal = compute+storage+egress\nprint(subtotal,(subtotal*D(\"1.15\")).quantize(D(\"0.01\")))"
+          "code": "# Calculate compute, storage, and egress costs using exact Decimal math\nfrom decimal import Decimal as D\ncompute = 2*100*D(\"0.40\")\nstorage = 50*D(\"0.02\")\n# Multiply outbound GB by exact per-GB egress rate\negress = 100*D(\"0.08\")\n# Apply a 15% safety buffer and round to two decimal places\nsubtotal = compute+storage+egress\nprint(subtotal,(subtotal*D(\"1.15\")).quantize(D(\"0.01\")))"
         },
         {
           "sim": "qwprice"
@@ -713,13 +713,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Compute 2 * 100 and D('0.40') before applying Mult. Track units or tensor dimensions, then write the result beside compute.",
-          "2": "Compute 50 and D('0.02') before applying Mult. Track units or tensor dimensions, then write the result beside storage.",
-          "3": "Compute 100 and D('0.08') before applying Mult. Track units or tensor dimensions, then write the result beside egress.",
-          "4": "Compute compute + storage and egress before applying Add. Track units or tensor dimensions, then write the result beside subtotal.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "2": "Compute 2 * 100 and D('0.40') before applying Mult. Track units or tensor dimensions, then write the result beside compute.",
+          "3": "Compute 50 and D('0.02') before applying Mult. Track units or tensor dimensions, then write the result beside storage.",
+          "5": "Compute 100 and D('0.08') before applying Mult. Track units or tensor dimensions, then write the result beside egress.",
+          "7": "Compute compute + storage and egress before applying Add. Track units or tensor dimensions, then write the result beside subtotal.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -768,7 +768,7 @@ registerChapter({
         {
           "lang": "powershell",
           "label": "Local adapter rehearsal · use a second terminal for the two requests",
-          "code": "docker build -f Dockerfile.aws -t queuewise:aws-local .\ndocker run --rm -p 127.0.0.1:8080:8080 queuewise:aws-local serve\n# In another terminal inside QueueWise:\nInvoke-RestMethod http://127.0.0.1:8080/ping\nInvoke-RestMethod http://127.0.0.1:8080/invocations -Method Post -ContentType application/json -InFile request.json\n# Only for your own provisioned endpoint with authorized AWS CLI access:\n# aws sagemaker-runtime invoke-endpoint --endpoint-name YOUR_ENDPOINT --content-type application/json --body fileb://request.json result.json"
+          "code": "# Build and run the SageMaker-compatible inference container locally\ndocker build -f Dockerfile.aws -t queuewise:aws-local .\ndocker run --rm -p 127.0.0.1:8080:8080 queuewise:aws-local serve\n# In another terminal inside QueueWise:\n# Verify /ping health check and /invocations prediction endpoint\nInvoke-RestMethod http://127.0.0.1:8080/ping\nInvoke-RestMethod http://127.0.0.1:8080/invocations -Method Post -ContentType application/json -InFile request.json\n# Only for your own provisioned endpoint with authorized AWS CLI access:\n# aws sagemaker-runtime invoke-endpoint --endpoint-name YOUR_ENDPOINT --content-type application/json --body fileb://request.json result.json"
         },
         {
           "stage": "ADVANCED"
@@ -801,7 +801,7 @@ registerChapter({
           "p": "Choose one provider. Estimate the budget, prepare a reversible revision and use an isolated test service. Send synthetic requests and compare the returned version and prediction with local output. Record the rollback command before the change. After the test stop compute, remove temporary storage and check the billing dashboard for retained resources."
         },
         {
-          "code": "def decide(version_ok, same_prediction, failure_count, monthly_estimate, budget):\n    if not version_ok or not same_prediction or failure_count:\n        return \"rollback\"\n    return \"stop and resize\" if monthly_estimate > budget else \"review\"\nprint(decide(True,True,0,45,30))\nprint(decide(True,False,0,20,30))",
+          "code": "# Gate deployment promotion on parity, zero errors, and monthly budget\ndef decide(version_ok, same_prediction, failure_count, monthly_estimate, budget):\n    if not version_ok or not same_prediction or failure_count:\n        return \"rollback\"\n    # Enforce monthly budget cap after correctness checks pass\n    return \"stop and resize\" if monthly_estimate > budget else \"review\"\n# Test over-budget and prediction-mismatch deployment decisions\nprint(decide(True,True,0,45,30))\nprint(decide(True,False,0,20,30))",
           "label": "Finish a deployment rehearsal",
           "lang": "python",
           "verify": "run",
@@ -836,7 +836,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -885,7 +885,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "lab_cloud.py",
-          "code": "from decimal import Decimal as D\nwarm,base,rate = D(\"72\"),D(\"12\"),D(\"0.0003\")\nn = (warm-base)/rate\nassert n==200000\nfor count in [50000,200000,300000]:\n    print(count,\"warm\",warm,\"metered\",base+count*rate)",
+          "code": "# Solve break-even request count between warm and metered serving\nfrom decimal import Decimal as D\nwarm,base,rate = D(\"72\"),D(\"12\"),D(\"0.0003\")\nn = (warm-base)/rate\n# Compare monthly costs below, at, and above break-even volume\nassert n==200000\nfor count in [50000,200000,300000]:\n    print(count,\"warm\",warm,\"metered\",base+count*rate)",
           "out": "50000 warm 72 metered 27.0000\n200000 warm 72 metered 72.0000\n300000 warm 72 metered 102.0000"
         },
         {
@@ -934,13 +934,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate (D('72'), D('12'), D('0.0003')) before assigning (warm, base, rate). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Compute warm - base and rate before applying Div. Track units or tensor dimensions, then write the result beside n.",
-          "3": "The invariant is n == 200000. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "4": "Bind count to each item of [50000, 200000, 300000]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "2": "Evaluate (D('72'), D('12'), D('0.0003')) before assigning (warm, base, rate). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Compute warm - base and rate before applying Div. Track units or tensor dimensions, then write the result beside n.",
+          "5": "The invariant is n == 200000. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "6": "Bind count to each item of [50000, 200000, 300000]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     }

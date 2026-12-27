@@ -93,7 +93,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "tokens = 3\nfor job in range(4):\n    print(job, 202 if tokens else 429)\n    tokens = max(0, tokens - 1)",
+          "code": "# Simulate a 3-token admission bucket returning 202 Accepted or 429\ntokens = 3\nfor job in range(4):\n    print(job, 202 if tokens else 429)\n    # Decrement available admission tokens without going negative\n    tokens = max(0, tokens - 1)",
           "out": "0 202\n1 202\n2 202\n3 429"
         },
         {
@@ -164,12 +164,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate 3 before assigning tokens. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Bind job to each item of range(4). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Evaluate the arguments to max and call it before binding tokens. Check the returned type. A function that mutates in place may return None."
+          "1": "Evaluate 3 before assigning tokens. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind job to each item of range(4). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Evaluate the arguments to max and call it before binding tokens. Check the returned type. A function that mutates in place may return None."
         }
       }
     },
@@ -254,7 +254,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "cache = {(\"shop\", 1): \"30 days\"}\nrevision = 2\nkey = (\"shop\", revision)\nprint(cache.get(key, \"read database\"))",
+          "code": "# Key cache entries by (tenant, revision) so updates miss stale keys\ncache = {(\"shop\", 1): \"30 days\"}\nrevision = 2\nkey = (\"shop\", revision)\n# Fall back to database read on revision cache miss\nprint(cache.get(key, \"read database\"))",
           "out": "read database"
         },
         {
@@ -325,12 +325,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate {('shop', 1): '30 days'} before assigning cache. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Evaluate 2 before assigning revision. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Evaluate ('shop', revision) before assigning key. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate {('shop', 1): '30 days'} before assigning cache. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate 2 before assigning revision. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Evaluate ('shop', revision) before assigning key. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -415,7 +415,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "seen = set()\nfor event in [42, 42, 43]:\n    if event in seen:\n        continue\n    seen.add(event)\n    print(\"produce\", event)",
+          "code": "# Deduplicate at-least-once event delivery using a seen-ID set\nseen = set()\nfor event in [42, 42, 43]:\n    # Skip events already processed in earlier deliveries\n    if event in seen:\n        continue\n    # Record unseen event ID before emitting side-effect\n    seen.add(event)\n    print(\"produce\", event)",
           "out": "produce 42\nproduce 43"
         },
         {
@@ -486,13 +486,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate the arguments to set and call it before binding seen. Check the returned type. A function that mutates in place may return None.",
-          "1": "Bind event to each item of [42, 42, 43]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "2": "Enter this branch only if event in seen is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "4": "Call seen.add and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate the arguments to set and call it before binding seen. Check the returned type. A function that mutates in place may return None.",
+          "2": "Bind event to each item of [42, 42, 43]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "4": "Enter this branch only if event in seen is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Call seen.add and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -577,7 +577,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "remaining = 900 - 300 - 100\nreserve = 100\nprint(max(0, min(600, remaining - reserve)))",
+          "code": "# Subtract elapsed work and reserve margin to bound downstream timeout\nremaining = 900 - 300 - 100\nreserve = 100\nprint(max(0, min(600, remaining - reserve)))",
           "out": "400"
         },
         {
@@ -651,11 +651,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Compute 900 - 300 and 100 before applying Sub. Track units or tensor dimensions, then write the result beside remaining.",
-          "1": "Evaluate 100 before assigning reserve. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Compute 900 - 300 and 100 before applying Sub. Track units or tensor dimensions, then write the result beside remaining.",
+          "2": "Evaluate 100 before assigning reserve. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -740,7 +740,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "failed, total = 6, 200\nrate = failed / total\nprint(f\"{rate:.1%}\", \"hold\" if rate > .02 else \"continue\")",
+          "code": "# Compute canary failure rate and hold rollout if above the 2% gate\nfailed, total = 6, 200\nrate = failed / total\nprint(f\"{rate:.1%}\", \"hold\" if rate > .02 else \"continue\")",
           "out": "3.0% hold"
         },
         {
@@ -811,11 +811,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate (6, 200) before assigning (failed, total). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Compute failed and total before applying Div. Track units or tensor dimensions, then write the result beside rate.",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate (6, 200) before assigning (failed, total). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute failed and total before applying Div. Track units or tensor dimensions, then write the result beside rate.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -865,7 +865,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Reference solution · synthetic inputs",
-          "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"\"\"CREATE TABLE jobs(\n id INTEGER PRIMARY KEY, owner TEXT, token TEXT,\n body TEXT, UNIQUE(owner, token))\"\"\")\ndef submit(owner, token, body):\n    with db:\n        db.execute(\"\"\"INSERT INTO jobs(owner,token,body)\n          VALUES(?,?,?) ON CONFLICT(owner,token) DO NOTHING\"\"\",\n          (owner,token,body))\n        job, prior = db.execute(\n            \"SELECT id,body FROM jobs WHERE owner=? AND token=?\",\n            (owner, token)).fetchone()\n        if prior != body:\n            raise ValueError(\"key conflict\")\n        return job\nassert submit(\"a\",\"r\",\"one\") == submit(\"a\",\"r\",\"one\")\nassert submit(\"b\",\"r\",\"one\") != 1\ntry:\n    submit(\"a\",\"r\",\"two\")\nexcept ValueError as e:\n    print(e)\nelse:\n    raise AssertionError(\"conflicting reuse\")\nprint(\"jobs\",db.execute(\"SELECT count(*) FROM jobs\").fetchone()[0])\ndb.close()",
+          "code": "# Store idempotent jobs in SQLite keyed by (owner, token)\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"\"\"CREATE TABLE jobs(\n id INTEGER PRIMARY KEY, owner TEXT, token TEXT,\n body TEXT, UNIQUE(owner, token))\"\"\")\n# Insert once with ON CONFLICT DO NOTHING, then verify body parity\ndef submit(owner, token, body):\n    with db:\n        db.execute(\"\"\"INSERT INTO jobs(owner,token,body)\n          VALUES(?,?,?) ON CONFLICT(owner,token) DO NOTHING\"\"\",\n          (owner,token,body))\n        # Fetch stored row and reject token reuse with a different payload\n        job, prior = db.execute(\n            \"SELECT id,body FROM jobs WHERE owner=? AND token=?\",\n            (owner, token)).fetchone()\n        # Raise conflict error when token is reused for a different payload\n        if prior != body:\n            raise ValueError(\"key conflict\")\n        return job\n# Verify idempotent replay, cross-tenant isolation, and conflict error\nassert submit(\"a\",\"r\",\"one\") == submit(\"a\",\"r\",\"one\")\nassert submit(\"b\",\"r\",\"one\") != 1\n# Confirm reusing a token with a modified body raises ValueError\ntry:\n    submit(\"a\",\"r\",\"two\")\n# Print expected conflict message when token reuse fails\nexcept ValueError as e:\n    print(e)\nelse:\n    # Fail test if conflicting token reuse succeeded unexpectedly\n    raise AssertionError(\"conflicting reuse\")\n# Print total persisted jobs and close the in-memory database\nprint(\"jobs\",db.execute(\"SELECT count(*) FROM jobs\").fetchone()[0])\ndb.close()",
           "out": "key conflict\njobs 2"
         },
         {
@@ -921,22 +921,22 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate the arguments to sqlite3.connect and call it before binding db. Check the returned type. A function that mutates in place may return None.",
-          "2": "Call db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "16": "The invariant is submit('a', 'r', 'one') == submit('a', 'r', 'one'). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "17": "The invariant is submit('b', 'r', 'one') != 1. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "25": "Call db.close and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "19": "Call submit and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "23": "Stop the normal path with AssertionError('conflicting reuse'). Follow the nearest matching handler and check what state has already been written.",
-          "7": "Call db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "10": "Evaluate the arguments to db.execute('SELECT id,body FROM jobs WHERE owner=? AND token=?'… and call it before binding (job, prior). Check the returned type. A function that mutates in place may return None.",
-          "13": "Enter this branch only if prior != body is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "15": "Return job to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "14": "Stop the normal path with ValueError('key conflict'). Follow the nearest matching handler and check what state has already been written."
+          "2": "Evaluate the arguments to sqlite3.connect and call it before binding db. Check the returned type. A function that mutates in place may return None.",
+          "3": "Call db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "The invariant is submit('a', 'r', 'one') == submit('a', 'r', 'one'). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "22": "The invariant is submit('b', 'r', 'one') != 1. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "33": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "34": "Call db.close and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "25": "Call submit and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "31": "Stop the normal path with AssertionError('conflicting reuse'). Follow the nearest matching handler and check what state has already been written.",
+          "9": "Call db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Evaluate the arguments to db.execute('SELECT id,body FROM jobs WHERE owner=? AND token=?'… and call it before binding (job, prior). Check the returned type. A function that mutates in place may return None.",
+          "17": "Enter this branch only if prior != body is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "19": "Return job to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "28": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Stop the normal path with ValueError('key conflict'). Follow the nearest matching handler and check what state has already been written."
         }
       }
     }

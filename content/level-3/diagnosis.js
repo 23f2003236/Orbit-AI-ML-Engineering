@@ -39,7 +39,7 @@ registerChapter({
           "stage": "INTERMEDIATE"
         },
         {
-          "code": "from sklearn.datasets import load_iris\nfrom sklearn.model_selection import StratifiedKFold, cross_val_score\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nX, y = load_iris(return_X_y=True)\nfolds = list(StratifiedKFold(5, shuffle=True, random_state=7).split(X,y))\nmodels = [DummyClassifier(strategy=\"most_frequent\"),\n          make_pipeline(StandardScaler(), LogisticRegression()),\n          RandomForestClassifier(n_estimators=80, random_state=7)]\nscores = [cross_val_score(m,X,y,cv=folds,scoring=\"f1_macro\") for m in models]\nprint([round(float(s.mean()),3) for s in scores])\nprint((scores[2]-scores[1]).round(3).tolist())",
+          "code": "from sklearn.datasets import load_iris\nfrom sklearn.model_selection import StratifiedKFold, cross_val_score\nfrom sklearn.dummy import DummyClassifier\n# Import linear, tree-ensemble, and preprocessing components for a paired benchmark\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n# Load Iris features/labels and fix identical 5-fold stratified splits across models\nX, y = load_iris(return_X_y=True)\nfolds = list(StratifiedKFold(5, shuffle=True, random_state=7).split(X,y))\n# Define majority-class baseline, scaled logistic regression, and random forest candidates\nmodels = [DummyClassifier(strategy=\"most_frequent\"),\n          make_pipeline(StandardScaler(), LogisticRegression()),\n          RandomForestClassifier(n_estimators=80, random_state=7)]\n# Evaluate macro-F1 on the exact same folds so fold-level differences are paired\nscores = [cross_val_score(m,X,y,cv=folds,scoring=\"f1_macro\") for m in models]\nprint([round(float(s.mean()),3) for s in scores])\n# Inspect per-fold macro-F1 gains of Random Forest over Logistic Regression\nprint((scores[2]-scores[1]).round(3).tolist())",
           "label": "Compare paired differences",
           "lang": "python",
           "verify": "run",
@@ -95,9 +95,9 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 8,
+        "line": 10,
         "guide": {
-          "8": "Reuse the exact same fold IDs across candidates."
+          "10": "Reuse the exact same fold IDs across candidates."
         }
       }
     },
@@ -127,7 +127,7 @@ registerChapter({
           "stage": "INTERMEDIATE"
         },
         {
-          "code": "from collections import Counter\nrows = [(\"a\",1,.2,\"late event\"), (\"b\",0,.8,\"label error\"),\n        (\"c\",1,.4,\"unknown phrase\"), (\"d\",0,.1,\"ok\"), (\"e\",1,.9,\"ok\")]\nerrors = Counter()\ncost = 0\nfor key, y, score, cause in rows:\n    if (score >= .5) != y:\n        kind = \"FN\" if y else \"FP\"\n        errors[kind,cause] += 1\n        cost += 5 if y else 1\nprint(sorted(errors.items()), cost)",
+          "code": "from collections import Counter\n# Toy predictions: (id, true_label, predicted_score, diagnosed_cause)\nrows = [(\"a\",1,.2,\"late event\"), (\"b\",0,.8,\"label error\"),\n        (\"c\",1,.4,\"unknown phrase\"), (\"d\",0,.1,\"ok\"), (\"e\",1,.9,\"ok\")]\n# Track error counts by (error_type, cause) and total asymmetric cost\nerrors = Counter()\ncost = 0\nfor key, y, score, cause in rows:\n    # Flag mismatches at the 0.5 decision threshold\n    if (score >= .5) != y:\n        kind = \"FN\" if y else \"FP\"\n        errors[kind,cause] += 1\n        # Weight missed positives (FN) 5x higher than false alarms (FP)\n        cost += 5 if y else 1\n# Report grouped error counts and total operational cost\nprint(sorted(errors.items()), cost)",
           "label": "Separate the symptom from the cause",
           "lang": "python",
           "verify": "run",
@@ -183,9 +183,9 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 7,
+        "line": 10,
         "guide": {
-          "7": "A false negative requires a positive reference label and a negative prediction."
+          "10": "A false negative requires a positive reference label and a negative prediction."
         }
       }
     },
@@ -215,7 +215,7 @@ registerChapter({
           "stage": "INTERMEDIATE"
         },
         {
-          "code": "y = [0,0,1,1]\ndef accuracy(a,b):\n    return sum((x or z)==t for x,z,t in zip(a,b,y))/len(y)\nshuffled = y[::-1]\nbase = accuracy(y,y)\nfor a,b in [(shuffled,y),(y,shuffled),(shuffled,shuffled)]:\n    print(base - accuracy(a,b))",
+          "code": "y = [0,0,1,1]\n# Evaluate an OR classifier combining two features against target y\ndef accuracy(a,b):\n    return sum((x or z)==t for x,z,t in zip(a,b,y))/len(y)\n# Reverse labels to simulate breaking a correlated feature via permutation\nshuffled = y[::-1]\nbase = accuracy(y,y)\n# Compare importance drop when permuting one feature at a time vs both together\nfor a,b in [(shuffled,y),(y,shuffled),(shuffled,shuffled)]:\n    print(base - accuracy(a,b))",
           "label": "Shuffle related columns together",
           "lang": "python",
           "verify": "run",
@@ -271,9 +271,9 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 6,
+        "line": 9,
         "guide": {
-          "6": "Measure the change relative to the same untouched score."
+          "9": "Measure the change relative to the same untouched score."
         }
       }
     },
@@ -306,7 +306,7 @@ registerChapter({
           "stage": "INTERMEDIATE"
         },
         {
-          "code": "def f(a,b):\n    return 10 + 2*a + 4*b + 6*a*b\nbase = f(0,0)\na = ((f(1,0)-base) + (f(1,1)-f(0,1)))/2\nb = ((f(0,1)-base) + (f(1,1)-f(1,0)))/2\nprint(base, a, b, f(1,1))\nassert abs(base+a+b-f(1,1)) < 1e-9",
+          "code": "def f(a,b):\n    # Nonlinear scoring function with main effects (2a, 4b) and 6ab interaction\n    return 10 + 2*a + 4*b + 6*a*b\n# Compute baseline expectation f(0,0) and exact 2-player Shapley attributions\nbase = f(0,0)\na = ((f(1,0)-base) + (f(1,1)-f(0,1)))/2\nb = ((f(0,1)-base) + (f(1,1)-f(1,0)))/2\n# Print baseline, feature attributions, full output, and verify exact additivity\nprint(base, a, b, f(1,1))\nassert abs(base+a+b-f(1,1)) < 1e-9",
           "label": "Calculate exact two-feature SHAP",
           "lang": "python",
           "verify": "run",
@@ -362,9 +362,9 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 3,
+        "line": 5,
         "guide": {
-          "3": "Average the contribution with B absent and with B present."
+          "5": "Average the contribution with B absent and with B present."
         }
       }
     },
@@ -394,7 +394,7 @@ registerChapter({
           "stage": "INTERMEDIATE"
         },
         {
-          "code": "grid = [0, 1, 2]\ndef predict(x,group):\n    return 3+x if group==\"A\" else 7-x\nice = [[predict(x,g) for x in grid] for g in [\"A\",\"B\"]]\npdp = [sum(col)/len(col) for col in zip(*ice)]\nprint(ice, pdp)",
+          "code": "grid = [0, 1, 2]\n# Subgroup-conditional predictor with opposing slopes (+1 for A, -1 for B)\ndef predict(x,group):\n    return 3+x if group==\"A\" else 7-x\n# Compute Individual Conditional Expectation (ICE) curves and average into PDP\nice = [[predict(x,g) for x in grid] for g in [\"A\",\"B\"]]\npdp = [sum(col)/len(col) for col in zip(*ice)]\n# Show how a flat PDP masks opposing subgroup trends\nprint(ice, pdp)",
           "label": "Recover two opposite slopes",
           "lang": "python",
           "verify": "run",
@@ -450,9 +450,9 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 4,
+        "line": 6,
         "guide": {
-          "4": "Average across individuals for each fixed input value."
+          "6": "Average across individuals for each fixed input value."
         }
       }
     },
@@ -482,7 +482,7 @@ registerChapter({
           "stage": "INTERMEDIATE"
         },
         {
-          "code": "y = [0,0,0,1,0,1,1,1]\nfor low,high in [(.05,.95),(.25,.75)]:\n    p = [low]*4 + [high]*4\n    brier = sum((s-t)**2 for s,t in zip(p,y))/len(y)\n    print(round(brier,4))\n    for s in (low,high):\n        cases = [t for prob,t in zip(p,y) if prob==s]\n        print(len(cases), s, sum(cases)/len(cases))",
+          "code": "y = [0,0,0,1,0,1,1,1]\n# Compare an overconfident forecaster (.05/.95) vs a moderate one (.25/.75)\nfor low,high in [(.05,.95),(.25,.75)]:\n    p = [low]*4 + [high]*4\n    # Compute mean squared probability error (Brier score)\n    brier = sum((s-t)**2 for s,t in zip(p,y))/len(y)\n    print(round(brier,4))\n    # Check calibration by comparing predicted probability against empirical hit rate\n    for s in (low,high):\n        cases = [t for prob,t in zip(p,y) if prob==s]\n        print(len(cases), s, sum(cases)/len(cases))",
           "label": "Compare two forecasters on identical cases",
           "lang": "python",
           "verify": "run",
@@ -538,9 +538,9 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 3,
+        "line": 5,
         "guide": {
-          "3": "Square each individual error before averaging. A signed average can cancel."
+          "5": "Square each individual error before averaging. A signed average can cancel."
         }
       }
     },
@@ -571,7 +571,7 @@ registerChapter({
           "stage": "INTERMEDIATE"
         },
         {
-          "code": "from math import sqrt\ndef interval(k,n):\n    if not n:\n        return None\n    z = 1.96\n    p = k/n\n    centre = p + z*z/(2*n)\n    margin = z*sqrt(p*(1-p)/n+z*z/(4*n*n))\n    return tuple(round((centre+d)/(1+z*z/n),3) for d in (-margin,margin))\nfor group,tp,fn,fp,tn in [(\"A\",80,20,10,90),(\"B\",4,1,2,3)]:\n    print(group, tp/(tp+fn), fp/(fp+tn), interval(tp,tp+fn))",
+          "code": "from math import sqrt\n# Compute 95% Wilson score confidence interval for k successes out of n trials\ndef interval(k,n):\n    if not n:\n        return None\n    # z=1.96 gives two-sided 95% normal quantile\n    z = 1.96\n    p = k/n\n    # Adjust center and half-width to remain accurate at small sample sizes\n    centre = p + z*z/(2*n)\n    margin = z*sqrt(p*(1-p)/n+z*z/(4*n*n))\n    return tuple(round((centre+d)/(1+z*z/n),3) for d in (-margin,margin))\n# Compare TPR, FPR, and recall uncertainty across large (A) and small (B) subgroups\nfor group,tp,fn,fp,tn in [(\"A\",80,20,10,90),(\"B\",4,1,2,3)]:\n    print(group, tp/(tp+fn), fp/(fp+tn), interval(tp,tp+fn))",
           "label": "Read the correct denominator",
           "lang": "python",
           "verify": "run",
@@ -627,9 +627,9 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 10,
+        "line": 14,
         "guide": {
-          "10": "Use actual positives for recall and actual negatives for false alarms."
+          "14": "Use actual positives for recall and actual negatives for false alarms."
         }
       }
     },
@@ -688,7 +688,7 @@ registerChapter({
           "setup": "diagnosis"
         },
         {
-          "code": "old = {\"routine\":(80,20,12), \"specialist\":(9,1,2)}\nnew = {\"routine\":(92,8,10), \"specialist\":(6,4,2)}\ndef audit(rows):\n    if set(rows) != set(old):\n        raise ValueError(\"missing channel\")\n    flags, hits, positives, alerts = [], 0, 0, 0\n    for channel,(tp,fn,fp) in rows.items():\n        n = tp+fn\n        if min(tp,fn,fp)<0 or n!=sum(old[channel][:2]):\n            raise ValueError(\"incomparable counts\")\n        if n < 10 or tp/n < .75:\n            flags.append(channel)\n        hits += tp\n        positives += n\n        alerts += fp\n    if alerts > sum(r[2] for r in old.values()):\n        flags.append(\"false alerts\")\n    return round(hits/positives,3), flags\nprint(audit(old), audit(new))\nassert audit(new)[1] == [\"specialist\"]",
+          "code": "# Channel confusion counts (TP, FN, FP) for baseline and candidate policies\nold = {\"routine\":(80,20,12), \"specialist\":(9,1,2)}\nnew = {\"routine\":(92,8,10), \"specialist\":(6,4,2)}\ndef audit(rows):\n    # Verify every expected routing channel is present\n    if set(rows) != set(old):\n        raise ValueError(\"missing channel\")\n    # Initialize per-channel flags and aggregate recall/alert counters\n    flags, hits, positives, alerts = [], 0, 0, 0\n    for channel,(tp,fn,fp) in rows.items():\n        # Validate non-negative counts and matching positive totals for fair comparison\n        n = tp+fn\n        if min(tp,fn,fp)<0 or n!=sum(old[channel][:2]):\n            raise ValueError(\"incomparable counts\")\n        # Flag channels with insufficient sample size or recall below 75% floor\n        if n < 10 or tp/n < .75:\n            flags.append(channel)\n        # Accumulate global true positives, actual positives, and false alarms\n        hits += tp\n        positives += n\n        alerts += fp\n    # Flag candidate if total false alerts exceed the baseline policy\n    if alerts > sum(r[2] for r in old.values()):\n        flags.append(\"false alerts\")\n    return round(hits/positives,3), flags\n# Audit both policies and verify the specialist regression is caught\nprint(audit(old), audit(new))\nassert audit(new)[1] == [\"specialist\"]",
           "label": "Replay both policies and enforce the floor",
           "lang": "python",
           "verify": "run",
@@ -744,9 +744,9 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 10,
+        "line": 15,
         "guide": {
-          "10": "Insufficient evidence and a missed floor each block promotion."
+          "15": "Insufficient evidence and a missed floor each block promotion."
         }
       },
       "transfer": [

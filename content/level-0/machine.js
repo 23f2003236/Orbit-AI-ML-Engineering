@@ -46,7 +46,7 @@ registerChapter({
           "h": "Predict the result"
         },
         {
-          "code": "values = 1000\nbytes_per_value = 4\nraw_bytes = values * bytes_per_value\nprint(raw_bytes)",
+          "code": "# Define number of floats and byte width per 32-bit value\nvalues = 1000\nbytes_per_value = 4\n# Multiply count by element size to compute total memory footprint in bytes\nraw_bytes = values * bytes_per_value\nprint(raw_bytes)",
           "lang": "python",
           "label": "Read from top to bottom",
           "out": "4000"
@@ -90,12 +90,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate 1000 before assigning values. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Evaluate 4 before assigning bytes_per_value. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Compute values and bytes_per_value before applying Mult. Track units or tensor dimensions, then write the result beside raw_bytes.",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate 1000 before assigning values. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate 4 before assigning bytes_per_value. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Compute values and bytes_per_value before applying Mult. Track units or tensor dimensions, then write the result beside raw_bytes.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -131,7 +131,7 @@ registerChapter({
           "h": "Predict the result"
         },
         {
-          "code": "from pathlib import Path\nfile = Path(\"notes\") / \"hello.py\"\nprint(file.name)\nprint(file.suffix)",
+          "code": "# Import Path for cross-platform filesystem path handling\nfrom pathlib import Path\n# Join directory and filename using the / operator\nfile = Path(\"notes\") / \"hello.py\"\n# Extract the filename with extension and the suffix separately\nprint(file.name)\nprint(file.suffix)",
           "lang": "python",
           "label": "Read from top to bottom",
           "out": "hello.py\n.py"
@@ -175,11 +175,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 1,
+        "line": 3,
         "guide": {
-          "1": "Compute Path('notes') and 'hello.py' before applying Div. Track units or tensor dimensions, then write the result beside file.",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Compute Path('notes') and 'hello.py' before applying Div. Track units or tensor dimensions, then write the result beside file.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -215,7 +215,7 @@ registerChapter({
           "h": "Predict the result"
         },
         {
-          "code": "print(\"Hello, engineer\")\nprint(2 + 3)",
+          "code": "# Print a greeting string to standard output\nprint(\"Hello, engineer\")\n# Evaluate an integer addition expression and print the result\nprint(2 + 3)",
           "lang": "python",
           "label": "Read from top to bottom",
           "out": "Hello, engineer\n5"
@@ -259,10 +259,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 1,
+        "line": 3,
         "guide": {
-          "0": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -302,7 +302,7 @@ registerChapter({
           "h": "Predict the result"
         },
         {
-          "code": "from urllib.parse import urlsplit\naddress = urlsplit(\"http://127.0.0.1:8000/ask\")\nprint(address.hostname)\nprint(address.port)\nprint(address.path)",
+          "code": "# Import urlsplit to decompose a URL into network and path components\nfrom urllib.parse import urlsplit\naddress = urlsplit(\"http://127.0.0.1:8000/ask\")\n# Inspect the parsed host IP, TCP port number, and request path\nprint(address.hostname)\nprint(address.port)\nprint(address.path)",
           "lang": "python",
           "label": "Read from top to bottom",
           "out": "127.0.0.1\n8000\n/ask"
@@ -346,12 +346,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate the arguments to urlsplit and call it before binding address. Check the returned type. A function that mutates in place may return None.",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "2": "Evaluate the arguments to urlsplit and call it before binding address. Check the returned type. A function that mutates in place may return None.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -390,7 +390,7 @@ registerChapter({
           "setup": "machine"
         },
         {
-          "code": "import sys\nfrom pathlib import Path\nprint(Path(sys.executable).name)\nprint(Path.cwd().name)\nprint(Path(__file__).name)",
+          "code": "# Import sys and Path to inspect the active Python runtime environment\nimport sys\nfrom pathlib import Path\n# Print the interpreter binary name, current working directory, and script filename\nprint(Path(sys.executable).name)\nprint(Path.cwd().name)\nprint(Path(__file__).name)",
           "lang": "python",
           "label": "Reference solution · run and modify",
           "out": "python.exe\npractice\nlab_machine.py\n(example filenames only)"
@@ -440,11 +440,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 4,
         "guide": {
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     }

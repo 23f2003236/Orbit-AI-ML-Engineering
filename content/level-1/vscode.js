@@ -32,7 +32,7 @@ registerChapter({
           "h": "Install on Windows"
         },
         {
-          "code": "\nwinget install -e --id Microsoft.VisualStudioCode\nwinget install -e --id Microsoft.WindowsTerminal    # modern terminal, tabs, panes\nwinget install -e --id Git.Git                      # needed by VS Code's source control\ncode --version                                      # verify after reopening terminal\n",
+          "code": "\n# Install VS Code, Windows Terminal, and Git on Windows via winget\nwinget install -e --id Microsoft.VisualStudioCode\nwinget install -e --id Microsoft.WindowsTerminal    # modern terminal, tabs, panes\nwinget install -e --id Git.Git                      # needed by VS Code's source control\n# Confirm VS Code CLI is on PATH in a new terminal\ncode --version                                      # verify after reopening terminal\n",
           "lang": "powershell",
           "label": "PowerShell — the whole toolchain in one go"
         },
@@ -156,7 +156,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -236,12 +236,12 @@ registerChapter({
           "h": "Ruff — one tool for lint + format"
         },
         {
-          "code": "\npip install ruff\nruff check .            # lint — finds bugs & style issues\nruff format .           # format — one consistent style, like black\nruff check --fix .      # auto-fix the safe stuff\n",
+          "code": "\n# Install ruff and check, format, and auto-fix the project\npip install ruff\nruff check .            # lint — finds bugs & style issues\n# Reformat files consistently and apply safe lint auto-fixes\nruff format .           # format — one consistent style, like black\nruff check --fix .      # auto-fix the safe stuff\n",
           "lang": "powershell",
           "label": "Install in the project venv (works standalone too)"
         },
         {
-          "code": "[tool.ruff]\nline-length = 100\ntarget-version = \"py315\"\n\n[tool.ruff.lint]\nselect = [\"E\", \"F\", \"I\", \"B\", \"UP\"]     # errors, pyflakes, imports, bugbear, upgrades\nignore = [\"E501\"]                        # line length handled by formatter\n",
+          "code": "# Configure ruff line width and target Python version\n[tool.ruff]\nline-length = 100\ntarget-version = \"py315\"\n\n# Enable core error, pyflakes, import-sorting, bugbear, and pyupgrade rules\n[tool.ruff.lint]\nselect = [\"E\", \"F\", \"I\", \"B\", \"UP\"]     # errors, pyflakes, imports, bugbear, upgrades\nignore = [\"E501\"]                        # line length handled by formatter\n",
           "lang": "toml",
           "label": "pyproject.toml — your project's ruff rules"
         },
@@ -256,7 +256,7 @@ registerChapter({
           "h": "Pylance in action"
         },
         {
-          "code": "def score(rows: list[dict]) -> float:\n    return sum(r[\"acc\"] for r in rows) / len(rows)\n\nscore([{\"acc\": 0.9}])        # OK\nscore([{\"acx\": 0.9}])        # Pylance (type checking mode: basic+): key \"acx\" not defined\nscore(\"oops\")                # Argument of type \"str\" cannot be assigned to \"list[dict]\"\n",
+          "code": "# Compute mean accuracy across a list of metric dictionaries\ndef score(rows: list[dict]) -> float:\n    return sum(r[\"acc\"] for r in rows) / len(rows)\n\n# Static type/key analysis flags misspelled keys or wrong argument types\nscore([{\"acc\": 0.9}])        # OK\nscore([{\"acx\": 0.9}])        # Pylance (type checking mode: basic+): key \"acx\" not defined\nscore(\"oops\")                # Argument of type \"str\" cannot be assigned to \"list[dict]\"\n",
           "lang": "python",
           "label": "What Pylance catches BEFORE you run"
         },
@@ -307,12 +307,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "3": "Call score and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "4": "Call score and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
           "5": "Call score and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "1": "Return sum((r['acc'] for r in rows)) / len(rows) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "6": "Call score and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Call score and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "2": "Return sum((r['acc'] for r in rows)) / len(rows) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -344,7 +344,7 @@ registerChapter({
           "h": "venv — the standard library way"
         },
         {
-          "code": "\ncd C:\\code\\rag-demo\npy -m venv .venv                       # 1. create\n.venv\\Scripts\\Activate.ps1             # 2. activate  (prompt gains (.venv))\npy -m pip install --upgrade pip        # 3. fresh pip\npip install -r requirements.txt        # 4. restore deps\n# ... work ...\ndeactivate                             # 5. exit\n",
+          "code": "\n# Enter the project folder, create .venv, and activate it in PowerShell\ncd C:\\code\\rag-demo\npy -m venv .venv                       # 1. create\n.venv\\Scripts\\Activate.ps1             # 2. activate  (prompt gains (.venv))\n# Upgrade pip inside the venv, install requirements, and deactivate when done\npy -m pip install --upgrade pip        # 3. fresh pip\npip install -r requirements.txt        # 4. restore deps\n# ... work ...\ndeactivate                             # 5. exit\n",
           "lang": "powershell",
           "label": "The Windows lifecycle, start to finish"
         },
@@ -365,7 +365,7 @@ registerChapter({
           "p": "Conda manages <b>both Python and native binaries</b> (CUDA, MKL, HDF5). If you fight with PyTorch GPU installs or scientific native libs, conda solves what pip cannot. Cost: heavier, slower, a second package universe. In 2026 the common compromise: <b>conda for Python + CUDA basics, pip inside for everything else</b>."
         },
         {
-          "code": "\nwinget install -e --id Anaconda.Miniconda\nconda create -n ml python=3.13        # named env with a pinned Python\nconda activate ml\nconda install -c conda-forge numpy pandas\npip install langchain                  # pip inside conda — totally normal\nconda env list\nconda deactivate\n",
+          "code": "\n# Install Miniconda and create/activate a dedicated Python 3.13 environment\nwinget install -e --id Anaconda.Miniconda\nconda create -n ml python=3.13        # named env with a pinned Python\nconda activate ml\n# Install binary packages from conda-forge and pure-Python packages with pip\nconda install -c conda-forge numpy pandas\npip install langchain                  # pip inside conda — totally normal\n# Inspect all conda environments and exit the active environment\nconda env list\nconda deactivate\n",
           "lang": "powershell",
           "label": "Miniconda on Windows + the everyday commands"
         },
@@ -409,7 +409,7 @@ registerChapter({
           "h": "uv venv — the fast path"
         },
         {
-          "code": "\nuv init rag-demo && cd rag-demo\nuv add langchain langgraph             # creates .venv + resolves + locks automatically\nuv run python script.py                # runs inside the env — NO activation needed\n",
+          "code": "\n# Initialize a uv project, resolve/lock dependencies into .venv, and run without activating\nuv init rag-demo && cd rag-demo\nuv add langchain langgraph             # creates .venv + resolves + locks automatically\nuv run python script.py                # runs inside the env — NO activation needed\n",
           "lang": "powershell",
           "label": "uv replaces create+activate+install in one mental model"
         },
@@ -478,7 +478,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -503,7 +503,7 @@ registerChapter({
           "h": "Setup and the cell model"
         },
         {
-          "code": "\nwinget install -e --id Microsoft.VisualStudioCode   # if not done\npip install ipykernel                               # in the project venv — the kernel bridge\n# VS Code extension: ms-toolsai.jupyter (installs with the Python pack)\n",
+          "code": "\n# Install VS Code and ipykernel so notebooks can connect to this venv\nwinget install -e --id Microsoft.VisualStudioCode   # if not done\npip install ipykernel                               # in the project venv — the kernel bridge\n# VS Code extension: ms-toolsai.jupyter (installs with the Python pack)\n",
           "lang": "powershell",
           "label": "Install once"
         },
@@ -516,12 +516,12 @@ registerChapter({
           ]
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.read_csv(\"data/train.csv\")\ndf.head()                     # last expression auto-displays as a table\n",
+          "code": "# Import pandas and load the training CSV into a DataFrame\nimport pandas as pd\n\ndf = pd.read_csv(\"data/train.csv\")\n# Evaluate df.head() as the cell's final expression to preview the top rows\ndf.head()                     # last expression auto-displays as a table\n",
           "lang": "python",
           "label": "cell 1 — data in, eyes on"
         },
         {
-          "code": "df.shape, df.dtypes, df.isna().sum()\n",
+          "code": "# Inspect row/column dimensions, column dtypes, and missing-value counts in one tuple\ndf.shape, df.dtypes, df.isna().sum()\n",
           "lang": "python",
           "label": "cell 2 — the shape of your data"
         },
@@ -536,7 +536,7 @@ registerChapter({
           "h": "Magics — the cheat codes"
         },
         {
-          "code": "%timeit sum(range(1000))            # time one expression precisely\n%matplotlib inline                   # plots render in the output (default in VS Code)\n%config InlineBackend.figure_format = 'retina'\n\n%%time                                # time the whole cell\ndf.groupby(\"cat\")[\"y\"].mean()\n\n%who                                  # what variables exist right now\n",
+          "code": "# Benchmark a single line and configure inline retina matplotlib rendering\n%timeit sum(range(1000))            # time one expression precisely\n%matplotlib inline                   # plots render in the output (default in VS Code)\n%config InlineBackend.figure_format = 'retina'\n\n# Measure execution time of the entire groupby aggregation cell\n%%time                                # time the whole cell\ndf.groupby(\"cat\")[\"y\"].mean()\n\n# List all variables currently bound in the interactive namespace\n%who                                  # what variables exist right now\n",
           "lang": "python",
           "label": "line magics (%) and cell magics (%%)"
         },
@@ -565,7 +565,7 @@ registerChapter({
           "p": "A notebook is a scratchpad; a repo needs importable modules. The 2026 pattern: develop in the notebook, then move stable logic into <code>src/&lt;pkg&gt;/features.py</code> and <b>import it in the notebook</b>. This keeps exploration fast AND the pipeline testable — exactly how research repos (transformers, langchain examples) are structured."
         },
         {
-          "code": "# cell 1 — path bootstrap so src/ imports work inside the notebook\nimport sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path().resolve() / \"src\"))\n\n# cell 2 — now it's a library call, testable and version-controlled\nfrom mlproj.features import build_features\ndf_feat = build_features(df)\ndf_feat.head()\n",
+          "code": "# cell 1 — path bootstrap so src/ imports work inside the notebook\nimport sys\nfrom pathlib import Path\n# Prepend resolved src/ directory to sys.path for local package imports\nsys.path.insert(0, str(Path().resolve() / \"src\"))\n\n# cell 2 — now it's a library call, testable and version-controlled\nfrom mlproj.features import build_features\n# Run reusable feature engineering code on df and preview the result\ndf_feat = build_features(df)\ndf_feat.head()\n",
           "lang": "python",
           "label": "notebook cell importing your own package"
         },
@@ -605,10 +605,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to pd.read_csv and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "3": "Call df.head and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "3": "Evaluate the arguments to pd.read_csv and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "5": "Call df.head and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       }
     },
@@ -641,7 +641,7 @@ registerChapter({
           ]
         },
         {
-          "code": "!nvidia-smi                            # what GPU did I get?\n!pip install -q transformers datasets   # install into the Colab VM\n\nfrom google.colab import drive\ndrive.mount('/content/drive')           # your Google Drive at /content/drive\n\nimport torch\nprint(torch.cuda.is_available(), torch.cuda.get_device_name(0))\n# True  Tesla T4\n",
+          "code": "# Check assigned Colab GPU model and install Hugging Face libraries silently\n!nvidia-smi                            # what GPU did I get?\n!pip install -q transformers datasets   # install into the Colab VM\n\n# Mount Google Drive into the Colab filesystem for persistent storage\nfrom google.colab import drive\ndrive.mount('/content/drive')           # your Google Drive at /content/drive\n\n# Verify PyTorch sees CUDA and print the GPU device name\nimport torch\nprint(torch.cuda.is_available(), torch.cuda.get_device_name(0))\n# True  Tesla T4\n",
           "lang": "python",
           "label": "Colab essentials"
         },
@@ -659,7 +659,7 @@ registerChapter({
           "h": "Kaggle — datasets, GPUs and competitions"
         },
         {
-          "code": "# 1. kaggle.com → Settings → Create API Token → downloads kaggle.json\n# 2. upload kaggle.json to Colab, then:\nimport os\nos.makedirs(\"/root/.kaggle\", exist_ok=True)\n!cp kaggle.json /root/.kaggle/ && chmod 600 /root/.kaggle/kaggle.json\n\n!kaggle datasets download -d vjchoudhary7/student-performance --unzip\n",
+          "code": "# 1. kaggle.com → Settings → Create API Token → downloads kaggle.json\n# 2. upload kaggle.json to Colab, then:\nimport os\n# Create the ~/.kaggle directory, copy credentials, and lock file permissions\nos.makedirs(\"/root/.kaggle\", exist_ok=True)\n!cp kaggle.json /root/.kaggle/ && chmod 600 /root/.kaggle/kaggle.json\n\n# Download and extract the student-performance dataset via Kaggle CLI\n!kaggle datasets download -d vjchoudhary7/student-performance --unzip\n",
           "lang": "python",
           "label": "Kaggle API from Colab (or any machine)"
         },
@@ -697,7 +697,7 @@ registerChapter({
           "p": "Serious 2026 flow: <b>develop locally</b> in VS Code (fast iteration, real git), <b>push experiments to Colab/Kaggle</b> only when GPU is needed (training runs, fine-tunes), then pull results back. Code lives in a git repo both sides can reach; data lives in Drive/HF/Kaggle; the cloud notebook is disposable compute, not your home."
         },
         {
-          "code": "!git clone https://github.com/<you>/ml-project.git\n%cd ml-project\n!pip install -q -r requirements.txt\n!python train.py --epochs 3 --device cuda\n",
+          "code": "# Clone the GitHub repository and enter the project directory\n!git clone https://github.com/<you>/ml-project.git\n%cd ml-project\n# Install pinned dependencies and launch GPU training for 3 epochs\n!pip install -q -r requirements.txt\n!python train.py --epochs 3 --device cuda\n",
           "lang": "python",
           "label": "clone your repo straight into Colab"
         },
@@ -737,7 +737,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -778,7 +778,7 @@ registerChapter({
           ]
         },
         {
-          "code": "def average(scores):\n    total = 0\n    for s in scores:\n        total += s\n    return total / len(scores) - 1      # BUG: -1 shouldn't be here\n\nmarks = [91, 78, 85]\nprint(average(marks))                   # prints wrong value. Why?\n",
+          "code": "# Compute the arithmetic mean of scores (contains an intentional -1 bug)\ndef average(scores):\n    total = 0\n    for s in scores:\n        total += s\n    return total / len(scores) - 1      # BUG: -1 shouldn't be here\n\n# Call average() on sample marks so a breakpoint can inspect the wrong output\nmarks = [91, 78, 85]\nprint(average(marks))                   # prints wrong value. Why?\n",
           "lang": "python",
           "label": "buggy.py — find the bug with the debugger, not prints"
         },
@@ -823,7 +823,7 @@ registerChapter({
           "h": "Debug console superpowers"
         },
         {
-          "code": "\n# inspect\nlen(df), df.columns.tolist()\ntype(model), model.__dict__.keys()\n\n# mutate live — fix a value and continue, no restart needed\nBATCH_SIZE = 8\ndf = df.dropna(subset=[\"target\"])\n\n# call functions\nsafe_div(total, len(scores))\n",
+          "code": "\n# inspect\n# Check DataFrame shape/columns and inspect model class & internal attributes\nlen(df), df.columns.tolist()\ntype(model), model.__dict__.keys()\n\n# mutate live — fix a value and continue, no restart needed\nBATCH_SIZE = 8\ndf = df.dropna(subset=[\"target\"])\n\n# call functions\n# Execute a helper function directly in the paused stack frame\nsafe_div(total, len(scores))\n",
           "lang": "python",
           "label": "while paused at a breakpoint — Debug Console"
         },
@@ -875,14 +875,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "6": "Evaluate [91, 78, 85] before assigning marks. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "1": "Evaluate 0 before assigning total. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Bind s to each item of scores. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "4": "Return total / len(scores) - 1 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "3": "Update total using s. Compare before and after. Mutable objects may also change through another reference."
+          "8": "Evaluate [91, 78, 85] before assigning marks. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Evaluate 0 before assigning total. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Bind s to each item of scores. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "5": "Return total / len(scores) - 1 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "4": "Update total using s. Compare before and after. Mutable objects may also change through another reference."
         }
       }
     },
@@ -1063,7 +1063,7 @@ registerChapter({
           "h": "Prompting the assistant well"
         },
         {
-          "code": "# weak:    # function for data\n# strong:\n\ndef normalize_scores(\n    scores: list[float],\n    *,\n    lower: float = 0.0,\n    upper: float = 1.0,\n) -> list[float]:\n    \"\"\"Clip each score to [lower, upper] and rescale to [0, 1].\n\n    Raises ValueError when upper <= lower.\n    \"\"\"\n    # Copilot completes the body — and the docstring made it correct:\n    # it knows to raise ValueError, handle empty input, and round nothing.\n",
+          "code": "# weak:    # function for data\n# strong:\n\n# Provide a typed signature and docstring so Copilot infers validation and scaling\ndef normalize_scores(\n    scores: list[float],\n    *,\n    # Require lower/upper as keyword-only bounds defaulting to [0.0, 1.0]\n    lower: float = 0.0,\n    upper: float = 1.0,\n) -> list[float]:\n    \"\"\"Clip each score to [lower, upper] and rescale to [0, 1].\n\n    Raises ValueError when upper <= lower.\n    \"\"\"\n    # Copilot completes the body — and the docstring made it correct:\n    # it knows to raise ValueError, handle empty input, and round nothing.\n",
           "lang": "python",
           "label": "weak vs strong steering — same tool"
         },
@@ -1140,7 +1140,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 6,
+        "line": 8,
         "guide": {}
       }
     },
@@ -1184,7 +1184,7 @@ registerChapter({
           "setup": "vscode"
         },
         {
-          "code": "import random, subprocess, sys\n\ndef clean_run():\n    script = \"import random; print(random.Random(17).sample(range(20), 4))\"\n    return subprocess.check_output(\n        [sys.executable, \"-I\", \"-c\", script], text=True\n    ).strip()\n\nfirst = clean_run()\n_ = [random.random() for _ in range(100)]\nsecond = clean_run()\nlocal = random.Random(17).sample(range(20), 4)\nassert first == second == str(local)\nprint(\"Replayed\", first)",
+          "code": "# Import subprocess and sys to launch isolated Python interpreter processes\nimport random, subprocess, sys\n\n# Run a seeded RNG script in -I (isolated) mode to prevent ambient state leakage\ndef clean_run():\n    script = \"import random; print(random.Random(17).sample(range(20), 4))\"\n    return subprocess.check_output(\n        [sys.executable, \"-I\", \"-c\", script], text=True\n    ).strip()\n\n# Verify clean_run produces identical output before and after mutating global RNG\nfirst = clean_run()\n_ = [random.random() for _ in range(100)]\nsecond = clean_run()\n# Cross-check against a fresh local Random(17) instance\nlocal = random.Random(17).sample(range(20), 4)\nassert first == second == str(local)\nprint(\"Replayed\", first)",
           "lang": "python",
           "label": "lab_vscode.py",
           "out": "Replayed [16, 13, 9, 11]"
@@ -1236,16 +1236,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 3,
+        "line": 5,
         "guide": {
-          "8": "Evaluate the arguments to clean_run and call it before binding first. Check the returned type. A function that mutates in place may return None.",
-          "9": "Build _ by iterating over range(100). Follow one retained item through each filter and into the output.",
-          "10": "Evaluate the arguments to clean_run and call it before binding second. Check the returned type. A function that mutates in place may return None.",
-          "11": "Evaluate the arguments to random.Random(17).sample and call it before binding local. Check the returned type. A function that mutates in place may return None.",
-          "12": "The invariant is first == second == str(local). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Evaluate 'import random; print(random.Random(17).sample(range(20), 4))' before assigning script. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Return subprocess.check_output([sys.executable, '-I', '-c', script], t… to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "11": "Evaluate the arguments to clean_run and call it before binding first. Check the returned type. A function that mutates in place may return None.",
+          "12": "Build _ by iterating over range(100). Follow one retained item through each filter and into the output.",
+          "13": "Evaluate the arguments to clean_run and call it before binding second. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to random.Random(17).sample and call it before binding local. Check the returned type. A function that mutates in place may return None.",
+          "16": "The invariant is first == second == str(local). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Evaluate 'import random; print(random.Random(17).sample(range(20), 4))' before assigning script. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Return subprocess.check_output([sys.executable, '-I', '-c', script], t… to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     }

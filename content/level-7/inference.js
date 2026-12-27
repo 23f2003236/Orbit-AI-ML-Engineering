@@ -93,7 +93,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "for tools in [0, 350]:\n    space = 4096 - 800 - 360 - 136 - tools\n    print(space, space // 700)",
+          "code": "# Compute remaining context window and how many 700-token chunks fit\nfor tools in [0, 350]:\n    space = 4096 - 800 - 360 - 136 - tools\n    print(space, space // 700)",
           "out": "2800 4\n2450 3"
         },
         {
@@ -167,11 +167,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Bind tools to each item of [0, 350]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "1": "Compute 4096 - 800 - 360 - 136 and tools before applying Sub. Track units or tensor dimensions, then write the result beside space.",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Bind tools to each item of [0, 350]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "2": "Compute 4096 - 800 - 360 - 136 and tools before applying Sub. Track units or tensor dimensions, then write the result beside space.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -256,7 +256,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "p = [.60, .25, .15]\nkept = []\nfor v in p:\n    kept.append(v)\n    if sum(kept) >= .8: break\nprint([round(x/sum(kept),3) for x in kept])",
+          "code": "# Apply top-p (nucleus) cutoff at 0.80 and renormalize probabilities\np = [.60, .25, .15]\nkept = []\nfor v in p:\n    # Append highest-probability tokens in descending order\n    kept.append(v)\n    # Stop adding tokens once cumulative probability reaches 0.80\n    if sum(kept) >= .8: break\nprint([round(x/sum(kept),3) for x in kept])",
           "out": "[0.706, 0.294]"
         },
         {
@@ -327,14 +327,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate [0.6, 0.25, 0.15] before assigning p. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Evaluate [] before assigning kept. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Bind v to each item of p. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Call kept.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "4": "Enter this branch only if sum(kept) >= 0.8 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary."
+          "1": "Evaluate [0.6, 0.25, 0.15] before assigning p. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate [] before assigning kept. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Bind v to each item of p. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Call kept.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Enter this branch only if sum(kept) >= 0.8 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary."
         }
       }
     },
@@ -419,7 +419,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "def admissible(x, paid):\n    return type(x) is int and 0 < x <= paid\nprint([admissible(x, 500) for x in [300,700,True,None]])",
+          "code": "# Validate integer amount strictly (rejecting bools and out-of-range)\ndef admissible(x, paid):\n    return type(x) is int and 0 < x <= paid\nprint([admissible(x, 500) for x in [300,700,True,None]])",
           "out": "[True, False, False, False]"
         },
         {
@@ -490,10 +490,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "1": "Return type(x) is int and 0 < x <= paid to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Return type(x) is int and 0 < x <= paid to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -578,7 +578,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "text_cost = (1000*2 + 250*8)/1_000_000\nprint(text_cost, round(text_cost*5000,2))",
+          "code": "# Price input/output tokens per request and scale to 5,000 requests\ntext_cost = (1000*2 + 250*8)/1_000_000\nprint(text_cost, round(text_cost*5000,2))",
           "out": "0.004 20.0"
         },
         {
@@ -649,10 +649,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 0,
+        "line": 1,
         "guide": {
-          "0": "Compute 1000 * 2 + 250 * 8 and 1000000 before applying Div. Track units or tensor dimensions, then write the result beside text_cost.",
-          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Compute 1000 * 2 + 250 * 8 and 1000000 before applying Div. Track units or tensor dimensions, then write the result beside text_cost.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -737,7 +737,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "d,r = 512,8\nprint(d*d, 2*d*r, (2*d*r)/(d*d))",
+          "code": "# Compare LoRA rank-8 adapter parameters against full weight matrix\nd,r = 512,8\nprint(d*d, 2*d*r, (2*d*r)/(d*d))",
           "out": "262144 8192 0.03125"
         },
         {
@@ -808,10 +808,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 0,
+        "line": 1,
         "guide": {
-          "0": "Evaluate (512, 8) before assigning (d, r). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate (512, 8) before assigning (d, r). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -861,7 +861,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Reference solution · synthetic inputs",
-          "code": "def pack(items, window, overhead, reserve):\n    remaining = window - overhead - reserve\n    if min(window, overhead, reserve, remaining) < 0:\n        raise ValueError(\"invalid budget\")\n    kept, skipped = [], []\n    for key, size in items:\n        if size <= 0:\n            raise ValueError(\"invalid size\")\n        if size > remaining:\n            skipped.append(key)\n        else:\n            kept.append(key)\n            remaining -= size\n    return kept, skipped, remaining\nitems = [(\"rule\",400), (\"history\",390), (\"exception\",200)]\nresult = pack(items, 1024, 200, 224)\nassert result == ([\"rule\",\"exception\"],[\"history\"],0)\nprint(result)\nassert pack([],256,200,56) == ([],[],0)",
+          "code": "# Greedily pack intact clauses within context window budget\ndef pack(items, window, overhead, reserve):\n    remaining = window - overhead - reserve\n    # Reject negative budgets or overhead exceeding context window\n    if min(window, overhead, reserve, remaining) < 0:\n        raise ValueError(\"invalid budget\")\n    # Skip items exceeding remaining space instead of truncating mid-clause\n    kept, skipped = [], []\n    for key, size in items:\n        # Reject non-positive chunk sizes to prevent infinite/invalid packs\n        if size <= 0:\n            raise ValueError(\"invalid size\")\n        # Skip clause when remaining context budget is insufficient\n        if size > remaining:\n            skipped.append(key)\n        # Commit fitting item and deduct its tokens from remaining budget\n        else:\n            kept.append(key)\n            # Subtract accepted item size from remaining budget\n            remaining -= size\n    return kept, skipped, remaining\n# Verify exact packing behavior and empty-input edge case\nitems = [(\"rule\",400), (\"history\",390), (\"exception\",200)]\nresult = pack(items, 1024, 200, 224)\nassert result == ([\"rule\",\"exception\"],[\"history\"],0)\n# Verify packed items, skipped item, and zero-remaining budget\nprint(result)\nassert pack([],256,200,56) == ([],[],0)",
           "out": "(['rule', 'exception'], ['history'], 0)"
         },
         {
@@ -917,25 +917,25 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "14": "Evaluate [('rule', 400), ('history', 390), ('exception', 200)] before assigning items. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "15": "Evaluate the arguments to pack and call it before binding result. Check the returned type. A function that mutates in place may return None.",
-          "16": "The invariant is result == (['rule', 'exception'], ['history'], 0). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "18": "The invariant is pack([], 256, 200, 56) == ([], [], 0). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "1": "Compute window - overhead and reserve before applying Sub. Track units or tensor dimensions, then write the result beside remaining.",
-          "2": "Enter this branch only if min(window, overhead, reserve, remaining) < 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "4": "Evaluate ([], []) before assigning (kept, skipped). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "5": "Bind (key, size) to each item of items. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "13": "Return (kept, skipped, remaining) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "3": "Stop the normal path with ValueError('invalid budget'). Follow the nearest matching handler and check what state has already been written.",
-          "6": "Enter this branch only if size <= 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "8": "Enter this branch only if size > remaining is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "7": "Stop the normal path with ValueError('invalid size'). Follow the nearest matching handler and check what state has already been written.",
-          "9": "Call skipped.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "11": "Call kept.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "12": "Update remaining using size. Compare before and after. Mutable objects may also change through another reference."
+          "22": "Evaluate [('rule', 400), ('history', 390), ('exception', 200)] before assigning items. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "23": "Evaluate the arguments to pack and call it before binding result. Check the returned type. A function that mutates in place may return None.",
+          "24": "The invariant is result == (['rule', 'exception'], ['history'], 0). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "27": "The invariant is pack([], 256, 200, 56) == ([], [], 0). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "2": "Compute window - overhead and reserve before applying Sub. Track units or tensor dimensions, then write the result beside remaining.",
+          "4": "Enter this branch only if min(window, overhead, reserve, remaining) < 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Evaluate ([], []) before assigning (kept, skipped). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Bind (key, size) to each item of items. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "20": "Return (kept, skipped, remaining) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "Stop the normal path with ValueError('invalid budget'). Follow the nearest matching handler and check what state has already been written.",
+          "10": "Enter this branch only if size <= 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "13": "Enter this branch only if size > remaining is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "11": "Stop the normal path with ValueError('invalid size'). Follow the nearest matching handler and check what state has already been written.",
+          "14": "Call skipped.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Call kept.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Update remaining using size. Compare before and after. Mutable objects may also change through another reference."
         }
       }
     }

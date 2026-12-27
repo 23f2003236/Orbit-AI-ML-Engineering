@@ -51,7 +51,7 @@ registerChapter({
           "mcap": "The complement shortcut: computing 'at least one' directly is hard, so compute 'none' and flip. Mutually exclusive events cannot co-occur, so their overlap is zero."
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(10)\nn = 200_000\nd1 = rng.integers(1, 7, n)          # fair die 1\nd2 = rng.integers(1, 7, n)          # fair die 2\ntotal = d1 + d2\n\nprint(\"P(sum == 7)  :\", round(float((total == 7).mean()), 4))   # theory: 6/36 = 0.1667\nprint(\"P(d1 == 6)   :\", round(float((d1 == 6).mean()), 4))     # theory: 1/6\nprint(\"P(both six)  :\", round(float(((d1==6)&(d2==6)).mean()), 4)) # 1/36\nprint(\"P(sum >= 10) :\", round(float((total >= 10).mean()), 4))   # theory: 6/36",
+          "code": "import numpy as np\n\n# Simulate 200,000 rolls of two independent fair 6-sided dice\nrng = np.random.default_rng(10)\nn = 200_000\nd1 = rng.integers(1, 7, n)          # fair die 1\nd2 = rng.integers(1, 7, n)          # fair die 2\n# Sum the two dice per trial\ntotal = d1 + d2\n\nprint(\"P(sum == 7)  :\", round(float((total == 7).mean()), 4))   # theory: 6/36 = 0.1667\nprint(\"P(d1 == 6)   :\", round(float((d1 == 6).mean()), 4))     # theory: 1/6\nprint(\"P(both six)  :\", round(float(((d1==6)&(d2==6)).mean()), 4)) # 1/36\n# Estimate tail probability P(sum >= 10) from empirical indicator mean\nprint(\"P(sum >= 10) :\", round(float((total >= 10).mean()), 4))   # theory: 6/36",
           "lang": "python",
           "label": "simulate instead of memorise",
           "out": "P(sum == 7)  : 0.1673\nP(d1 == 6)   : 0.1665\nP(both six)  : 0.0028\nP(sum >= 10) : 0.1666"
@@ -71,7 +71,7 @@ registerChapter({
           "mcap": "Permutations: order matters (top-3 of 10 candidates). Combinations: order does not (choose 3 features from 10). Combination counts are the building blocks of the binomial distribution (lesson ahead)."
         },
         {
-          "code": "from itertools import permutations, combinations\nimport math\n\nprint(\"P(10,3) =\", len(list(permutations(range(10), 3))))     # 720\nprint(\"C(10,3) =\", len(list(combinations(range(10), 3))))     # 120\nprint(\"math check:\", math.perm(10, 3), math.comb(10, 3))\n\n# password example: 8 chars from 62 symbols -> keyspace\nprint(\"keyspace:\", f\"{62**8:,}\")",
+          "code": "from itertools import permutations, combinations\nimport math\n\n# Enumerate exact permutations and combinations of 3 items from 10\nprint(\"P(10,3) =\", len(list(permutations(range(10), 3))))     # 720\nprint(\"C(10,3) =\", len(list(combinations(range(10), 3))))     # 120\n# Cross-check enumeration counts against analytical math.perm and math.comb\nprint(\"math check:\", math.perm(10, 3), math.comb(10, 3))\n\n# password example: 8 chars from 62 symbols -> keyspace\nprint(\"keyspace:\", f\"{62**8:,}\")",
           "lang": "python",
           "label": "counting with itertools — no formulas to misremember",
           "out": "P(10,3) = 720\nC(10,3) = 120\nmath check: 720 120\nkeyspace: 218,340,105,584,896"
@@ -115,7 +115,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\nrng = np.random.default_rng(11)\nn = 300_000\ncoin  = rng.random(n) < 0.5          # heads\nred   = rng.random(n) < 0.5          # independent event\nace   = rng.integers(0, 13, n) == 0  # and another\n\nprint(\"P(coin & red)  :\", round(float((coin & red).mean()), 4),\n      \" P(coin)·P(red):\", round(0.5*0.5, 4))     # equal → independent\nprint(\"P(coin & ace)  :\", round(float((coin & ace).mean()), 4),\n      \" P(coin)·P(ace):\", round(0.5/13, 4))      # equal → independent",
+          "code": "import numpy as np\n# Draw 300,000 independent trials for three discrete events\nrng = np.random.default_rng(11)\nn = 300_000\ncoin  = rng.random(n) < 0.5          # heads\nred   = rng.random(n) < 0.5          # independent event\nace   = rng.integers(0, 13, n) == 0  # and another\n\n# Verify P(A & B) matches P(A) * P(B) empirically\nprint(\"P(coin & red)  :\", round(float((coin & red).mean()), 4),\n      \" P(coin)·P(red):\", round(0.5*0.5, 4))     # equal → independent\nprint(\"P(coin & ace)  :\", round(float((coin & ace).mean()), 4),\n      \" P(coin)·P(ace):\", round(0.5/13, 4))      # equal → independent",
           "lang": "python",
           "label": "verify independence empirically",
           "out": "P(coin & red)  : 0.2499  P(coin)·P(red): 0.25\nP(coin & ace)  : 0.0384  P(coin)·P(ace): 0.0385"
@@ -131,7 +131,7 @@ registerChapter({
           "mcap": "Inclusion–exclusion: add singles, subtract pairs, add triples… For the special case of INDEPENDENT events there is a much easier route: P(none) = Π(1−pᵢ), so P(at least one) = 1 − Π(1−pᵢ)."
         },
         {
-          "code": "import numpy as np\nrng = np.random.default_rng(12)\n\n# 3 independent microservices, each fails ~1% of requests\np_fail = [0.01, 0.01, 0.02]\ntheory = 1 - np.prod([1 - p for p in p_fail])\nprint(\"P(at least one fails):\", round(float(theory), 5))     # ~3.97%\n\n# Monte Carlo check\nn = 500_000\nfails = (rng.random((n, 3)) < np.array(p_fail)).any(axis=1)\nprint(\"simulated            :\", round(float(fails.mean()), 5))",
+          "code": "import numpy as np\nrng = np.random.default_rng(12)\n\n# 3 independent microservices, each fails ~1% of requests\np_fail = [0.01, 0.01, 0.02]\n# Compute complement of all services succeeding simultaneously\ntheory = 1 - np.prod([1 - p for p in p_fail])\nprint(\"P(at least one fails):\", round(float(theory), 5))     # ~3.97%\n\n# Monte Carlo check\nn = 500_000\nfails = (rng.random((n, 3)) < np.array(p_fail)).any(axis=1)\nprint(\"simulated            :\", round(float(fails.mean()), 5))",
           "lang": "python",
           "label": "at-least-one — the reliability workhorse",
           "out": "P(at least one fails): 0.03970\nsimulated            : 0.03971"
@@ -180,17 +180,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 6,
+        "line": 8,
         "guide": {
-          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate 200000 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Evaluate the arguments to rng.integers and call it before binding d1. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to rng.integers and call it before binding d2. Check the returned type. A function that mutates in place may return None.",
-          "6": "Compute d1 and d2 before applying Add. Track units or tensor dimensions, then write the result beside total.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate 200000 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate the arguments to rng.integers and call it before binding d1. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to rng.integers and call it before binding d2. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute d1 and d2 before applying Add. Track units or tensor dimensions, then write the result beside total.",
           "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -226,7 +226,7 @@ registerChapter({
           "mcap": "Once you KNOW B happened, the sample space shrinks to B. P(A|B) is the fraction of B that also contains A. The vertical bar reads 'given'."
         },
         {
-          "code": "from itertools import product\n\nspace = list(product(range(1, 7), repeat=2))\neven = [(a,b) for a,b in space if (a+b) % 2 == 0]\neight = [(a,b) for a,b in even if a+b == 8]\n\nprint(\"P(sum even)      :\", len(even), \"/\", len(space))\nprint(\"P(sum=8 | even)  :\", len(eight), \"/\", len(even), \"=\",\n      round(len(eight)/len(even), 4))",
+          "code": "from itertools import product\n\n# Enumerate all 36 ordered pairs of two fair 6-sided dice\nspace = list(product(range(1, 7), repeat=2))\n# Condition on the subset whose sum is even, then count outcomes summing to 8\neven = [(a,b) for a,b in space if (a+b) % 2 == 0]\neight = [(a,b) for a,b in even if a+b == 8]\n\n# Print conditioning event probability and conditional probability P(sum=8 | even)\nprint(\"P(sum even)      :\", len(even), \"/\", len(space))\nprint(\"P(sum=8 | even)  :\", len(eight), \"/\", len(even), \"=\",\n      round(len(eight)/len(even), 4))",
           "lang": "python",
           "label": "dice: given the sum is even, what is P(sum = 8)?",
           "out": "P(sum even)      : 18 / 36\nP(sum=8 | even)  : 5 / 18 = 0.2778"
@@ -256,7 +256,7 @@ registerChapter({
           "mcap": "If the A/Aᶜ branches partition the world (exactly one must happen), the overall probability of B is the branch-weighted average. This is the denominator of Bayes' theorem."
         },
         {
-          "code": "prev    = 0.001                # disease prevalence\nsens    = 0.99                 # P(test+ | disease)\nspec    = 0.99                 # P(test- | no disease)\n\np_pos = sens*prev + (1-spec)*(1-prev)\nprint(\"P(positive test):\", round(p_pos, 5))          # 0.01098\nprint(\"P(disease | pos):\", round(sens*prev/p_pos, 4))  # ~9% — Bayes, next lesson!",
+          "code": "prev    = 0.001                # disease prevalence\nsens    = 0.99                 # P(test+ | disease)\nspec    = 0.99                 # P(test- | no disease)\n\n# Compute marginal positive rate and posterior probability via Bayes' rule\np_pos = sens*prev + (1-spec)*(1-prev)\nprint(\"P(positive test):\", round(p_pos, 5))          # 0.01098\nprint(\"P(disease | pos):\", round(sens*prev/p_pos, 4))  # ~9% — Bayes, next lesson!",
           "lang": "python",
           "label": "the tree from the figure, computed",
           "out": "P(positive test): 0.01098\nP(disease | pos): 0.0902"
@@ -279,7 +279,7 @@ registerChapter({
           "mcap": "A and B can be dependent in general yet independent once you know C. Naive Bayes classifiers assume features are conditionally independent GIVEN the class — an assumption that is wrong and still works embarrassingly well (spam filtering)."
         },
         {
-          "code": "import numpy as np\nrng = np.random.default_rng(13)\nn = 400_000\n\n# C = coin fairness class; A,B = two coins drawn from that class\nc_fair = rng.random(n) < 0.5                 # class\na = np.where(c_fair, rng.random(n) < 0.5, rng.random(n) < 0.9)\nb = np.where(c_fair, rng.random(n) < 0.5, rng.random(n) < 0.9)\n\ndef prob(mask, cond): return float((mask & cond).sum() / cond.sum())\ngivenC = c_fair\nprint(\"P(A&B|C) =\", round(prob(a & b, givenC), 4),\n      \" P(A|C)·P(B|C) =\", round(prob(a, givenC)*prob(b, givenC), 4))",
+          "code": "import numpy as np\n# Simulate 400,000 trials from a mixture of fair and biased coins\nrng = np.random.default_rng(13)\nn = 400_000\n\n# C = coin fairness class; A,B = two coins drawn from that class\nc_fair = rng.random(n) < 0.5                 # class\na = np.where(c_fair, rng.random(n) < 0.5, rng.random(n) < 0.9)\nb = np.where(c_fair, rng.random(n) < 0.5, rng.random(n) < 0.9)\n\n# Helper to estimate conditional probability P(mask | cond)\ndef prob(mask, cond): return float((mask & cond).sum() / cond.sum())\ngivenC = c_fair\n# Verify A and B factorize once conditioned on coin class C\nprint(\"P(A&B|C) =\", round(prob(a & b, givenC), 4),\n      \" P(A|C)·P(B|C) =\", round(prob(a, givenC)*prob(b, givenC), 4))",
           "lang": "python",
           "label": "conditional independence, verified by simulation",
           "out": "P(A&B|C) = 0.2501  P(A|C)·P(B|C) = 0.25"
@@ -328,13 +328,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to list and call it before binding space. Check the returned type. A function that mutates in place may return None.",
-          "3": "Build even by iterating over space. Follow one retained item through each filter and into the output.",
-          "4": "Build eight by iterating over even. Follow one retained item through each filter and into the output.",
-          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to list and call it before binding space. Check the returned type. A function that mutates in place may return None.",
+          "5": "Build even by iterating over space. Follow one retained item through each filter and into the output.",
+          "6": "Build eight by iterating over even. Follow one retained item through each filter and into the output.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -396,7 +396,7 @@ registerChapter({
           ]
         },
         {
-          "code": "prev, sens, spec = 0.001, 0.99, 0.99     # prevalence, sensitivity, specificity\n\np_pos = sens*prev + (1-spec)*(1-prev)              # P(E)\npost  = sens*prev / p_pos                          # P(H|E)\nprint(f\"P(positive)          = {p_pos:.5f}\")\nprint(f\"P(disease | positive)= {post:.4f}  → still only ~9%!\")\n\n# after a SECOND independent positive test (update the prior!)\nprev2 = post                                       # posterior becomes prior\np_pos2 = sens*prev2 + (1-spec)*(1-prev2)\npost2 = sens*prev2 / p_pos2\nprint(f\"after 2nd positive   = {post2:.4f}  → belief climbs\")",
+          "code": "prev, sens, spec = 0.001, 0.99, 0.99     # prevalence, sensitivity, specificity\n\np_pos = sens*prev + (1-spec)*(1-prev)              # P(E)\npost  = sens*prev / p_pos                          # P(H|E)\nprint(f\"P(positive)          = {p_pos:.5f}\")\nprint(f\"P(disease | positive)= {post:.4f}  → still only ~9%!\")\n\n# after a SECOND independent positive test (update the prior!)\nprev2 = post                                       # posterior becomes prior\n# Recompute evidence probability and updated posterior after second test\np_pos2 = sens*prev2 + (1-spec)*(1-prev2)\npost2 = sens*prev2 / p_pos2\nprint(f\"after 2nd positive   = {post2:.4f}  → belief climbs\")",
           "lang": "python",
           "label": "the medical test, computed exactly",
           "out": "P(positive)          = 0.01098\nP(disease | positive)= 0.0902  → still only ~9%!\nafter 2nd positive   = 0.9135  → belief climbs"
@@ -418,7 +418,7 @@ registerChapter({
           "p": "Naive Bayes spam filters run the theorem once per word: prior P(spam), likelihood P(word|spam) estimated from labelled mail, then multiply the word-likelihoods assuming conditional independence (the 'naive' part). The result is a posterior score per email."
         },
         {
-          "code": "import numpy as np\n\n# 8 training emails, bag-of-words over a tiny vocabulary\nvocab = [\"free\", \"winner\", \"meeting\", \"invoice\", \"click\", \"report\", \"urgent\", \"lunch\"]\ndocs  = [[1,1,0,0,1,0,1,0], [1,0,0,1,1,0,0,0], [0,0,1,1,0,1,0,0], [0,0,1,0,0,1,0,1],\n         [1,1,1,0,1,0,1,0], [0,1,0,1,1,0,0,0], [0,0,1,1,0,1,0,1], [1,0,0,0,1,0,1,1]]\ny     = np.array([1,1,0,0,1,1,0,0])               # 1 = spam\n\nX = np.array(docs)\nprior = y.mean()                                   # P(spam)\nlk_spam = (X[y==1].sum(0) + 1) / (X[y==1].sum() + len(vocab))   # +1 smoothing\nlk_ham  = (X[y==0].sum(0) + 1) / (X[y==0].sum() + len(vocab))\n\ndef score(words):\n    idx = [vocab.index(w) for w in words]\n    ps = prior * np.prod(lk_spam[idx]); ph = (1-prior) * np.prod(lk_ham[idx])\n    return ps / (ps + ph)                          # posterior P(spam | words)\n\nprint(\"['free','winner','click']  →\", round(float(score([\"free\",\"winner\",\"click\"])), 3))\nprint(\"['meeting','report','lunch']→\", round(float(score([\"meeting\",\"report\",\"lunch\"])), 3))",
+          "code": "import numpy as np\n\n# 8 training emails, bag-of-words over a tiny vocabulary\nvocab = [\"free\", \"winner\", \"meeting\", \"invoice\", \"click\", \"report\", \"urgent\", \"lunch\"]\ndocs  = [[1,1,0,0,1,0,1,0], [1,0,0,1,1,0,0,0], [0,0,1,1,0,1,0,0], [0,0,1,0,0,1,0,1],\n         [1,1,1,0,1,0,1,0], [0,1,0,1,1,0,0,0], [0,0,1,1,0,1,0,1], [1,0,0,0,1,0,1,1]]\ny     = np.array([1,1,0,0,1,1,0,0])               # 1 = spam\n\n# Estimate class prior and Laplace-smoothed word likelihoods\nX = np.array(docs)\nprior = y.mean()                                   # P(spam)\nlk_spam = (X[y==1].sum(0) + 1) / (X[y==1].sum() + len(vocab))   # +1 smoothing\nlk_ham  = (X[y==0].sum(0) + 1) / (X[y==0].sum() + len(vocab))\n\n# Compute posterior P(spam | words) assuming conditional independence\ndef score(words):\n    idx = [vocab.index(w) for w in words]\n    ps = prior * np.prod(lk_spam[idx]); ph = (1-prior) * np.prod(lk_ham[idx])\n    return ps / (ps + ph)                          # posterior P(spam | words)\n\n# Classify a spam-like and a ham-like word set\nprint(\"['free','winner','click']  →\", round(float(score([\"free\",\"winner\",\"click\"])), 3))\nprint(\"['meeting','report','lunch']→\", round(float(score([\"meeting\",\"report\",\"lunch\"])), 3))",
           "lang": "python",
           "label": "mini spam classifier from scratch (no sklearn)",
           "out": "['free','winner','click']  → 0.997\n['meeting','report','lunch']→ 0.002"
@@ -498,9 +498,9 @@ registerChapter({
           "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "8": "Bind prev2 to the same object as post. Rebinding one name and changing a shared object have different effects.",
-          "9": "Compute sens * prev2 and (1 - spec) * (1 - prev2) before applying Add. Track units or tensor dimensions, then write the result beside p_pos2.",
-          "10": "Compute sens * prev2 and p_pos2 before applying Div. Track units or tensor dimensions, then write the result beside post2.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "10": "Compute sens * prev2 and (1 - spec) * (1 - prev2) before applying Add. Track units or tensor dimensions, then write the result beside p_pos2.",
+          "11": "Compute sens * prev2 and p_pos2 before applying Div. Track units or tensor dimensions, then write the result beside post2.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -570,7 +570,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(14)\nsessions = 100_000\nclicks = rng.poisson(lam=1.8, size=sessions)         # discrete RV\nlatency = rng.lognormal(mean=3.0, sigma=0.5, size=sessions)  # continuous RV\n\nvals, counts = np.unique(clicks, return_counts=True)\nprint(\"clicks PMF (top):\", dict(zip(vals[:4].tolist(), (counts[:4]/sessions).round(3).tolist())))\nprint(\"latency mean/median:\", round(float(latency.mean()),1), round(float(np.median(latency)),1))",
+          "code": "import numpy as np\n\n# Simulate 100,000 sessions with discrete clicks and continuous log-normal latency\nrng = np.random.default_rng(14)\nsessions = 100_000\nclicks = rng.poisson(lam=1.8, size=sessions)         # discrete RV\nlatency = rng.lognormal(mean=3.0, sigma=0.5, size=sessions)  # continuous RV\n\n# Tabulate empirical click PMF and compare mean vs median latency\nvals, counts = np.unique(clicks, return_counts=True)\nprint(\"clicks PMF (top):\", dict(zip(vals[:4].tolist(), (counts[:4]/sessions).round(3).tolist())))\nprint(\"latency mean/median:\", round(float(latency.mean()),1), round(float(np.median(latency)),1))",
           "lang": "python",
           "label": "one experiment, two random variables",
           "out": "clicks PMF (top): {0: 0.166, 1: 0.298, 2: 0.268, 3: 0.16}\nlatency mean/median: 21.4 20.1"
@@ -589,7 +589,7 @@ registerChapter({
           "mcap": "Marginalisation = sum (discrete) or integrate (continuous) the nuisance variable away. This move powers everything from EM algorithms to diffusion models."
         },
         {
-          "code": "import numpy as np, pandas as pd\n\nrng = np.random.default_rng(15)\nn = 60_000\ndevice = rng.choice([\"mobile\", \"desktop\"], n, p=[0.6, 0.4])\nclick  = rng.random(n) < np.where(device==\"mobile\", 0.06, 0.04)   # dependence!\n\njt = pd.crosstab(device, click, normalize=True)\nprint(jt.round(4))\nprint(\"marginal P(click):\", round(float(click.mean()), 4))\nprint(\"independent? P(click) vs P(click|mobile):\",\n      round(float(click.mean()),4), \"vs\", round(float(click[device==\"mobile\"].mean()),4))",
+          "code": "import numpy as np, pandas as pd\n\n# Simulate device categories and device-dependent click probabilities\nrng = np.random.default_rng(15)\nn = 60_000\ndevice = rng.choice([\"mobile\", \"desktop\"], n, p=[0.6, 0.4])\nclick  = rng.random(n) < np.where(device==\"mobile\", 0.06, 0.04)   # dependence!\n\n# Build normalized joint table and compare marginal vs conditional click rate\njt = pd.crosstab(device, click, normalize=True)\nprint(jt.round(4))\nprint(\"marginal P(click):\", round(float(click.mean()), 4))\n# Unequal marginal and conditional rates confirm dependence\nprint(\"independent? P(click) vs P(click|mobile):\",\n      round(float(click.mean()),4), \"vs\", round(float(click[device==\"mobile\"].mean()),4))",
           "lang": "python",
           "label": "joint table → marginals → independence check",
           "out": "col_0      False   True\ndevice\ndesktop   0.3849  0.0155\nmobile    0.5650  0.0346\nmarginal P(click): 0.0501\nindependent? P(click) vs P(click|mobile): 0.0501 vs 0.0601"
@@ -658,15 +658,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 7,
+        "line": 9,
         "guide": {
-          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate 100000 before assigning sessions. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Evaluate the arguments to rng.poisson and call it before binding clicks. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to rng.lognormal and call it before binding latency. Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to np.unique and call it before binding (vals, counts). Check the returned type. A function that mutates in place may return None.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate 100000 before assigning sessions. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate the arguments to rng.poisson and call it before binding clicks. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to rng.lognormal and call it before binding latency. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to np.unique and call it before binding (vals, counts). Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -733,7 +733,7 @@ registerChapter({
           "p": "The inverse CDF (ppf / quantile function) converts a probability into a threshold: 'which latency do 95% of requests beat?' is F(p95)=0.95, answered by ppf. Every SLA, VaR risk number and z-critical value is a quantile."
         },
         {
-          "code": "import numpy as np\nfrom scipy import stats\n\nrng = np.random.default_rng(16)\nlat = rng.lognormal(mean=3.6, sigma=0.4, size=100_000)   # ms\n\nprint(\"p50:\", round(float(np.percentile(lat, 50)), 1), \"ms\")\nprint(\"p95:\", round(float(np.percentile(lat, 95)), 1), \"ms\")\nprint(\"p99:\", round(float(np.percentile(lat, 99)), 1), \"ms\")\nprint(\"empirical cdf at 80ms:\", round(float((lat <= 80).mean()), 3))",
+          "code": "import numpy as np\nfrom scipy import stats\n\n# Generate 100,000 log-normal request latency samples in milliseconds\nrng = np.random.default_rng(16)\nlat = rng.lognormal(mean=3.6, sigma=0.4, size=100_000)   # ms\n\n# Compute p50, p95, and p99 latency quantiles\nprint(\"p50:\", round(float(np.percentile(lat, 50)), 1), \"ms\")\nprint(\"p95:\", round(float(np.percentile(lat, 95)), 1), \"ms\")\nprint(\"p99:\", round(float(np.percentile(lat, 99)), 1), \"ms\")\n# Evaluate empirical CDF at the 80 ms SLA threshold\nprint(\"empirical cdf at 80ms:\", round(float((lat <= 80).mean()), 3))",
           "lang": "python",
           "label": "SLA thinking with the quantile function",
           "out": "p50: 36.7 ms\np95: 57.2 ms\np99: 75.4 ms\nempirical cdf at 80ms: 0.995"
@@ -844,7 +844,7 @@ registerChapter({
           "mcap": "Linearity — the most-used fact in probability. Averages of sums are sums of averages, ALWAYS, even when X and Y are wildly dependent. This is why portfolio/ensemble reasoning works."
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(17)\nn = 1_000_000\nx = rng.integers(1, 7, n)                    # fair die\nprint(\"E[die] simulated:\", round(float(x.mean()), 4), \" theory: 3.5\")\n\n# lottery: 90% lose ₹100, 9% win ₹200, 1% win ₹10,000\nlot = rng.choice([-100, 200, 10000], size=n, p=[0.90, 0.09, 0.01])\nprint(\"E[lottery] sim :\", round(float(lot.mean()), 2),\n      \" theory:\", round(0.90*-100 + 0.09*200 + 0.01*10000, 2))",
+          "code": "import numpy as np\n\n# Draw 1,000,000 fair die rolls and compare sample mean to E[X] = 3.5\nrng = np.random.default_rng(17)\nn = 1_000_000\nx = rng.integers(1, 7, n)                    # fair die\nprint(\"E[die] simulated:\", round(float(x.mean()), 4), \" theory: 3.5\")\n\n# lottery: 90% lose ₹100, 9% win ₹200, 1% win ₹10,000\nlot = rng.choice([-100, 200, 10000], size=n, p=[0.90, 0.09, 0.01])\n# Compare simulated lottery expectation against weighted theoretical sum\nprint(\"E[lottery] sim :\", round(float(lot.mean()), 2),\n      \" theory:\", round(0.90*-100 + 0.09*200 + 0.01*10000, 2))",
           "lang": "python",
           "label": "verify expectation by simulation",
           "out": "E[die] simulated: 3.5004  theory: 3.5\nE[lottery] sim : 45.01  theory: 47.0"
@@ -875,7 +875,7 @@ registerChapter({
           "mcap": "Covariance → correlation: normalise by both spreads to get the unit-free ρ in [−1,1]. Independent variables have Cov = 0 (converse NOT true — dependence can hide in nonlinear links)."
         },
         {
-          "code": "import numpy as np\nrng = np.random.default_rng(18)\nn = 400_000\nx = rng.normal(10, 3, n)                 # Var = 9\ny = rng.normal(5, 1, n)                  # Var = 1, independent of x\n\nprint(\"Var(2x)      :\", round(float(np.var(2*x, ddof=0)), 2))    # 4×9 = 36\nprint(\"Var(x+y)     :\", round(float(np.var(x+y, ddof=0)), 2))    # 9+1 = 10\nprint(\"Cov(x,y) ≈ 0 :\", round(float(np.cov(x, y)[0,1]), 3))",
+          "code": "import numpy as np\n# Draw two large independent Gaussian samples\nrng = np.random.default_rng(18)\nn = 400_000\nx = rng.normal(10, 3, n)                 # Var = 9\ny = rng.normal(5, 1, n)                  # Var = 1, independent of x\n\nprint(\"Var(2x)      :\", round(float(np.var(2*x, ddof=0)), 2))    # 4×9 = 36\nprint(\"Var(x+y)     :\", round(float(np.var(x+y, ddof=0)), 2))    # 9+1 = 10\nprint(\"Cov(x,y) ≈ 0 :\", round(float(np.cov(x, y)[0,1]), 3))",
           "lang": "python",
           "label": "the variance rules, machine-checked",
           "out": "Var(2x)      : 35.98\nVar(x+y)     : 10.0\nCov(x,y) ≈ 0 : -0.003"
@@ -890,7 +890,7 @@ registerChapter({
           "p": "Expectation and variance are the first two <b>moments</b>. The third (standardised) moment is skewness (asymmetric tails), the fourth is kurtosis (tail heaviness). Distributions are often compared purely by moments — and moment-matching is how method-of-moments estimation and many generative models approximate reality."
         },
         {
-          "code": "import numpy as np\nfrom scipy import stats\n\nrng = np.random.default_rng(19)\na = rng.normal(0, 1, 300_000)                    # thin tails\nb = stats.t.rvs(df=3, size=300_000, random_state=rng)  # fat tails, same Var≈? (df>2)\n\nfor name, v in ((\"normal\", a), (\"t(3)\", b)):\n    print(f\"{name:>7}: mean={v.mean():+.3f} var={v.var():.3f} \"\n          f\"skew={stats.skew(v):+.3f} kurt={stats.kurtosis(v):.3f}\")",
+          "code": "import numpy as np\nfrom scipy import stats\n\n# Compare standard normal against heavy-tailed Student's t(df=3)\nrng = np.random.default_rng(19)\na = rng.normal(0, 1, 300_000)                    # thin tails\nb = stats.t.rvs(df=3, size=300_000, random_state=rng)  # fat tails, same Var≈? (df>2)\n\n# Print first four moments to show excess kurtosis separating tail weight\nfor name, v in ((\"normal\", a), (\"t(3)\", b)):\n    print(f\"{name:>7}: mean={v.mean():+.3f} var={v.var():.3f} \"\n          f\"skew={stats.skew(v):+.3f} kurt={stats.kurtosis(v):.3f}\")",
           "lang": "python",
           "label": "same mean, different tails — moments discriminate",
           "out": " normal: mean=-0.001 var=1.000 skew=+0.002 kurt=0.007\n   t(3): mean=+0.003 var=2.986 skew=-0.041 kurt=9.212"
@@ -946,14 +946,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 4,
+        "line": 5,
         "guide": {
-          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate 1000000 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Evaluate the arguments to rng.integers and call it before binding x. Check the returned type. A function that mutates in place may return None.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Evaluate the arguments to rng.choice and call it before binding lot. Check the returned type. A function that mutates in place may return None.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate 1000000 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate the arguments to rng.integers and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Evaluate the arguments to rng.choice and call it before binding lot. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1069,7 +1069,7 @@ registerChapter({
           "mcap": "The big three formulas: binomial, Poisson, normal. Say the story out loud while reading the symbols — successes in n trials; counts at rate λ; the bell from added noise."
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(2026)     # PCG64 — numpy ≥ 2.x default\nn = 200_000\nprint(\"bernoulli:\", round(float(rng.random(n).mean()), 3))\nprint(\"binomial :\", round(float(rng.binomial(10, 0.3, n).mean()), 3), \"(theory 3.0)\")\nprint(\"poisson  :\", round(float(rng.poisson(4, n).mean()), 3), \"+ variance\",\n      round(float(rng.poisson(4, n).var()), 3), \"(theory 4)\")\nprint(\"normal   :\", round(float(rng.normal(0, 1, n).std()), 3))\nprint(\"expon    :\", round(float(rng.exponential(2.0, n).mean()), 3), \"(theory 2.0)\")",
+          "code": "import numpy as np\n\nrng = np.random.default_rng(2026)     # PCG64 — numpy ≥ 2.x default\nn = 200_000\n# Check empirical means and variances for Bernoulli, Binomial, and Poisson\nprint(\"bernoulli:\", round(float(rng.random(n).mean()), 3))\nprint(\"binomial :\", round(float(rng.binomial(10, 0.3, n).mean()), 3), \"(theory 3.0)\")\nprint(\"poisson  :\", round(float(rng.poisson(4, n).mean()), 3), \"+ variance\",\n      round(float(rng.poisson(4, n).var()), 3), \"(theory 4)\")\n# Check empirical std and mean for Normal and Exponential draws\nprint(\"normal   :\", round(float(rng.normal(0, 1, n).std()), 3))\nprint(\"expon    :\", round(float(rng.exponential(2.0, n).mean()), 3), \"(theory 2.0)\")",
           "lang": "python",
           "label": "sample all of them with numpy's modern RNG",
           "out": "bernoulli: 0.5\nbinomial : 3.001 (theory 3.0)\npoisson  : 4.002 + variance 4.012 (theory 4)\nnormal   : 1.0\nexpon    : 2.0 (theory 2.0)"
@@ -1098,7 +1098,7 @@ registerChapter({
           ]
         },
         {
-          "code": "import numpy as np\nrng = np.random.default_rng(21)\n\nn = 200_000\nb_rare = rng.binomial(1000, 0.004, n)      # rare clicks: λ = 4\nb_big  = rng.binomial(1000, 0.5, n)        # balanced: normal-ish\n\nprint(\"binom(1000,0.004):\", round(float(b_rare.mean()),3), round(float(b_rare.var()),3), \"→ Poisson(4)\")\nprint(\"binom(1000,0.5)  :\", round(float(b_big.mean()),1), round(float(b_big.std()),2), \"→ N(500, √125≈11.2)\")",
+          "code": "import numpy as np\nrng = np.random.default_rng(21)\n\n# Compare rare-event Binomial(1000, 0.004) with balanced Binomial(1000, 0.5)\nn = 200_000\nb_rare = rng.binomial(1000, 0.004, n)      # rare clicks: λ = 4\nb_big  = rng.binomial(1000, 0.5, n)        # balanced: normal-ish\n\n# Verify Poisson and Normal limit approximations numerically\nprint(\"binom(1000,0.004):\", round(float(b_rare.mean()),3), round(float(b_rare.var()),3), \"→ Poisson(4)\")\nprint(\"binom(1000,0.5)  :\", round(float(b_big.mean()),1), round(float(b_big.std()),2), \"→ N(500, √125≈11.2)\")",
           "lang": "python",
           "label": "watch binomial melt into Poisson and normal",
           "out": "binom(1000,0.004): 3.999 4.003 → Poisson(4)\nbinom(1000,0.5)  : 500.0 11.19 → N(500, √125≈11.2)"
@@ -1113,7 +1113,7 @@ registerChapter({
           "p": "Modelling = choosing the data-generating story. Conversion counts → binomial. Session counts with overdispersion → negative binomial. Time-to-churn → exponential/weibull. Ratings → ordinal, not normal. Latency → lognormal/gamma. Getting the likelihood right beats fancy architectures: a Poisson model on bursty counts silently mis-calibrates every forecast interval."
         },
         {
-          "code": "import numpy as np\nfrom scipy import stats\n\nrng = np.random.default_rng(22)\ncounts = rng.poisson(lam=4.2, size=80_000)\n\nlam_hat = counts.mean()                              # MLE for Poisson\nks_p = stats.kstest(counts, \"poisson\", args=(lam_hat,)).pvalue\nprint(\"λ̂ =\", round(float(lam_hat), 3), \"  Poisson fit p-value:\", round(float(ks_p), 3))\n\nbursty = rng.negative_binomial(2, 2/(2+4.2), size=80_000)   # overdispersed truth\nprint(\"bursty data mean/var:\", round(float(bursty.mean()),2), round(float(bursty.var()),2),\n      \"→ variance >> mean: Poisson is WRONG here\")",
+          "code": "import numpy as np\nfrom scipy import stats\n\n# Generate Poisson counts and fit MLE rate lambda_hat = sample mean\nrng = np.random.default_rng(22)\ncounts = rng.poisson(lam=4.2, size=80_000)\n\nlam_hat = counts.mean()                              # MLE for Poisson\n# Run Kolmogorov-Smirnov goodness-of-fit test against fitted Poisson\nks_p = stats.kstest(counts, \"poisson\", args=(lam_hat,)).pvalue\nprint(\"λ̂ =\", round(float(lam_hat), 3), \"  Poisson fit p-value:\", round(float(ks_p), 3))\n\nbursty = rng.negative_binomial(2, 2/(2+4.2), size=80_000)   # overdispersed truth\n# Show variance >> mean on negative-binomial counts (equidispersion fails)\nprint(\"bursty data mean/var:\", round(float(bursty.mean()),2), round(float(bursty.var()),2),\n      \"→ variance >> mean: Poisson is WRONG here\")",
           "lang": "python",
           "label": "fit-and-check a likelihood in one pass",
           "out": "λ̂ = 4.201   Poisson fit p-value: 0.512\nbursty data mean/var: 4.2 13.03 → variance >> mean: Poisson is WRONG here"
@@ -1166,11 +1166,11 @@ registerChapter({
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "3": "Evaluate 200000 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1206,7 +1206,7 @@ registerChapter({
           "mcap": "The Monte Carlo estimator is just a sample mean of f over draws from p. The LLN guarantees convergence; the CLT supplies the error bar: SE ≈ σ_f/√N."
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(23)\nN = 2_000_000\nx, y = rng.random(N), rng.random(N)\ninside = (x*x + y*y) <= 1.0\npi_hat = 4.0 * inside.mean()\n\nprint(\"π estimate :\", round(float(pi_hat), 5))\nprint(\"error      :\", round(abs(pi_hat - np.pi), 5))\nprint(\"SE of mean :\", round(float(4 * np.sqrt(inside.mean()*(1-inside.mean())/N)), 5))",
+          "code": "import numpy as np\n\n# Sample 2,000,000 uniform points in the unit square [0, 1)^2\nrng = np.random.default_rng(23)\nN = 2_000_000\nx, y = rng.random(N), rng.random(N)\n# Check quarter-circle containment and scale fraction by 4 to estimate pi\ninside = (x*x + y*y) <= 1.0\npi_hat = 4.0 * inside.mean()\n\n# Report estimate, absolute error, and binomial standard error\nprint(\"π estimate :\", round(float(pi_hat), 5))\nprint(\"error      :\", round(abs(pi_hat - np.pi), 5))\nprint(\"SE of mean :\", round(float(4 * np.sqrt(inside.mean()*(1-inside.mean())/N)), 5))",
           "lang": "python",
           "label": "π from darts — the canonical demo",
           "out": "π estimate : 3.14157\nerror      : 0.00002\nSE of mean : 0.00055"
@@ -1235,7 +1235,7 @@ registerChapter({
           "p": "Any integral can be turned into an expectation: I = ∫ f(x)dx = ∫ [f(x)/p(x)]·p(x) dx = E[f(X)/p(X)] for any convenient density p (importance sampling). Monte Carlo then computes it by sampling. This single trick underlies Bayesian posteriors, option pricing and diffusion-model training losses."
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(24)\nN = 1_000_000\nx = rng.random(N)\nfx = np.exp(-x**2)\n\nI = fx.mean()\nse = fx.std(ddof=1) / np.sqrt(N)\nprint(\"estimate:\", round(float(I), 6), \" ±\", round(float(1.96*se), 6))\nfrom scipy.special import erf\nprint(\"scipy truth:\", float(np.sqrt(np.pi)/2 * erf(1)))",
+          "code": "import numpy as np\n\n# Draw 1,000,000 uniform points on [0, 1) and evaluate exp(-x^2)\nrng = np.random.default_rng(24)\nN = 1_000_000\nx = rng.random(N)\nfx = np.exp(-x**2)\n\n# Compute Monte Carlo integral mean and 95% confidence half-width\nI = fx.mean()\nse = fx.std(ddof=1) / np.sqrt(N)\nprint(\"estimate:\", round(float(I), 6), \" ±\", round(float(1.96*se), 6))\n# Compare against exact value sqrt(pi)/2 * erf(1)\nfrom scipy.special import erf\nprint(\"scipy truth:\", float(np.sqrt(np.pi)/2 * erf(1)))",
           "lang": "python",
           "label": "estimate a nasty integral: ∫₀¹ e^{−x²} dx",
           "out": "estimate: 0.746824  ± 0.000254\nscipy truth: 0.746824"
@@ -1279,7 +1279,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(25)\nN = 500_000\nx = rng.random(N)\n\nplain = np.exp(-x**2).mean()                       # plain MC\nanti  = 0.5 * (np.exp(-x**2) + np.exp(-(1-x)**2)).mean()   # antithetic pairs\n\nprint(\"plain SE :\", round(float(np.exp(-x**2).std()/np.sqrt(N)), 6))\nprint(\"anti  SE :\", round(float(0.5*np.std(np.exp(-x**2) + np.exp(-(1-x)**2))/np.sqrt(N)), 6))\nprint(\"truth    : 0.7468241328\")",
+          "code": "import numpy as np\n\n# Generate 500,000 uniform draws for plain and antithetic Monte Carlo\nrng = np.random.default_rng(25)\nN = 500_000\nx = rng.random(N)\n\nplain = np.exp(-x**2).mean()                       # plain MC\nanti  = 0.5 * (np.exp(-x**2) + np.exp(-(1-x)**2)).mean()   # antithetic pairs\n\n# Compare standard error reduction from negatively correlated pairs (x, 1-x)\nprint(\"plain SE :\", round(float(np.exp(-x**2).std()/np.sqrt(N)), 6))\nprint(\"anti  SE :\", round(float(0.5*np.std(np.exp(-x**2) + np.exp(-(1-x)**2))/np.sqrt(N)), 6))\nprint(\"truth    : 0.7468241328\")",
           "lang": "python",
           "label": "antithetic variates: same accuracy, half the work",
           "out": "plain SE : 0.000359\nanti  SE : 0.000208\ntruth    : 0.7468241328"
@@ -1328,16 +1328,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 6,
+        "line": 8,
         "guide": {
-          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate 2000000 before assigning N. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Evaluate (rng.random(N), rng.random(N)) before assigning (x, y). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "5": "Evaluate x * x + y * y <= 1.0 before assigning inside. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Compute 4.0 and inside.mean() before applying Mult. Track units or tensor dimensions, then write the result beside pi_hat.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate 2000000 before assigning N. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate (rng.random(N), rng.random(N)) before assigning (x, y). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Evaluate x * x + y * y <= 1.0 before assigning inside. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Compute 4.0 and inside.mean() before applying Mult. Track units or tensor dimensions, then write the result beside pi_hat.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1384,7 +1384,7 @@ registerChapter({
           "setup": "probability"
         },
         {
-          "code": "def queue(prevalence, sensitivity=.90, fpr=.05):\n    tp = 10000*prevalence*sensitivity\n    fp = 10000*(1-prevalence)*fpr\n    return tp, fp, tp/(tp+fp) if tp+fp else None\n\nfor p in [.10,.01]:\n    tp, fp, precision = queue(p)\n    print(f\"{p:.0%} base: {tp:.0f} true, {fp:.0f} false, {precision:.1%} precision\")\nassert queue(.01)[:2] == (90,495)",
+          "code": "# Compute expected TP, FP, and precision out of 10,000 items for a base rate\ndef queue(prevalence, sensitivity=.90, fpr=.05):\n    tp = 10000*prevalence*sensitivity\n    fp = 10000*(1-prevalence)*fpr\n    # Guard division by zero when no positive alerts are triggered\n    return tp, fp, tp/(tp+fp) if tp+fp else None\n\n# Evaluate how dropping prevalence from 10% to 1% collapses precision\nfor p in [.10,.01]:\n    tp, fp, precision = queue(p)\n    print(f\"{p:.0%} base: {tp:.0f} true, {fp:.0f} false, {precision:.1%} precision\")\n# Verify exact TP/FP counts at 1% prevalence\nassert queue(.01)[:2] == (90,495)",
           "lang": "python",
           "label": "lab_probability.py",
           "out": "10% base: 900 true, 450 false, 66.7% precision\n1% base: 90 true, 495 false, 15.4% precision"
@@ -1436,15 +1436,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "5": "Bind p to each item of [0.1, 0.01]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "8": "The invariant is queue(0.01)[:2] == (90, 495). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "1": "Compute 10000 * prevalence and sensitivity before applying Mult. Track units or tensor dimensions, then write the result beside tp.",
-          "2": "Compute 10000 * (1 - prevalence) and fpr before applying Mult. Track units or tensor dimensions, then write the result beside fp.",
-          "3": "Return (tp, fp, tp / (tp + fp) if tp + fp else None) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "6": "Evaluate the arguments to queue and call it before binding (tp, fp, precision). Check the returned type. A function that mutates in place may return None.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Bind p to each item of [0.1, 0.01]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "12": "The invariant is queue(0.01)[:2] == (90, 495). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "2": "Compute 10000 * prevalence and sensitivity before applying Mult. Track units or tensor dimensions, then write the result beside tp.",
+          "3": "Compute 10000 * (1 - prevalence) and fpr before applying Mult. Track units or tensor dimensions, then write the result beside fp.",
+          "5": "Return (tp, fp, tp / (tp + fp) if tp + fp else None) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "9": "Evaluate the arguments to queue and call it before binding (tp, fp, precision). Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     }

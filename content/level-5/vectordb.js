@@ -91,7 +91,7 @@ registerChapter({
           "h": "From sentences to points in space"
         },
         {
-          "code": "import numpy as np\nfrom sentence_transformers import SentenceTransformer\n\nmodel = SentenceTransformer('all-MiniLM-L6-v2')   # 22M params, 384-dim\n\nsents = ['I loved this movie, the acting was incredible.',\n         'This film is fantastic, brilliant performances.',\n         'The stock market crashed sharply today.',\n         'Shares plummeted as investors panicked.']\nemb = model.encode(sents, normalize_embeddings=True)\nprint('shape:', emb.shape)                          # 4 sentences x 384 dims\nprint('each vector has unit length:', np.round(np.linalg.norm(emb, axis=1), 4))\n\nC = emb @ emb.T                                    # cosine similarity matrix\nnp.set_printoptions(precision=2, suppress=True)\nprint('cosine similarity matrix:')\nfor label, row in zip(['S0', 'S1', 'S2', 'S3'], C):\n    print(f'  {label}:', row)",
+          "code": "# Load 384-dim MiniLM sentence embedding model\nimport numpy as np\nfrom sentence_transformers import SentenceTransformer\n\nmodel = SentenceTransformer('all-MiniLM-L6-v2')   # 22M params, 384-dim\n\n# Define two movie-review sentences and two stock-market sentences\nsents = ['I loved this movie, the acting was incredible.',\n         'This film is fantastic, brilliant performances.',\n         'The stock market crashed sharply today.',\n         # Complete sentence list and encode into L2-normalized unit vectors\n         'Shares plummeted as investors panicked.']\nemb = model.encode(sents, normalize_embeddings=True)\nprint('shape:', emb.shape)                          # 4 sentences x 384 dims\n# Verify unit vector norms equal 1.0 before dot-product similarity\nprint('each vector has unit length:', np.round(np.linalg.norm(emb, axis=1), 4))\n\nC = emb @ emb.T                                    # cosine similarity matrix\n# Print formatted 4x4 cosine similarity matrix across sentence pairs\nnp.set_printoptions(precision=2, suppress=True)\nprint('cosine similarity matrix:')\nfor label, row in zip(['S0', 'S1', 'S2', 'S3'], C):\n    print(f'  {label}:', row)",
           "lang": "python",
           "label": "four sentences, one similarity matrix",
           "out": "shape: (4, 384)\neach vector has unit length: [1. 1. 1. 1.]\ncosine similarity matrix:\n  S0: [1.   0.69 0.02 0.01]\n  S1: [ 0.69  1.   -0.01 -0.05]\n  S2: [ 0.02 -0.01  1.    0.64]\n  S3: [ 0.01 -0.05  0.64  1.  ]"
@@ -202,18 +202,18 @@ registerChapter({
       ],
       "workshop": {
         "block": 11,
-        "line": 13,
+        "line": 17,
         "guide": {
-          "3": "Evaluate the arguments to SentenceTransformer and call it before binding model. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate ['I loved this movie, the acting was incredible.', 'This film i… before assigning sents. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "9": "Evaluate the arguments to model.encode and call it before binding emb. Check the returned type. A function that mutates in place may return None.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Compute emb and emb.T before applying MatMult. Track units or tensor dimensions, then write the result beside C.",
-          "14": "Call np.set_printoptions and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Evaluate the arguments to SentenceTransformer and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate ['I loved this movie, the acting was incredible.', 'This film i… before assigning sents. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Evaluate the arguments to model.encode and call it before binding emb. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "16": "Bind (label, row) to each item of zip(['S0', 'S1', 'S2', 'S3'], C). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "17": "Compute emb and emb.T before applying MatMult. Track units or tensor dimensions, then write the result beside C.",
+          "19": "Call np.set_printoptions and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Bind (label, row) to each item of zip(['S0', 'S1', 'S2', 'S3'], C). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -239,7 +239,7 @@ registerChapter({
           "h": "Two real models, same four texts"
         },
         {
-          "code": "import numpy as np\nfrom sentence_transformers import SentenceTransformer\n\ntexts = [\n    'What documents do I need to open a savings account?',      # query A\n    'To open a savings account, bring your Aadhaar card, PAN card and one passport photo.',  # passage B\n    'Our savings account offers 3.5% interest compounded quarterly.',                        # passage C\n    'Best fixed deposit interest rate this month?',                                          # query D\n]\nmini = SentenceTransformer('all-MiniLM-L6-v2')\nbge = SentenceTransformer('BAAI/bge-small-en-v1.5')\nem = mini.encode(texts, normalize_embeddings=True)\neb = bge.encode(texts, normalize_embeddings=True)\n\nnp.set_printoptions(precision=2, suppress=True)\nfor name, e in [('MiniLM-L6-v2 (384d)', em), ('bge-small-en-v1.5 (384d)', eb)]:\n    C = e @ e.T\n    print(f'{name}:  rows/cols = A(query) B(passage) C(passage) D(query)')\n    for l, row in zip(['A', 'B', 'C', 'D'], C):\n        print(f'  {l}:', row)\n    print()\nprint('relevant pair A-B :', round(float(em[0] @ em[1]), 3), '(MiniLM) vs',\n      round(float(eb[0] @ eb[1]), 3), '(bge)')\nprint('margin A-B minus A-C:', round(float(em[0] @ em[1] - em[0] @ em[2]), 3), '(MiniLM) vs',\n      round(float(eb[0] @ eb[1] - eb[0] @ eb[2]), 3), '(bge)')",
+          "code": "# Compare MiniLM and BGE-small embedding spaces on queries vs passages\nimport numpy as np\nfrom sentence_transformers import SentenceTransformer\n\n# Define two banking queries and two passages with shared keywords\ntexts = [\n    'What documents do I need to open a savings account?',      # query A\n    'To open a savings account, bring your Aadhaar card, PAN card and one passport photo.',  # passage B\n    # Include an unrelated savings-interest passage and second banking query\n    'Our savings account offers 3.5% interest compounded quarterly.',                        # passage C\n    'Best fixed deposit interest rate this month?',                                          # query D\n]\n# Load both 384-dim encoders and compute L2-normalized embeddings\nmini = SentenceTransformer('all-MiniLM-L6-v2')\nbge = SentenceTransformer('BAAI/bge-small-en-v1.5')\nem = mini.encode(texts, normalize_embeddings=True)\n# Encode all four texts into normalized 384-dim vector matrices\neb = bge.encode(texts, normalize_embeddings=True)\n\nnp.set_printoptions(precision=2, suppress=True)\n# Print full 4x4 cosine similarity matrices for both models\nfor name, e in [('MiniLM-L6-v2 (384d)', em), ('bge-small-en-v1.5 (384d)', eb)]:\n    C = e @ e.T\n    print(f'{name}:  rows/cols = A(query) B(passage) C(passage) D(query)')\n    # Display per-row pairwise similarities across query and passage pairs\n    for l, row in zip(['A', 'B', 'C', 'D'], C):\n        print(f'  {l}:', row)\n    print()\n# Compare relevant pair score (A-B) and separation margin (A-B minus A-C)\nprint('relevant pair A-B :', round(float(em[0] @ em[1]), 3), '(MiniLM) vs',\n      round(float(eb[0] @ eb[1]), 3), '(bge)')\nprint('margin A-B minus A-C:', round(float(em[0] @ em[1] - em[0] @ em[2]), 3), '(MiniLM) vs',\n      # Print BGE vs MiniLM separation margin for relevant vs distractor passage\n      round(float(eb[0] @ eb[1] - eb[0] @ eb[2]), 3), '(bge)')",
           "lang": "python",
           "label": "same texts, two spaces, different score shapes",
           "out": "MiniLM-L6-v2 (384d):  rows/cols = A(query) B(passage) C(passage) D(query)\n  A: [1.   0.67 0.32 0.24]\n  B: [0.67 1.   0.28 0.23]\n  C: [0.32 0.28 1.   0.51]\n  D: [0.24 0.23 0.51 1.  ]\n\nbge-small-en-v1.5 (384d):  rows/cols = A(query) B(passage) C(passage) D(query)\n  A: [1.   0.83 0.62 0.59]\n  B: [0.83 1.   0.66 0.58]\n  C: [0.62 0.66 1.   0.65]\n  D: [0.59 0.58 0.65 1.  ]\n\nrelevant pair A-B : 0.675 (MiniLM) vs 0.828 (bge)\nmargin A-B minus A-C: 0.35 (MiniLM) vs 0.205 (bge)"
@@ -312,7 +312,7 @@ registerChapter({
           "p": "E5 and bge models are trained asymmetrically and specify input prefixes — bge's model card asks queries to be wrapped as 'Represent this sentence for searching relevant passages: …', E5 wants 'query: ' and 'passage: ' labels. Skip the ceremony and you get degraded (sometimes subtly degraded) rankings. We measured it on the pair above:"
         },
         {
-          "code": "import numpy as np\nfrom sentence_transformers import SentenceTransformer\n\nbge = SentenceTransformer('BAAI/bge-small-en-v1.5')\nq = 'What documents do I need to open a savings account?'\npassages = ['To open a savings account, bring your Aadhaar card, PAN card and one passport photo.',\n            'Our savings account offers 3.5% interest compounded quarterly.']\n\nq_raw = bge.encode([q], normalize_embeddings=True)\np_raw = bge.encode(passages, normalize_embeddings=True)\nprint('bge WITHOUT prefix :', np.round((q_raw @ p_raw.T)[0], 3))\n\nq_rep = bge.encode(['Represent this sentence for searching relevant passages: ' + q],\n                   normalize_embeddings=True)\nprint('bge WITH query instr:', np.round((q_rep @ p_raw.T)[0], 3))",
+          "code": "# Load BGE-small model to measure impact of asymmetric retrieval prefix\nimport numpy as np\nfrom sentence_transformers import SentenceTransformer\n\nbge = SentenceTransformer('BAAI/bge-small-en-v1.5')\n# Define user query and candidate banking passages\nq = 'What documents do I need to open a savings account?'\npassages = ['To open a savings account, bring your Aadhaar card, PAN card and one passport photo.',\n            'Our savings account offers 3.5% interest compounded quarterly.']\n\n# Encode query without instruction prefix and score against passages\nq_raw = bge.encode([q], normalize_embeddings=True)\np_raw = bge.encode(passages, normalize_embeddings=True)\nprint('bge WITHOUT prefix :', np.round((q_raw @ p_raw.T)[0], 3))\n\n# Prepend BGE retrieval instruction to query and compare cosine scores\nq_rep = bge.encode(['Represent this sentence for searching relevant passages: ' + q],\n                   normalize_embeddings=True)\nprint('bge WITH query instr:', np.round((q_rep @ p_raw.T)[0], 3))",
           "lang": "python",
           "label": "the prefix ceremony, measured",
           "out": "bge WITHOUT prefix : [0.83 0.62]\nbge WITH query instr: [0.8 0.6]"
@@ -410,22 +410,22 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 3,
+        "line": 5,
         "guide": {
-          "3": "Evaluate ['What documents do I need to open a savings account?', 'To ope… before assigning texts. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "9": "Evaluate the arguments to SentenceTransformer and call it before binding mini. Check the returned type. A function that mutates in place may return None.",
-          "10": "Evaluate the arguments to SentenceTransformer and call it before binding bge. Check the returned type. A function that mutates in place may return None.",
-          "11": "Evaluate the arguments to mini.encode and call it before binding em. Check the returned type. A function that mutates in place may return None.",
-          "12": "Evaluate the arguments to bge.encode and call it before binding eb. Check the returned type. A function that mutates in place may return None.",
-          "14": "Call np.set_printoptions and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "15": "Bind (name, e) to each item of [('MiniLM-L6-v2 (384d)', em), ('bge-small-en-v1.5 (384d)', eb)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Evaluate ['What documents do I need to open a savings account?', 'To ope… before assigning texts. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Evaluate the arguments to SentenceTransformer and call it before binding mini. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to SentenceTransformer and call it before binding bge. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to mini.encode and call it before binding em. Check the returned type. A function that mutates in place may return None.",
+          "17": "Evaluate the arguments to bge.encode and call it before binding eb. Check the returned type. A function that mutates in place may return None.",
+          "19": "Call np.set_printoptions and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Bind (name, e) to each item of [('MiniLM-L6-v2 (384d)', em), ('bge-small-en-v1.5 (384d)', eb)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "29": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "31": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Compute e and e.T before applying MatMult. Track units or tensor dimensions, then write the result beside C.",
           "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "16": "Compute e and e.T before applying MatMult. Track units or tensor dimensions, then write the result beside C.",
-          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "18": "Bind (l, row) to each item of zip(['A', 'B', 'C', 'D'], C). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "25": "Bind (l, row) to each item of zip(['A', 'B', 'C', 'D'], C). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -451,7 +451,7 @@ registerChapter({
           "h": "The same query, three rankings"
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(0)\nq = rng.normal(size=384) * 3.0                    # query: big magnitude\ndocs = rng.normal(size=(5, 384))\ndocs[0] = docs[0] / np.linalg.norm(docs[0]) * 10  # doc 0 has norm 10, smaller than the typical norm near 20\n\nqn = q / np.linalg.norm(q)\ndn = docs / np.linalg.norm(docs, axis=1, keepdims=True)\n\ndot = docs @ q                                    # raw dot product\ncos = dn @ qn                                     # cosine (normalised)\nl2 = np.linalg.norm(docs - q, axis=1)             # euclidean\n\nprint('dot    :', np.round(dot, 1))\nprint('ranking by dot   :', np.argsort(-dot).tolist())\nprint('ranking by cosine:', np.argsort(-cos).tolist())\nprint('ranking by L2    :', np.argsort(l2).tolist())",
+          "code": "# Generate synthetic query and document vectors with unequal norms\nimport numpy as np\n\nrng = np.random.default_rng(0)\n# Scale query vector and shrink doc 0 norm to expose metric differences\nq = rng.normal(size=384) * 3.0                    # query: big magnitude\ndocs = rng.normal(size=(5, 384))\ndocs[0] = docs[0] / np.linalg.norm(docs[0]) * 10  # doc 0 has norm 10, smaller than the typical norm near 20\n\n# L2-normalize copies of query and documents for cosine computation\nqn = q / np.linalg.norm(q)\ndn = docs / np.linalg.norm(docs, axis=1, keepdims=True)\n\n# Compute raw dot product, cosine similarity, and Euclidean L2 distance\ndot = docs @ q                                    # raw dot product\ncos = dn @ qn                                     # cosine (normalised)\nl2 = np.linalg.norm(docs - q, axis=1)             # euclidean\n\n# Compare document rankings produced by dot, cosine, and L2 metrics\nprint('dot    :', np.round(dot, 1))\nprint('ranking by dot   :', np.argsort(-dot).tolist())\nprint('ranking by cosine:', np.argsort(-cos).tolist())\n# Print L2 distance ranking (smallest distance first)\nprint('ranking by L2    :', np.argsort(l2).tolist())",
           "lang": "python",
           "label": "one query, three metrics, real rankings",
           "out": "dot    : [  -4.8   51.  -109.   -33.9   25.8]\nranking by dot   : [1, 4, 0, 3, 2]\nranking by cosine: [1, 4, 0, 3, 2]\nranking by L2    : [0, 1, 4, 3, 2]"
@@ -461,7 +461,7 @@ registerChapter({
         },
         {
           "lang": "python",
-          "code": "from math import hypot\nq = (1, 0)\nfor d in [(1, 0), (2, 100)]:\n    dot = sum(x*y for x,y in zip(q,d))\n    print(d, dot, round(dot / (hypot(*q)*hypot(*d)), 3))",
+          "code": "# Compare dot product vs cosine similarity on collinear vs long vectors\nfrom math import hypot\nq = (1, 0)\n# Test unit aligned vector (1, 0) against high-magnitude orthogonal-ish (2, 100)\nfor d in [(1, 0), (2, 100)]:\n    dot = sum(x*y for x,y in zip(q,d))\n    print(d, dot, round(dot / (hypot(*q)*hypot(*d)), 3))",
           "label": "Predict which document wins each ranking",
           "out": "(1, 0) 1 1.0\n(2, 100) 2 0.02"
         },
@@ -604,21 +604,21 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 7,
+        "line": 10,
         "guide": {
-          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "3": "Compute rng.normal(size=384) and 3.0 before applying Mult. Track units or tensor dimensions, then write the result beside q.",
-          "4": "Evaluate the arguments to rng.normal and call it before binding docs. Check the returned type. A function that mutates in place may return None.",
-          "5": "Compute docs[0] / np.linalg.norm(docs[0]) and 10 before applying Mult. Track units or tensor dimensions, then write the result beside docs[0].",
-          "7": "Compute q and np.linalg.norm(q) before applying Div. Track units or tensor dimensions, then write the result beside qn.",
-          "8": "Compute docs and np.linalg.norm(docs, axis=1, keepdims=True) before applying Div. Track units or tensor dimensions, then write the result beside dn.",
-          "10": "Compute docs and q before applying MatMult. Track units or tensor dimensions, then write the result beside dot.",
-          "11": "Compute dn and qn before applying MatMult. Track units or tensor dimensions, then write the result beside cos.",
-          "12": "Evaluate the arguments to np.linalg.norm and call it before binding l2. Check the returned type. A function that mutates in place may return None.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute rng.normal(size=384) and 3.0 before applying Mult. Track units or tensor dimensions, then write the result beside q.",
+          "6": "Evaluate the arguments to rng.normal and call it before binding docs. Check the returned type. A function that mutates in place may return None.",
+          "7": "Compute docs[0] / np.linalg.norm(docs[0]) and 10 before applying Mult. Track units or tensor dimensions, then write the result beside docs[0].",
+          "10": "Compute q and np.linalg.norm(q) before applying Div. Track units or tensor dimensions, then write the result beside qn.",
+          "11": "Compute docs and np.linalg.norm(docs, axis=1, keepdims=True) before applying Div. Track units or tensor dimensions, then write the result beside dn.",
+          "14": "Compute docs and q before applying MatMult. Track units or tensor dimensions, then write the result beside dot.",
+          "15": "Compute dn and qn before applying MatMult. Track units or tensor dimensions, then write the result beside cos.",
+          "16": "Evaluate the arguments to np.linalg.norm and call it before binding l2. Check the returned type. A function that mutates in place may return None.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -670,7 +670,7 @@ registerChapter({
           "h": "Time the real thing"
         },
         {
-          "code": "import numpy as np, faiss, time\n\nrng = np.random.default_rng(0)\nN, D = 100_000, 384\nx = rng.normal(size=(N, D)).astype('float32')\nx /= np.linalg.norm(x, axis=1, keepdims=True)\nq = rng.normal(size=(1, D)).astype('float32'); q /= np.linalg.norm(q)\n\n# brute force\nflat = faiss.IndexFlatIP(D); flat.add(x)\nt0 = time.perf_counter(); Df, If = flat.search(q, 10); t_flat = (time.perf_counter() - t0) * 1000\n\n# HNSW\nhnsw = faiss.IndexHNSWFlat(D, 32, faiss.METRIC_INNER_PRODUCT)\nt0 = time.perf_counter(); hnsw.add(x); t_build = time.perf_counter() - t0\nhnsw.hnsw.efSearch = 64\nt0 = time.perf_counter(); Dh, Ih = hnsw.search(q, 10); t_h = (time.perf_counter() - t0) * 1000\n\nprint(f'brute force : {t_flat:5.1f} ms   top-10 = {sorted(If[0].tolist())[:5]}...')\nprint(f'HNSW        : build {t_build:4.1f}s, query {t_h:5.2f} ms')\noverlap = len(set(If[0]) & set(Ih[0]))\nprint(f'recall@10 vs exact: {overlap}/10   (top-1 match: {If[0][0] == Ih[0][0]})')\nprint(f'speed-up: {t_flat / t_h:.0f}x on queries; price: {t_build:.0f}s build + {overlap}/10 recall')",
+          "code": "# Benchmark exact FAISS Flat search against HNSW on 100k normalized vectors\nimport numpy as np, faiss, time\n\nrng = np.random.default_rng(0)\nN, D = 100_000, 384\n# Generate 100k random 384-dim unit vectors and one normalized query\nx = rng.normal(size=(N, D)).astype('float32')\nx /= np.linalg.norm(x, axis=1, keepdims=True)\nq = rng.normal(size=(1, D)).astype('float32'); q /= np.linalg.norm(q)\n\n# brute force\n# Build exact inner-product flat index and measure top-10 search latency\nflat = faiss.IndexFlatIP(D); flat.add(x)\nt0 = time.perf_counter(); Df, If = flat.search(q, 10); t_flat = (time.perf_counter() - t0) * 1000\n\n# HNSW\n# Build HNSW graph (M=32) and tune efSearch=64 for query recall/speed\nhnsw = faiss.IndexHNSWFlat(D, 32, faiss.METRIC_INNER_PRODUCT)\nt0 = time.perf_counter(); hnsw.add(x); t_build = time.perf_counter() - t0\nhnsw.hnsw.efSearch = 64\n# Measure HNSW query latency and compare top-10 overlap vs Flat\nt0 = time.perf_counter(); Dh, Ih = hnsw.search(q, 10); t_h = (time.perf_counter() - t0) * 1000\n\nprint(f'brute force : {t_flat:5.1f} ms   top-10 = {sorted(If[0].tolist())[:5]}...')\nprint(f'HNSW        : build {t_build:4.1f}s, query {t_h:5.2f} ms')\n# Report recall@10 overlap and query speedup over brute-force search\noverlap = len(set(If[0]) & set(Ih[0]))\nprint(f'recall@10 vs exact: {overlap}/10   (top-1 match: {If[0][0] == Ih[0][0]})')\nprint(f'speed-up: {t_flat / t_h:.0f}x on queries; price: {t_build:.0f}s build + {overlap}/10 recall')",
           "lang": "python",
           "label": "brute force vs HNSW on 100k x 384",
           "out": "brute force :  10.0 ms   top-10 = [31425, 42637, 48904, 52671, 52676]...\nHNSW        : build 21.1s, query  0.67 ms\nrecall@10 vs exact: 2/10   (top-1 match: False)\nspeed-up: 15x on queries; price: 21s build + 2/10 recall"
@@ -813,24 +813,24 @@ registerChapter({
       ],
       "workshop": {
         "block": 10,
-        "line": 5,
+        "line": 7,
         "guide": {
-          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate (100000, 384) before assigning (N, D). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Evaluate the arguments to rng.normal(size=(N, D)).astype and call it before binding x. Check the returned type. A function that mutates in place may return None.",
-          "5": "Update x using np.linalg.norm(x, axis=1, keepdims=True). Compare before and after. Mutable objects may also change through another reference.",
-          "6": "Update q using np.linalg.norm(q). Compare before and after. Mutable objects may also change through another reference.",
-          "9": "Call flat.add and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "10": "Compute time.perf_counter() - t0 and 1000 before applying Mult. Track units or tensor dimensions, then write the result beside t_flat.",
-          "13": "Evaluate the arguments to faiss.IndexHNSWFlat and call it before binding hnsw. Check the returned type. A function that mutates in place may return None.",
-          "14": "Compute time.perf_counter() and t0 before applying Sub. Track units or tensor dimensions, then write the result beside t_build.",
-          "15": "Evaluate 64 before assigning hnsw.hnsw.efSearch. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "16": "Compute time.perf_counter() - t0 and 1000 before applying Mult. Track units or tensor dimensions, then write the result beside t_h.",
-          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "20": "Evaluate the arguments to len and call it before binding overlap. Check the returned type. A function that mutates in place may return None.",
-          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate (100000, 384) before assigning (N, D). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate the arguments to rng.normal(size=(N, D)).astype and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "7": "Update x using np.linalg.norm(x, axis=1, keepdims=True). Compare before and after. Mutable objects may also change through another reference.",
+          "8": "Update q using np.linalg.norm(q). Compare before and after. Mutable objects may also change through another reference.",
+          "12": "Call flat.add and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Compute time.perf_counter() - t0 and 1000 before applying Mult. Track units or tensor dimensions, then write the result beside t_flat.",
+          "17": "Evaluate the arguments to faiss.IndexHNSWFlat and call it before binding hnsw. Check the returned type. A function that mutates in place may return None.",
+          "18": "Compute time.perf_counter() and t0 before applying Sub. Track units or tensor dimensions, then write the result beside t_build.",
+          "19": "Evaluate 64 before assigning hnsw.hnsw.efSearch. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "21": "Compute time.perf_counter() - t0 and 1000 before applying Mult. Track units or tensor dimensions, then write the result beside t_h.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "26": "Evaluate the arguments to len and call it before binding overlap. Check the returned type. A function that mutates in place may return None.",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "28": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -856,7 +856,7 @@ registerChapter({
           "h": "A complete workflow in 30 lines"
         },
         {
-          "code": "import chromadb, shutil\nfrom sentence_transformers import SentenceTransformer\n\nshutil.rmtree('/tmp/kb_demo', ignore_errors=True)          # fresh start\nclient = chromadb.PersistentClient(path='/tmp/kb_demo')     # survives restarts\ncol = client.get_or_create_collection('support_kb', metadata={'hnsw:space': 'cosine'})\n\nmodel = SentenceTransformer('all-MiniLM-L6-v2')\ndocs = [\n    'Refunds are processed within 5-7 business days.',\n    'Digital goods are non-refundable once downloaded.',\n    'The office is closed on national holidays.',\n    'Free shipping applies to orders above 999 rupees.',\n    'Warranty covers manufacturing defects for 12 months.',\n    'Items must be unused to qualify for a full refund.',\n]\nmetas = [{'topic': 'refunds', 'updated': 20261101},\n         {'topic': 'refunds', 'updated': 20261012},\n         {'topic': 'general',  'updated': 20260902},\n         {'topic': 'shipping', 'updated': 20261120},\n         {'topic': 'warranty', 'updated': 20260815},\n         {'topic': 'refunds',  'updated': 20261105}]\n\ncol.add(ids=[f'd{i}' for i in range(6)], documents=docs, metadatas=metas,\n        embeddings=model.encode(docs).tolist())\nprint('count:', col.count())\n\nr = col.query(query_embeddings=model.encode(['How long until my money comes back?']).tolist(),\n              n_results=3, include=['documents', 'distances', 'metadatas'])\nprint('query: How long until my money comes back?')\nfor doc, dist, meta in zip(r['documents'][0], r['distances'][0], r['metadatas'][0]):\n    print(f'  dist={dist:.3f}  sim={1-dist:.3f}  [{meta[\"topic\"]}]  {doc[:50]}')",
+          "code": "# Reset temp directory and initialize persistent Chroma cosine collection\nimport chromadb, shutil\nfrom sentence_transformers import SentenceTransformer\n\n# Clear demo path so collection starts cleanly on disk\nshutil.rmtree('/tmp/kb_demo', ignore_errors=True)          # fresh start\nclient = chromadb.PersistentClient(path='/tmp/kb_demo')     # survives restarts\ncol = client.get_or_create_collection('support_kb', metadata={'hnsw:space': 'cosine'})\n\n# Load MiniLM encoder and define 6 support documents with metadata\nmodel = SentenceTransformer('all-MiniLM-L6-v2')\ndocs = [\n    'Refunds are processed within 5-7 business days.',\n    'Digital goods are non-refundable once downloaded.',\n    # Add general, shipping, warranty, and refund policy chunks\n    'The office is closed on national holidays.',\n    'Free shipping applies to orders above 999 rupees.',\n    'Warranty covers manufacturing defects for 12 months.',\n    # Close document list and define parallel metadata records\n    'Items must be unused to qualify for a full refund.',\n]\nmetas = [{'topic': 'refunds', 'updated': 20261101},\n         # Include topic and integer timestamp fields for filtered queries\n         {'topic': 'refunds', 'updated': 20261012},\n         {'topic': 'general',  'updated': 20260902},\n         {'topic': 'shipping', 'updated': 20261120},\n         # Finish metadata entries for warranty and unused-item refund docs\n         {'topic': 'warranty', 'updated': 20260815},\n         {'topic': 'refunds',  'updated': 20261105}]\n\n# Insert document texts, metadata, and precomputed embeddings into Chroma\ncol.add(ids=[f'd{i}' for i in range(6)], documents=docs, metadatas=metas,\n        embeddings=model.encode(docs).tolist())\nprint('count:', col.count())\n\n# Run top-3 semantic query and display cosine distances and similarities\nr = col.query(query_embeddings=model.encode(['How long until my money comes back?']).tolist(),\n              n_results=3, include=['documents', 'distances', 'metadatas'])\nprint('query: How long until my money comes back?')\n# Iterate over returned hits to print distance, similarity, and topic\nfor doc, dist, meta in zip(r['documents'][0], r['distances'][0], r['metadatas'][0]):\n    print(f'  dist={dist:.3f}  sim={1-dist:.3f}  [{meta[\"topic\"]}]  {doc[:50]}')",
           "lang": "python",
           "label": "chroma: create, add, semantic query",
           "out": "count: 6\nquery: How long until my money comes back?\n  dist=0.372  sim=0.628  [refunds]  Refunds are processed within 5-7 business days.\n  dist=0.748  sim=0.252  [refunds]  Items must be unused to qualify for a full refund.\n  dist=0.790  sim=0.210  [warranty]  Warranty covers manufacturing defects for 12 month"
@@ -868,7 +868,7 @@ registerChapter({
           "h": "Metadata filters: the hybrid of vectors and SQL"
         },
         {
-          "code": "import chromadb\nfrom sentence_transformers import SentenceTransformer\n\nclient = chromadb.PersistentClient(path='/tmp/kb_demo')\ncol = client.get_collection('support_kb')\nmodel = SentenceTransformer('all-MiniLM-L6-v2')\n\n# filter: only shipping docs, ranked by meaning\nr = col.query(query_embeddings=model.encode(['when do I get my refund']).tolist(),\n              n_results=2, where={'topic': 'shipping'}, include=['documents'])\nprint('where topic=shipping :', r['documents'][0])\n\n# compound filter: refunds updated since October\nr2 = col.query(query_embeddings=model.encode(['refund rules']).tolist(),\n               n_results=3,\n               where={'$and': [{'topic': 'refunds'}, {'updated': {'$gte': 20261101}}]},\n               include=['documents', 'metadatas'])\nfor doc, meta in zip(r2['documents'][0], r2['metadatas'][0]):\n    print(f'  [{meta[\"topic\"]} {meta[\"updated\"]}] {doc[:52]}')",
+          "code": "# Reopen persisted Chroma collection and MiniLM query encoder\nimport chromadb\nfrom sentence_transformers import SentenceTransformer\n\n# Connect to /tmp/kb_demo store and instantiate embedding model\nclient = chromadb.PersistentClient(path='/tmp/kb_demo')\ncol = client.get_collection('support_kb')\nmodel = SentenceTransformer('all-MiniLM-L6-v2')\n\n# filter: only shipping docs, ranked by meaning\n# Filter semantic search to documents where topic equals 'shipping'\nr = col.query(query_embeddings=model.encode(['when do I get my refund']).tolist(),\n              n_results=2, where={'topic': 'shipping'}, include=['documents'])\nprint('where topic=shipping :', r['documents'][0])\n\n# compound filter: refunds updated since October\n# Apply compound $and/$gte filter for recent refund policies only\nr2 = col.query(query_embeddings=model.encode(['refund rules']).tolist(),\n               n_results=3,\n               where={'$and': [{'topic': 'refunds'}, {'updated': {'$gte': 20261101}}]},\n               # Request documents and metadata and print matched hits\n               include=['documents', 'metadatas'])\nfor doc, meta in zip(r2['documents'][0], r2['metadatas'][0]):\n    print(f'  [{meta[\"topic\"]} {meta[\"updated\"]}] {doc[:52]}')",
           "lang": "python",
           "label": "where-filters: single and compound",
           "out": "where topic=shipping : ['Free shipping applies to orders above 999 rupees.']\n  [refunds 20261105] Items must be unused to qualify for a full refund.\n  [refunds 20261101] Refunds are processed within 5-7 business days."
@@ -883,7 +883,7 @@ registerChapter({
           "h": "Lifecycle: upsert, delete, persistence — the ops that matter"
         },
         {
-          "code": "import chromadb, os\nfrom sentence_transformers import SentenceTransformer\n\nclient = chromadb.PersistentClient(path='/tmp/kb_demo')\ncol = client.get_collection('support_kb')\nmodel = SentenceTransformer('all-MiniLM-L6-v2')\n\n# upsert = idempotent write: new doc lands, updated doc replaces\nnew_doc = 'Express refunds (24 hours) are available for Prime members.'\ncol.upsert(ids=['d0', 'd6'],\n           documents=[new_doc, 'Express refunds (24 hours) are available for Prime members.'],\n           metadatas=[{'topic': 'refunds', 'updated': 20261201},\n                      {'topic': 'refunds', 'updated': 20261201}],\n           embeddings=model.encode(['Express refunds (24 hours) are available for Prime members.']*2).tolist())\nprint('after upsert:', col.count(), 'docs (d0 replaced, d6 added)')\n\n# delete by id or by filter\nprint('before delete:', col.count())\ncol.delete(where={'topic': 'general'})\nprint('after delete :', col.count(), '(general doc removed)')\n\n# the persistent part — same path, new process: it is all on disk\nimport subprocess\nprint('on disk:', sorted(os.listdir('/tmp/kb_demo'))[:4])",
+          "code": "# Open existing Chroma collection to demonstrate upsert, delete, and disk state\nimport chromadb, os\nfrom sentence_transformers import SentenceTransformer\n\n# Load persisted collection and embedding model\nclient = chromadb.PersistentClient(path='/tmp/kb_demo')\ncol = client.get_collection('support_kb')\nmodel = SentenceTransformer('all-MiniLM-L6-v2')\n\n# upsert = idempotent write: new doc lands, updated doc replaces\n# Upsert existing ID d0 and new ID d6 idempotently with updated text/metadata\nnew_doc = 'Express refunds (24 hours) are available for Prime members.'\ncol.upsert(ids=['d0', 'd6'],\n           documents=[new_doc, 'Express refunds (24 hours) are available for Prime members.'],\n           # Attach updated metadata timestamps and encode document embeddings\n           metadatas=[{'topic': 'refunds', 'updated': 20261201},\n                      {'topic': 'refunds', 'updated': 20261201}],\n           embeddings=model.encode(['Express refunds (24 hours) are available for Prime members.']*2).tolist())\n# Verify total count increases only by the newly added document\nprint('after upsert:', col.count(), 'docs (d0 replaced, d6 added)')\n\n# delete by id or by filter\n# Delete all documents matching metadata filter topic='general'\nprint('before delete:', col.count())\ncol.delete(where={'topic': 'general'})\nprint('after delete :', col.count(), '(general doc removed)')\n\n# the persistent part — same path, new process: it is all on disk\n# Inspect persisted SQLite and HNSW files created on disk\nimport subprocess\nprint('on disk:', sorted(os.listdir('/tmp/kb_demo'))[:4])",
           "lang": "python",
           "label": "upsert, delete, and what persistence means",
           "out": "after upsert: 7 docs (d0 replaced, d6 added)\nbefore delete: 7\nafter delete : 6 (general doc removed)\non disk: ['50e9aad0-f48d-4c0b-917d-87e6ebb2f6da', 'chroma.sqlite3']"
@@ -981,20 +981,20 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 4,
+        "line": 6,
         "guide": {
-          "3": "Call shutil.rmtree and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "4": "Evaluate the arguments to chromadb.PersistentClient and call it before binding client. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to client.get_or_create_collection and call it before binding col. Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to SentenceTransformer and call it before binding model. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate ['Refunds are processed within 5-7 business days.', 'Digital go… before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "16": "Evaluate [{'topic': 'refunds', 'updated': 20261101}, {'topic': 'refunds'… before assigning metas. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "23": "Call col.add and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "27": "Evaluate the arguments to col.query and call it before binding r. Check the returned type. A function that mutates in place may return None.",
-          "29": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "30": "Bind (doc, dist, meta) to each item of zip(r['documents'][0], r['distances'][0], r['metadatas'][0]). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "31": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Call shutil.rmtree and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Evaluate the arguments to chromadb.PersistentClient and call it before binding client. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to client.get_or_create_collection and call it before binding col. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to SentenceTransformer and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate ['Refunds are processed within 5-7 business days.', 'Digital go… before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "21": "Evaluate [{'topic': 'refunds', 'updated': 20261101}, {'topic': 'refunds'… before assigning metas. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "31": "Call col.add and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "33": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "36": "Evaluate the arguments to col.query and call it before binding r. Check the returned type. A function that mutates in place may return None.",
+          "38": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "40": "Bind (doc, dist, meta) to each item of zip(r['documents'][0], r['distances'][0], r['metadatas'][0]). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "41": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1020,7 +1020,7 @@ registerChapter({
           "h": "The index zoo, measured"
         },
         {
-          "code": "import numpy as np, faiss, time\n\nrng = np.random.default_rng(0)\nN, D, K = 50_000, 384, 200\ncenters = rng.normal(size=(K, D)).astype('float32')\nwhich = rng.integers(0, K, size=N)\nx = (centers[which] + rng.normal(size=(N, D)) * 0.15).astype('float32')\nx /= np.linalg.norm(x, axis=1, keepdims=True)      # clustered, like real embeddings\n\nflat = faiss.IndexFlatIP(D); flat.add(x)\nDref, Iref = flat.search(x[:100], 10)              # exact answers = ground truth\n\nresults = []\nfor name, idx in [('Flat', faiss.IndexFlatIP(D)),\n                  ('IVF-Flat nlist=128', faiss.IndexIVFFlat(faiss.IndexFlatIP(D), D, 128, faiss.METRIC_INNER_PRODUCT)),\n                  ('HNSW M=32', faiss.IndexHNSWFlat(D, 32, faiss.METRIC_INNER_PRODUCT))]:\n    t0 = time.perf_counter()\n    if name.startswith('IVF'):\n        idx.train(x); idx.add(x); idx.nprobe = 8\n    else:\n        idx.add(x)\n    tb = (time.perf_counter() - t0) * 1000\n    t0 = time.perf_counter(); _, Is = idx.search(x[:100], 10); tq = (time.perf_counter() - t0) * 1000\n    rec = float(np.mean([len(set(Iref[i]) & set(Is[i])) / 10 for i in range(100)]))\n    results.append(f'{name:20} build={tb:7.0f}ms  query100={tq:6.1f}ms  recall@10={rec:.3f}')\nfor r in results:\n    print(r)",
+          "code": "# Generate 50k clustered 384-dim unit vectors simulating semantic embeddings\nimport numpy as np, faiss, time\n\nrng = np.random.default_rng(0)\n# Sample 200 cluster centers and assign 50k vectors with Gaussian jitter\nN, D, K = 50_000, 384, 200\ncenters = rng.normal(size=(K, D)).astype('float32')\nwhich = rng.integers(0, K, size=N)\n# Add Gaussian noise around centers and L2-normalize vectors\nx = (centers[which] + rng.normal(size=(N, D)) * 0.15).astype('float32')\nx /= np.linalg.norm(x, axis=1, keepdims=True)      # clustered, like real embeddings\n\n# Compute exact top-10 ground truth for 100 queries using IndexFlatIP\nflat = faiss.IndexFlatIP(D); flat.add(x)\nDref, Iref = flat.search(x[:100], 10)              # exact answers = ground truth\n\nresults = []\n# Benchmark Flat, IVF-Flat (nlist=128), and HNSW (M=32) indexes\nfor name, idx in [('Flat', faiss.IndexFlatIP(D)),\n                  ('IVF-Flat nlist=128', faiss.IndexIVFFlat(faiss.IndexFlatIP(D), D, 128, faiss.METRIC_INNER_PRODUCT)),\n                  ('HNSW M=32', faiss.IndexHNSWFlat(D, 32, faiss.METRIC_INNER_PRODUCT))]:\n    # Measure index build time for each FAISS index configuration\n    t0 = time.perf_counter()\n    if name.startswith('IVF'):\n        idx.train(x); idx.add(x); idx.nprobe = 8\n    # Add vectors directly for Flat/HNSW or train centroids first for IVF\n    else:\n        idx.add(x)\n    tb = (time.perf_counter() - t0) * 1000\n    # Time 100-query batch and compute mean recall@10 vs exact Flat\n    t0 = time.perf_counter(); _, Is = idx.search(x[:100], 10); tq = (time.perf_counter() - t0) * 1000\n    rec = float(np.mean([len(set(Iref[i]) & set(Is[i])) / 10 for i in range(100)]))\n    results.append(f'{name:20} build={tb:7.0f}ms  query100={tq:6.1f}ms  recall@10={rec:.3f}')\n# Print comparison summary across exact and approximate indexes\nfor r in results:\n    print(r)",
           "lang": "python",
           "label": "three indexes on 50k clustered vectors",
           "out": "Flat                 build=     19ms  query100=  73.5ms  recall@10=1.000\nIVF-Flat nlist=128   build=    597ms  query100=  14.1ms  recall@10=1.000\nHNSW M=32            build=   2227ms  query100=   2.4ms  recall@10=0.979"
@@ -1035,7 +1035,7 @@ registerChapter({
           "h": "The recall/latency dial: nprobe"
         },
         {
-          "code": "import numpy as np, faiss, time\n\nrng = np.random.default_rng(0)\nN, D, K = 50_000, 384, 200\ncenters = rng.normal(size=(K, D)).astype('float32')\nwhich = rng.integers(0, K, size=N)\nx = (centers[which] + rng.normal(size=(N, D)) * 0.15).astype('float32')\nx /= np.linalg.norm(x, axis=1, keepdims=True)\nflat = faiss.IndexFlatIP(D); flat.add(x)\n_, Iref = flat.search(x[:100], 10)\n\nivf = faiss.IndexIVFFlat(faiss.IndexFlatIP(D), D, 256, faiss.METRIC_INNER_PRODUCT)\nivf.train(x); ivf.add(x)\nfor nprobe in [1, 4, 16, 64, 256]:\n    ivf.nprobe = nprobe\n    t0 = time.perf_counter(); _, Is = ivf.search(x[:100], 10)\n    tq = (time.perf_counter() - t0) * 1000\n    rec = float(np.mean([len(set(Iref[i]) & set(Is[i])) / 10 for i in range(100)]))\n    print(f'nprobe={nprobe:3}  recall@10={rec:.3f}  query100={tq:5.1f}ms')",
+          "code": "# Generate 50k clustered unit vectors and exact Flat ground truth\nimport numpy as np, faiss, time\n\nrng = np.random.default_rng(0)\n# Sample 200 cluster centroids and generate 50k noisy vectors\nN, D, K = 50_000, 384, 200\ncenters = rng.normal(size=(K, D)).astype('float32')\nwhich = rng.integers(0, K, size=N)\n# Normalize clustered vectors and compute exact top-10 reference IDs\nx = (centers[which] + rng.normal(size=(N, D)) * 0.15).astype('float32')\nx /= np.linalg.norm(x, axis=1, keepdims=True)\nflat = faiss.IndexFlatIP(D); flat.add(x)\n# Search exact top-10 neighbors for 100 queries as evaluation baseline\n_, Iref = flat.search(x[:100], 10)\n\nivf = faiss.IndexIVFFlat(faiss.IndexFlatIP(D), D, 256, faiss.METRIC_INNER_PRODUCT)\n# Train 256-cell IVF-Flat index, add vectors, and sweep nprobe values\nivf.train(x); ivf.add(x)\nfor nprobe in [1, 4, 16, 64, 256]:\n    ivf.nprobe = nprobe\n    # Time 100-query batch and compute exact-neighbor recall at each nprobe\n    t0 = time.perf_counter(); _, Is = ivf.search(x[:100], 10)\n    tq = (time.perf_counter() - t0) * 1000\n    rec = float(np.mean([len(set(Iref[i]) & set(Is[i])) / 10 for i in range(100)]))\n    print(f'nprobe={nprobe:3}  recall@10={rec:.3f}  query100={tq:5.1f}ms')",
           "lang": "python",
           "label": "nprobe: the SLO knob in action",
           "out": "nprobe=  1  recall@10=0.907  query100=  1.7ms\nnprobe=  4  recall@10=1.000  query100= 31.4ms\nnprobe= 16  recall@10=1.000  query100= 13.8ms\nnprobe= 64  recall@10=1.000  query100= 45.1ms\nnprobe=256  recall@10=1.000  query100=242.5ms"
@@ -1169,28 +1169,28 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 23,
+        "line": 31,
         "guide": {
-          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate (50000, 384, 200) before assigning (N, D, K). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Evaluate the arguments to rng.normal(size=(K, D)).astype and call it before binding centers. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to rng.integers and call it before binding which. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to (centers[which] + rng.normal(size=(N, D)) * 0.15).astype and call it before binding x. Check the returned type. A function that mutates in place may return None.",
-          "7": "Update x using np.linalg.norm(x, axis=1, keepdims=True). Compare before and after. Mutable objects may also change through another reference.",
-          "9": "Call flat.add and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "10": "Evaluate the arguments to flat.search and call it before binding (Dref, Iref). Check the returned type. A function that mutates in place may return None.",
-          "12": "Evaluate [] before assigning results. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "13": "Bind (name, idx) to each item of [('Flat', faiss.IndexFlatIP(D)), ('IVF-Flat nlist=128', faiss.I…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "25": "Bind r to each item of results. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "16": "Evaluate the arguments to time.perf_counter and call it before binding t0. Check the returned type. A function that mutates in place may return None.",
-          "17": "Enter this branch only if name.startswith('IVF') is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "21": "Compute time.perf_counter() - t0 and 1000 before applying Mult. Track units or tensor dimensions, then write the result beside tb.",
-          "22": "Compute time.perf_counter() - t0 and 1000 before applying Mult. Track units or tensor dimensions, then write the result beside tq.",
-          "23": "Evaluate the arguments to float and call it before binding rec. Check the returned type. A function that mutates in place may return None.",
-          "24": "Call results.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "18": "Evaluate 8 before assigning idx.nprobe. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "20": "Call idx.add and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate (50000, 384, 200) before assigning (N, D, K). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate the arguments to rng.normal(size=(K, D)).astype and call it before binding centers. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to rng.integers and call it before binding which. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to (centers[which] + rng.normal(size=(N, D)) * 0.15).astype and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "10": "Update x using np.linalg.norm(x, axis=1, keepdims=True). Compare before and after. Mutable objects may also change through another reference.",
+          "13": "Call flat.add and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "Evaluate the arguments to flat.search and call it before binding (Dref, Iref). Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate [] before assigning results. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Bind (name, idx) to each item of [('Flat', faiss.IndexFlatIP(D)), ('IVF-Flat nlist=128', faiss.I…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "34": "Bind r to each item of results. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "22": "Evaluate the arguments to time.perf_counter and call it before binding t0. Check the returned type. A function that mutates in place may return None.",
+          "23": "Enter this branch only if name.startswith('IVF') is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "28": "Compute time.perf_counter() - t0 and 1000 before applying Mult. Track units or tensor dimensions, then write the result beside tb.",
+          "30": "Compute time.perf_counter() - t0 and 1000 before applying Mult. Track units or tensor dimensions, then write the result beside tq.",
+          "31": "Evaluate the arguments to float and call it before binding rec. Check the returned type. A function that mutates in place may return None.",
+          "32": "Call results.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "35": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Evaluate 8 before assigning idx.nprobe. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "27": "Call idx.add and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       }
     },
@@ -1216,7 +1216,7 @@ registerChapter({
           "h": "Qdrant local mode: the full lifecycle"
         },
         {
-          "code": "from qdrant_client import QdrantClient, models\nfrom qdrant_client.models import Filter, FieldCondition, MatchValue\nfrom sentence_transformers import SentenceTransformer\n\nmodel = SentenceTransformer('all-MiniLM-L6-v2')\nqc = QdrantClient(':memory:')                       # real engine, embedded\n\nqc.create_collection('support_kb',\n    vectors_config=models.VectorParams(size=384, distance=models.Distance.COSINE))\n\ndocs = ['Refunds are processed within 5-7 business days.',\n        'Digital goods are non-refundable once downloaded.',\n        'Free shipping applies to orders above 999 rupees.',\n        'Warranty covers manufacturing defects for 12 months.']\ntopics = ['refunds', 'refunds', 'shipping', 'warranty']\nqc.upsert('support_kb', points=[\n    models.PointStruct(id=i, vector=model.encode([d])[0].tolist(),\n                       payload={'topic': t, 'text': d})\n    for i, (d, t) in enumerate(zip(docs, topics))])\n\nres = qc.query_points('support_kb', query=model.encode(['How long until my money comes back?'])[0].tolist(),\n                      limit=3, with_payload=True)\nprint('query: How long until my money comes back?')\nfor p in res.points:\n    print(f'  score={p.score:.3f}  [{p.payload[\"topic\"]}]  {p.payload[\"text\"][:48]}')\n\nres2 = qc.query_points('support_kb', query=model.encode(['refund timeline'])[0].tolist(),\n                       limit=2, with_payload=True,\n                       query_filter=Filter(must=[FieldCondition(key='topic', match=MatchValue(value='shipping'))]))\nprint('filtered to shipping:', [p.payload['text'][:40] for p in res2.points])",
+          "code": "# Initialize MiniLM encoder and in-memory Qdrant vector engine\nfrom qdrant_client import QdrantClient, models\nfrom qdrant_client.models import Filter, FieldCondition, MatchValue\nfrom sentence_transformers import SentenceTransformer\n# Load 384-dim embedding model and open embedded Qdrant client\n\nmodel = SentenceTransformer('all-MiniLM-L6-v2')\nqc = QdrantClient(':memory:')                       # real engine, embedded\n\n# Create 384-dim cosine collection for support knowledge base\nqc.create_collection('support_kb',\n    vectors_config=models.VectorParams(size=384, distance=models.Distance.COSINE))\n\n# Define support chunks and topic payloads for indexing\ndocs = ['Refunds are processed within 5-7 business days.',\n        'Digital goods are non-refundable once downloaded.',\n        'Free shipping applies to orders above 999 rupees.',\n        # Include warranty document and pair each text with its topic label\n        'Warranty covers manufacturing defects for 12 months.']\ntopics = ['refunds', 'refunds', 'shipping', 'warranty']\n# Upsert PointStructs pairing embedding vectors with topic/text payloads\nqc.upsert('support_kb', points=[\n    models.PointStruct(id=i, vector=model.encode([d])[0].tolist(),\n                       payload={'topic': t, 'text': d})\n    # Close point list and run unfiltered semantic search for top-3 hits\n    for i, (d, t) in enumerate(zip(docs, topics))])\n\nres = qc.query_points('support_kb', query=model.encode(['How long until my money comes back?'])[0].tolist(),\n                      # Limit to top 3 results with payloads and print similarity scores\n                      limit=3, with_payload=True)\nprint('query: How long until my money comes back?')\nfor p in res.points:\n    # Format similarity score, topic, and text preview for each hit\n    print(f'  score={p.score:.3f}  [{p.payload[\"topic\"]}]  {p.payload[\"text\"][:48]}')\n\n# Run payload-filtered query restricting candidates to topic='shipping'\nres2 = qc.query_points('support_kb', query=model.encode(['refund timeline'])[0].tolist(),\n                       limit=2, with_payload=True,\n                       query_filter=Filter(must=[FieldCondition(key='topic', match=MatchValue(value='shipping'))]))\n# Print filtered search results matching the shipping payload condition\nprint('filtered to shipping:', [p.payload['text'][:40] for p in res2.points])",
           "lang": "python",
           "label": "qdrant: collection, upsert, search, filter",
           "out": "query: How long until my money comes back?\n  score=0.628  [refunds]  Refunds are processed within 5-7 business days.\n  score=0.210  [warranty]  Warranty covers manufacturing defects for 12 mon\n  score=0.158  [refunds]  Digital goods are non-refundable once downloaded\nfiltered to shipping: ['Free shipping applies to orders above 99']"
@@ -1237,7 +1237,7 @@ registerChapter({
           "h": "Pinecone: serverless architecture on paper"
         },
         {
-          "code": "# The exact record shape Pinecone (and most managed stores) accept — built and printed locally.\nimport json\n\nvector_record = {\n    'id': 'd0',\n    'values': [0.021, -0.114, 0.043, 0.008],     # ...full 384-dim embedding\n    'metadata': {'topic': 'refunds', 'updated': '2026-11-01', 'org': 'acme'},\n}\nprint(json.dumps(vector_record, indent=2)[:230])\nprint('...')\n# The query shape: vector + optional metadata filter + top_k\nquery_shape = {\n    'namespace': 'acme-prod',\n    'topK': 5,\n    'vector': [0.021, -0.114, 0.043, 0.008],\n    'filter': {'topic': {'$eq': 'refunds'}},\n    'includeMetadata': True,\n}\nprint(json.dumps(query_shape, indent=2)[:220])",
+          "code": "# Build example Pinecone-style vector record with ID, values, and metadata\n# The exact record shape Pinecone (and most managed stores) accept — built and printed locally.\nimport json\n\nvector_record = {\n    # Include record ID, dense float vector values, and filterable metadata\n    'id': 'd0',\n    'values': [0.021, -0.114, 0.043, 0.008],     # ...full 384-dim embedding\n    'metadata': {'topic': 'refunds', 'updated': '2026-11-01', 'org': 'acme'},\n# Close vector record and preview serialized upsert JSON\n}\nprint(json.dumps(vector_record, indent=2)[:230])\nprint('...')\n# The query shape: vector + optional metadata filter + top_k\n# Build matching query payload with namespace, topK, and metadata filter\nquery_shape = {\n    'namespace': 'acme-prod',\n    'topK': 5,\n    # Include query vector, $eq metadata filter, and metadata return flag\n    'vector': [0.021, -0.114, 0.043, 0.008],\n    'filter': {'topic': {'$eq': 'refunds'}},\n    'includeMetadata': True,\n}\n# Preview serialized query JSON structure\nprint(json.dumps(query_shape, indent=2)[:220])",
           "lang": "python",
           "label": "managed-store record and query shapes (no network needed)",
           "out": "{\n  \"id\": \"d0\",\n  \"values\": [\n    0.021,\n    -0.114,\n    0.043,\n    0.008\n  ],\n  \"metadata\": {\n    \"topic\": \"refunds\",\n    \"updated\": \"2026-11-01\",\n    \"org\": \"acme\"\n  }\n}\n...\n{\n  \"namespace\": \"acme-prod\",\n  \"topK\": 5,\n  \"vector\": [\n    0.021,\n    -0.114,\n    0.043,\n    0.008\n  ],\n  \"filter\": {\n    \"topic\": {\n      \"$eq\": \"refunds\"\n    }\n  },\n  \"includeMetadata\": true\n}"
@@ -1380,20 +1380,20 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 26,
+        "line": 36,
         "guide": {
-          "4": "Evaluate the arguments to SentenceTransformer and call it before binding model. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to QdrantClient and call it before binding qc. Check the returned type. A function that mutates in place may return None.",
-          "7": "Call qc.create_collection and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "10": "Evaluate ['Refunds are processed within 5-7 business days.', 'Digital go… before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "14": "Evaluate ['refunds', 'refunds', 'shipping', 'warranty'] before assigning topics. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "15": "Call qc.upsert and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "20": "Evaluate the arguments to qc.query_points and call it before binding res. Check the returned type. A function that mutates in place may return None.",
-          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "23": "Bind p to each item of res.points. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "26": "Evaluate the arguments to qc.query_points and call it before binding res2. Check the returned type. A function that mutates in place may return None.",
-          "29": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "6": "Evaluate the arguments to SentenceTransformer and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to QdrantClient and call it before binding qc. Check the returned type. A function that mutates in place may return None.",
+          "10": "Call qc.create_collection and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "Evaluate ['Refunds are processed within 5-7 business days.', 'Digital go… before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "19": "Evaluate ['refunds', 'refunds', 'shipping', 'warranty'] before assigning topics. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "21": "Call qc.upsert and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "27": "Evaluate the arguments to qc.query_points and call it before binding res. Check the returned type. A function that mutates in place may return None.",
+          "30": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "31": "Bind p to each item of res.points. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "36": "Evaluate the arguments to qc.query_points and call it before binding res2. Check the returned type. A function that mutates in place may return None.",
+          "40": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "33": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1419,7 +1419,7 @@ registerChapter({
           "h": "The SQL surface"
         },
         {
-          "code": "-- 1. enable and define (run once)\n-- CREATE EXTENSION IF NOT EXISTS vector;\n-- CREATE TABLE kb_chunks (\n--   id        bigserial PRIMARY KEY,\n--   doc_id    text NOT NULL,\n--   topic     text NOT NULL,\n--   content   text NOT NULL,\n--   embedding vector(384) NOT NULL,          -- typed dimension!\n--   updated_at timestamptz DEFAULT now()\n-- );\n-- CREATE INDEX ON kb_chunks USING hnsw (embedding vector_cosine_ops);\n\n-- 2. the semantic query — one operator away from brute SQL\nSELECT id, doc_id, topic,\n       left(content, 52) AS content,\n       round((embedding <=> :query)::numeric, 3) AS dist\nFROM   kb_chunks\nWHERE  topic = 'refunds'\nORDER  BY embedding <=> :query\nLIMIT  3;",
+          "code": "-- 1. enable and define (run once)\n-- CREATE EXTENSION IF NOT EXISTS vector;\n-- CREATE TABLE kb_chunks (\n--   id        bigserial PRIMARY KEY,\n--   doc_id    text NOT NULL,\n--   topic     text NOT NULL,\n--   content   text NOT NULL,\n--   embedding vector(384) NOT NULL,          -- typed dimension!\n--   updated_at timestamptz DEFAULT now()\n-- );\n-- CREATE INDEX ON kb_chunks USING hnsw (embedding vector_cosine_ops);\n\n-- 2. the semantic query — one operator away from brute SQL\n-- Select chunk fields and compute cosine distance via <=> operator\nSELECT id, doc_id, topic,\n       left(content, 52) AS content,\n       round((embedding <=> :query)::numeric, 3) AS dist\n-- Filter by topic first and return top-3 nearest embeddings via HNSW\nFROM   kb_chunks\nWHERE  topic = 'refunds'\nORDER  BY embedding <=> :query\n-- Cap result set to top 3 nearest chunks\nLIMIT  3;",
           "lang": "sql",
           "label": "pgvector: the whole API in one query",
           "noexec": true,
@@ -1438,7 +1438,7 @@ registerChapter({
           "p": "No Postgres server in this sandbox — so we execute the IDENTICAL semantics (cosine distance, WHERE, ORDER, LIMIT) against the real MiniLM embeddings, and the numbers below are what the SQL query would return:"
         },
         {
-          "code": "import numpy as np\nfrom sentence_transformers import SentenceTransformer\n\nmodel = SentenceTransformer('all-MiniLM-L6-v2')\ndocs = [\n    ('d0', 'refunds',  'Refunds are processed within 5-7 business days.'),\n    ('d1', 'refunds',  'Digital goods are non-refundable once downloaded.'),\n    ('d2', 'general',  'The office is closed on national holidays.'),\n    ('d3', 'shipping', 'Free shipping applies to orders above 999 rupees.'),\n    ('d4', 'warranty', 'Warranty covers manufacturing defects for 12 months.'),\n    ('d5', 'refunds',  'Items must be unused to qualify for a full refund.'),\n]\nemb = model.encode([d[2] for d in docs], normalize_embeddings=True)\nq = model.encode(['How long until my money comes back?'], normalize_embeddings=True)[0]\n\ndist = 1 - emb @ q                        # cosine distance, <=> semantics\nrows = [(did, topic, d, float(dd)) for (did, topic, d), dd in zip(docs, dist)]\n\n# the SQL: WHERE topic='refunds' ORDER BY embedding <=> q LIMIT 3\nrefunds = sorted([r for r in rows if r[1] == 'refunds'], key=lambda r: r[3])[:3]\nprint(\"SELECT ... WHERE topic='refunds' ORDER BY embedding <=> :q LIMIT 3\")\nfor did, topic, content, dd in refunds:\n    print(f'  {did}  dist={dd:.3f}  {content[:52]}')\n\n# and the unfiltered top-3, for comparison\nprint('unfiltered top-3:')\nfor did, topic, content, dd in sorted(rows, key=lambda r: r[3])[:3]:\n    print(f'  {did}  [{topic}]  dist={dd:.3f}  {content[:44]}')",
+          "code": "# Load MiniLM to emulate pgvector filtering and cosine ordering in Python\nimport numpy as np\nfrom sentence_transformers import SentenceTransformer\n\n# Load embedding model and define sample rows (id, topic, content)\nmodel = SentenceTransformer('all-MiniLM-L6-v2')\ndocs = [\n    ('d0', 'refunds',  'Refunds are processed within 5-7 business days.'),\n    # Populate refund, general, shipping, and warranty table rows\n    ('d1', 'refunds',  'Digital goods are non-refundable once downloaded.'),\n    ('d2', 'general',  'The office is closed on national holidays.'),\n    ('d3', 'shipping', 'Free shipping applies to orders above 999 rupees.'),\n    # Finish mock table rows before encoding document text column\n    ('d4', 'warranty', 'Warranty covers manufacturing defects for 12 months.'),\n    ('d5', 'refunds',  'Items must be unused to qualify for a full refund.'),\n]\n# Encode documents and query into normalized vectors\nemb = model.encode([d[2] for d in docs], normalize_embeddings=True)\nq = model.encode(['How long until my money comes back?'], normalize_embeddings=True)[0]\n\n# Compute cosine distance (1 - dot) matching pgvector <=> operator\ndist = 1 - emb @ q                        # cosine distance, <=> semantics\nrows = [(did, topic, d, float(dd)) for (did, topic, d), dd in zip(docs, dist)]\n\n# the SQL: WHERE topic='refunds' ORDER BY embedding <=> q LIMIT 3\n# Filter to topic='refunds' and sort ascending by cosine distance\nrefunds = sorted([r for r in rows if r[1] == 'refunds'], key=lambda r: r[3])[:3]\nprint(\"SELECT ... WHERE topic='refunds' ORDER BY embedding <=> :q LIMIT 3\")\nfor did, topic, content, dd in refunds:\n    # Print top-3 filtered refund rows with cosine distances\n    print(f'  {did}  dist={dd:.3f}  {content[:52]}')\n\n# and the unfiltered top-3, for comparison\n# Compare filtered results against unfiltered top-3 semantic hits\nprint('unfiltered top-3:')\nfor did, topic, content, dd in sorted(rows, key=lambda r: r[3])[:3]:\n    print(f'  {did}  [{topic}]  dist={dd:.3f}  {content[:44]}')",
           "lang": "python",
           "label": "identical semantics, executed locally",
           "out": "SELECT ... WHERE topic='refunds' ORDER BY embedding <=> :q LIMIT 3\n  d0  dist=0.372  Refunds are processed within 5-7 business days.\n  d5  dist=0.748  Items must be unused to qualify for a full refund.\n  d1  dist=0.842  Digital goods are non-refundable once downloaded.\nunfiltered top-3:\n  d0  [refunds]  dist=0.372  Refunds are processed within 5-7 business da\n  d5  [refunds]  dist=0.748  Items must be unused to qualify for a full r\n  d4  [warranty]  dist=0.790  Warranty covers manufacturing defects for 12"
@@ -1571,21 +1571,21 @@ registerChapter({
       ],
       "workshop": {
         "block": 8,
-        "line": 15,
+        "line": 21,
         "guide": {
-          "3": "Evaluate the arguments to SentenceTransformer and call it before binding model. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate [('d0', 'refunds', 'Refunds are processed within 5-7 business d… before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "12": "Evaluate the arguments to model.encode and call it before binding emb. Check the returned type. A function that mutates in place may return None.",
-          "13": "Evaluate model.encode(['How long until my money comes back?'], normalize… before assigning q. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "15": "Compute 1 and emb @ q before applying Sub. Track units or tensor dimensions, then write the result beside dist.",
-          "16": "Build rows by iterating over zip(docs, dist). Follow one retained item through each filter and into the output.",
-          "19": "Evaluate sorted([r for r in rows if r[1] == 'refunds'], key=lambda r: r[… before assigning refunds. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "21": "Bind (did, topic, content, dd) to each item of refunds. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "26": "Bind (did, topic, content, dd) to each item of sorted(rows, key=lambda r: r[3])[:3]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Evaluate the arguments to SentenceTransformer and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate [('d0', 'refunds', 'Refunds are processed within 5-7 business d… before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "17": "Evaluate the arguments to model.encode and call it before binding emb. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate model.encode(['How long until my money comes back?'], normalize… before assigning q. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "21": "Compute 1 and emb @ q before applying Sub. Track units or tensor dimensions, then write the result beside dist.",
+          "22": "Build rows by iterating over zip(docs, dist). Follow one retained item through each filter and into the output.",
+          "26": "Evaluate sorted([r for r in rows if r[1] == 'refunds'], key=lambda r: r[… before assigning refunds. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "28": "Bind (did, topic, content, dd) to each item of refunds. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "34": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "35": "Bind (did, topic, content, dd) to each item of sorted(rows, key=lambda r: r[3])[:3]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "30": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "36": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1629,7 +1629,7 @@ registerChapter({
           "setup": "vectordb"
         },
         {
-          "code": "from collections import defaultdict\ndef fuse(lists,k=10):\n    score = defaultdict(float)\n    for items in lists:\n        for rank,item in enumerate(dict.fromkeys(items),1):\n            score[item] += 1/(k+rank)\n    return sorted(score.items(),key=lambda x:(-x[1],x[0]))\nresult = fuse([\"ABC\",\"DBA\"])\nassert result[0][0]==\"A\" and fuse([\"ABC\",\"DB\"])[0][0]==\"B\"\nfor doc, value in result:\n    print(doc,round(value,5))",
+          "code": "# Implement Reciprocal Rank Fusion (RRF) across multiple ranked ID lists\nfrom collections import defaultdict\ndef fuse(lists,k=10):\n    score = defaultdict(float)\n    # Deduplicate each ranked list while preserving order and add 1/(k+rank)\n    for items in lists:\n        for rank,item in enumerate(dict.fromkeys(items),1):\n            score[item] += 1/(k+rank)\n    # Sort fused results by descending RRF score with lexicographic tie-break\n    return sorted(score.items(),key=lambda x:(-x[1],x[0]))\n# Verify rank fusion outputs and print rounded RRF scores per item\nresult = fuse([\"ABC\",\"DBA\"])\nassert result[0][0]==\"A\" and fuse([\"ABC\",\"DB\"])[0][0]==\"B\"\nfor doc, value in result:\n    # Print each fused item with its combined RRF score\n    print(doc,round(value,5))",
           "lang": "python",
           "label": "lab_vectordb.py",
           "out": "A 0.16783\nB 0.16667\nD 0.09091\nC 0.07692"
@@ -1681,17 +1681,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "7": "Evaluate the arguments to fuse and call it before binding result. Check the returned type. A function that mutates in place may return None.",
-          "8": "The invariant is result[0][0] == 'A' and fuse(['ABC', 'DB'])[0][0] == 'B'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "9": "Bind (doc, value) to each item of result. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "2": "Evaluate the arguments to defaultdict and call it before binding score. Check the returned type. A function that mutates in place may return None.",
-          "3": "Bind items to each item of lists. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "6": "Return sorted(score.items(), key=lambda x: (-x[1], x[0])) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "4": "Bind (rank, item) to each item of enumerate(dict.fromkeys(items), 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "5": "Update score[item] using 1 / (k + rank). Compare before and after. Mutable objects may also change through another reference."
+          "11": "Evaluate the arguments to fuse and call it before binding result. Check the returned type. A function that mutates in place may return None.",
+          "12": "The invariant is result[0][0] == 'A' and fuse(['ABC', 'DB'])[0][0] == 'B'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "13": "Bind (doc, value) to each item of result. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "3": "Evaluate the arguments to defaultdict and call it before binding score. Check the returned type. A function that mutates in place may return None.",
+          "5": "Bind items to each item of lists. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "9": "Return sorted(score.items(), key=lambda x: (-x[1], x[0])) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Bind (rank, item) to each item of enumerate(dict.fromkeys(items), 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "7": "Update score[item] using 1 / (k + rank). Compare before and after. Mutable objects may also change through another reference."
         }
       }
     }

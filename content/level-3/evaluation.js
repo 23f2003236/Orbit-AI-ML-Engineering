@@ -41,7 +41,7 @@ registerChapter({
           "h": "Read the matrix before any metric"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)   # 1 = benign, 0 = malignant\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\nclf = RandomForestClassifier(n_estimators=300, random_state=0).fit(X_tr, y_tr)\n\ncm = confusion_matrix(y_te, clf.predict(X_te))   # rows = truth (0=malignant, 1=benign)\nprint(cm)\nprint(\" FN (missed cancer)      =\", cm[0, 1], \"-> malignant called benign — the DANGEROUS cell\")\nprint(\" FP (false alarm)        =\", cm[1, 0], \"-> benign flagged — biopsy stress, recoverable\")",
+          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\n# Import Random Forest, confusion matrix helpers, and breast cancer dataset\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay\nfrom sklearn.datasets import load_breast_cancer\n\n# Load breast cancer dataset, split stratified, and fit Random Forest\nX, y = load_breast_cancer(return_X_y=True)   # 1 = benign, 0 = malignant\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\nclf = RandomForestClassifier(n_estimators=300, random_state=0).fit(X_tr, y_tr)\n\n# Compute 2x2 confusion matrix and highlight asymmetric clinical error cells\ncm = confusion_matrix(y_te, clf.predict(X_te))   # rows = truth (0=malignant, 1=benign)\nprint(cm)\nprint(\" FN (missed cancer)      =\", cm[0, 1], \"-> malignant called benign — the DANGEROUS cell\")\nprint(\" FP (false alarm)        =\", cm[1, 0], \"-> benign flagged — biopsy stress, recoverable\")",
           "lang": "python",
           "label": "ConfusionMatrixDisplay on real predictions",
           "out": "[[49  4]\n [ 4 86]]\n FN (missed cancer)      = 4 -> malignant called benign — the DANGEROUS cell\n FP (false alarm)        = 4 -> benign flagged — biopsy stress, recoverable"
@@ -63,7 +63,7 @@ registerChapter({
           "h": "Every metric is an address inside this table"
         },
         {
-          "code": "import numpy as np\n\n# from the printed matrix, taking 'positive' = malignant (the clinical class)\nTP, FP, FN, TN = 49, 4, 4, 86\n\nacc  = (TP + TN) / (TP + FP + FN + TN)\nprec = TP / (TP + FP)\nrec  = TP / (TP + FN)\nspec = TN / (TN + FP)\nfpr  = FP / (FP + TN)\nprint(f\"accuracy    {acc:.3f}  = (TP+TN)/all\")\nprint(f\"precision   {prec:.3f}  = TP/(TP+FP)  'when we yell, how often right'\")\nprint(f\"recall      {rec:.3f}   = TP/(TP+FN)  'of all real cases, caught'\")\nprint(f\"specificity {spec:.3f}  = TN/(TN+FP)  'of all negatives, passed'\")\nprint(f\"FPR         {fpr:.3f}   = FP/(FP+TN)  = 1 - specificity\")",
+          "code": "import numpy as np\n\n# from the printed matrix, taking 'positive' = malignant (the clinical class)\nTP, FP, FN, TN = 49, 4, 4, 86\n\n# Derive core binary classification metrics directly from confusion-matrix counts\nacc  = (TP + TN) / (TP + FP + FN + TN)\nprec = TP / (TP + FP)\nrec  = TP / (TP + FN)\n# Compute specificity (true negative rate) and false positive rate\nspec = TN / (TN + FP)\nfpr  = FP / (FP + TN)\n# Print accuracy, precision, recall, specificity, and false positive rate\nprint(f\"accuracy    {acc:.3f}  = (TP+TN)/all\")\nprint(f\"precision   {prec:.3f}  = TP/(TP+FP)  'when we yell, how often right'\")\nprint(f\"recall      {rec:.3f}   = TP/(TP+FN)  'of all real cases, caught'\")\n# Display negative-class specificity and its complement FPR\nprint(f\"specificity {spec:.3f}  = TN/(TN+FP)  'of all negatives, passed'\")\nprint(f\"FPR         {fpr:.3f}   = FP/(FP+TN)  = 1 - specificity\")",
           "lang": "python",
           "label": "derive the metrics from raw cells",
           "out": "accuracy    0.944  = (TP+TN)/all\nprecision   0.925  = TP/(TP+FP)  'when we yell, how often right'\nrecall      0.925   = TP/(TP+FN)  'of all real cases, caught'\nspecificity 0.956  = TN/(TN+FP)  'of all negatives, passed'\nFPR         0.044   = FP/(FP+TN)  = 1 - specificity"
@@ -118,7 +118,7 @@ registerChapter({
           "h": "Thresholded matrices: one model, many tables"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import confusion_matrix\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=2000)).fit(X_tr, y_tr)\np_mal = clf.predict_proba(X_te)[:, 0]        # P(malignant) = P(class 0)\ny_mal = 1 - y_te                             # 1 = actually malignant\n\nfor t in (0.3, 0.5, 0.8):\n    pred = (p_mal >= t).astype(int)          # 1 = predict malignant at gate t\n    cm = confusion_matrix(y_mal, pred)\n    print(f\"t={t}: FN(missed cancer)={cm[1,0]:2d}  FP(false alarm)={cm[0,1]:2d}\")",
+          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\n# Import logistic regression pipeline components, confusion_matrix, and dataset\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n# Import confusion_matrix scorer and breast cancer dataset\nfrom sklearn.metrics import confusion_matrix\nfrom sklearn.datasets import load_breast_cancer\n\n# Fit scaled logistic regression and extract malignant-class probabilities\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=2000)).fit(X_tr, y_tr)\n# Flip positive convention to class 0 (malignant) for clinical threshold tuning\np_mal = clf.predict_proba(X_te)[:, 0]        # P(malignant) = P(class 0)\ny_mal = 1 - y_te                             # 1 = actually malignant\n\n# Sweep decision thresholds to observe the FN vs FP tradeoff\nfor t in (0.3, 0.5, 0.8):\n    pred = (p_mal >= t).astype(int)          # 1 = predict malignant at gate t\n    cm = confusion_matrix(y_mal, pred)\n    print(f\"t={t}: FN(missed cancer)={cm[1,0]:2d}  FP(false alarm)={cm[0,1]:2d}\")",
           "lang": "python",
           "label": "the matrix at three thresholds",
           "out": "t=0.3: FN(missed cancer)= 2  FP(false alarm)= 5\nt=0.5: FN(missed cancer)= 3  FP(false alarm)= 3\nt=0.8: FN(missed cancer)= 5  FP(false alarm)= 0"
@@ -176,15 +176,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 7,
+        "line": 9,
         "guide": {
-          "6": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate the arguments to RandomForestClassifier(n_estimators=300, random_state=0).fit and call it before binding clf. Check the returned type. A function that mutates in place may return None.",
-          "10": "Evaluate the arguments to confusion_matrix and call it before binding cm. Check the returned type. A function that mutates in place may return None.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to RandomForestClassifier(n_estimators=300, random_state=0).fit and call it before binding clf. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to confusion_matrix and call it before binding cm. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -215,7 +215,7 @@ registerChapter({
           "h": "The accuracy trap, demonstrated"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.metrics import (accuracy_score, precision_score,\n                             recall_score, confusion_matrix)\n\nrng = np.random.default_rng(0)\ny = np.zeros(1000, dtype=int); y[:10] = 1       # 1% fraud\nX = rng.normal(size=(1000, 5))                   # no signal at all\n\nlazy = DummyClassifier(strategy=\"most_frequent\").fit(X, y)\npred = lazy.predict(X)\nprint(\"accuracy :\", round(accuracy_score(y, pred), 3))\nprint(\"precision:\", round(precision_score(y, pred, zero_division=0), 3))\nprint(\"recall   :\", round(recall_score(y, pred, zero_division=0), 3))\nprint(\"confusion:\\n\", confusion_matrix(y, pred))",
+          "code": "import numpy as np\nfrom sklearn.dummy import DummyClassifier\n# Import accuracy, precision, recall, and confusion matrix metrics\nfrom sklearn.metrics import (accuracy_score, precision_score,\n                             recall_score, confusion_matrix)\n\n# Create 1% positive-rate dataset with pure Gaussian noise features\nrng = np.random.default_rng(0)\ny = np.zeros(1000, dtype=int); y[:10] = 1       # 1% fraud\nX = rng.normal(size=(1000, 5))                   # no signal at all\n\n# Fit a trivial majority-class predictor and inspect why accuracy misleads\nlazy = DummyClassifier(strategy=\"most_frequent\").fit(X, y)\npred = lazy.predict(X)\nprint(\"accuracy :\", round(accuracy_score(y, pred), 3))\n# Show zero precision and recall alongside the all-negative confusion matrix\nprint(\"precision:\", round(precision_score(y, pred, zero_division=0), 3))\nprint(\"recall   :\", round(recall_score(y, pred, zero_division=0), 3))\nprint(\"confusion:\\n\", confusion_matrix(y, pred))",
           "lang": "python",
           "label": "99% accuracy, zero usefulness",
           "out": "accuracy : 0.99\nprecision: 0.0\nrecall   : 0.0\nconfusion:\n [[990   0]\n [ 10   0]]"
@@ -230,7 +230,7 @@ registerChapter({
           "h": "Thresholds change the set of alerts"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import precision_score, recall_score\nfrom sklearn.datasets import make_classification\n\nX, y = make_classification(n_samples=2000, weights=[0.9, 0.1],\n                           random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)\nproba = clf.predict_proba(X_te)[:, 1]\n\nprint(\"threshold   precision   recall\")\nfor t in (0.1, 0.2, 0.5, 0.7, 0.9):\n    p = precision_score(y_te, proba >= t, zero_division=0)\n    r = recall_score(y_te, proba >= t)\n    print(f\"   {t:.1f}        {p:.3f}      {r:.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\n# Import logistic pipeline, precision/recall scorers, and dataset generator\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n# Import precision/recall scorers and imbalanced synthetic data generator\nfrom sklearn.metrics import precision_score, recall_score\nfrom sklearn.datasets import make_classification\n\n# Generate 90/10 imbalanced binary classification data and fit logistic regression\nX, y = make_classification(n_samples=2000, weights=[0.9, 0.1],\n                           random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n# Fit scaled logistic regression and extract positive-class test probabilities\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)\nproba = clf.predict_proba(X_te)[:, 1]\n\n# Print precision and recall across probability thresholds from 0.1 to 0.9\nprint(\"threshold   precision   recall\")\nfor t in (0.1, 0.2, 0.5, 0.7, 0.9):\n    # Evaluate precision and recall at decision gate t\n    p = precision_score(y_te, proba >= t, zero_division=0)\n    r = recall_score(y_te, proba >= t)\n    print(f\"   {t:.1f}        {p:.3f}      {r:.3f}\")",
           "lang": "python",
           "label": "the precision-recall trade table",
           "out": "threshold   precision   recall\n   0.1        0.891      0.942\n   0.2        0.980      0.923\n   0.5        1.000      0.923\n   0.7        1.000      0.904\n   0.9        1.000      0.846"
@@ -300,7 +300,7 @@ registerChapter({
           "h": "F-beta: the dial between the two"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.metrics import fbeta_score\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.datasets import make_classification\n\nX, y = make_classification(n_samples=2000, weights=[0.9, 0.1], random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)\npred = clf.predict(X_te)\n\nfor beta in (0.5, 1.0, 2.0):\n    f = fbeta_score(y_te, pred, beta=beta)\n    print(f\"beta={beta}:  F{beta} = {f:.3f}\",\n          \"(precision-weighted)\" if beta < 1 else\n          \"(recall-weighted)\" if beta > 1 else \"(balanced)\")",
+          "code": "import numpy as np\nfrom sklearn.metrics import fbeta_score\n# Import splitter, logistic pipeline, and synthetic imbalanced data generator\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\n# Import pipeline wrapper and imbalanced synthetic dataset generator\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.datasets import make_classification\n\n# Generate 90/10 imbalanced data, fit scaled logistic regression, and predict\nX, y = make_classification(n_samples=2000, weights=[0.9, 0.1], random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n# Fit scaled logistic classifier and compute hard test-set predictions\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)\npred = clf.predict(X_te)\n\n# Compare F-beta scores weighting precision (beta<1) vs recall (beta>1)\nfor beta in (0.5, 1.0, 2.0):\n    # Score predictions under beta in {0.5, 1.0, 2.0}\n    f = fbeta_score(y_te, pred, beta=beta)\n    print(f\"beta={beta}:  F{beta} = {f:.3f}\",\n          \"(precision-weighted)\" if beta < 1 else\n          \"(recall-weighted)\" if beta > 1 else \"(balanced)\")",
           "lang": "python",
           "label": "F-beta tunes the priority knob",
           "out": "beta=0.5:  F0.5 = 0.984 (precision-weighted)\nbeta=1.0:  F1.0 = 0.960 (balanced)\nbeta=2.0:  F2.0 = 0.938 (recall-weighted)"
@@ -358,17 +358,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 9,
+        "line": 12,
         "guide": {
-          "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate 1 before assigning y[:10]. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "7": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",
-          "9": "Evaluate the arguments to DummyClassifier(strategy='most_frequent').fit and call it before binding lazy. Check the returned type. A function that mutates in place may return None.",
-          "10": "Evaluate the arguments to lazy.predict and call it before binding pred. Check the returned type. A function that mutates in place may return None.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "7": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate 1 before assigning y[:10]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to DummyClassifier(strategy='most_frequent').fit and call it before binding lazy. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to lazy.predict and call it before binding pred. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       },
       "appliedQuiz": true
@@ -400,7 +400,7 @@ registerChapter({
           "h": "The harmonic mean's discipline"
         },
         {
-          "code": "import numpy as np\n\nfor p, r in [(1.0, 0.1), (0.9, 0.5), (0.7, 0.7), (0.5, 0.9), (0.1, 1.0)]:\n    f1 = 2*p*r/(p+r)\n    arith = (p+r)/2\n    print(f\"P={p:.1f} R={r:.1f}   F1={f1:.3f}   arith-mean={arith:.3f}\")",
+          "code": "import numpy as np\n\n# Compare harmonic mean (F1) vs arithmetic mean across (precision, recall) pairs\nfor p, r in [(1.0, 0.1), (0.9, 0.5), (0.7, 0.7), (0.5, 0.9), (0.1, 1.0)]:\n    f1 = 2*p*r/(p+r)\n    arith = (p+r)/2\n    print(f\"P={p:.1f} R={r:.1f}   F1={f1:.3f}   arith-mean={arith:.3f}\")",
           "lang": "python",
           "label": "F1 punishes imbalance between P and R",
           "out": "P=1.0 R=0.1   F1=0.182   arith-mean=0.550\nP=0.9 R=0.5   F1=0.643   arith-mean=0.700\nP=0.7 R=0.7   F1=0.700   arith-mean=0.700\nP=0.5 R=0.9   F1=0.643   arith-mean=0.700\nP=0.1 R=1.0   F1=0.182   arith-mean=0.550"
@@ -415,7 +415,7 @@ registerChapter({
           "h": "Macro, micro, weighted — three multi-class F1s that disagree"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import f1_score, classification_report\nfrom sklearn.datasets import make_classification\n\nX, y = make_classification(n_samples=3000, n_classes=3, n_informative=9,\n                           weights=[0.8, 0.15, 0.05], random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=2000)).fit(X_tr, y_tr)\npred = clf.predict(X_te)\n\nprint(\"macro   F1:\", round(f1_score(y_te, pred, average=\"macro\"), 3))\nprint(\"micro   F1:\", round(f1_score(y_te, pred, average=\"micro\"), 3))\nprint(\"weighted F1:\", round(f1_score(y_te, pred, average=\"weighted\"), 3))\nprint()\nprint(classification_report(y_te, pred, digits=2))",
+          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\n# Import logistic pipeline, F1/report utilities, and imbalanced multi-class generator\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n# Import multi-class F1, classification_report, and dataset generator\nfrom sklearn.metrics import f1_score, classification_report\nfrom sklearn.datasets import make_classification\n\n# Create 3-class imbalanced dataset (80%/15%/5%) and fit classifier\nX, y = make_classification(n_samples=3000, n_classes=3, n_informative=9,\n                           weights=[0.8, 0.15, 0.05], random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n# Fit scaled multinomial logistic regression and predict test classes\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=2000)).fit(X_tr, y_tr)\npred = clf.predict(X_te)\n\n# Contrast macro (equal class weight), micro (global), and support-weighted F1\nprint(\"macro   F1:\", round(f1_score(y_te, pred, average=\"macro\"), 3))\nprint(\"micro   F1:\", round(f1_score(y_te, pred, average=\"micro\"), 3))\nprint(\"weighted F1:\", round(f1_score(y_te, pred, average=\"weighted\"), 3))\n# Print per-class precision, recall, F1, and support breakdown\nprint()\nprint(classification_report(y_te, pred, digits=2))",
           "lang": "python",
           "label": "the three averaging modes on imbalanced classes",
           "out": "macro   F1: 0.532\nmicro   F1: 0.86\nweighted F1: 0.832\n\n              precision    recall  f1-score   support\n\n           0       0.87      0.98      0.92       597\n           1       0.77      0.53      0.62       114\n           2       0.33      0.03      0.05        39\n\n    accuracy                           0.86       750\n   macro avg       0.66      0.51      0.53       750\nweighted avg       0.83      0.86      0.83       750"
@@ -475,7 +475,7 @@ registerChapter({
           "h": "Optimising F1 directly: the threshold is part of the metric"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import f1_score\nfrom sklearn.datasets import make_classification\n\nX, y = make_classification(n_samples=3000, weights=[0.9, 0.1], random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)\n\nval_p = clf.predict_proba(X_te)[:, 1]          # demo: scores on test\nths = np.linspace(0.05, 0.95, 91)\nf1s = [f1_score(y_te, val_p >= t) for t in ths]\nbest_t = ths[int(np.argmax(f1s))]\nprint(\"default t=0.5 F1:\", round(f1_score(y_te, val_p >= 0.5), 3))\nprint(\"best  t=%.2f F1: %s\" % (best_t, round(max(f1s), 3)))\nprint(\"F1 is a THRESHOLD metric — tune the threshold like a hyper-parameter\")",
+          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\n# Import logistic pipeline, F1 scorer, and synthetic dataset\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n# Import F1 metric and synthetic classification generator\nfrom sklearn.metrics import f1_score\nfrom sklearn.datasets import make_classification\n\n# Fit scaled logistic regression on 90/10 imbalanced data\nX, y = make_classification(n_samples=3000, weights=[0.9, 0.1], random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)\n\n# Grid-search decision threshold on predicted probabilities to maximize F1\nval_p = clf.predict_proba(X_te)[:, 1]          # demo: scores on test\nths = np.linspace(0.05, 0.95, 91)\nf1s = [f1_score(y_te, val_p >= t) for t in ths]\nbest_t = ths[int(np.argmax(f1s))]\n# Compare default 0.5 threshold against the F1-optimal threshold\nprint(\"default t=0.5 F1:\", round(f1_score(y_te, val_p >= 0.5), 3))\nprint(\"best  t=%.2f F1: %s\" % (best_t, round(max(f1s), 3)))\nprint(\"F1 is a THRESHOLD metric — tune the threshold like a hyper-parameter\")",
           "lang": "python",
           "label": "find the F1-maximising threshold",
           "out": "default t=0.5 F1: 0.711\nbest  t=0.51 F1: 0.716\nF1 is a THRESHOLD metric — tune the threshold like a hyper-parameter"
@@ -533,12 +533,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Bind (p, r) to each item of [(1.0, 0.1), (0.9, 0.5), (0.7, 0.7), (0.5, 0.9), (0.1, 1.0)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "3": "Compute 2 * p * r and p + r before applying Div. Track units or tensor dimensions, then write the result beside f1.",
-          "4": "Compute p + r and 2 before applying Div. Track units or tensor dimensions, then write the result beside arith.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Bind (p, r) to each item of [(1.0, 0.1), (0.9, 0.5), (0.7, 0.7), (0.5, 0.9), (0.1, 1.0)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "4": "Compute 2 * p * r and p + r before applying Div. Track units or tensor dimensions, then write the result beside f1.",
+          "5": "Compute p + r and 2 before applying Div. Track units or tensor dimensions, then write the result beside arith.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -570,7 +570,7 @@ registerChapter({
           "h": "The curve, drawn from real scores"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import roc_curve, roc_auc_score\nfrom sklearn.datasets import make_classification\n\nX, y = make_classification(n_samples=3000, weights=[0.85, 0.15],\n                           random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)\n\nfpr, tpr, ths = roc_curve(y_te, clf.predict_proba(X_te)[:, 1])\nauc = roc_auc_score(y_te, clf.predict_proba(X_te)[:, 1])\nprint(\"AUC:\", round(auc, 3))\nprint(\"TPR at FPR=0.10:\", round(np.interp(0.10, fpr, tpr), 3))\nprint(\"TPR at FPR=0.05:\", round(np.interp(0.05, fpr, tpr), 3))\nprint(\"thresholds sampled:\", len(ths))",
+          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\n# Import logistic pipeline, ROC metrics, and synthetic classification data\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n# Import ROC curve / AUC metrics and classification dataset generator\nfrom sklearn.metrics import roc_curve, roc_auc_score\nfrom sklearn.datasets import make_classification\n\n# Generate 85/15 classification dataset and fit scaled logistic regression\nX, y = make_classification(n_samples=3000, weights=[0.85, 0.15],\n                           random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n# Fit scaled logistic regression classifier\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)\n\n# Compute ROC curve coordinates, overall AUC, and TPR at fixed FPR operating points\nfpr, tpr, ths = roc_curve(y_te, clf.predict_proba(X_te)[:, 1])\nauc = roc_auc_score(y_te, clf.predict_proba(X_te)[:, 1])\nprint(\"AUC:\", round(auc, 3))\n# Interpolate sensitivity (TPR) at 10% and 5% false positive rate budgets\nprint(\"TPR at FPR=0.10:\", round(np.interp(0.10, fpr, tpr), 3))\nprint(\"TPR at FPR=0.05:\", round(np.interp(0.05, fpr, tpr), 3))\nprint(\"thresholds sampled:\", len(ths))",
           "lang": "python",
           "label": "ROC points + AUC in one pass",
           "out": "AUC: 0.968\nTPR at FPR=0.10: 0.912\nTPR at FPR=0.05: 0.851\nthresholds sampled: 52",
@@ -593,7 +593,7 @@ registerChapter({
           "h": "AUC vs PR-AUC: the imbalance fork"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import roc_auc_score, average_precision_score\nfrom sklearn.datasets import make_classification\n\nX, y = make_classification(n_samples=5000, weights=[0.97, 0.03],\n                           random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)\ndummy = DummyClassifier(strategy=\"prior\").fit(X_tr, y_tr)\n\nfor name, m in [(\"logistic\", clf), (\"dummy   \", dummy)]:\n    p = m.predict_proba(X_te)[:, 1]\n    print(f\"{name}: ROC-AUC {roc_auc_score(y_te, p):.3f}   \"\n          f\"AP {average_precision_score(y_te, p):.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\n# Import logistic and dummy baselines alongside ROC-AUC and PR-AUC (AP)\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.preprocessing import StandardScaler\n# Import pipeline, ranking metrics, and dataset generator\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import roc_auc_score, average_precision_score\nfrom sklearn.datasets import make_classification\n\n# Create rare-event (3% positive) dataset and fit logistic vs prior dummy\nX, y = make_classification(n_samples=5000, weights=[0.97, 0.03],\n                           random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n# Train scaled logistic model alongside a constant class-prior dummy baseline\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)\ndummy = DummyClassifier(strategy=\"prior\").fit(X_tr, y_tr)\n\n# Compare ROC-AUC (0.5 random) vs Average Precision (0.03 base-rate baseline)\nfor name, m in [(\"logistic\", clf), (\"dummy   \", dummy)]:\n    p = m.predict_proba(X_te)[:, 1]\n    print(f\"{name}: ROC-AUC {roc_auc_score(y_te, p):.3f}   \"\n          f\"AP {average_precision_score(y_te, p):.3f}\")",
           "lang": "python",
           "label": "Ranking and average precision on rare events",
           "out": "logistic: ROC-AUC 0.932   AP 0.832\ndummy   : ROC-AUC 0.500   AP 0.035",
@@ -654,7 +654,7 @@ registerChapter({
           "h": "The Mann-Whitney U statistic — AUC by hand"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import roc_auc_score\nfrom sklearn.datasets import make_classification\n\nX, y = make_classification(n_samples=2000, random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\ns = make_pipeline(StandardScaler(),\n                  LogisticRegression()).fit(X_tr, y_tr).predict_proba(X_te)[:, 1]\n\npos, neg = s[y_te == 1], s[y_te == 0]\n# brute-force rank probability (subsampled for speed)\nrng = np.random.default_rng(0)\npairs = rng.integers(0, len(pos), 200000), rng.integers(0, len(neg), 200000)\nwins = np.mean(pos[pairs[0]] > neg[pairs[1]]) + 0.5*np.mean(\n    pos[pairs[0]] == neg[pairs[1]])\nprint(\"P(score_pos > score_neg) sampled:\", round(wins, 4))\nprint(\"sklearn AUC                     :\", round(roc_auc_score(y_te, s), 4))",
+          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\n# Import logistic pipeline, AUC scorer, and synthetic dataset\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n# Import ROC-AUC metric and dataset generator\nfrom sklearn.metrics import roc_auc_score\nfrom sklearn.datasets import make_classification\n\n# Fit logistic regression and collect positive-class scores on test split\nX, y = make_classification(n_samples=2000, random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\ns = make_pipeline(StandardScaler(),\n                  LogisticRegression()).fit(X_tr, y_tr).predict_proba(X_te)[:, 1]\n\n# Partition test scores into positives and negatives to test pairwise ranking\npos, neg = s[y_te == 1], s[y_te == 0]\n# brute-force rank probability (subsampled for speed)\nrng = np.random.default_rng(0)\npairs = rng.integers(0, len(pos), 200000), rng.integers(0, len(neg), 200000)\n# Verify that ROC-AUC equals P(score_pos > score_neg) + 0.5*P(tie)\nwins = np.mean(pos[pairs[0]] > neg[pairs[1]]) + 0.5*np.mean(\n    pos[pairs[0]] == neg[pairs[1]])\nprint(\"P(score_pos > score_neg) sampled:\", round(wins, 4))\nprint(\"sklearn AUC                     :\", round(roc_auc_score(y_te, s), 4))",
           "lang": "python",
           "label": "AUC = probability positive outranks negative",
           "out": "P(score_pos > score_neg) sampled: 0.9938\nsklearn AUC                     : 0.994"
@@ -712,17 +712,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 8,
+        "line": 11,
         "guide": {
-          "8": "Evaluate the arguments to make_classification and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
-          "10": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
-          "11": "Evaluate the arguments to make_pipeline(StandardScaler(), LogisticRegression(max_iter=100… and call it before binding clf. Check the returned type. A function that mutates in place may return None.",
-          "14": "Evaluate the arguments to roc_curve and call it before binding (fpr, tpr, ths). Check the returned type. A function that mutates in place may return None.",
-          "15": "Evaluate the arguments to roc_auc_score and call it before binding auc. Check the returned type. A function that mutates in place may return None.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "11": "Evaluate the arguments to make_classification and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to make_pipeline(StandardScaler(), LogisticRegression(max_iter=100… and call it before binding clf. Check the returned type. A function that mutates in place may return None.",
+          "19": "Evaluate the arguments to roc_curve and call it before binding (fpr, tpr, ths). Check the returned type. A function that mutates in place may return None.",
+          "20": "Evaluate the arguments to roc_auc_score and call it before binding auc. Check the returned type. A function that mutates in place may return None.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       },
       "appliedQuiz": true
@@ -755,7 +755,7 @@ registerChapter({
           "h": "One dataset, three verdicts"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import (mean_squared_error, root_mean_squared_error,\n                             mean_absolute_error, r2_score)\n\nrng = np.random.default_rng(0)\nX = rng.normal(size=(500, 4))\ny = 3*X[:,0] + 2*X[:,1] + rng.normal(scale=1.0, size=500)\ny[:5] += 60.0                                  # 5 genuine extreme rows (1%)\n\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\npred = LinearRegression().fit(X_tr, y_tr).predict(X_te)\n\nprint(\"RMSE:\", round(root_mean_squared_error(y_te, pred), 2))\nprint(\"MAE :\", round(mean_absolute_error(y_te, pred), 2))\nprint(\"R2  :\", round(r2_score(y_te, pred), 3))\nresid = np.abs(y_te - pred)\nprint(\"median |error|:\", round(np.median(resid), 2),\n      \"| worst |error|:\", round(resid.max(), 2))",
+          "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n# Import splitter and regression error metrics\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import (mean_squared_error, root_mean_squared_error,\n                             mean_absolute_error, r2_score)\n\n# Generate linear data with 1% extreme outliers (+60 shift)\nrng = np.random.default_rng(0)\nX = rng.normal(size=(500, 4))\ny = 3*X[:,0] + 2*X[:,1] + rng.normal(scale=1.0, size=500)\ny[:5] += 60.0                                  # 5 genuine extreme rows (1%)\n\n# Fit OLS linear regression and predict on test set\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\npred = LinearRegression().fit(X_tr, y_tr).predict(X_te)\n\n# Compare squared-error sensitivity (RMSE) against robust MAE and median error\nprint(\"RMSE:\", round(root_mean_squared_error(y_te, pred), 2))\nprint(\"MAE :\", round(mean_absolute_error(y_te, pred), 2))\nprint(\"R2  :\", round(r2_score(y_te, pred), 3))\n# Inspect median vs worst absolute residual to expose tail distortion\nresid = np.abs(y_te - pred)\nprint(\"median |error|:\", round(np.median(resid), 2),\n      \"| worst |error|:\", round(resid.max(), 2))",
           "lang": "python",
           "label": "RMSE vs MAE under a whale attack",
           "out": "RMSE: 5.43\nMAE : 1.61\nR2  : 0.281\nmedian |error|: 1.07 | worst |error|: 58.61"
@@ -770,7 +770,7 @@ registerChapter({
           "h": "What R² actually promises — and its three traps"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import r2_score\n\nrng = np.random.default_rng(1)\nX = rng.normal(size=(600, 5))\ny = 0.5*X[:,0] + rng.normal(scale=3.0, size=600)    # weak signal + noise\ny[500:] = rng.normal(scale=3.0, size=100)           # last 100: no signal\n\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=1)\npred = LinearRegression().fit(X_tr, y_tr).predict(X_te)\nnaive = DummyRegressor(strategy=\"mean\").fit(X_tr, y_tr).predict(X_te)\n\nprint(\"model R²:\", round(r2_score(y_te, pred), 3))\nprint(\"dummy R²:\", round(r2_score(y_te, naive), 3),\n      \"(always 0 by construction)\")\nprint(\"model beats mean-predictor by\",\n      round(r2_score(y_te, pred) - r2_score(y_te, naive), 3), \"R²\")",
+          "code": "import numpy as np\nfrom sklearn.dummy import DummyRegressor\n# Import linear model, splitter, and R-squared metric\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import r2_score\n\n# Create noisy regression target where the final 100 rows have zero signal\nrng = np.random.default_rng(1)\nX = rng.normal(size=(600, 5))\ny = 0.5*X[:,0] + rng.normal(scale=3.0, size=600)    # weak signal + noise\ny[500:] = rng.normal(scale=3.0, size=100)           # last 100: no signal\n\n# Fit LinearRegression and mean-predicting DummyRegressor on same split\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=1)\npred = LinearRegression().fit(X_tr, y_tr).predict(X_te)\nnaive = DummyRegressor(strategy=\"mean\").fit(X_tr, y_tr).predict(X_te)\n\n# Compare model R^2 against the zero-baseline mean predictor\nprint(\"model R²:\", round(r2_score(y_te, pred), 3))\nprint(\"dummy R²:\", round(r2_score(y_te, naive), 3),\n      \"(always 0 by construction)\")\n# Compute net R^2 improvement over the naive constant mean predictor\nprint(\"model beats mean-predictor by\",\n      round(r2_score(y_te, pred) - r2_score(y_te, naive), 3), \"R²\")",
           "lang": "python",
           "label": "R² vs a naive baseline — the comparison that gives R² meaning",
           "out": "model R²: 0.062\ndummy R²: -0.004 (always 0 by construction)\nmodel beats mean-predictor by 0.066 R²"
@@ -830,7 +830,7 @@ registerChapter({
           "h": "Optimising the metric the business actually has"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.ensemble import HistGradientBoostingRegressor\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import (mean_absolute_error, root_mean_squared_error)\n\nrng = np.random.default_rng(2)\nX = rng.normal(size=(3000, 6))\ny = np.exp(1 + 0.4*X[:,0] + rng.normal(scale=0.5, size=3000))  # log-normal\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=2)\n\nmean_m = HistGradientBoostingRegressor(random_state=0).fit(X_tr, y_tr)\nmed_m  = HistGradientBoostingRegressor(loss=\"absolute_error\",\n                                       random_state=0).fit(X_tr, y_tr)\nfor name, m in [(\"squared-loss (mean)\", mean_m), (\"absolute-loss (median)\", med_m)]:\n    p = m.predict(X_te)\n    print(f\"{name}: RMSE {root_mean_squared_error(y_te, p):7.2f}   \"\n          f\"MAE {mean_absolute_error(y_te, p):5.2f}\")",
+          "code": "import numpy as np\nfrom sklearn.ensemble import HistGradientBoostingRegressor\n# Import splitter and MAE/RMSE metrics\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import (mean_absolute_error, root_mean_squared_error)\n\n# Generate right-skewed log-normal targets and split train/test\nrng = np.random.default_rng(2)\nX = rng.normal(size=(3000, 6))\ny = np.exp(1 + 0.4*X[:,0] + rng.normal(scale=0.5, size=3000))  # log-normal\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=2)\n\n# Fit squared-loss (predicts conditional mean) vs absolute-loss (predicts median)\nmean_m = HistGradientBoostingRegressor(random_state=0).fit(X_tr, y_tr)\nmed_m  = HistGradientBoostingRegressor(loss=\"absolute_error\",\n                                       random_state=0).fit(X_tr, y_tr)\n# Show each loss optimizes its matching metric (L2->RMSE, L1->MAE)\nfor name, m in [(\"squared-loss (mean)\", mean_m), (\"absolute-loss (median)\", med_m)]:\n    p = m.predict(X_te)\n    print(f\"{name}: RMSE {root_mean_squared_error(y_te, p):7.2f}   \"\n          f\"MAE {mean_absolute_error(y_te, p):5.2f}\")",
           "lang": "python",
           "label": "quantile vs mean regression on a skewed target",
           "out": "squared-loss (mean): RMSE    1.99   MAE  1.41\nabsolute-loss (median): RMSE    1.95   MAE  1.32"
@@ -888,19 +888,19 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 12,
+        "line": 15,
         "guide": {
-          "6": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",
-          "8": "Compute 3 * X[:, 0] + 2 * X[:, 1] and rng.normal(scale=1.0, size=500) before applying Add. Track units or tensor dimensions, then write the result beside y.",
-          "9": "Update y[:5] using 60.0. Compare before and after. Mutable objects may also change through another reference.",
-          "11": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
-          "12": "Evaluate the arguments to LinearRegression().fit(X_tr, y_tr).predict and call it before binding pred. Check the returned type. A function that mutates in place may return None.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "17": "Evaluate the arguments to np.abs and call it before binding resid. Check the returned type. A function that mutates in place may return None.",
-          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute 3 * X[:, 0] + 2 * X[:, 1] and rng.normal(scale=1.0, size=500) before applying Add. Track units or tensor dimensions, then write the result beside y.",
+          "11": "Update y[:5] using 60.0. Compare before and after. Mutable objects may also change through another reference.",
+          "14": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to LinearRegression().fit(X_tr, y_tr).predict and call it before binding pred. Check the returned type. A function that mutates in place may return None.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Evaluate the arguments to np.abs and call it before binding resid. Check the returned type. A function that mutates in place may return None.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -935,7 +935,7 @@ registerChapter({
           "h": "Stratified vs plain KFold — visible on imbalance"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.model_selection import KFold, StratifiedKFold\n\nrng = np.random.default_rng(0)\ny = np.zeros(200, dtype=int); y[:20] = 1        # 10% positives\n\nfor name, splitter in [(\"KFold       \", KFold(5, shuffle=True,\n                                               random_state=0)),\n                       (\"StratifiedKF\", StratifiedKFold(5, shuffle=True,\n                                               random_state=0))]:\n    counts = [int(sum(y[va])) for _, va in splitter.split(np.zeros((200,1)), y)]\n    print(name, \"positives per fold:\", counts)",
+          "code": "import numpy as np\nfrom sklearn.model_selection import KFold, StratifiedKFold\n\n# Create 200-row target with 10% positives (20 minority cases)\nrng = np.random.default_rng(0)\ny = np.zeros(200, dtype=int); y[:20] = 1        # 10% positives\n\n# Compare positive counts per validation fold with plain KFold vs StratifiedKFold\nfor name, splitter in [(\"KFold       \", KFold(5, shuffle=True,\n                                               random_state=0)),\n                       (\"StratifiedKF\", StratifiedKFold(5, shuffle=True,\n                                               random_state=0))]:\n    # Count minority-class occurrences inside each validation fold\n    counts = [int(sum(y[va])) for _, va in splitter.split(np.zeros((200,1)), y)]\n    print(name, \"positives per fold:\", counts)",
           "lang": "python",
           "label": "fold composition with and without stratification",
           "out": "KFold        positives per fold: [6, 3, 4, 6, 1]\nStratifiedKF positives per fold: [4, 4, 4, 4, 4]"
@@ -950,7 +950,7 @@ registerChapter({
           "h": "GroupKFold: the leak that repeated rows cause"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.model_selection import (GroupKFold, StratifiedKFold,\n                                     cross_val_score)\nfrom sklearn.linear_model import LogisticRegression\n\nrng = np.random.default_rng(0)\nn_patients = 60\npid = np.repeat(np.arange(n_patients), 5)          # 5 rows per patient\nX = rng.normal(size=(300, 3))\npatient_effect = rng.normal(scale=2.0, size=n_patients)[pid]  # patient-level signal\ny = (patient_effect + rng.normal(size=300) > 0).astype(int)\n\nfor name, cv in [(\"StratifiedKFold (leaky)\", StratifiedKFold(5, shuffle=True,\n                                                            random_state=0)),\n                 (\"GroupKFold (honest)   \", GroupKFold(5))]:\n    s = cross_val_score(LogisticRegression(), X, y, cv=cv, groups=pid)\n    print(f\"{name}: {s.mean():.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.model_selection import (GroupKFold, StratifiedKFold,\n                                     cross_val_score)\nfrom sklearn.linear_model import LogisticRegression\n\n# Simulate 60 patients with 5 correlated rows each and random noise features X\nrng = np.random.default_rng(0)\nn_patients = 60\npid = np.repeat(np.arange(n_patients), 5)          # 5 rows per patient\nX = rng.normal(size=(300, 3))\n# Target depends on patient-level effect rather than features X\npatient_effect = rng.normal(scale=2.0, size=n_patients)[pid]  # patient-level signal\ny = (patient_effect + rng.normal(size=300) > 0).astype(int)\n\n# Compare leaky StratifiedKFold vs leak-free GroupKFold keeping patients intact\nfor name, cv in [(\"StratifiedKFold (leaky)\", StratifiedKFold(5, shuffle=True,\n                                                            random_state=0)),\n                 (\"GroupKFold (honest)   \", GroupKFold(5))]:\n    # Score LogisticRegression with group assignments passed to GroupKFold\n    s = cross_val_score(LogisticRegression(), X, y, cv=cv, groups=pid)\n    print(f\"{name}: {s.mean():.3f}\")",
           "lang": "python",
           "label": "same patient in train and test = leakage",
           "out": "StratifiedKFold (leaky): 0.593\nGroupKFold (honest)   : 0.557"
@@ -972,7 +972,7 @@ registerChapter({
           "h": "TimeSeriesSplit + the walk-forward pattern"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.model_selection import TimeSeriesSplit\nfrom sklearn.linear_model import Ridge\nfrom sklearn.metrics import mean_squared_error, root_mean_squared_error\n\nrng = np.random.default_rng(0)\nT = 240\nt = np.arange(T)\nX = np.column_stack([t, np.sin(2*np.pi*t/12)])   # trend + seasonality\ny = 0.05*t + 3*np.sin(2*np.pi*t/12) + rng.normal(scale=1.0, size=T)\n\ntss = TimeSeriesSplit(n_splits=4, gap=2)          # gap: purge between train/val\nrmses = []\nfor i, (tr, va) in enumerate(tss.split(X), 1):\n    m = Ridge().fit(X[tr], y[tr])\n    rmse = root_mean_squared_error(y[va], m.predict(X[va]))\n    rmses.append(rmse)\n    print(f\"split {i}: train {tr[0]:3d}..{tr[-1]:3d}  \"\n          f\"validate {va[0]:3d}..{va[-1]:3d}  RMSE {rmse:.2f}\")\nprint(\"walk-forward mean RMSE:\", round(np.mean(rmses), 2), \"±\",\n      round(np.std(rmses), 2))",
+          "code": "import numpy as np\nfrom sklearn.model_selection import TimeSeriesSplit\n# Import Ridge regression and RMSE metric\nfrom sklearn.linear_model import Ridge\nfrom sklearn.metrics import mean_squared_error, root_mean_squared_error\n\n# Synthesize 240 time steps with linear trend + 12-period seasonal sine wave\nrng = np.random.default_rng(0)\nT = 240\nt = np.arange(T)\n# Stack linear time index and seasonal harmonic into 2-column feature matrix\nX = np.column_stack([t, np.sin(2*np.pi*t/12)])   # trend + seasonality\ny = 0.05*t + 3*np.sin(2*np.pi*t/12) + rng.normal(scale=1.0, size=T)\n\n# Evaluate expanding-window TimeSeriesSplit with a 2-step purge gap\ntss = TimeSeriesSplit(n_splits=4, gap=2)          # gap: purge between train/val\nrmses = []\nfor i, (tr, va) in enumerate(tss.split(X), 1):\n    # Fit strictly on past indices and forecast future validation window\n    m = Ridge().fit(X[tr], y[tr])\n    rmse = root_mean_squared_error(y[va], m.predict(X[va]))\n    rmses.append(rmse)\n    # Print training/validation index bounds and fold RMSE\n    print(f\"split {i}: train {tr[0]:3d}..{tr[-1]:3d}  \"\n          f\"validate {va[0]:3d}..{va[-1]:3d}  RMSE {rmse:.2f}\")\n# Report mean and standard deviation across walk-forward splits\nprint(\"walk-forward mean RMSE:\", round(np.mean(rmses), 2), \"±\",\n      round(np.std(rmses), 2))",
           "lang": "python",
           "label": "expanding-window evaluation on ordered data",
           "out": "split 1: train   0.. 45  validate  48.. 95  RMSE 1.12\nsplit 2: train   0.. 93  validate  96..143  RMSE 1.01\nsplit 3: train   0..141  validate 144..191  RMSE 1.01\nsplit 4: train   0..189  validate 192..239  RMSE 1.17\nwalk-forward mean RMSE: 1.08 ± 0.07"
@@ -1030,13 +1030,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 10,
+        "line": 13,
         "guide": {
-          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate 1 before assigning y[:20]. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Bind (name, splitter) to each item of [('KFold       ', KFold(5, shuffle=True, random_state=0)), ('St…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "10": "Build counts by iterating over splitter.split(np.zeros((200, 1)), y). Follow one retained item through each filter and into the output.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate 1 before assigning y[:20]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Bind (name, splitter) to each item of [('KFold       ', KFold(5, shuffle=True, random_state=0)), ('St…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "13": "Build counts by iterating over splitter.split(np.zeros((200, 1)), y). Follow one retained item through each filter and into the output.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1070,7 +1070,7 @@ registerChapter({
           "h": "GridSearchCV: exhaustive on a lattice"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.model_selection import GridSearchCV, train_test_split\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.datasets import make_classification\n\nX, y = make_classification(n_samples=1200, random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\n\ngrid = GridSearchCV(\n    RandomForestClassifier(random_state=0),\n    {\"n_estimators\": [80, 200],\n     \"max_depth\": [None, 8, 4],\n     \"min_samples_leaf\": [1, 5]},\n    cv=3, n_jobs=-1).fit(X_tr, y_tr)\n\nprint(\"fits run:\", len(grid.cv_results_[\"params\"]) * 3)\nprint(\"best:\", grid.best_params_)\nprint(\"CV score:\", round(grid.best_score_, 3),\n      \"| test:\", round(grid.score(X_te, y_te), 3))",
+          "code": "import numpy as np\nfrom sklearn.model_selection import GridSearchCV, train_test_split\n# Import Random Forest classifier and synthetic classification dataset\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.datasets import make_classification\n\n# Generate dataset and hold out a test set before hyperparameter tuning\nX, y = make_classification(n_samples=1200, random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\n\n# Exhaustively evaluate all 2x3x2=12 parameter combinations with 3-fold CV\ngrid = GridSearchCV(\n    RandomForestClassifier(random_state=0),\n    {\"n_estimators\": [80, 200],\n     # Vary tree depth and leaf regularization across the Cartesian grid\n     \"max_depth\": [None, 8, 4],\n     \"min_samples_leaf\": [1, 5]},\n    cv=3, n_jobs=-1).fit(X_tr, y_tr)\n\n# Print total model fits, winning hyperparameters, CV score, and test score\nprint(\"fits run:\", len(grid.cv_results_[\"params\"]) * 3)\nprint(\"best:\", grid.best_params_)\nprint(\"CV score:\", round(grid.best_score_, 3),\n      \"| test:\", round(grid.score(X_te, y_te), 3))",
           "lang": "python",
           "label": "grid over two knobs, CV inside",
           "out": "fits run: 36\nbest: {'max_depth': 4, 'min_samples_leaf': 1, 'n_estimators': 80}\nCV score: 0.902 | test: 0.9"
@@ -1085,7 +1085,7 @@ registerChapter({
           "h": "Random search over distributions — the same budget, better coverage"
         },
         {
-          "code": "import numpy as np\nfrom scipy.stats import loguniform, randint, uniform\nfrom sklearn.model_selection import RandomizedSearchCV, train_test_split\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.datasets import make_classification\n\nX, y = make_classification(n_samples=1200, random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\n\nsearch = RandomizedSearchCV(\n    RandomForestClassifier(random_state=0),\n    {\"n_estimators\": randint(80, 350),\n     \"max_features\": uniform(0.2, 0.6),\n     \"min_samples_leaf\": randint(1, 20)},\n    n_iter=20, cv=3, random_state=0, n_jobs=-1).fit(X_tr, y_tr)\n\nprint(\"fits run:\", 20 * 3)\nprint(\"best:\", {k: (round(v, 3) if isinstance(v, float) else v)\n                for k, v in search.best_params_.items()})\nprint(\"CV score:\", round(search.best_score_, 3),\n      \"| test:\", round(search.score(X_te, y_te), 3))",
+          "code": "import numpy as np\nfrom scipy.stats import loguniform, randint, uniform\n# Import RandomizedSearchCV, splitter, Random Forest, and dataset\nfrom sklearn.model_selection import RandomizedSearchCV, train_test_split\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.datasets import make_classification\n\n# Generate dataset and split train/test before sampling hyperparameters\nX, y = make_classification(n_samples=1200, random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\n\n# Sample 20 continuous/integer configurations from prior distributions\nsearch = RandomizedSearchCV(\n    RandomForestClassifier(random_state=0),\n    {\"n_estimators\": randint(80, 350),\n     # Draw continuous feature fraction and integer leaf floor\n     \"max_features\": uniform(0.2, 0.6),\n     \"min_samples_leaf\": randint(1, 20)},\n    n_iter=20, cv=3, random_state=0, n_jobs=-1).fit(X_tr, y_tr)\n\n# Report sampled best hyperparameters, CV accuracy, and held-out test accuracy\nprint(\"fits run:\", 20 * 3)\nprint(\"best:\", {k: (round(v, 3) if isinstance(v, float) else v)\n                for k, v in search.best_params_.items()})\n# Compare best CV accuracy against untouched held-out test score\nprint(\"CV score:\", round(search.best_score_, 3),\n      \"| test:\", round(search.score(X_te, y_te), 3))",
           "lang": "python",
           "label": "log-uniform sampling done right",
           "out": "fits run: 60\nbest: {'max_features': np.float64(0.252), 'min_samples_leaf': 17, 'n_estimators': 323}\nCV score: 0.901 | test: 0.907"
@@ -1146,7 +1146,7 @@ registerChapter({
           "h": "Search hygiene: refit, nested evaluation, and the budget ledger"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.experimental import enable_halving_search_cv\nfrom sklearn.model_selection import HalvingGridSearchCV, train_test_split\nfrom sklearn.ensemble import HistGradientBoostingClassifier\nfrom sklearn.datasets import make_classification\n\nX, y = make_classification(n_samples=3000, random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\n\nhalving = HalvingGridSearchCV(\n    HistGradientBoostingClassifier(random_state=0, max_iter=120),\n    {\"learning_rate\": [0.05, 0.1, 0.2],\n     \"max_leaf_nodes\": [15, 31, 63]},\n    factor=3, random_state=0, n_jobs=-1).fit(X_tr, y_tr)\n\nprint(\"candidates started:\", halving.n_candidates_[0] if\n      isinstance(halving.n_candidates_, list) else halving.n_candidates_)\nprint(\"resource per round:\", halving.min_resources_, \"->\",\n      halving.max_resources_, \"samples\")\nprint(\"best:\", halving.best_params_)\nprint(\"test acc:\", round(halving.score(X_te, y_te), 3))",
+          "code": "import numpy as np\nfrom sklearn.experimental import enable_halving_search_cv\n# Import successive-halving grid search, HistGradientBoosting, and dataset\nfrom sklearn.model_selection import HalvingGridSearchCV, train_test_split\nfrom sklearn.ensemble import HistGradientBoostingClassifier\nfrom sklearn.datasets import make_classification\n\n# Generate 3000-row dataset and hold out a test set\nX, y = make_classification(n_samples=3000, random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\n\n# Use successive halving (factor=3) to prune weak candidates on small sample budgets\nhalving = HalvingGridSearchCV(\n    HistGradientBoostingClassifier(random_state=0, max_iter=120),\n    {\"learning_rate\": [0.05, 0.1, 0.2],\n     \"max_leaf_nodes\": [15, 31, 63]},\n    factor=3, random_state=0, n_jobs=-1).fit(X_tr, y_tr)\n\n# Inspect candidate budget schedule, winning config, and held-out test accuracy\nprint(\"candidates started:\", halving.n_candidates_[0] if\n      isinstance(halving.n_candidates_, list) else halving.n_candidates_)\nprint(\"resource per round:\", halving.min_resources_, \"->\",\n      halving.max_resources_, \"samples\")\n# Print winning hyperparameters and final held-out test accuracy\nprint(\"best:\", halving.best_params_)\nprint(\"test acc:\", round(halving.score(X_te, y_te), 3))",
           "lang": "python",
           "label": "the full search discipline in one object",
           "out": "candidates started: 9\nresource per round: 250 -> 2250 samples\nbest: {'learning_rate': 0.1, 'max_leaf_nodes': 31}\ntest acc: 0.979"
@@ -1204,14 +1204,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 5,
+        "line": 7,
         "guide": {
-          "5": "Evaluate the arguments to make_classification and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate the arguments to GridSearchCV(RandomForestClassifier(random_state=0), {'n_estima… and call it before binding grid. Check the returned type. A function that mutates in place may return None.",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "7": "Evaluate the arguments to make_classification and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to GridSearchCV(RandomForestClassifier(random_state=0), {'n_estima… and call it before binding grid. Check the returned type. A function that mutates in place may return None.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1245,7 +1245,7 @@ registerChapter({
           "h": "learning_curve: performance vs data size"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.model_selection import learning_curve\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.datasets import make_classification\n\nX, y = make_classification(n_samples=2000, n_informative=6, random_state=0)\nsizes, tr_sc, va_sc = learning_curve(\n    RandomForestClassifier(n_estimators=200, random_state=0),\n    X, y, train_sizes=[100, 300, 600, 1000, 1600],\n    cv=5, scoring=\"accuracy\", n_jobs=-1)\n\nfor n, tr, va in zip(sizes, tr_sc.mean(axis=1), va_sc.mean(axis=1)):\n    print(f\"n={n:5d}  train {tr:.3f}  validation {va:.3f}  gap {tr-va:+.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.model_selection import learning_curve\n# Import Random Forest and synthetic classification dataset\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.datasets import make_classification\n\n# Generate 2000 samples and compute 5-fold learning curve across 5 training sizes\nX, y = make_classification(n_samples=2000, n_informative=6, random_state=0)\n# Evaluate 200-tree Random Forest across 5 progressively larger training subsets\nsizes, tr_sc, va_sc = learning_curve(\n    RandomForestClassifier(n_estimators=200, random_state=0),\n    X, y, train_sizes=[100, 300, 600, 1000, 1600],\n    cv=5, scoring=\"accuracy\", n_jobs=-1)\n\n# Print train/validation accuracy and generalization gap as sample size grows\nfor n, tr, va in zip(sizes, tr_sc.mean(axis=1), va_sc.mean(axis=1)):\n    print(f\"n={n:5d}  train {tr:.3f}  validation {va:.3f}  gap {tr-va:+.3f}\")",
           "lang": "python",
           "label": "the diagnostic, in one call",
           "out": "n=  100  train 1.000  validation 0.834  gap +0.166\nn=  300  train 1.000  validation 0.876  gap +0.124\nn=  600  train 1.000  validation 0.894  gap +0.106\nn= 1000  train 1.000  validation 0.908  gap +0.092\nn= 1600  train 1.000  validation 0.924  gap +0.076"
@@ -1267,7 +1267,7 @@ registerChapter({
           "h": "validation_curve: performance vs a capacity knob"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.model_selection import validation_curve\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.datasets import make_classification\n\nX, y = make_classification(n_samples=1200, n_informative=5, random_state=0)\ndepths = [1, 2, 4, 6, 8, 12, None]\ntr_sc, va_sc = validation_curve(\n    DecisionTreeClassifier(random_state=0), X, y,\n    param_name=\"max_depth\", param_range=depths,\n    cv=5, scoring=\"accuracy\")\n\nfor d, tr, va in zip(depths, tr_sc.mean(axis=1), va_sc.mean(axis=1)):\n    label = str(d) if d else \"None\"\n    print(f\"depth={label:5s}  train {tr:.3f}  validation {va:.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.model_selection import validation_curve\n# Import DecisionTreeClassifier and synthetic classification dataset\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.datasets import make_classification\n\n# Generate dataset and sweep tree max_depth across 5-fold validation_curve\nX, y = make_classification(n_samples=1200, n_informative=5, random_state=0)\ndepths = [1, 2, 4, 6, 8, 12, None]\n# Record 5-fold train and validation accuracy at each depth hyperparameter\ntr_sc, va_sc = validation_curve(\n    DecisionTreeClassifier(random_state=0), X, y,\n    param_name=\"max_depth\", param_range=depths,\n    cv=5, scoring=\"accuracy\")\n\n# Print training vs validation accuracy to locate the underfitting/overfitting elbow\nfor d, tr, va in zip(depths, tr_sc.mean(axis=1), va_sc.mean(axis=1)):\n    label = str(d) if d else \"None\"\n    print(f\"depth={label:5s}  train {tr:.3f}  validation {va:.3f}\")",
           "lang": "python",
           "label": "sweep max_depth with validation_curve",
           "out": "depth=1      train 0.787  validation 0.787\ndepth=2      train 0.789  validation 0.780\ndepth=4      train 0.888  validation 0.856\ndepth=6      train 0.924  validation 0.863\ndepth=8      train 0.957  validation 0.871\ndepth=12     train 0.995  validation 0.853\ndepth=None   train 1.000  validation 0.854"
@@ -1322,7 +1322,7 @@ registerChapter({
           "h": "Scaling laws: the same plot, industrialised"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.model_selection import learning_curve\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.datasets import make_classification\n\nX, y = make_classification(n_samples=10000, n_informative=8, random_state=0)\nsizes = np.array([200, 500, 1000, 2000, 4000, 6000])\n_, _, va = learning_curve(\n    make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)),\n    X, y, train_sizes=sizes, cv=3, scoring=\"accuracy\", n_jobs=-1)\nva_mean = va.mean(axis=1)\n\nerr = 1 - va_mean\n# fit err = a * n^(-b)  =>  log(err) = log a - b log n\nb, loga = np.polyfit(np.log(sizes), np.log(err), 1)\nprint(\"validation errors:\", (1 - va_mean).round(4))\nprint(f\"fitted power law: err = {np.exp(loga):.3f} * n^{b:.2f}\")\nprint(f\"projected error at 20k rows: {np.exp(loga) * 20000**b:.4f}\")",
+          "code": "import numpy as np\nfrom sklearn.model_selection import learning_curve\n# Import logistic pipeline and synthetic classification data\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.datasets import make_classification\n\n# Compute validation accuracy across increasing training sizes up to 6000 rows\nX, y = make_classification(n_samples=10000, n_informative=8, random_state=0)\nsizes = np.array([200, 500, 1000, 2000, 4000, 6000])\n# Run 3-fold CV learning curve with scaled LogisticRegression\n_, _, va = learning_curve(\n    make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)),\n    X, y, train_sizes=sizes, cv=3, scoring=\"accuracy\", n_jobs=-1)\nva_mean = va.mean(axis=1)\n\nerr = 1 - va_mean\n# fit err = a * n^(-b)  =>  log(err) = log a - b log n\nb, loga = np.polyfit(np.log(sizes), np.log(err), 1)\n# Report observed errors, power-law exponent, and projected error at 20k samples\nprint(\"validation errors:\", (1 - va_mean).round(4))\nprint(f\"fitted power law: err = {np.exp(loga):.3f} * n^{b:.2f}\")\nprint(f\"projected error at 20k rows: {np.exp(loga) * 20000**b:.4f}\")",
           "lang": "python",
           "label": "does the trend extrapolate? fit a power law",
           "out": "validation errors: [0.1399 0.1251 0.1197 0.1157 0.1142 0.113 ]\nfitted power law: err = 0.185 * n^-0.06\nprojected error at 20k rows: 0.1029"
@@ -1380,12 +1380,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 5,
+        "line": 7,
         "guide": {
-          "5": "Evaluate the arguments to make_classification and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to learning_curve and call it before binding (sizes, tr_sc, va_sc). Check the returned type. A function that mutates in place may return None.",
-          "11": "Bind (n, tr, va) to each item of zip(sizes, tr_sc.mean(axis=1), va_sc.mean(axis=1)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "7": "Evaluate the arguments to make_classification and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to learning_curve and call it before binding (sizes, tr_sc, va_sc). Check the returned type. A function that mutates in place may return None.",
+          "15": "Bind (n, tr, va) to each item of zip(sizes, tr_sc.mean(axis=1), va_sc.mean(axis=1)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1432,7 +1432,7 @@ registerChapter({
           "setup": "evaluation"
         },
         {
-          "code": "rows = [(.9,1),(.8,0),(.6,1),(.4,0),(.3,1),(.1,0)]\ndef score(t):\n    alerts = sum(s>=t for s,y in rows)\n    fp = sum(s>=t and y==0 for s,y in rows)\n    fn = sum(s<t and y==1 for s,y in rows)\n    return 8*fn+fp, alerts, t\nchoices = [score(t) for t in [1.1]+[s for s,_ in rows]]\nbest = min(r for r in choices if r[1]<=3)\nassert best == (9,3,.6)\nprint(\"Cost, alerts, threshold\", best)",
+          "code": "# Pairs of (predicted_score, true_label) for candidate alert thresholds\nrows = [(.9,1),(.8,0),(.6,1),(.4,0),(.3,1),(.1,0)]\ndef score(t):\n    # Compute alert volume, FP, FN, and asymmetric cost (8*FN + FP) at threshold t\n    alerts = sum(s>=t for s,y in rows)\n    fp = sum(s>=t and y==0 for s,y in rows)\n    fn = sum(s<t and y==1 for s,y in rows)\n    return 8*fn+fp, alerts, t\n# Evaluate all distinct threshold breakpoints and select lowest cost within budget <=3\nchoices = [score(t) for t in [1.1]+[s for s,_ in rows]]\nbest = min(r for r in choices if r[1]<=3)\nassert best == (9,3,.6)\nprint(\"Cost, alerts, threshold\", best)",
           "lang": "python",
           "label": "lab_evaluation.py",
           "out": "Cost, alerts, threshold (9, 3, 0.6)"
@@ -1487,17 +1487,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 2,
+        "line": 4,
         "guide": {
-          "0": "Evaluate [(0.9, 1), (0.8, 0), (0.6, 1), (0.4, 0), (0.3, 1), (0.1, 0)] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Build choices by iterating over [1.1] + [s for s, _ in rows]. Follow one retained item through each filter and into the output.",
-          "7": "Evaluate the arguments to min and call it before binding best. Check the returned type. A function that mutates in place may return None.",
-          "8": "The invariant is best == (9, 3, 0.6). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "2": "Evaluate the arguments to sum and call it before binding alerts. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate the arguments to sum and call it before binding fp. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to sum and call it before binding fn. Check the returned type. A function that mutates in place may return None.",
-          "5": "Return (8 * fn + fp, alerts, t) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "1": "Evaluate [(0.9, 1), (0.8, 0), (0.6, 1), (0.4, 0), (0.3, 1), (0.1, 0)] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Build choices by iterating over [1.1] + [s for s, _ in rows]. Follow one retained item through each filter and into the output.",
+          "10": "Evaluate the arguments to min and call it before binding best. Check the returned type. A function that mutates in place may return None.",
+          "11": "The invariant is best == (9, 3, 0.6). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Evaluate the arguments to sum and call it before binding alerts. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to sum and call it before binding fp. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to sum and call it before binding fn. Check the returned type. A function that mutates in place may return None.",
+          "7": "Return (8 * fn + fp, alerts, t) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     }

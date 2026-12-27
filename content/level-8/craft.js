@@ -82,7 +82,7 @@ registerChapter({
         },
         {
           "lang": "python",
-          "code": "def finish(jobs, workers, minutes):\n    if any(type(v) is not int for v in (jobs, workers, minutes)):\n        raise TypeError(\"whole counts required\")\n    if jobs < 0 or workers <= 0 or minutes <= 0:\n        raise ValueError(\"invalid capacity\")\n    batches = (jobs + workers - 1) // workers\n    return batches * minutes\n\nfor n in [0, 1, 2, 3, 5]:\n    print(n, finish(n, 2, 4))\nassert finish(5, 2, 4) == 12",
+          "code": "# Validate integer capacities and compute ceil(jobs/workers)*minutes\ndef finish(jobs, workers, minutes):\n    if any(type(v) is not int for v in (jobs, workers, minutes)):\n        raise TypeError(\"whole counts required\")\n    # Reject negative job counts or non-positive worker/minute values\n    if jobs < 0 or workers <= 0 or minutes <= 0:\n        raise ValueError(\"invalid capacity\")\n    # Round up batch count via integer arithmetic before multiplying\n    batches = (jobs + workers - 1) // workers\n    return batches * minutes\n\n# Test zero, exact-fit, and partial-batch job counts\nfor n in [0, 1, 2, 3, 5]:\n    print(n, finish(n, 2, 4))\nassert finish(5, 2, 4) == 12",
           "label": "Read the function as a recipe",
           "out": "0 0\n1 4\n2 4\n3 8\n5 12"
         },
@@ -120,17 +120,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "8": "Bind n to each item of [0, 1, 2, 3, 5]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "10": "The invariant is finish(5, 2, 4) == 12. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "1": "Enter this branch only if any((type(v) is not int for v in (jobs, workers, minutes))) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "3": "Enter this branch only if jobs < 0 or workers <= 0 or minutes <= 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "5": "Compute jobs + workers - 1 and workers before applying FloorDiv. Track units or tensor dimensions, then write the result beside batches.",
-          "6": "Return batches * minutes to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "2": "Stop the normal path with TypeError('whole counts required'). Follow the nearest matching handler and check what state has already been written.",
-          "4": "Stop the normal path with ValueError('invalid capacity'). Follow the nearest matching handler and check what state has already been written."
+          "12": "Bind n to each item of [0, 1, 2, 3, 5]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "The invariant is finish(5, 2, 4) == 12. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "2": "Enter this branch only if any((type(v) is not int for v in (jobs, workers, minutes))) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "5": "Enter this branch only if jobs < 0 or workers <= 0 or minutes <= 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "8": "Compute jobs + workers - 1 and workers before applying FloorDiv. Track units or tensor dimensions, then write the result beside batches.",
+          "9": "Return batches * minutes to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Stop the normal path with TypeError('whole counts required'). Follow the nearest matching handler and check what state has already been written.",
+          "6": "Stop the normal path with ValueError('invalid capacity'). Follow the nearest matching handler and check what state has already been written."
         }
       }
     },
@@ -182,7 +182,7 @@ registerChapter({
         },
         {
           "lang": "python",
-          "code": "def remaining(row):\n    return row[\"minutes\"] * 3 - 1\nbad = {\"minutes\": \"3\"}\ntry:\n    print(remaining(bad))\nexcept TypeError as error:\n    print(type(error).__name__, repr(bad[\"minutes\"]))\nraw = bad[\"minutes\"]\nif not raw.isascii() or not raw.isdecimal():\n    raise ValueError(\"expected digits\")\nfixed = {\"minutes\": int(raw)}\nassert remaining(fixed) == 8\nprint(remaining(fixed))",
+          "code": "# Reproduce TypeError from string input, then validate and coerce digits\ndef remaining(row):\n    return row[\"minutes\"] * 3 - 1\n# Trigger TypeError with string input and print failing repr\nbad = {\"minutes\": \"3\"}\ntry:\n    print(remaining(bad))\n# Catch and inspect TypeError caused by string multiplication\nexcept TypeError as error:\n    print(type(error).__name__, repr(bad[\"minutes\"]))\n# Reject non-ASCII or non-decimal strings before casting to int\nraw = bad[\"minutes\"]\nif not raw.isascii() or not raw.isdecimal():\n    raise ValueError(\"expected digits\")\n# Convert validated decimal string to int and re-run remaining()\nfixed = {\"minutes\": int(raw)}\nassert remaining(fixed) == 8\nprint(remaining(fixed))",
           "label": "Make the error reproducible",
           "out": "TypeError '3'\n8"
         },
@@ -246,18 +246,18 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "2": "Evaluate {'minutes': '3'} before assigning bad. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "7": "Evaluate bad['minutes'] before assigning raw. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "8": "Enter this branch only if not raw.isascii() or not raw.isdecimal() is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "10": "Evaluate {'minutes': int(raw)} before assigning fixed. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "11": "The invariant is remaining(fixed) == 8. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "1": "Return row['minutes'] * 3 - 1 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Stop the normal path with ValueError('expected digits'). Follow the nearest matching handler and check what state has already been written.",
-          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "4": "Evaluate {'minutes': '3'} before assigning bad. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Evaluate bad['minutes'] before assigning raw. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Enter this branch only if not raw.isascii() or not raw.isdecimal() is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "15": "Evaluate {'minutes': int(raw)} before assigning fixed. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "The invariant is remaining(fixed) == 8. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Return row['minutes'] * 3 - 1 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Stop the normal path with ValueError('expected digits'). Follow the nearest matching handler and check what state has already been written.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -305,7 +305,7 @@ registerChapter({
         },
         {
           "lang": "python",
-          "code": "from typing import Protocol\nclass Prices(Protocol):\n    def lookup(self, key: str) -> int: ...\n\ndef quote(source: Prices, key: str, units: int) -> int:\n    if type(units) is not int or units < 0:\n        raise ValueError(\"invalid count\")\n    return source.lookup(key) * units\n\nclass Fake:\n    def lookup(self, key: str) -> int:\n        return {\"read\": 2}[key]\n\nprint(quote(Fake(), \"read\", 5))",
+          "code": "# Define structural Prices Protocol so business logic stays decoupled\nfrom typing import Protocol\nclass Prices(Protocol):\n    def lookup(self, key: str) -> int: ...\n\n# Validate non-negative integer units and multiply by looked-up price\ndef quote(source: Prices, key: str, units: int) -> int:\n    if type(units) is not int or units < 0:\n        raise ValueError(\"invalid count\")\n    # Delegate price lookup to injected Protocol implementation\n    return source.lookup(key) * units\n\n# Inject in-memory stub implementing Prices for offline testing\nclass Fake:\n    def lookup(self, key: str) -> int:\n        return {\"read\": 2}[key]\n\n# Verify business calculation offline using Fake stub\nprint(quote(Fake(), \"read\", 5))",
           "label": "Test the business rule without a network",
           "out": "10"
         },
@@ -353,13 +353,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 5,
+        "line": 7,
         "guide": {
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "5": "Enter this branch only if type(units) is not int or units < 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "7": "Return source.lookup(key) * units to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "6": "Stop the normal path with ValueError('invalid count'). Follow the nearest matching handler and check what state has already been written.",
-          "11": "Return {'read': 2}[key] to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Enter this branch only if type(units) is not int or units < 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "10": "Return source.lookup(key) * units to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "8": "Stop the normal path with ValueError('invalid count'). Follow the nearest matching handler and check what state has already been written.",
+          "15": "Return {'read': 2}[key] to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -406,7 +406,7 @@ registerChapter({
         },
         {
           "lang": "python",
-          "code": "def valid(v):\n    return type(v) is int and 0 <= v <= 60\nfor value, expected in [(0, True), (60, True), (-1, False),\n                        (61, False), (True, False), (\"3\", False)]:\n    print(repr(value), valid(value))\n    assert valid(value) == expected",
+          "code": "# Accept only true ints (excluding bools) within [0, 60]\ndef valid(v):\n    return type(v) is int and 0 <= v <= 60\n# Assert boundary values, booleans, and strings against contract\nfor value, expected in [(0, True), (60, True), (-1, False),\n                        (61, False), (True, False), (\"3\", False)]:\n    # Print validation result and assert expected contract outcome\n    print(repr(value), valid(value))\n    assert valid(value) == expected",
           "label": "Reference · strict input",
           "out": "0 True\n60 True\n-1 False\n61 False\nTrue False\n'3' False"
         },
@@ -450,12 +450,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "2": "Bind (value, expected) to each item of [(0, True), (60, True), (-1, False), (61, False), (True, False)…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "1": "Return type(v) is int and 0 <= v <= 60 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "5": "The invariant is valid(value) == expected. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it."
+          "4": "Bind (value, expected) to each item of [(0, True), (60, True), (-1, False), (61, False), (True, False)…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "2": "Return type(v) is int and 0 <= v <= 60 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "The invariant is valid(value) == expected. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it."
         }
       }
     }

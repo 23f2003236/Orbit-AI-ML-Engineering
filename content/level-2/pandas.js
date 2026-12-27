@@ -58,7 +58,7 @@ registerChapter({
           "h": "Series — the atom"
         },
         {
-          "code": "import pandas as pd\n\ns1 = pd.Series([28.0, 31.5, 24.0])\nprint(s1)\n\ntemps = pd.Series([28.0, 31.5, 24.0],\n                  index=[\"Mon\", \"Tue\", \"Wed\"], name=\"temp\")\nprint(temps)\nprint(\"index:\", temps.index, \"| dtype:\", temps.dtype)\nprint(temps[\"Tue\"])                 # label lookup\nprint(temps[temps > 25])            # boolean filter",
+          "code": "import pandas as pd\n\n# Create a Series with default 0..N integer RangeIndex\ns1 = pd.Series([28.0, 31.5, 24.0])\nprint(s1)\n\n# Create a named Series with custom weekday string labels\ntemps = pd.Series([28.0, 31.5, 24.0],\n                  index=[\"Mon\", \"Tue\", \"Wed\"], name=\"temp\")\nprint(temps)\nprint(\"index:\", temps.index, \"| dtype:\", temps.dtype)\nprint(temps[\"Tue\"])                 # label lookup\nprint(temps[temps > 25])            # boolean filter",
           "lang": "python",
           "label": "two ways to create a Series",
           "out": "0    28.0\n1    31.5\n2    24.0\ndtype: float64\nMon    28.0\nTue    31.5\nWed    24.0\nName: temp, dtype: float64\nindex: Index(['Mon', 'Tue', 'Wed'], dtype='object') | dtype: float64\n31.5\nMon    28.0\nTue    31.5\nName: temp, dtype: float64"
@@ -67,7 +67,7 @@ registerChapter({
           "h": "DataFrame — the table"
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"city\":  [\"Delhi\", \"Mumbai\", \"Chennai\", \"Kolkata\"],\n    \"temp\":  [28.0, 31.5, 33.2, 30.1],\n    \"humidity\": [55, 78, 74, 80],\n})\nprint(df)\nprint(df.index.tolist(), df.columns.tolist())\nprint(df.dtypes)\nprint(df.shape)\nprint(df[\"temp\"].mean())",
+          "code": "import pandas as pd\n\n# Construct a DataFrame from a dict mapping column names to value lists\ndf = pd.DataFrame({\n    \"city\":  [\"Delhi\", \"Mumbai\", \"Chennai\", \"Kolkata\"],\n    \"temp\":  [28.0, 31.5, 33.2, 30.1],\n    \"humidity\": [55, 78, 74, 80],\n})\nprint(df)\n# Inspect row index, column names, dtypes, and shape\nprint(df.index.tolist(), df.columns.tolist())\nprint(df.dtypes)\nprint(df.shape)\n# Compute column mean directly on the Series\nprint(df[\"temp\"].mean())",
           "lang": "python",
           "label": "from a dict of columns",
           "out": "      city  temp  humidity\n0    Delhi  28.0        55\n1   Mumbai  31.5        78\n2  Chennai  33.2        74\n3  Kolkata  30.1        80\n[0, 1, 2, 3] ['city', 'temp', 'humidity']\ncity         object\ntemp        float64\nhumidity      int64\ndtype: object\n(4, 3)\n30.700000000000003"
@@ -83,7 +83,7 @@ registerChapter({
           "h": "The five-minute health check"
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"temp\":  [28.0, 31.5, 33.2, 30.1],\n    \"humidity\": [55, 78, 74, 80],\n})\n\ndf.info()          # dtypes + non-null counts + memory\nprint(df.describe().round(2))\nprint(df.head(2))",
+          "code": "import pandas as pd\n\n# Build a small weather DataFrame for initial inspection\ndf = pd.DataFrame({\n    \"temp\":  [28.0, 31.5, 33.2, 30.1],\n    \"humidity\": [55, 78, 74, 80],\n})\n\ndf.info()          # dtypes + non-null counts + memory\n# Print summary statistics rounded to 2 decimals and preview first 2 rows\nprint(df.describe().round(2))\nprint(df.head(2))",
           "lang": "python",
           "label": "info() and describe() — run these FIRST, always",
           "out": "<class 'pandas.core.frame.DataFrame'>\nRangeIndex: 4 entries, 0 to 3\nData columns (total 2 columns):\n #   Column    Non-Null Count  Dtype  \n---  ------    --------------  -----  \n 0   temp      4 non-null      float64\n 1   humidity  4 non-null      int64  \ndtypes: float64(1), int64(1)\nmemory usage: 196.0 bytes\n        temp  humidity\ncount   4.00      4.00\nmean   30.70     71.75\nstd     2.20     11.44\nmin    28.00     55.00\n25%    29.58     69.25\n50%    30.80     76.00\n75%    31.92     78.50\nmax    33.20     80.00\n   temp  humidity\n0  28.0        55\n1  31.5        78"
@@ -102,7 +102,7 @@ registerChapter({
           "h": "Columns: add, rename, cast, drop"
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame({\"city\": [\"Delhi\", \"Mumbai\", \"Chennai\"],\n                   \"temp\": [28.0, 31.5, 33.2]})\n\ndf[\"feels_like\"] = df[\"temp\"] + 3.0        # vectorised new column\ndf = df.rename(columns={\"temp\": \"temp_c\"})\ndf[\"temp_c\"] = df[\"temp_c\"].astype(\"float32\")\n\ndf[\"hot\"] = df[\"temp_c\"] > 30              # boolean column\nprint(df.dtypes)\nprint(df)\ndf = df.drop(columns=[\"feels_like\"])",
+          "code": "import pandas as pd\n\n# Initialize DataFrame with city and temperature columns\ndf = pd.DataFrame({\"city\": [\"Delhi\", \"Mumbai\", \"Chennai\"],\n                   \"temp\": [28.0, 31.5, 33.2]})\n\ndf[\"feels_like\"] = df[\"temp\"] + 3.0        # vectorised new column\n# Rename column and downcast float64 to float32\ndf = df.rename(columns={\"temp\": \"temp_c\"})\ndf[\"temp_c\"] = df[\"temp_c\"].astype(\"float32\")\n\ndf[\"hot\"] = df[\"temp_c\"] > 30              # boolean column\n# Inspect updated dtypes, table contents, and drop temporary column\nprint(df.dtypes)\nprint(df)\ndf = df.drop(columns=[\"feels_like\"])",
           "lang": "python",
           "label": "everyday column surgery",
           "out": "city           object\ntemp_c        float32\nfeels_like    float64\nhot              bool\ndtype: object\n      city     temp_c  feels_like    hot\n0    Delhi  28.000000        31.0  False\n1   Mumbai  31.500000        34.5   True\n2  Chennai  33.200001        36.2   True"
@@ -124,7 +124,7 @@ registerChapter({
           "p": "Arithmetic between two Series aligns on the <b>union</b> of their indexes. Any label missing on one side becomes NaN in the result — even if the values were 'obviously' in the same order. This is the source of the classic bug where a clean-looking <code>s1 + s2</code> silently fills a report with NaNs."
         },
         {
-          "code": "import pandas as pd\n\njan = pd.Series([100, 200, 300], index=[\"a\", \"b\", \"c\"])\nfeb = pd.Series([10, 20, 40],    index=[\"b\", \"c\", \"d\"])\n\nprint(jan + feb)                   # union index — missing → NaN\n\n# the defensive one-liner seniors use:\nprint(jan.add(feb, fill_value=0))",
+          "code": "import pandas as pd\n\n# Create two Series with partially overlapping index labels\njan = pd.Series([100, 200, 300], index=[\"a\", \"b\", \"c\"])\nfeb = pd.Series([10, 20, 40],    index=[\"b\", \"c\", \"d\"])\n\nprint(jan + feb)                   # union index — missing → NaN\n\n# the defensive one-liner seniors use:\nprint(jan.add(feb, fill_value=0))",
           "lang": "python",
           "label": "alignment in action",
           "out": "a      NaN\nb    210.0\nc    320.0\nd      NaN\ndtype: float64\na    100.0\nb    210.0\nc    320.0\nd     40.0\ndtype: float64"
@@ -181,15 +181,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to pd.Series and call it before binding s1. Check the returned type. A function that mutates in place may return None.",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "5": "Evaluate the arguments to pd.Series and call it before binding temps. Check the returned type. A function that mutates in place may return None.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to pd.Series and call it before binding s1. Check the returned type. A function that mutates in place may return None.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Evaluate the arguments to pd.Series and call it before binding temps. Check the returned type. A function that mutates in place may return None.",
           "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -216,7 +216,7 @@ registerChapter({
           "h": "read_csv — the ten parameters that matter"
         },
         {
-          "code": "import pandas as pd\nfrom io import StringIO\n\ncsv = StringIO(\"\"\"order_id,date,city,amount,discount\n1001,2026-01-05,Delhi,1250.5,0.0\n1002,2026-01-05,Mumbai,899.0,0.1\n1003,2026-01-06,Delhi,430.0,0.0\n1004,2026-01-07,Chennai,2100.0,0.15\"\"\")\n\ndf = pd.read_csv(csv,\n                 parse_dates=[\"date\"],      # dates AS dates, not strings\n                 dtype={\"discount\": \"float32\"},\n                 usecols=[\"date\", \"city\", \"amount\", \"discount\"])\nprint(df.dtypes)\nprint(df.head(3))",
+          "code": "import pandas as pd\nfrom io import StringIO\n\n# Simulate an in-memory CSV file with StringIO\ncsv = StringIO(\"\"\"order_id,date,city,amount,discount\n1001,2026-01-05,Delhi,1250.5,0.0\n1002,2026-01-05,Mumbai,899.0,0.1\n1003,2026-01-06,Delhi,430.0,0.0\n1004,2026-01-07,Chennai,2100.0,0.15\"\"\")\n\n# Parse dates, cast dtypes, and select specific columns at load time\ndf = pd.read_csv(csv,\n                 parse_dates=[\"date\"],      # dates AS dates, not strings\n                 dtype={\"discount\": \"float32\"},\n                 usecols=[\"date\", \"city\", \"amount\", \"discount\"])\nprint(df.dtypes)\nprint(df.head(3))",
           "lang": "python",
           "label": "load a CSV from a string (works identically for files)",
           "out": "date        datetime64[ns]\ncity                object\namount             float64\ndiscount           float32\ndtype: object\n        date    city  amount  discount\n0 2026-01-05   Delhi  1250.5       0.0\n1 2026-01-05  Mumbai   899.0       0.1\n2 2026-01-06   Delhi   430.0       0.0"
@@ -294,7 +294,7 @@ registerChapter({
           "h": "JSON — APIs speak this"
         },
         {
-          "code": "import pandas as pd\nfrom io import StringIO\n\nrecords = StringIO(\"\"\"[\n {\"city\": \"Delhi\",  \"temp\": 28.0, \"rain\": false},\n {\"city\": \"Mumbai\", \"temp\": 31.5, \"rain\": true},\n {\"city\": \"Chennai\",\"temp\": 33.2, \"rain\": false}]\"\"\")\n\ndf = pd.read_json(records)\nprint(df.dtypes)\nprint(df)\n\nnested = StringIO(\"\"\"{\"a\": {\"x\": 1, \"y\": 2}, \"b\": {\"x\": 3, \"y\": 4}}\"\"\")\nprint(pd.read_json(nested, typ=\"series\"))",
+          "code": "import pandas as pd\nfrom io import StringIO\n\n# Simulate a JSON array of records\nrecords = StringIO(\"\"\"[\n {\"city\": \"Delhi\",  \"temp\": 28.0, \"rain\": false},\n {\"city\": \"Mumbai\", \"temp\": 31.5, \"rain\": true},\n {\"city\": \"Chennai\",\"temp\": 33.2, \"rain\": false}]\"\"\")\n\n# Load records-oriented JSON into a DataFrame\ndf = pd.read_json(records)\nprint(df.dtypes)\nprint(df)\n\n# Parse a flat key-to-dict JSON object as a Series\nnested = StringIO(\"\"\"{\"a\": {\"x\": 1, \"y\": 2}, \"b\": {\"x\": 3, \"y\": 4}}\"\"\")\nprint(pd.read_json(nested, typ=\"series\"))",
           "lang": "python",
           "label": "flat JSON and records-style JSON",
           "out": "city     object\ntemp    float64\nrain       bool\ndtype: object\n      city  temp   rain\n0    Delhi  28.0  False\n1   Mumbai  31.5   True\n2  Chennai  33.2  False\na    {'x': 1, 'y': 2}\nb    {'x': 3, 'y': 4}\ndtype: object"
@@ -306,7 +306,7 @@ registerChapter({
           "h": "Writing back out — to_csv / to_json"
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame({\"city\": [\"Delhi\", \"Mumbai\"], \"temp\": [28.0, 31.5]})\n\ndf.to_csv(\"out.csv\", index=False)          # index=False — or a ghost column\ndf.to_csv(\"out.tsv\", sep=\"\\t\", index=False)\ndf.to_json(\"out.json\", orient=\"records\", indent=2)\n\nback = pd.read_json(\"out.json\")\nprint(back.shape, list(back.columns))",
+          "code": "import pandas as pd\n\n# Create a 2-row DataFrame for CSV, TSV, and JSON export\ndf = pd.DataFrame({\"city\": [\"Delhi\", \"Mumbai\"], \"temp\": [28.0, 31.5]})\n\ndf.to_csv(\"out.csv\", index=False)          # index=False — or a ghost column\ndf.to_csv(\"out.tsv\", sep=\"\\t\", index=False)\ndf.to_json(\"out.json\", orient=\"records\", indent=2)\n\n# Read back exported JSON and verify shape and columns\nback = pd.read_json(\"out.json\")\nprint(back.shape, list(back.columns))",
           "lang": "python",
           "label": "save without the index trap",
           "out": "(2, 2) ['city', 'temp']"
@@ -325,7 +325,7 @@ registerChapter({
           "h": "Files bigger than RAM — chunked reading"
         },
         {
-          "code": "import pandas as pd\nfrom io import StringIO\n\ncsv = StringIO(\"\"\"city,amount\nDelhi,100\nDelhi,200\nMumbai,50\nDelhi,300\nMumbai,150\"\"\")\n\ntotals = {}\nfor chunk in pd.read_csv(csv, chunksize=2):   # 2 rows at a time (demo)\n    g = chunk.groupby(\"city\")[\"amount\"].sum()\n    for city, val in g.items():\n        totals[city] = totals.get(city, 0) + val\n\nprint(pd.Series(totals))",
+          "code": "import pandas as pd\nfrom io import StringIO\n\n# Simulate a multi-row CSV stream for chunked aggregation\ncsv = StringIO(\"\"\"city,amount\nDelhi,100\nDelhi,200\nMumbai,50\nDelhi,300\nMumbai,150\"\"\")\n\n# Accumulate per-city totals across 2-row chunks without loading all rows at once\ntotals = {}\nfor chunk in pd.read_csv(csv, chunksize=2):   # 2 rows at a time (demo)\n    g = chunk.groupby(\"city\")[\"amount\"].sum()\n    for city, val in g.items():\n        totals[city] = totals.get(city, 0) + val\n\n# Convert accumulated dictionary into a Series\nprint(pd.Series(totals))",
           "lang": "python",
           "label": "stream a huge CSV in pieces",
           "out": "Delhi     600\nMumbai    200\ndtype: int64"
@@ -389,12 +389,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 3,
+        "line": 4,
         "guide": {
-          "3": "Evaluate the arguments to StringIO and call it before binding csv. Check the returned type. A function that mutates in place may return None.",
-          "9": "Evaluate the arguments to pd.read_csv and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "4": "Evaluate the arguments to StringIO and call it before binding csv. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to pd.read_csv and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -428,7 +428,7 @@ registerChapter({
           "h": "The two accessors, side by side"
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame(\n    {\"city\": [\"Delhi\", \"Mumbai\", \"Chennai\", \"Kolkata\"],\n     \"temp\": [28.0, 31.5, 33.2, 30.1]},\n    index=[\"a\", \"b\", \"c\", \"d\"])\n\nprint(df.loc[\"b\", \"temp\"])            # by LABELS: row b, col temp\nprint(df.iloc[1, 1])                  # by POSITIONS: row 1, col 1\n\nprint(df.loc[\"b\":\"d\", \"city\"])        # loc slice INCLUDES 'd'\nprint(df.iloc[1:3, 0])                # iloc slice EXCLUDES 3",
+          "code": "import pandas as pd\n\n# Build a DataFrame with explicit string row labels a..d\ndf = pd.DataFrame(\n    {\"city\": [\"Delhi\", \"Mumbai\", \"Chennai\", \"Kolkata\"],\n     \"temp\": [28.0, 31.5, 33.2, 30.1]},\n    index=[\"a\", \"b\", \"c\", \"d\"])\n\nprint(df.loc[\"b\", \"temp\"])            # by LABELS: row b, col temp\nprint(df.iloc[1, 1])                  # by POSITIONS: row 1, col 1\n\nprint(df.loc[\"b\":\"d\", \"city\"])        # loc slice INCLUDES 'd'\nprint(df.iloc[1:3, 0])                # iloc slice EXCLUDES 3",
           "lang": "python",
           "label": "labels vs positions on the same frame",
           "out": "31.5\n31.5\nb     Mumbai\nc    Chennai\nd    Kolkata\nName: city, dtype: object\nb     Mumbai\nc    Chennai\nName: city, dtype: object"
@@ -444,7 +444,7 @@ registerChapter({
           "h": "loc + boolean mask — the workhorse"
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame(\n    {\"city\": [\"Delhi\", \"Mumbai\", \"Chennai\", \"Kolkata\"],\n     \"temp\": [28.0, 31.5, 33.2, 30.1]})\n\nhot = df.loc[df[\"temp\"] > 30, [\"city\", \"temp\"]]\nprint(hot)\n\n# the CORRECT way to write values:\ndf.loc[df[\"temp\"] > 32, \"temp\"] = 32.0     # cap outliers in one line\nprint(df[\"temp\"].tolist())\n\n# single scalar fast lanes:\ndf.at[0, \"city\"] = \"New Delhi\"             # one label, one cell\nprint(df.iat[0, 1])                        # one position, one cell",
+          "code": "import pandas as pd\n\n# Create sample city temperature table\ndf = pd.DataFrame(\n    {\"city\": [\"Delhi\", \"Mumbai\", \"Chennai\", \"Kolkata\"],\n     \"temp\": [28.0, 31.5, 33.2, 30.1]})\n\n# Filter rows and select columns in a single .loc expression\nhot = df.loc[df[\"temp\"] > 30, [\"city\", \"temp\"]]\nprint(hot)\n\n# the CORRECT way to write values:\ndf.loc[df[\"temp\"] > 32, \"temp\"] = 32.0     # cap outliers in one line\nprint(df[\"temp\"].tolist())\n\n# single scalar fast lanes:\ndf.at[0, \"city\"] = \"New Delhi\"             # one label, one cell\nprint(df.iat[0, 1])                        # one position, one cell",
           "lang": "python",
           "label": "filter rows, pick columns, and WRITE safely",
           "out": "      city  temp\n1   Mumbai  31.5\n2  Chennai  33.2\n3  Kolkata  30.1\n[28.0, 31.5, 32.0, 30.1]\n28.0"
@@ -459,7 +459,7 @@ registerChapter({
           "p": "Chain two selections and pandas may hand you a temporary copy: <code>df[df['temp']&gt;30]['temp'] = 99</code> writes into that temporary — your real frame never changes, and pandas raises <code>SettingWithCopyWarning</code> to tell you. The fix is structural: ONE <code>loc</code> call that selects rows and columns together."
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame({\"temp\": [28.0, 31.5, 33.2]})\n\n# ✗ chained: modifies a temp copy — df stays unchanged (plus a warning)\ntry:\n    df[df[\"temp\"] > 30][\"temp\"] = 99.0\nexcept Exception as e:\n    print(\"raised:\", type(e).__name__)\nprint(\"after chained :\", df[\"temp\"].tolist())\n\n# ✓ single loc: rows AND columns in one call\ndf.loc[df[\"temp\"] > 30, \"temp\"] = 99.0\nprint(\"after loc     :\", df[\"temp\"].tolist())",
+          "code": "import pandas as pd\n\ndf = pd.DataFrame({\"temp\": [28.0, 31.5, 33.2]})\n\n# ✗ chained: modifies a temp copy — df stays unchanged (plus a warning)\n# Attempt chained indexing assignment to observe Copy-on-Write protection\ntry:\n    df[df[\"temp\"] > 30][\"temp\"] = 99.0\nexcept Exception as e:\n    print(\"raised:\", type(e).__name__)\nprint(\"after chained :\", df[\"temp\"].tolist())\n\n# ✓ single loc: rows AND columns in one call\ndf.loc[df[\"temp\"] > 30, \"temp\"] = 99.0\nprint(\"after loc     :\", df[\"temp\"].tolist())",
           "lang": "python",
           "label": "the wrong way vs the right way",
           "out": "after chained : [28.0, 31.5, 33.2]\nafter loc     : [28.0, 99.0, 99.0]"
@@ -478,7 +478,7 @@ registerChapter({
           "h": "Reindexing, lists of labels, and negative iloc"
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame({\"temp\": [28.0, 31.5, 33.2, 30.1]},\n                  index=[\"a\", \"b\", \"c\", \"d\"])\n\nprint(df.loc[[\"c\", \"a\"]])          # arbitrary order — a COPY\nprint(df.iloc[[-1, 0]])            # negative positions work\nprint(df.loc[\"b\":\"d\":2])           # step on labels\nprint(df.reindex([\"a\", \"z\"]))      # missing label → NaN row",
+          "code": "import pandas as pd\n\n# Create labeled Series-like DataFrame for advanced indexing\ndf = pd.DataFrame({\"temp\": [28.0, 31.5, 33.2, 30.1]},\n                  index=[\"a\", \"b\", \"c\", \"d\"])\n\nprint(df.loc[[\"c\", \"a\"]])          # arbitrary order — a COPY\nprint(df.iloc[[-1, 0]])            # negative positions work\nprint(df.loc[\"b\":\"d\":2])           # step on labels\nprint(df.reindex([\"a\", \"z\"]))      # missing label → NaN row",
           "lang": "python",
           "label": "selection tricks worth knowing",
           "out": "   temp\nc  33.2\na  28.0\n   temp\nd  30.1\na  28.0\n   temp\nb  31.5\nd  30.1\n   temp\na  28.0\nz   NaN"
@@ -535,13 +535,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
           "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -568,7 +568,7 @@ registerChapter({
           "h": "The mask family"
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Mumbai\", \"Chennai\", \"Kolkata\", \"Pune\", \"Jaipur\"],\n    \"amount\": [1250.5, 899.0, 430.0, 2100.0, 780.0, 512.5],\n    \"visits\": [12, 8, 3, 21, 5, 9],\n})\n\nprint(df[df[\"amount\"] > 800])                        # single mask\nprint(df[(df[\"amount\"] > 800) & (df[\"visits\"] >= 9)])  # AND\nprint(df[df[\"city\"].isin([\"Delhi\", \"Pune\"])])        # membership\nprint(df[df[\"amount\"].between(500, 1300)])           # inclusive range\nprint(df[~(df[\"city\"] == \"Delhi\")].shape)            # NOT",
+          "code": "import pandas as pd\n\n# Build sample orders table across six cities\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Mumbai\", \"Chennai\", \"Kolkata\", \"Pune\", \"Jaipur\"],\n    \"amount\": [1250.5, 899.0, 430.0, 2100.0, 780.0, 512.5],\n    \"visits\": [12, 8, 3, 21, 5, 9],\n})\n\nprint(df[df[\"amount\"] > 800])                        # single mask\nprint(df[(df[\"amount\"] > 800) & (df[\"visits\"] >= 9)])  # AND\nprint(df[df[\"city\"].isin([\"Delhi\", \"Pune\"])])        # membership\nprint(df[df[\"amount\"].between(500, 1300)])           # inclusive range\nprint(df[~(df[\"city\"] == \"Delhi\")].shape)            # NOT",
           "lang": "python",
           "label": "one condition, many conditions, helpers",
           "out": "      city  amount  visits\n0    Delhi  1250.5      12\n1   Mumbai   899.0       8\n3  Kolkata  2100.0      21\n      city  amount  visits\n0    Delhi  1250.5      12\n3  Kolkata  2100.0      21\n    city  amount  visits\n0  Delhi  1250.5      12\n4   Pune   780.0       5\n     city  amount  visits\n0   Delhi  1250.5      12\n1  Mumbai   899.0       8\n4    Pune   780.0       5\n5  Jaipur   512.5       9\n(5, 3)"
@@ -584,7 +584,7 @@ registerChapter({
           "h": "String and null-aware filters"
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"product\": [\"iPhone 15\", \"ipad pro\", \"MACBOOK Air\", \"airpods\"],\n    \"price\": [79900, 44900, 129900, 19900]})\n\nprint(df[df[\"product\"].str.lower().str.startswith(\"i\")])\nprint(df.query(\"price > 50000 and price < 100000\"))",
+          "code": "import pandas as pd\n\n# Create product catalog with inconsistent casing\ndf = pd.DataFrame({\n    \"product\": [\"iPhone 15\", \"ipad pro\", \"MACBOOK Air\", \"airpods\"],\n    \"price\": [79900, 44900, 129900, 19900]})\n\n# Filter case-insensitively with .str and evaluate SQL-like range with .query()\nprint(df[df[\"product\"].str.lower().str.startswith(\"i\")])\nprint(df.query(\"price > 50000 and price < 100000\"))",
           "lang": "python",
           "label": "str accessor and query()",
           "out": "     product  price\n0  iPhone 15  79900\n1   ipad pro  44900\n     product  price\n0  iPhone 15  79900"
@@ -603,7 +603,7 @@ registerChapter({
           "h": "Sorting — one key, many keys, NaN policy"
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Mumbai\", \"Chennai\", \"Kolkata\", \"Pune\"],\n    \"amount\": [1250.5, 899.0, None, 2100.0, 780.0],\n    \"visits\": [12, 8, 3, 21, 5],\n})\n\nprint(df.sort_values(\"amount\", ascending=False, na_position=\"last\"))\n\nprint(df.sort_values([\"visits\", \"amount\"],\n                     ascending=[True, False]))\n\nprint(df.nlargest(2, \"amount\"))\nprint(df[\"visits\"].rank(ascending=False).astype(\"int32\"))",
+          "code": "import pandas as pd\n\n# Create table with a missing amount to test sort_values, nlargest, and rank\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Mumbai\", \"Chennai\", \"Kolkata\", \"Pune\"],\n    \"amount\": [1250.5, 899.0, None, 2100.0, 780.0],\n    \"visits\": [12, 8, 3, 21, 5],\n})\n\n# Sort descending while keeping NaNs at the bottom, then sort by two keys\nprint(df.sort_values(\"amount\", ascending=False, na_position=\"last\"))\n\nprint(df.sort_values([\"visits\", \"amount\"],\n                     ascending=[True, False]))\n\n# Fetch top-2 amounts and compute integer descending visit ranks\nprint(df.nlargest(2, \"amount\"))\nprint(df[\"visits\"].rank(ascending=False).astype(\"int32\"))",
           "lang": "python",
           "label": "sort_values like you mean it",
           "out": "      city  amount  visits\n3  Kolkata  2100.0      21\n0    Delhi  1250.5      12\n1   Mumbai   899.0       8\n4     Pune   780.0       5\n2  Chennai     NaN       3\n      city  amount  visits\n2  Chennai     NaN       3\n4     Pune   780.0       5\n1   Mumbai   899.0       8\n0    Delhi  1250.5      12\n3  Kolkata  2100.0      21\n      city  amount  visits\n3  Kolkata  2100.0      21\n0    Delhi  1250.5      12\n0    2\n1    3\n2    5\n3    1\n4    4\nName: visits, dtype: int32"
@@ -618,7 +618,7 @@ registerChapter({
           "h": "Top-k per group without sorting the world"
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Delhi\", \"Delhi\", \"Mumbai\", \"Mumbai\", \"Mumbai\"],\n    \"store\": [\"A\", \"B\", \"C\", \"A\", \"B\", \"C\"],\n    \"sales\": [120, 95, 143, 88, 210, 133],\n})\n\ntop1 = (df.sort_values(\"sales\", ascending=False)\n          .groupby(\"city\").head(1))\nprint(top1)\n\n# or with pandas ≥ 1.5 style chained groupby.nlargest:\nprint(df.groupby(\"city\")[\"sales\"].nlargest(1).reset_index(level=1, drop=True))",
+          "code": "import pandas as pd\n\n# Create store-level sales per city\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Delhi\", \"Delhi\", \"Mumbai\", \"Mumbai\", \"Mumbai\"],\n    \"store\": [\"A\", \"B\", \"C\", \"A\", \"B\", \"C\"],\n    \"sales\": [120, 95, 143, 88, 210, 133],\n})\n\n# Sort descending first so groupby.head(1) picks the top store per city\ntop1 = (df.sort_values(\"sales\", ascending=False)\n          .groupby(\"city\").head(1))\nprint(top1)\n\n# or with pandas ≥ 1.5 style chained groupby.nlargest:\nprint(df.groupby(\"city\")[\"sales\"].nlargest(1).reset_index(level=1, drop=True))",
           "lang": "python",
           "label": "nlargest inside groupby — the leaderboard pattern",
           "out": "     city store  sales\n4  Mumbai     B    210\n2   Delhi     C    143\ncity\nDelhi     143\nMumbai    210\nName: sales, dtype: int64"
@@ -675,14 +675,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
           "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -716,7 +716,7 @@ registerChapter({
           "h": "One-key and multi-key grouping"
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Delhi\", \"Mumbai\", \"Mumbai\", \"Chennai\"],\n    \"month\": [\"Jan\", \"Feb\", \"Jan\", \"Feb\", \"Jan\"],\n    \"temp\": [18.2, 21.0, 24.5, 26.0, 28.1],\n    \"sales\": [120, 135, 98, 102, 143],\n})\n\nprint(df.groupby(\"city\")[\"temp\"].mean())          # Series\n\nprint(df.groupby(\"city\")[[\"temp\", \"sales\"]].mean())   # DataFrame\n\nprint(df.groupby([\"city\", \"month\"])[\"sales\"].sum())   # MultiIndex",
+          "code": "import pandas as pd\n\n# Create city-month table for single and multi-key groupby aggregations\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Delhi\", \"Mumbai\", \"Mumbai\", \"Chennai\"],\n    \"month\": [\"Jan\", \"Feb\", \"Jan\", \"Feb\", \"Jan\"],\n    \"temp\": [18.2, 21.0, 24.5, 26.0, 28.1],\n    \"sales\": [120, 135, 98, 102, 143],\n})\n\nprint(df.groupby(\"city\")[\"temp\"].mean())          # Series\n\nprint(df.groupby(\"city\")[[\"temp\", \"sales\"]].mean())   # DataFrame\n\nprint(df.groupby([\"city\", \"month\"])[\"sales\"].sum())   # MultiIndex",
           "lang": "python",
           "label": "the three shapes of groupby output",
           "out": "city\nChennai    28.10\nDelhi      19.60\nMumbai     25.25\nName: temp, dtype: float64\n          temp  sales\ncity                 \nChennai  28.10  143.0\nDelhi    19.60  127.5\nMumbai   25.25  100.0\ncity     month\nChennai  Jan      143\nDelhi    Feb      135\n         Jan      120\nMumbai   Feb      102\n         Jan       98\nName: sales, dtype: int64"
@@ -732,7 +732,7 @@ registerChapter({
           "h": "agg — many functions at once, with clean names"
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Delhi\", \"Mumbai\", \"Mumbai\", \"Chennai\"],\n    \"temp\": [18.2, 21.0, 24.5, 26.0, 28.1],\n    \"sales\": [120, 135, 98, 102, 143],\n})\n\nout = (df.groupby(\"city\")\n         .agg(avg_temp=(\"temp\", \"mean\"),\n              max_sales=(\"sales\", \"max\"),\n              n_rows=(\"sales\", \"size\"),\n              n_sales=(\"sales\", \"count\")))\nprint(out)\nprint(out.index.name)",
+          "code": "import pandas as pd\n\n# Sample city metrics for named multi-column aggregation\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Delhi\", \"Mumbai\", \"Mumbai\", \"Chennai\"],\n    \"temp\": [18.2, 21.0, 24.5, 26.0, 28.1],\n    \"sales\": [120, 135, 98, 102, 143],\n})\n\n# Compute multiple summary metrics with explicit output column names\nout = (df.groupby(\"city\")\n         .agg(avg_temp=(\"temp\", \"mean\"),\n              max_sales=(\"sales\", \"max\"),\n              n_rows=(\"sales\", \"size\"),\n              n_sales=(\"sales\", \"count\")))\n# Display aggregated table and verify index name\nprint(out)\nprint(out.index.name)",
           "lang": "python",
           "label": "named aggregations (pandas ≥ 0.25 style)",
           "out": "         avg_temp  max_sales  n_rows  n_sales\ncity                                         \nChennai     28.10        143       1        1\nDelhi       19.60        135       2        2\nMumbai      25.25        102       2        2\ncity"
@@ -750,7 +750,7 @@ registerChapter({
           "p": "<code>agg</code> collapses groups; <code>transform</code> broadcasts a per-group result back to the ORIGINAL shape. That is how you build 'each row's share of its city total' or 'deviation from city average' — features every tabular ML model loves."
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Delhi\", \"Mumbai\", \"Mumbai\", \"Chennai\"],\n    \"sales\": [120, 135, 98, 102, 143],\n})\n\ndf[\"city_avg\"] = df.groupby(\"city\")[\"sales\"].transform(\"mean\")\ndf[\"share\"] = df[\"sales\"] / df.groupby(\"city\")[\"sales\"].transform(\"sum\")\ndf[\"dev\"] = df[\"sales\"] - df[\"city_avg\"]\nprint(df)",
+          "code": "import pandas as pd\n\n# Sample per-row sales across cities\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Delhi\", \"Mumbai\", \"Mumbai\", \"Chennai\"],\n    \"sales\": [120, 135, 98, 102, 143],\n})\n\n# Broadcast group-level mean and sum back to original row shape via transform\ndf[\"city_avg\"] = df.groupby(\"city\")[\"sales\"].transform(\"mean\")\ndf[\"share\"] = df[\"sales\"] / df.groupby(\"city\")[\"sales\"].transform(\"sum\")\n# Compute within-city deviation from the city mean\ndf[\"dev\"] = df[\"sales\"] - df[\"city_avg\"]\nprint(df)",
           "lang": "python",
           "label": "group-wise features without merging",
           "out": "      city  sales  city_avg     share  dev\n0    Delhi    120     127.5  0.470588 -7.5\n1    Delhi    135     127.5  0.529412  7.5\n2   Mumbai     98     100.0  0.490000 -2.0\n3   Mumbai    102     100.0  0.510000  2.0\n4  Chennai    143     143.0  1.000000  0.0"
@@ -759,7 +759,7 @@ registerChapter({
           "h": "filter — keep or drop whole groups"
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Delhi\", \"Mumbai\", \"Chennai\"],\n    \"sales\": [120, 135, 98, 143],\n})\n\nbig = df.groupby(\"city\").filter(lambda g: g[\"sales\"].sum() > 200)\nprint(big)\n\nsizes = df.groupby(\"city\").size()\nprint(sizes[sizes >= 2])",
+          "code": "import pandas as pd\n\n# Sample sales table for group-level filtering\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Delhi\", \"Mumbai\", \"Chennai\"],\n    \"sales\": [120, 135, 98, 143],\n})\n\n# Keep all rows belonging to cities whose total sales exceed 200\nbig = df.groupby(\"city\").filter(lambda g: g[\"sales\"].sum() > 200)\nprint(big)\n\n# Count rows per city and keep groups with at least 2 records\nsizes = df.groupby(\"city\").size()\nprint(sizes[sizes >= 2])",
           "lang": "python",
           "label": "groups as the unit of decision",
           "out": "    city  sales\n0  Delhi    120\n1  Delhi    135\ncity\nDelhi    2\ndtype: int64"
@@ -771,7 +771,7 @@ registerChapter({
           "h": "apply — the escape hatch (use last)"
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Delhi\", \"Mumbai\", \"Mumbai\", \"Chennai\"],\n    \"sales\": [120, 135, 98, 102, 143],\n})\n\ndef range_ratio(g):\n    span = g[\"sales\"].max() - g[\"sales\"].min()\n    return pd.Series({\"span\": span, \"vol\": span / g[\"sales\"].mean()})\n\nprint(df.groupby(\"city\").apply(range_ratio, include_groups=False))",
+          "code": "import pandas as pd\n\n# Sample city sales for custom per-group summary function\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Delhi\", \"Mumbai\", \"Mumbai\", \"Chennai\"],\n    \"sales\": [120, 135, 98, 102, 143],\n})\n\n# Return a multi-stat Series (range span and relative volatility) per group\ndef range_ratio(g):\n    span = g[\"sales\"].max() - g[\"sales\"].min()\n    return pd.Series({\"span\": span, \"vol\": span / g[\"sales\"].mean()})\n\n# Apply custom reducer excluding grouping columns from g\nprint(df.groupby(\"city\").apply(range_ratio, include_groups=False))",
           "lang": "python",
           "label": "custom per-group logic",
           "out": "         span       vol\ncity                   \nChennai   0.0  0.000000\nDelhi    15.0  0.117647\nMumbai    4.0  0.040000"
@@ -835,12 +835,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -875,7 +875,7 @@ registerChapter({
           "h": "merge — keys in, tables out"
         },
         {
-          "code": "import pandas as pd\n\norders = pd.DataFrame({\n    \"order_id\": [1001, 1002, 1003, 1004],\n    \"city\":     [\"Delhi\", \"Mumbai\", \"Delhi\", \"Chennai\"],\n    \"amount\":   [1250.0, 899.0, 430.0, 2100.0],\n})\nrates = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Mumbai\", \"Chennai\", \"Kolkata\"],\n    \"fee\":  [0.02, 0.03, 0.025, 0.02],\n})\n\ninner = orders.merge(rates, on=\"city\", how=\"inner\")\nprint(inner)                       # Chennai matched; no surprises\n\nleft = orders.merge(rates, on=\"city\", how=\"left\")\nprint(left)                        # every order kept…",
+          "code": "import pandas as pd\n\n# Define orders fact table and city fee lookup table\norders = pd.DataFrame({\n    \"order_id\": [1001, 1002, 1003, 1004],\n    \"city\":     [\"Delhi\", \"Mumbai\", \"Delhi\", \"Chennai\"],\n    \"amount\":   [1250.0, 899.0, 430.0, 2100.0],\n})\n# Lookup table contains an extra city (Kolkata) not present in orders\nrates = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Mumbai\", \"Chennai\", \"Kolkata\"],\n    \"fee\":  [0.02, 0.03, 0.025, 0.02],\n})\n\ninner = orders.merge(rates, on=\"city\", how=\"inner\")\nprint(inner)                       # Chennai matched; no surprises\n\nleft = orders.merge(rates, on=\"city\", how=\"left\")\nprint(left)                        # every order kept…",
           "lang": "python",
           "label": "inner and left joins on a key",
           "out": "   order_id     city  amount    fee\n0      1001    Delhi  1250.0  0.020\n1      1002   Mumbai   899.0  0.030\n2      1003    Delhi   430.0  0.020\n3      1004  Chennai  2100.0  0.025\n   order_id     city  amount    fee\n0      1001    Delhi  1250.0  0.020\n1      1002   Mumbai   899.0  0.030\n2      1003    Delhi   430.0  0.020\n3      1004  Chennai  2100.0  0.025"
@@ -927,7 +927,7 @@ registerChapter({
           "h": "Name collisions, custom keys, and the audit flag"
         },
         {
-          "code": "import pandas as pd\n\na = pd.DataFrame({\"id\": [1, 2, 3], \"score\": [88, 92, 79]})\nb = pd.DataFrame({\"ref\": [2, 3, 4], \"score\": [61, 55, 71]})\n\nm = a.merge(b, left_on=\"id\", right_on=\"ref\",\n            how=\"outer\", suffixes=(\"_pre\", \"_post\"),\n            indicator=True)\nprint(m)\n\nprint(m[\"_merge\"].value_counts())",
+          "code": "import pandas as pd\n\n# Two tables with differently named key columns and overlapping 'score' column\na = pd.DataFrame({\"id\": [1, 2, 3], \"score\": [88, 92, 79]})\nb = pd.DataFrame({\"ref\": [2, 3, 4], \"score\": [61, 55, 71]})\n\n# Outer join with explicit left/right keys, suffixes, and _merge provenance flag\nm = a.merge(b, left_on=\"id\", right_on=\"ref\",\n            how=\"outer\", suffixes=(\"_pre\", \"_post\"),\n            indicator=True)\nprint(m)\n\n# Tally left_only, right_only, and matched (both) rows\nprint(m[\"_merge\"].value_counts())",
           "lang": "python",
           "label": "suffixes, left_on/right_on, indicator",
           "out": "    id  score_pre  ref  score_post      _merge\n0  1.0       88.0  NaN         NaN   left_only\n1  2.0       92.0  2.0        61.0        both\n2  3.0       79.0  3.0        55.0        both\n3  NaN        NaN  4.0        71.0  right_only\n_merge\nboth          2\nleft_only     1\nright_only    1\nName: count, dtype: int64"
@@ -983,7 +983,7 @@ registerChapter({
           }
         },
         {
-          "code": "import pandas as pd\n\njan = pd.DataFrame({\"sales\": [120, 135]}, index=[\"Delhi\", \"Mumbai\"])\nfeb = pd.DataFrame({\"sales\": [98, 102]},  index=[\"Delhi\", \"Mumbai\"])\n\nq = pd.concat([jan, feb])                  # rows stack (indexes repeat!)\nprint(q)\n\nside = pd.concat([jan, feb], axis=1, keys=[\"jan\", \"feb\"])\nprint(side)\n\njan2 = jan.reset_index(drop=True)\nfeb2 = feb.reset_index(drop=True)\nprint(pd.concat([jan2, feb2], axis=1).reset_index(drop=True))",
+          "code": "import pandas as pd\n\n# Two monthly tables sharing the same city row index\njan = pd.DataFrame({\"sales\": [120, 135]}, index=[\"Delhi\", \"Mumbai\"])\nfeb = pd.DataFrame({\"sales\": [98, 102]},  index=[\"Delhi\", \"Mumbai\"])\n\nq = pd.concat([jan, feb])                  # rows stack (indexes repeat!)\nprint(q)\n\n# Concatenate side-by-side along columns with hierarchical top-level keys\nside = pd.concat([jan, feb], axis=1, keys=[\"jan\", \"feb\"])\nprint(side)\n\n# Reset indexes before horizontal concat to avoid index-alignment surprises\njan2 = jan.reset_index(drop=True)\nfeb2 = feb.reset_index(drop=True)\nprint(pd.concat([jan2, feb2], axis=1).reset_index(drop=True))",
           "lang": "python",
           "label": "concat and the index shuffle",
           "out": "        sales\nDelhi     120\nMumbai    135\nDelhi      98\nMumbai    102\n         jan   feb\n       sales sales\nDelhi    120    98\nMumbai   135   102\n   sales  sales\n0    120     98\n1    135    102"
@@ -1037,14 +1037,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to pd.DataFrame and call it before binding orders. Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to pd.DataFrame and call it before binding rates. Check the returned type. A function that mutates in place may return None.",
-          "12": "Evaluate the arguments to orders.merge and call it before binding inner. Check the returned type. A function that mutates in place may return None.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "15": "Evaluate the arguments to orders.merge and call it before binding left. Check the returned type. A function that mutates in place may return None.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to pd.DataFrame and call it before binding orders. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to pd.DataFrame and call it before binding rates. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to orders.merge and call it before binding inner. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Evaluate the arguments to orders.merge and call it before binding left. Check the returned type. A function that mutates in place may return None.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1078,7 +1078,7 @@ registerChapter({
           "h": "melt — one row per observation"
         },
         {
-          "code": "import pandas as pd\n\nwide = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Mumbai\"],\n    \"Jan\": [120, 98],\n    \"Feb\": [135, 102],\n})\n\nlong = wide.melt(id_vars=\"city\",\n                 value_vars=[\"Jan\", \"Feb\"],\n                 var_name=\"month\", value_name=\"sales\")\nprint(long)",
+          "code": "import pandas as pd\n\n# Wide table with separate columns for Jan and Feb sales\nwide = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Mumbai\"],\n    \"Jan\": [120, 98],\n    \"Feb\": [135, 102],\n})\n\n# Unpivot month columns into long tidy (city, month, sales) format\nlong = wide.melt(id_vars=\"city\",\n                 value_vars=[\"Jan\", \"Feb\"],\n                 var_name=\"month\", value_name=\"sales\")\nprint(long)",
           "lang": "python",
           "label": "wide to long",
           "out": "     city month  sales\n0   Delhi   Jan    120\n1  Mumbai   Jan     98\n2   Delhi   Feb    135\n3  Mumbai   Feb    102"
@@ -1087,7 +1087,7 @@ registerChapter({
           "h": "pivot — long back to wide"
         },
         {
-          "code": "import pandas as pd\n\nlong = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Delhi\", \"Mumbai\", \"Mumbai\"],\n    \"month\": [\"Jan\", \"Feb\", \"Jan\", \"Feb\"],\n    \"sales\": [120, 135, 98, 102],\n})\n\nwide = long.pivot(index=\"city\", columns=\"month\", values=\"sales\")\nprint(wide)\nprint(wide.reset_index())",
+          "code": "import pandas as pd\n\n# Tidy long-format table with unique (city, month) combinations\nlong = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Delhi\", \"Mumbai\", \"Mumbai\"],\n    \"month\": [\"Jan\", \"Feb\", \"Jan\", \"Feb\"],\n    \"sales\": [120, 135, 98, 102],\n})\n\n# Reshape long rows back into a city-by-month matrix\nwide = long.pivot(index=\"city\", columns=\"month\", values=\"sales\")\nprint(wide)\nprint(wide.reset_index())",
           "lang": "python",
           "label": "the reverse trip",
           "out": "month   Feb  Jan\ncity            \nDelhi   135  120\nMumbai  102   98\nmonth    city  Feb  Jan\n0       Delhi  135  120\n1      Mumbai  102   98"
@@ -1106,7 +1106,7 @@ registerChapter({
           "h": "pivot_table — pivot with an aggregation engine"
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"city\":  [\"Delhi\", \"Delhi\", \"Delhi\", \"Mumbai\", \"Mumbai\"],\n    \"month\": [\"Jan\", \"Jan\", \"Feb\", \"Jan\", \"Feb\"],\n    \"sales\": [120, 30, 135, 98, 102],\n})\n\npt = df.pivot_table(index=\"city\", columns=\"month\",\n                    values=\"sales\", aggfunc=\"sum\")\nprint(pt)\n\npt2 = df.pivot_table(index=\"city\", columns=\"month\",\n                     values=\"sales\", aggfunc=\"mean\",\n                     margins=True, margins_name=\"ALL\")\nprint(pt2.round(1))",
+          "code": "import pandas as pd\n\n# Long table with duplicate (Delhi, Jan) entries requiring aggregation\ndf = pd.DataFrame({\n    \"city\":  [\"Delhi\", \"Delhi\", \"Delhi\", \"Mumbai\", \"Mumbai\"],\n    \"month\": [\"Jan\", \"Jan\", \"Feb\", \"Jan\", \"Feb\"],\n    \"sales\": [120, 30, 135, 98, 102],\n})\n\n# Aggregate duplicates with sum using pivot_table\npt = df.pivot_table(index=\"city\", columns=\"month\",\n                    values=\"sales\", aggfunc=\"sum\")\nprint(pt)\n\n# Compute mean pivot table including row and column grand margins\npt2 = df.pivot_table(index=\"city\", columns=\"month\",\n                     values=\"sales\", aggfunc=\"mean\",\n                     margins=True, margins_name=\"ALL\")\nprint(pt2.round(1))",
           "lang": "python",
           "label": "duplicate rows? aggregate them",
           "out": "month   Feb  Jan\ncity            \nDelhi   135  150\nMumbai  102   98\nmonth     Feb   Jan    ALL\ncity                      \nDelhi   135.0  75.0   95.0\nMumbai  102.0  98.0  100.0\nALL     118.5  82.7   97.0"
@@ -1121,7 +1121,7 @@ registerChapter({
           "h": "stack / unstack — pivoting the INDEX itself"
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Delhi\", \"Mumbai\", \"Mumbai\"],\n    \"month\": [\"Jan\", \"Feb\", \"Jan\", \"Feb\"],\n    \"sales\": [120, 135, 98, 102],\n})\n\ns = df.groupby([\"city\", \"month\"])[\"sales\"].sum()\nprint(s.unstack())            # inner index level → columns\n\nmatrix = s.unstack()\nprint(matrix.stack())         # and back again",
+          "code": "import pandas as pd\n\n# Create long table to demonstrate MultiIndex unstack and stack\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Delhi\", \"Mumbai\", \"Mumbai\"],\n    \"month\": [\"Jan\", \"Feb\", \"Jan\", \"Feb\"],\n    \"sales\": [120, 135, 98, 102],\n})\n\ns = df.groupby([\"city\", \"month\"])[\"sales\"].sum()\nprint(s.unstack())            # inner index level → columns\n\nmatrix = s.unstack()\nprint(matrix.stack())         # and back again",
           "lang": "python",
           "label": "the groupby → unstack one-two punch",
           "out": "month   Feb  Jan\ncity            \nDelhi   135  120\nMumbai  102   98\ncity    month\nDelhi   Feb      135\n        Jan      120\nMumbai  Feb      102\n        Jan       98\ndtype: int64"
@@ -1178,11 +1178,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to pd.DataFrame and call it before binding wide. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate the arguments to wide.melt and call it before binding long. Check the returned type. A function that mutates in place may return None.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to pd.DataFrame and call it before binding wide. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to wide.melt and call it before binding long. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1210,7 +1210,7 @@ registerChapter({
           "h": "See the gaps first"
         },
         {
-          "code": "import pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame({\n    \"age\":    [25.0, np.nan, 31.0, 28.0, np.nan],\n    \"income\": [50.0, 62.0, np.nan, np.nan, 58.0],\n    \"city\":   [\"Delhi\", \"Mumbai\", np.nan, \"Pune\", \"Delhi\"],\n})\n\nprint(df.isna().sum())\nprint((df.isna().mean() * 100).round(1))    # % missing\nprint(df.isna().any(axis=1).sum())          # rows with any gap",
+          "code": "import pandas as pd\nimport numpy as np\n\n# Create a DataFrame containing NaN gaps across numeric and string columns\ndf = pd.DataFrame({\n    \"age\":    [25.0, np.nan, 31.0, 28.0, np.nan],\n    \"income\": [50.0, 62.0, np.nan, np.nan, 58.0],\n    \"city\":   [\"Delhi\", \"Mumbai\", np.nan, \"Pune\", \"Delhi\"],\n})\n\nprint(df.isna().sum())\nprint((df.isna().mean() * 100).round(1))    # % missing\nprint(df.isna().any(axis=1).sum())          # rows with any gap",
           "lang": "python",
           "label": "quantify missingness per column",
           "out": "age       2\nincome    2\ncity      1\ndtype: int64\nage       40.0\nincome    40.0\ncity      20.0\ndtype: float64\n4"
@@ -1226,7 +1226,7 @@ registerChapter({
           "h": "dropna — remove with surgical precision"
         },
         {
-          "code": "import pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame({\n    \"age\": [25.0, np.nan, 31.0, 28.0, np.nan],\n    \"income\": [50.0, 62.0, np.nan, np.nan, 58.0],\n})\n\nprint(df.dropna())                        # complete cases only\nprint(df.dropna(subset=[\"age\"]))          # only rows missing age\nprint(df.dropna(thresh=1))                # keep rows with ≥1 value\nprint(df.dropna(axis=1, thresh=4))        # keep cols with ≥4 values",
+          "code": "import pandas as pd\nimport numpy as np\n\n# Sample DataFrame with partial missingness in age and income\ndf = pd.DataFrame({\n    \"age\": [25.0, np.nan, 31.0, 28.0, np.nan],\n    \"income\": [50.0, 62.0, np.nan, np.nan, 58.0],\n})\n\nprint(df.dropna())                        # complete cases only\nprint(df.dropna(subset=[\"age\"]))          # only rows missing age\nprint(df.dropna(thresh=1))                # keep rows with ≥1 value\nprint(df.dropna(axis=1, thresh=4))        # keep cols with ≥4 values",
           "lang": "python",
           "label": "how, thresh, subset",
           "out": "    age  income\n0  25.0    50.0\n    age  income\n0  25.0    50.0\n2  31.0     NaN\n3  28.0     NaN\n    age  income\n0  25.0    50.0\n1   NaN    62.0\n2  31.0     NaN\n3  28.0     NaN\n4   NaN    58.0\nEmpty DataFrame\nColumns: []\nIndex: [0, 1, 2, 3, 4]"
@@ -1238,7 +1238,7 @@ registerChapter({
           "h": "fillna & interpolate — imputation in one line"
         },
         {
-          "code": "import pandas as pd\nimport numpy as np\n\ns = pd.Series([10.0, np.nan, np.nan, 40.0, 50.0])\n\nprint(s.fillna(0))                    # constant (flag with a mask!)\nprint(s.ffill())                      # carry last value forward\nprint(s.bfill())                      # pull next value back\nprint(s.interpolate())                # linear between neighbours",
+          "code": "import pandas as pd\nimport numpy as np\n\n# Ordered numeric Series with two consecutive missing observations\ns = pd.Series([10.0, np.nan, np.nan, 40.0, 50.0])\n\nprint(s.fillna(0))                    # constant (flag with a mask!)\nprint(s.ffill())                      # carry last value forward\nprint(s.bfill())                      # pull next value back\nprint(s.interpolate())                # linear between neighbours",
           "lang": "python",
           "label": "constant, forward-fill, linear interpolation",
           "out": "0    10.0\n1     0.0\n2     0.0\n3    40.0\n4    50.0\ndtype: float64\n0    10.0\n1    10.0\n2    10.0\n3    40.0\n4    50.0\ndtype: float64\n0    10.0\n1    40.0\n2    40.0\n3    40.0\n4    50.0\ndtype: float64\n0    10.0\n1    20.0\n2    30.0\n3    40.0\n4    50.0\ndtype: float64"
@@ -1293,7 +1293,7 @@ registerChapter({
           }
         },
         {
-          "code": "import pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Delhi\", \"Delhi\", \"Mumbai\", \"Mumbai\"],\n    \"income\": [50.0, np.nan, 90.0, 25.0, 32.0],\n})\n\ndf[\"income\"] = df.groupby(\"city\")[\"income\"].transform(\n    lambda g: g.fillna(g.median()))\nprint(df)",
+          "code": "import pandas as pd\nimport numpy as np\n\n# Table with skewed city incomes and a missing Delhi observation\ndf = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Delhi\", \"Delhi\", \"Mumbai\", \"Mumbai\"],\n    \"income\": [50.0, np.nan, 90.0, 25.0, 32.0],\n})\n\n# Impute missing values using each city's own median income\ndf[\"income\"] = df.groupby(\"city\")[\"income\"].transform(\n    lambda g: g.fillna(g.median()))\nprint(df)",
           "lang": "python",
           "label": "group-wise median — the senior pattern",
           "out": "     city  income\n0   Delhi    50.0\n1   Delhi    70.0\n2   Delhi    90.0\n3  Mumbai    25.0\n4  Mumbai    32.0"
@@ -1305,7 +1305,7 @@ registerChapter({
           "h": "Nullable dtypes — integers that can be missing"
         },
         {
-          "code": "import pandas as pd\n\ns_float = pd.Series([1, None, 3])           # becomes float64\nprint(s_float.dtype)\n\ns_int = pd.Series([1, None, 3], dtype=\"Int64\")\nprint(s_int.dtype)\nprint(s_int.fillna(0).astype(\"int64\"))",
+          "code": "import pandas as pd\n\ns_float = pd.Series([1, None, 3])           # becomes float64\nprint(s_float.dtype)\n\n# Use nullable pandas Int64 dtype to retain integer type alongside pd.NA\ns_int = pd.Series([1, None, 3], dtype=\"Int64\")\nprint(s_int.dtype)\nprint(s_int.fillna(0).astype(\"int64\"))",
           "lang": "python",
           "label": "Int64 (capital I) keeps ints AND gaps",
           "out": "float64\nInt64\n0    1\n1    0\n2    3\ndtype: int64"
@@ -1369,12 +1369,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 3,
+        "line": 4,
         "guide": {
-          "3": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
           "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1402,7 +1402,7 @@ registerChapter({
           "h": "Datetimes: from strings to a proper index"
         },
         {
-          "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"date\": [\"2026-01-05\", \"2026-01-06\", \"2026-01-07\",\n             \"2026-01-08\", \"2026-01-09\"],\n    \"sales\": [120, 135, 98, 143, 158],\n})\ndf[\"date\"] = pd.to_datetime(df[\"date\"])\ndf = df.set_index(\"date\")                 # time as the INDEX\n\nprint(df.index.dtype)                     # datetime64[ns]\nprint(df.loc[\"2026-01-06\"])               # partial-string lookup works\nprint(df[\"sales\"].loc[\"2026-01-05\":\"2026-01-07\"].sum())\n\ndf[\"dow\"] = df.index.dayofweek            # 0 = Monday\ndf[\"month\"] = df.index.month\nprint(df.head(3))",
+          "code": "import pandas as pd\n\n# Create daily sales table with ISO date strings\ndf = pd.DataFrame({\n    \"date\": [\"2026-01-05\", \"2026-01-06\", \"2026-01-07\",\n             \"2026-01-08\", \"2026-01-09\"],\n    \"sales\": [120, 135, 98, 143, 158],\n})\ndf[\"date\"] = pd.to_datetime(df[\"date\"])\ndf = df.set_index(\"date\")                 # time as the INDEX\n\nprint(df.index.dtype)                     # datetime64[ns]\nprint(df.loc[\"2026-01-06\"])               # partial-string lookup works\n# Slice an inclusive date range and sum sales over the 3-day window\nprint(df[\"sales\"].loc[\"2026-01-05\":\"2026-01-07\"].sum())\n\ndf[\"dow\"] = df.index.dayofweek            # 0 = Monday\ndf[\"month\"] = df.index.month\nprint(df.head(3))",
           "lang": "python",
           "label": "parse, index, extract calendar parts",
           "out": "datetime64[ns]\nsales    135\nName: 2026-01-06 00:00:00, dtype: int64\n353\n            sales  dow  month\ndate                         \n2026-01-05    120    0      1\n2026-01-06    135    1      1\n2026-01-07     98    2      1"
@@ -1418,7 +1418,7 @@ registerChapter({
           "h": "date_range — generating calendar scaffolding"
         },
         {
-          "code": "import pandas as pd\n\ndays = pd.date_range(\"2026-01-01\", periods=5, freq=\"D\")\nprint(days)\n\nweeks = pd.date_range(\"2026-01-01\", periods=3, freq=\"W\")\nprint(weeks)\n\nbdays = pd.date_range(\"2026-01-01\", periods=5, freq=\"B\")\nprint(bdays)",
+          "code": "import pandas as pd\n\n# Generate 5 consecutive calendar days\ndays = pd.date_range(\"2026-01-01\", periods=5, freq=\"D\")\nprint(days)\n\n# Generate 3 weekly Sunday-anchored timestamps\nweeks = pd.date_range(\"2026-01-01\", periods=3, freq=\"W\")\nprint(weeks)\n\n# Generate 5 weekday (Monday-Friday) business dates\nbdays = pd.date_range(\"2026-01-01\", periods=5, freq=\"B\")\nprint(bdays)",
           "lang": "python",
           "label": "daily, weekly, business-day ranges",
           "out": "DatetimeIndex(['2026-01-01', '2026-01-02', '2026-01-03', '2026-01-04',\n               '2026-01-05'],\n              dtype='datetime64[ns]', freq='D')\nDatetimeIndex(['2026-01-04', '2026-01-11', '2026-01-18'], dtype='datetime64[ns]', freq='W-SUN')\nDatetimeIndex(['2026-01-01', '2026-01-02', '2026-01-05', '2026-01-06',\n               '2026-01-07'],\n              dtype='datetime64[ns]', freq='B')"
@@ -1467,7 +1467,7 @@ registerChapter({
           }
         },
         {
-          "code": "import pandas as pd\nimport numpy as np\n\nrng = np.random.default_rng(7)\ndays = pd.date_range(\"2026-01-01\", periods=90, freq=\"D\")\nts = pd.Series(rng.integers(80, 180, size=90).cumsum(),\n               index=days, name=\"sales\")\n\nmonthly = ts.resample(\"ME\").mean()\nprint(monthly.round(1))\n\nweekly = ts.resample(\"W\").last()\nprint(weekly.head(3))",
+          "code": "import pandas as pd\nimport numpy as np\n\n# Build a 90-day cumulative sales Series indexed by calendar dates\nrng = np.random.default_rng(7)\ndays = pd.date_range(\"2026-01-01\", periods=90, freq=\"D\")\nts = pd.Series(rng.integers(80, 180, size=90).cumsum(),\n               index=days, name=\"sales\")\n\n# Downsample daily series to month-end averages\nmonthly = ts.resample(\"ME\").mean()\nprint(monthly.round(1))\n\n# Downsample to weekly end-of-week closing values\nweekly = ts.resample(\"W\").last()\nprint(weekly.head(3))",
           "lang": "python",
           "label": "daily sales → monthly means",
           "out": "2026-01-31    2173.1\n2026-02-28    6116.3\n2026-03-31    9960.2\nFreq: ME, Name: sales, dtype: float64\n2026-01-04     633\n2026-01-11    1495\n2026-01-18    2456\nFreq: W-SUN, Name: sales, dtype: int64"
@@ -1476,7 +1476,7 @@ registerChapter({
           "h": "rolling & shift — windows and lags"
         },
         {
-          "code": "import pandas as pd\nimport numpy as np\n\nrng = np.random.default_rng(3)\ndays = pd.date_range(\"2026-02-01\", periods=10, freq=\"D\")\nts = pd.Series(rng.integers(90, 150, size=10), index=days)\n\nprint(ts.rolling(3).mean().round(1))       # NaN for first 2 (window full?)\nprint(ts.shift(1).head(3))                 # yesterday's sales\nprint((ts / ts.shift(1) - 1).mul(100).round(1).head(3))   # % change",
+          "code": "import pandas as pd\nimport numpy as np\n\n# Create a 10-day Series of random daily sales\nrng = np.random.default_rng(3)\ndays = pd.date_range(\"2026-02-01\", periods=10, freq=\"D\")\nts = pd.Series(rng.integers(90, 150, size=10), index=days)\n\nprint(ts.rolling(3).mean().round(1))       # NaN for first 2 (window full?)\nprint(ts.shift(1).head(3))                 # yesterday's sales\nprint((ts / ts.shift(1) - 1).mul(100).round(1).head(3))   # % change",
           "lang": "python",
           "label": "7-day moving average and yesterday's value",
           "out": "2026-02-01      NaN\n2026-02-02      NaN\n2026-02-03    111.0\n2026-02-04     99.7\n2026-02-05    101.3\n2026-02-06    114.0\n2026-02-07    126.7\n2026-02-08    134.7\n2026-02-09    119.3\n2026-02-10    103.7\nFreq: D, dtype: float64\n2026-02-01      NaN\n2026-02-02    138.0\n2026-02-03     95.0\nFreq: D, dtype: float64\n2026-02-01     NaN\n2026-02-02   -31.2\n2026-02-03     5.3\nFreq: D, dtype: float64"
@@ -1499,7 +1499,7 @@ registerChapter({
           "mcap": "Exponentially-weighted moving average: today's value blended with yesterday's smoothed value. Large α hugs the data (reactive); small α remembers longer (smooth). Unlike rolling(k), it never drops rows and weights recency — pandas: <code>ts.ewm(alpha=0.3).mean()</code>."
         },
         {
-          "code": "import pandas as pd\nimport numpy as np\n\nrng = np.random.default_rng(11)\ndays = pd.date_range(\"2026-03-01\", periods=12, freq=\"D\")\nts = pd.Series(rng.integers(90, 160, size=12).astype(float), index=days)\n\nout = pd.DataFrame({\n    \"raw\": ts,\n    \"sma3\": ts.rolling(3).mean(),\n    \"ewma_0.3\": ts.ewm(alpha=0.3).mean(),\n})\nprint(out.round(1).head(6))",
+          "code": "import pandas as pd\nimport numpy as np\n\n# Generate a 12-day float Series to compare moving-average smoothers\nrng = np.random.default_rng(11)\ndays = pd.date_range(\"2026-03-01\", periods=12, freq=\"D\")\nts = pd.Series(rng.integers(90, 160, size=12).astype(float), index=days)\n\n# Compute 3-day simple moving average and alpha=0.3 exponential moving average\nout = pd.DataFrame({\n    \"raw\": ts,\n    \"sma3\": ts.rolling(3).mean(),\n    \"ewma_0.3\": ts.ewm(alpha=0.3).mean(),\n})\nprint(out.round(1).head(6))",
           "lang": "python",
           "label": "SMA vs EWMA on the same series",
           "out": "              raw   sma3  ewma_0.3\n2026-03-01   99.0    NaN      99.0\n2026-03-02   98.0    NaN      98.4\n2026-03-03  145.0  114.0     119.7\n2026-03-04  124.0  122.3     121.4\n2026-03-05  131.0  133.3     124.9\n2026-03-06  132.0  129.0     127.3"
@@ -1556,17 +1556,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to pd.to_datetime and call it before binding df['date']. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate the arguments to df.set_index and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to pd.to_datetime and call it before binding df['date']. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to df.set_index and call it before binding df. Check the returned type. A function that mutates in place may return None.",
           "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "14": "Evaluate df.index.dayofweek before assigning df['dow']. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "15": "Evaluate df.index.month before assigning df['month']. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Evaluate df.index.dayofweek before assigning df['dow']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "17": "Evaluate df.index.month before assigning df['month']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1610,7 +1610,7 @@ registerChapter({
           "setup": "pandas"
         },
         {
-          "code": "import pandas as pd\norders = pd.DataFrame({\"id\":[\"A\",\"A\",\"B\"], \"amount\":[100,200,150]})\nlookup = pd.DataFrame({\"id\":[\"A\",\"A\"], \"city\":[\"Goa\",\"Goa\"]})\nassert orders.id.notna().all() and lookup.id.notna().all()\nprint(\"Bad inner total\", orders.merge(lookup, on=\"id\").amount.sum())\nclean = lookup.drop_duplicates()\nout = orders.merge(clean, how=\"left\", on=\"id\",\n                   validate=\"many_to_one\", indicator=True)\nmissing = out.loc[out[\"_merge\"] == \"left_only\", \"id\"].tolist()\nassert len(out) == len(orders) and out.amount.sum() == orders.amount.sum()\nassert missing == [\"B\"]\nprint(\"Missing\", missing, \"total\", out.amount.sum())",
+          "code": "import pandas as pd\n# Orders table and a lookup table containing a duplicate key for 'A'\norders = pd.DataFrame({\"id\":[\"A\",\"A\",\"B\"], \"amount\":[100,200,150]})\nlookup = pd.DataFrame({\"id\":[\"A\",\"A\"], \"city\":[\"Goa\",\"Goa\"]})\n# Verify join keys have no nulls before merging\nassert orders.id.notna().all() and lookup.id.notna().all()\nprint(\"Bad inner total\", orders.merge(lookup, on=\"id\").amount.sum())\n# Deduplicate lookup table and enforce many-to-one left join with indicator\nclean = lookup.drop_duplicates()\nout = orders.merge(clean, how=\"left\", on=\"id\",\n                   validate=\"many_to_one\", indicator=True)\n# Identify unmatched order IDs and verify exact revenue preservation\nmissing = out.loc[out[\"_merge\"] == \"left_only\", \"id\"].tolist()\nassert len(out) == len(orders) and out.amount.sum() == orders.amount.sum()\nassert missing == [\"B\"]\nprint(\"Missing\", missing, \"total\", out.amount.sum())",
           "lang": "python",
           "label": "lab_pandas.py",
           "out": "Bad inner total 600\nMissing ['B'] total 450"
@@ -1637,7 +1637,7 @@ registerChapter({
           "p": "A teammate reports a tenfold jump in revenue. Capture row counts and totals before touching a plot. Validate the expected relationship inside the join so a future duplicate fails at the first broken boundary. Preserve unmatched IDs in a separate report."
         },
         {
-          "code": "import pandas as pd\norders = pd.DataFrame({\"id\":[\"01\",\"02\",\"03\"],\"amount\":[20,10,40]})\nhistory = pd.DataFrame({\"id\":[\"01\",\"01\",\"02\"],\"version\":[1,2,1]})\nassert not history.duplicated([\"id\",\"version\"]).any()\nlatest = history.sort_values(\"version\").drop_duplicates(\"id\",keep=\"last\")\njoined = orders.merge(latest,how=\"left\",on=\"id\",validate=\"many_to_one\",indicator=True)\nprint(joined.loc[joined._merge==\"left_only\",\"id\"].tolist(),joined.amount.sum())\nassert joined.amount.sum()==orders.amount.sum()",
+          "code": "import pandas as pd\n# Orders table and versioned history table with multiple rows per ID\norders = pd.DataFrame({\"id\":[\"01\",\"02\",\"03\"],\"amount\":[20,10,40]})\nhistory = pd.DataFrame({\"id\":[\"01\",\"01\",\"02\"],\"version\":[1,2,1]})\n# Ensure (id, version) pairs are unique, then keep only the latest version per ID\nassert not history.duplicated([\"id\",\"version\"]).any()\nlatest = history.sort_values(\"version\").drop_duplicates(\"id\",keep=\"last\")\n# Left-join deduplicated history onto orders and report unmatched IDs + revenue\njoined = orders.merge(latest,how=\"left\",on=\"id\",validate=\"many_to_one\",indicator=True)\nprint(joined.loc[joined._merge==\"left_only\",\"id\"].tolist(),joined.amount.sum())\n# Confirm join did not inflate or drop any order revenue\nassert joined.amount.sum()==orders.amount.sum()",
           "label": "Find the first invalid transformation",
           "lang": "python",
           "verify": "run",
@@ -1679,18 +1679,18 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate the arguments to pd.DataFrame and call it before binding orders. Check the returned type. A function that mutates in place may return None.",
-          "2": "Evaluate the arguments to pd.DataFrame and call it before binding lookup. Check the returned type. A function that mutates in place may return None.",
-          "3": "The invariant is orders.id.notna().all() and lookup.id.notna().all(). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "5": "Evaluate the arguments to lookup.drop_duplicates and call it before binding clean. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to orders.merge and call it before binding out. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate the arguments to out.loc[out['_merge'] == 'left_only', 'id'].tolist and call it before binding missing. Check the returned type. A function that mutates in place may return None.",
-          "9": "The invariant is len(out) == len(orders) and out.amount.sum() == orders.amount.s…. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "10": "The invariant is missing == ['B']. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "2": "Evaluate the arguments to pd.DataFrame and call it before binding orders. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to pd.DataFrame and call it before binding lookup. Check the returned type. A function that mutates in place may return None.",
+          "5": "The invariant is orders.id.notna().all() and lookup.id.notna().all(). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Evaluate the arguments to lookup.drop_duplicates and call it before binding clean. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to orders.merge and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to out.loc[out['_merge'] == 'left_only', 'id'].tolist and call it before binding missing. Check the returned type. A function that mutates in place may return None.",
+          "13": "The invariant is len(out) == len(orders) and out.amount.sum() == orders.amount.s…. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "14": "The invariant is missing == ['B']. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       },
       "appliedQuiz": true

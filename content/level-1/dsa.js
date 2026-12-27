@@ -91,7 +91,7 @@ registerChapter({
           "h": "How to read complexity off code"
         },
         {
-          "code": "def f(xs, target):                 # n = len(xs)\n    a = xs[0]                       # O(1)\n    for x in xs:                    # O(n)\n        if x == target: return x\n    for i in range(len(xs)):        # O(n²) ← nested loop over n\n        for j in range(len(xs)):\n            if xs[i] + xs[j] == target:\n                return (i, j)\n    return None\n# total: O(n²) — the WORST term dominates as n grows\n",
+          "code": "# Count nested iterations over input size n to derive Big-O complexity\ndef f(xs, target):                 # n = len(xs)\n    a = xs[0]                       # O(1)\n    # Single pass checks each element once -> O(n)\n    for x in xs:                    # O(n)\n        if x == target: return x\n    # Nested loop checks all (i, j) pairs -> O(n^2)\n    for i in range(len(xs)):        # O(n²) ← nested loop over n\n        for j in range(len(xs)):\n            if xs[i] + xs[j] == target:\n                return (i, j)\n    return None\n# total: O(n²) — the WORST term dominates as n grows\n",
           "lang": "python",
           "label": "count the loops over n"
         },
@@ -109,7 +109,7 @@ registerChapter({
           "h": "Space complexity and amortized cost"
         },
         {
-          "code": "def sum_squares_bad(n):\n    return sum([i * i for i in range(n)])     # O(n) TIME + O(n) SPACE (the list)\n\ndef sum_squares_good(n):\n    return sum(i * i for i in range(n))       # O(n) time + O(1) space (generator)\n\n# amortized: list.append is \"O(1)\" — occasionally the list resizes (O(n)),\n# but spread across n appends it averages out to O(1) per append.\n",
+          "code": "# Materializes all n squares in memory at once: O(n) extra space\ndef sum_squares_bad(n):\n    return sum([i * i for i in range(n)])     # O(n) TIME + O(n) SPACE (the list)\n\n# Streams squares lazily through a generator: O(1) extra space\ndef sum_squares_good(n):\n    return sum(i * i for i in range(n))       # O(n) time + O(1) space (generator)\n\n# amortized: list.append is \"O(1)\" — occasionally the list resizes (O(n)),\n# but spread across n appends it averages out to O(1) per append.\n",
           "lang": "python",
           "label": "same output, different footprint"
         },
@@ -218,16 +218,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate xs[0] before assigning a. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Bind x to each item of xs. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "4": "Bind i to each item of range(len(xs)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "8": "Return None to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "3": "Return x to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "5": "Bind j to each item of range(len(xs)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "6": "Enter this branch only if xs[i] + xs[j] == target is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "7": "Return (i, j) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "2": "Evaluate xs[0] before assigning a. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Bind x to each item of xs. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "7": "Bind i to each item of range(len(xs)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "11": "Return None to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "Return x to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "8": "Bind j to each item of range(len(xs)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "9": "Enter this branch only if xs[i] + xs[j] == target is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "10": "Return (i, j) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -251,7 +251,7 @@ registerChapter({
           "h": "The toolbox you already have"
         },
         {
-          "code": "xs = [3, 1, 4, 1, 5]\nxs.append(9); xs.pop(); xs[0] = 42\nxs[::-1]                    # reversed copy\nsorted(xs)                  # new sorted list — O(n log n)\nxs.index(4); xs.count(1)\ns = \"hello world\"\ns.split(); \"-\".join([\"a\", \"b\"])      # join is THE way to build strings\ns.startswith(\"he\"); s.strip(); s.lower()\n# strings are IMMUTABLE: s[0] = \"H\" raises — build new strings or use lists\n",
+          "code": "# Create a list and exercise O(1) end append/pop and index mutation\nxs = [3, 1, 4, 1, 5]\nxs.append(9); xs.pop(); xs[0] = 42\n# Slice in reverse, return a new sorted copy, and search/count elements\nxs[::-1]                    # reversed copy\nsorted(xs)                  # new sorted list — O(n log n)\nxs.index(4); xs.count(1)\n# Split, join, and normalize strings via non-mutating methods\ns = \"hello world\"\ns.split(); \"-\".join([\"a\", \"b\"])      # join is THE way to build strings\ns.startswith(\"he\"); s.strip(); s.lower()\n# strings are IMMUTABLE: s[0] = \"H\" raises — build new strings or use lists\n",
           "lang": "python",
           "label": "list & string ops you must not think twice about"
         },
@@ -266,7 +266,7 @@ registerChapter({
           "h": "Two pointers — converge from both ends"
         },
         {
-          "code": "def two_sum_sorted(xs, target):\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        s = xs[lo] + xs[hi]\n        if s == target: return lo, hi\n        if s < target: lo += 1       # need bigger\n        else:          hi -= 1       # need smaller\n    return None\n# O(n) time, O(1) space — vs O(n²) for nested loops\n\ndef is_palindrome(s):\n    lo, hi = 0, len(s) - 1\n    while lo < hi:\n        if s[lo] != s[hi]: return False\n        lo += 1; hi -= 1\n    return True\n",
+          "code": "# Converge two pointers from both ends of a sorted list to find target sum in O(n)\ndef two_sum_sorted(xs, target):\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        # Compare current pair sum against target and move the tighter bound inward\n        s = xs[lo] + xs[hi]\n        if s == target: return lo, hi\n        if s < target: lo += 1       # need bigger\n        else:          hi -= 1       # need smaller\n    return None\n# O(n) time, O(1) space — vs O(n²) for nested loops\n\n# Mirror-compare outer characters inward until pointers cross\ndef is_palindrome(s):\n    lo, hi = 0, len(s) - 1\n    while lo < hi:\n        if s[lo] != s[hi]: return False\n        lo += 1; hi -= 1\n    return True\n",
           "lang": "python",
           "label": "pattern: sorted array pair-sum & palindrome"
         },
@@ -277,7 +277,7 @@ registerChapter({
           "h": "Sliding window — subarrays/substring problems"
         },
         {
-          "code": "def longest_unique(s: str) -> int:\n    seen, best = {}, 0\n    left = 0                          # window = s[left..right]\n    for right, ch in enumerate(s):\n        if ch in seen and seen[ch] >= left:\n            left = seen[ch] + 1       # window shrinks from the left\n        seen[ch] = right\n        best = max(best, right - left + 1)\n    return best\n\nprint(longest_unique(\"abcabcbb\"))     # 3 — \"abc\"\n# template: expand right each step; shrink left only when the constraint breaks\n",
+          "code": "# Track the longest duplicate-free substring using a sliding window and last-seen map\ndef longest_unique(s: str) -> int:\n    seen, best = {}, 0\n    left = 0                          # window = s[left..right]\n    for right, ch in enumerate(s):\n        # Jump left past any duplicate character currently inside [left, right]\n        if ch in seen and seen[ch] >= left:\n            left = seen[ch] + 1       # window shrinks from the left\n        # Record latest index of ch and update maximum window length\n        seen[ch] = right\n        best = max(best, right - left + 1)\n    return best\n\n# Expect 3 for \"abcabcbb\" (\"abc\")\nprint(longest_unique(\"abcabcbb\"))     # 3 — \"abc\"\n# template: expand right each step; shrink left only when the constraint breaks\n",
           "lang": "python",
           "label": "pattern: longest substring without repeats"
         },
@@ -292,7 +292,7 @@ registerChapter({
           "h": "Prefix sums — O(1) range queries"
         },
         {
-          "code": "from itertools import accumulate\n\nxs = [2, 4, 1, 3, 5]\nprefix = [0, *accumulate(xs)]          # [0, 2, 6, 7, 10, 15]\n# sum of xs[i..j] inclusive:\ndef range_sum(i, j):\n    return prefix[j + 1] - prefix[i]\n\nprint(range_sum(1, 3))                 # 4+1+3 = 8 — O(1) per query\n",
+          "code": "# Import accumulate to compute running cumulative sums in O(n)\nfrom itertools import accumulate\n\n# Prepend 0 so prefix[k] equals the sum of the first k elements\nxs = [2, 4, 1, 3, 5]\nprefix = [0, *accumulate(xs)]          # [0, 2, 6, 7, 10, 15]\n# sum of xs[i..j] inclusive:\n# Subtract prefix sums to answer any inclusive slice sum in O(1)\ndef range_sum(i, j):\n    return prefix[j + 1] - prefix[i]\n\nprint(range_sum(1, 3))                 # 4+1+3 = 8 — O(1) per query\n",
           "lang": "python",
           "label": "pattern: precompute once, query forever"
         },
@@ -303,7 +303,7 @@ registerChapter({
           "h": "In-place tricks and the interview classics"
         },
         {
-          "code": "def reverse(xs, lo=0, hi=None):\n    hi = (hi if hi is not None else len(xs)) - 1\n    while lo < hi:\n        xs[lo], xs[hi] = xs[hi], xs[lo]   # tuple swap — python superpower\n        lo += 1; hi -= 1\n\ndef rotate(xs, k):                     # rotate right by k, in place\n    n = len(xs); k %= n\n    reverse(xs); reverse(xs, 0, k - 1); reverse(xs, k)   # the 3-reversal trick\n\na = [1, 2, 3, 4, 5, 6, 7]\nrotate(a, 3)\nprint(a)                               # [5, 6, 7, 1, 2, 3, 4]\n",
+          "code": "# Reverse slice xs[lo..hi] in place using symmetric two-pointer swaps\ndef reverse(xs, lo=0, hi=None):\n    hi = (hi if hi is not None else len(xs)) - 1\n    while lo < hi:\n        xs[lo], xs[hi] = xs[hi], xs[lo]   # tuple swap — python superpower\n        lo += 1; hi -= 1\n\n# Rotate right by k in O(1) space by reversing whole list, then prefix, then suffix\ndef rotate(xs, k):                     # rotate right by k, in place\n    n = len(xs); k %= n\n    reverse(xs); reverse(xs, 0, k - 1); reverse(xs, k)   # the 3-reversal trick\n\n# Mutate sample list in place and print the 3-step rotated result\na = [1, 2, 3, 4, 5, 6, 7]\nrotate(a, 3)\nprint(a)                               # [5, 6, 7, 1, 2, 3, 4]\n",
           "lang": "python",
           "label": "rotate & dedupe in-place (O(1) extra space)"
         },
@@ -335,7 +335,7 @@ registerChapter({
           "p": "Keep the last position of each character and a left boundary. A repeat inside the live window jumps that boundary past its earlier copy. A repeat outside the window must never pull the boundary backward. This invariant replaces a nested scan with expected linear time and memory proportional to the alphabet seen."
         },
         {
-          "code": "def longest(text):\n    left = best = 0\n    last = {}\n    for right, char in enumerate(text):\n        left = max(left, last.get(char,-1)+1)\n        best = max(best,right-left+1)\n        last[char] = right\n    return best\nprint([longest(s) for s in [\"\",\"abba\",\"pwwkew\"]])",
+          "code": "# Return length of longest substring without repeated characters\ndef longest(text):\n    left = best = 0\n    last = {}\n    for right, char in enumerate(text):\n        # Advance left monotonically past any prior occurrence of char\n        left = max(left, last.get(char,-1)+1)\n        best = max(best,right-left+1)\n        last[char] = right\n    return best\n# Verify empty, overlapping-repeat (\"abba\"), and shifted-window (\"pwwkew\") cases\nprint([longest(s) for s in [\"\",\"abba\",\"pwwkew\"]])",
           "label": "Longest unique window",
           "lang": "python",
           "verify": "run",
@@ -364,15 +364,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate [3, 1, 4, 1, 5] before assigning xs. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Evaluate 42 before assigning xs[0]. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "3": "Call sorted and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "4": "Call xs.count and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "5": "Evaluate 'hello world' before assigning s. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Call '-'.join and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "7": "Call s.lower and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "1": "Evaluate [3, 1, 4, 1, 5] before assigning xs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate 42 before assigning xs[0]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Call sorted and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Call xs.count and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "Evaluate 'hello world' before assigning s. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Call '-'.join and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Call s.lower and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       },
       "appliedQuiz": true
@@ -405,7 +405,7 @@ registerChapter({
           "h": "The node + the basics"
         },
         {
-          "code": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next          # the walk\n    return out\n\ndef build(values):\n    head = cur = ListNode(values[0])\n    for v in values[1:]:\n        cur.next = ListNode(v)\n        cur = cur.next\n    return head\n\nprint(to_list(build([1, 2, 3])))   # [1, 2, 3]\n",
+          "code": "# Define a singly linked list node holding a value and next reference\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\n# Walk from head to None collecting node values into a Python list\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next          # the walk\n    return out\n\n# Chain ListNode objects sequentially from a non-empty iterable of values\ndef build(values):\n    head = cur = ListNode(values[0])\n    for v in values[1:]:\n        cur.next = ListNode(v)\n        cur = cur.next\n    return head\n\n# Build 1->2->3 and convert back to [1, 2, 3]\nprint(to_list(build([1, 2, 3])))   # [1, 2, 3]\n",
           "lang": "python",
           "label": "ListNode and traversal"
         },
@@ -413,7 +413,7 @@ registerChapter({
           "h": "Reverse a linked list — THE interview classic"
         },
         {
-          "code": "def reverse(head):\n    prev = None\n    cur = head\n    while cur:\n        nxt = cur.next        # 1. save the rest\n        cur.next = prev       # 2. flip the pointer\n        prev = cur            # 3. advance prev\n        cur = nxt             # 4. advance cur\n    return prev               # new head\n\nprint(to_list(reverse(build([1, 2, 3]))))   # [3, 2, 1]\n",
+          "code": "# Reverse a singly linked list in-place in O(n) time and O(1) space\ndef reverse(head):\n    prev = None\n    cur = head\n    while cur:\n        # Save next pointer before redirecting cur.next backward to prev\n        nxt = cur.next        # 1. save the rest\n        cur.next = prev       # 2. flip the pointer\n        # Shift prev and cur one node forward along the original list\n        prev = cur            # 3. advance prev\n        cur = nxt             # 4. advance cur\n    return prev               # new head\n\n# Verify reversing [1, 2, 3] yields [3, 2, 1]\nprint(to_list(reverse(build([1, 2, 3]))))   # [3, 2, 1]\n",
           "lang": "python",
           "label": "iterative reversal — memorise the three variables"
         },
@@ -431,7 +431,7 @@ registerChapter({
           "h": "Dummy head — delete like a pro"
         },
         {
-          "code": "def delete_val(head, val):\n    dummy = ListNode(0, head)         # dummy BEFORE head\n    cur = dummy\n    while cur.next:\n        if cur.next.val == val:\n            cur.next = cur.next.next  # bypass — works even for the head\n        else:\n            cur = cur.next\n    return dummy.next\n\n# without dummy, deleting the head needs a special case; with dummy: none.\n",
+          "code": "# Remove every node with value == val using a sentinel before head\ndef delete_val(head, val):\n    dummy = ListNode(0, head)         # dummy BEFORE head\n    cur = dummy\n    while cur.next:\n        # Unlink matching child node, or advance cur only when no node was skipped\n        if cur.next.val == val:\n            cur.next = cur.next.next  # bypass — works even for the head\n        else:\n            cur = cur.next\n    return dummy.next\n\n# without dummy, deleting the head needs a special case; with dummy: none.\n",
           "lang": "python",
           "label": "sentinel node removes edge cases"
         },
@@ -439,7 +439,7 @@ registerChapter({
           "h": "Fast & slow pointers"
         },
         {
-          "code": "def has_cycle(head):                  # tortoise & hare\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast: return True\n    return False\n\ndef middle(head):                     # 1→2→3→4→5 gives 3\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n    return slow\n",
+          "code": "# Detect a cycle in O(1) space using Floyd's slow (1x) and fast (2x) pointers\ndef has_cycle(head):                  # tortoise & hare\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        # Pointer identity (is) detects meeting at the same node\n        if slow is fast: return True\n    return False\n\n# Return the middle node by stopping when the 2x pointer reaches the tail\ndef middle(head):                     # 1→2→3→4→5 gives 3\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n    return slow\n",
           "lang": "python",
           "label": "cycle detection (Floyd) + middle in one pass"
         },
@@ -450,7 +450,7 @@ registerChapter({
           "h": "Merge two sorted lists — the building block of merge sort"
         },
         {
-          "code": "def merge_sorted(a, b):\n    dummy = tail = ListNode()\n    while a and b:\n        if a.val <= b.val:\n            tail.next, a = a, a.next\n        else:\n            tail.next, b = b, b.next\n        tail = tail.next\n    tail.next = a or b               # append the leftover\n    return dummy.next\n\nprint(to_list(merge_sorted(build([1, 3, 5]), build([2, 4]))))   # [1,2,3,4,5]\n",
+          "code": "# Merge two sorted linked lists by splicing smaller nodes onto a sentinel tail\ndef merge_sorted(a, b):\n    dummy = tail = ListNode()\n    while a and b:\n        # Attach whichever front node is smaller and advance that list\n        if a.val <= b.val:\n            tail.next, a = a, a.next\n        else:\n            tail.next, b = b, b.next\n        tail = tail.next\n    # Link any remaining non-empty suffix directly in O(1)\n    tail.next = a or b               # append the leftover\n    return dummy.next\n\nprint(to_list(merge_sorted(build([1, 3, 5]), build([2, 4]))))   # [1,2,3,4,5]\n",
           "lang": "python",
           "label": "dummy + tail-walking merge"
         },
@@ -531,21 +531,21 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "6": "Evaluate [] before assigning out. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "7": "Recheck head before every iteration. Identify the update or exit that guarantees termination.",
-          "10": "Return out to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "13": "Evaluate the arguments to ListNode and call it before binding head. Check the returned type. A function that mutates in place may return None.",
-          "14": "Bind v to each item of values[1:]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "17": "Return head to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "2": "Bind self.val to the same object as val. Rebinding one name and changing a shared object have different effects.",
-          "3": "Bind self.next to the same object as next. Rebinding one name and changing a shared object have different effects.",
-          "8": "Call out.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "9": "Evaluate head.next before assigning head. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "15": "Evaluate the arguments to ListNode and call it before binding cur.next. Check the returned type. A function that mutates in place may return None.",
-          "16": "Evaluate cur.next before assigning cur. Record its type and locate the first subsequent read. What shape or range does that read require?"
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Evaluate [] before assigning out. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Recheck head before every iteration. Identify the update or exit that guarantees termination.",
+          "12": "Return out to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "16": "Evaluate the arguments to ListNode and call it before binding head. Check the returned type. A function that mutates in place may return None.",
+          "17": "Bind v to each item of values[1:]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "20": "Return head to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Bind self.val to the same object as val. Rebinding one name and changing a shared object have different effects.",
+          "4": "Bind self.next to the same object as next. Rebinding one name and changing a shared object have different effects.",
+          "10": "Call out.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Evaluate head.next before assigning head. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Evaluate the arguments to ListNode and call it before binding cur.next. Check the returned type. A function that mutates in place may return None.",
+          "19": "Evaluate cur.next before assigning cur. Record its type and locate the first subsequent read. What shape or range does that read require?"
         }
       }
     },
@@ -570,7 +570,7 @@ registerChapter({
           "h": "Stack — LIFO with a list"
         },
         {
-          "code": "stack = []\nstack.append(\"a\")            # push\nstack.append(\"b\")\nstack.append(\"c\")\nprint(stack[-1])             # peek → 'c'  (check emptiness first!)\nprint(stack.pop())           # pop → 'c'   LIFO\n\n# classic: matching brackets\ndef balanced(s: str) -> bool:\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for ch in s:\n        if ch in \"([{\":\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n    return not stack          # leftovers = unbalanced\n\nprint(balanced(\"{[()]}\"), balanced(\"{[(]}\"))   # True False\n",
+          "code": "# Use a Python list as a LIFO stack with O(1) append and pop\nstack = []\nstack.append(\"a\")            # push\nstack.append(\"b\")\nstack.append(\"c\")\n# Read the top without removing (stack[-1]), then pop it\nprint(stack[-1])             # peek → 'c'  (check emptiness first!)\nprint(stack.pop())           # pop → 'c'   LIFO\n\n# classic: matching brackets\n# Verify nested (), [], and {} delimiters match in LIFO order\ndef balanced(s: str) -> bool:\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for ch in s:\n        # Push opening brackets; match closing brackets against the stack top\n        if ch in \"([{\":\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n    return not stack          # leftovers = unbalanced\n\nprint(balanced(\"{[()]}\"), balanced(\"{[(]}\"))   # True False\n",
           "lang": "python",
           "label": "push/pop/peek — all O(1)"
         },
@@ -578,7 +578,7 @@ registerChapter({
           "h": "Queue — FIFO with deque"
         },
         {
-          "code": "from collections import deque\n\nq = deque()\nq.append(\"a\")                # enqueue at right\nq.append(\"b\")\nprint(q.popleft())           # dequeue → 'a'  FIFO — O(1)\nprint(q.pop())               # also O(1) at right when you need LIFO\n\n# why not a list?  list.pop(0) shifts every element — O(n).\n# deque is a doubly-linked block structure: both ends are O(1).\n",
+          "code": "# Import double-ended queue supporting O(1) pops/appends at both ends\nfrom collections import deque\n\n# Enqueue items on the right and dequeue FIFO from the left in O(1)\nq = deque()\nq.append(\"a\")                # enqueue at right\nq.append(\"b\")\nprint(q.popleft())           # dequeue → 'a'  FIFO — O(1)\nprint(q.pop())               # also O(1) at right when you need LIFO\n\n# why not a list?  list.pop(0) shifts every element — O(n).\n# deque is a doubly-linked block structure: both ends are O(1).\n",
           "lang": "python",
           "label": "deque: O(1) at BOTH ends"
         },
@@ -596,7 +596,7 @@ registerChapter({
           "h": "Monotonic stack — the 'next greater element' family"
         },
         {
-          "code": "def daily_temps(temps):\n    n = len(temps)\n    ans = [0] * n\n    stack = []                        # indices, temps decreasing (monotonic)\n    for i, t in enumerate(temps):\n        while stack and temps[stack[-1]] < t:\n            j = stack.pop()           # t is the answer for day j\n            ans[j] = i - j\n        stack.append(i)\n    return ans\n\nprint(daily_temps([73, 74, 75, 71, 69, 76]))   # [1,1,3,2,1,0]\n",
+          "code": "# Compute days until a warmer temperature for each day using a monotonic decreasing stack\ndef daily_temps(temps):\n    n = len(temps)\n    ans = [0] * n\n    stack = []                        # indices, temps decreasing (monotonic)\n    for i, t in enumerate(temps):\n        # Pop cooler prior days now resolved by warmer temperature t on day i\n        while stack and temps[stack[-1]] < t:\n            j = stack.pop()           # t is the answer for day j\n            ans[j] = i - j\n        stack.append(i)\n    return ans\n\nprint(daily_temps([73, 74, 75, 71, 69, 76]))   # [1,1,3,2,1,0]\n",
           "lang": "python",
           "label": "daily temperatures — one pass, O(n)"
         },
@@ -610,12 +610,12 @@ registerChapter({
           "h": "Design problems — the interview favourites"
         },
         {
-          "code": "class MinStack:\n    def __init__(self):\n        self.st = []                  # (value, min_so_far) pairs\n\n    def push(self, v):\n        m = v if not self.st else min(v, self.st[-1][1])\n        self.st.append((v, m))\n\n    def pop(self):    self.st.pop()\n    def top(self):    return self.st[-1][0]\n    def get_min(self): return self.st[-1][1]\n\nms = MinStack()\nfor x in (5, 3, 7, 1): ms.push(x)\nprint(ms.get_min())     # 1\nms.pop()\nprint(ms.get_min())     # 3   — still O(1): we cached mins as we pushed\n",
+          "code": "# Stack supporting O(1) push, pop, top, and minimum lookup\nclass MinStack:\n    def __init__(self):\n        self.st = []                  # (value, min_so_far) pairs\n\n    # Store each value paired with the running minimum at that stack depth\n    def push(self, v):\n        m = v if not self.st else min(v, self.st[-1][1])\n        self.st.append((v, m))\n\n    # Expose O(1) pop, top value, and cached prefix minimum\n    def pop(self):    self.st.pop()\n    def top(self):    return self.st[-1][0]\n    def get_min(self): return self.st[-1][1]\n\n# Push sequence (5, 3, 7, 1) and verify min reverts from 1 to 3 after pop\nms = MinStack()\nfor x in (5, 3, 7, 1): ms.push(x)\nprint(ms.get_min())     # 1\nms.pop()\nprint(ms.get_min())     # 3   — still O(1): we cached mins as we pushed\n",
           "lang": "python",
           "label": "MinStack — get min in O(1)"
         },
         {
-          "code": "class QueueViaStacks:\n    def __init__(self):\n        self.inb, self.out = [], []\n\n    def push(self, x):\n        self.inb.append(x)                       # O(1)\n\n    def pop(self):\n        if not self.out:                         # refill only when empty\n            while self.inb:\n                self.out.append(self.inb.pop())  # reverses order → FIFO\n        return self.out.pop()                    # amortized O(1)\n",
+          "code": "# Implement a FIFO queue using separate inbox and reversed outbox stacks\nclass QueueViaStacks:\n    def __init__(self):\n        self.inb, self.out = [], []\n\n    # Push new arrivals onto the inbox stack in O(1)\n    def push(self, x):\n        self.inb.append(x)                       # O(1)\n\n    # Pour inbox into outbox only when outbox empties so each element moves at most once\n    def pop(self):\n        if not self.out:                         # refill only when empty\n            while self.inb:\n                self.out.append(self.inb.pop())  # reverses order → FIFO\n        return self.out.pop()                    # amortized O(1)\n",
           "lang": "python",
           "label": "Queue via two stacks — the classic brain teaser"
         },
@@ -659,24 +659,24 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 9,
+        "line": 12,
         "guide": {
-          "0": "Evaluate [] before assigning stack. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Call stack.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "1": "Evaluate [] before assigning stack. Record its type and locate the first subsequent read. What shape or range does that read require?",
           "2": "Call stack.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
           "3": "Call stack.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Evaluate {')': '(', ']': '[', '}': '{'} before assigning pairs. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "10": "Evaluate [] before assigning stack. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "11": "Bind ch to each item of s. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "17": "Return not stack to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "12": "Enter this branch only if ch in '([{' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "13": "Call stack.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "14": "Enter this branch only if ch in pairs is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "15": "Enter this branch only if not stack or stack.pop() != pairs[ch] is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "16": "Return False to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "4": "Call stack.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Evaluate {')': '(', ']': '[', '}': '{'} before assigning pairs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Evaluate [] before assigning stack. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Bind ch to each item of s. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "21": "Return not stack to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "16": "Enter this branch only if ch in '([{' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "17": "Call stack.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Enter this branch only if ch in pairs is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "19": "Enter this branch only if not stack or stack.pop() != pairs[ch] is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "20": "Return False to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -708,7 +708,7 @@ registerChapter({
           "h": "The frequency-map pattern"
         },
         {
-          "code": "def char_count(s):\n    freq = {}\n    for ch in s:\n        freq[ch] = freq.get(ch, 0) + 1     # get with default — no KeyError\n    return freq\n\nfrom collections import Counter, defaultdict\nprint(Counter(\"mississippi\").most_common(2))   # [('i',4), ('s',4)]\n\ngroups = defaultdict(list)                     # auto-create missing keys\nfor word in [\"eat\", \"tea\", \"tan\", \"ate\"]:\n    groups[\"\".join(sorted(word))].append(word)  # anagram key!\nprint(list(groups.values()))                    # [['eat','tea','ate'], ['tan']]\n",
+          "code": "# Count character frequencies manually with dict.get(ch, 0)\ndef char_count(s):\n    freq = {}\n    for ch in s:\n        freq[ch] = freq.get(ch, 0) + 1     # get with default — no KeyError\n    return freq\n\n# Use Counter for concise frequency tallying and top-k extraction\nfrom collections import Counter, defaultdict\nprint(Counter(\"mississippi\").most_common(2))   # [('i',4), ('s',4)]\n\n# Group anagrams under their sorted-character signature using defaultdict(list)\ngroups = defaultdict(list)                     # auto-create missing keys\nfor word in [\"eat\", \"tea\", \"tan\", \"ate\"]:\n    groups[\"\".join(sorted(word))].append(word)  # anagram key!\nprint(list(groups.values()))                    # [['eat','tea','ate'], ['tan']]\n",
           "lang": "python",
           "label": "count things — the most-used template in DSA"
         },
@@ -716,7 +716,7 @@ registerChapter({
           "h": "Two-sum — the O(n²) → O(n) moment"
         },
         {
-          "code": "def two_sum(nums, target):\n    seen = {}                        # value → index\n    for i, x in enumerate(nums):\n        if target - x in seen:       # O(1) — replaces the second loop\n            return [seen[target - x], i]\n        seen[x] = i\n    return []\n# brute force nested loop = O(n²); hash map = O(n) time, O(n) space.\n",
+          "code": "# Return indices of two numbers summing to target in a single O(n) pass\ndef two_sum(nums, target):\n    seen = {}                        # value → index\n    for i, x in enumerate(nums):\n        # Check if the needed complement was already indexed before storing x\n        if target - x in seen:       # O(1) — replaces the second loop\n            return [seen[target - x], i]\n        seen[x] = i\n    return []\n# brute force nested loop = O(n²); hash map = O(n) time, O(n) space.\n",
           "lang": "python",
           "label": "the pattern every interviewer expects"
         },
@@ -770,7 +770,7 @@ registerChapter({
           }
         },
         {
-          "code": "seen = set()\nunique_rows = []\nfor row in rows:\n    key = (row[\"user\"], row[\"date\"])    # tuple = hashable composite key\n    if key not in seen:\n        seen.add(key)\n        unique_rows.append(row)          # dedupe preserving order\n",
+          "code": "# Deduplicate rows by (user, date) composite key while preserving first-seen order\nseen = set()\nunique_rows = []\nfor row in rows:\n    key = (row[\"user\"], row[\"date\"])    # tuple = hashable composite key\n    # Insert unseen composite keys into the set and append row once\n    if key not in seen:\n        seen.add(key)\n        unique_rows.append(row)          # dedupe preserving order\n",
           "lang": "python",
           "label": "grouping & dedup in real pipelines"
         },
@@ -781,7 +781,7 @@ registerChapter({
           "h": "What hash() really is — and why keys must be immutable"
         },
         {
-          "code": "print(hash(\"hello\"))          # deterministic within one process\nprint(hash(3.0) == hash(3))   # True — equal values hash equal (numeric rule!)\nprint(hash((1, 2)))           # tuples hash fine — immutable\n# hash([1, 2])                # TypeError: unhashable — mutability would break\n                              # the key→bucket invariant if contents changed\n",
+          "code": "# Demonstrate hash consistency across strings, equal numeric types, and immutable tuples\nprint(hash(\"hello\"))          # deterministic within one process\nprint(hash(3.0) == hash(3))   # True — equal values hash equal (numeric rule!)\nprint(hash((1, 2)))           # tuples hash fine — immutable\n# hash([1, 2])                # TypeError: unhashable — mutability would break\n                              # the key→bucket invariant if contents changed\n",
           "lang": "python",
           "label": "hash behaviour"
         },
@@ -828,17 +828,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Evaluate the arguments to defaultdict and call it before binding groups. Check the returned type. A function that mutates in place may return None.",
-          "10": "Bind word to each item of ['eat', 'tea', 'tan', 'ate']. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "1": "Evaluate {} before assigning freq. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Bind ch to each item of s. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "4": "Return freq to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "11": "Call groups[''.join(sorted(word))].append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "3": "Compute freq.get(ch, 0) and 1 before applying Add. Track units or tensor dimensions, then write the result beside freq[ch]."
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Evaluate the arguments to defaultdict and call it before binding groups. Check the returned type. A function that mutates in place may return None.",
+          "13": "Bind word to each item of ['eat', 'tea', 'tan', 'ate']. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Evaluate {} before assigning freq. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Bind ch to each item of s. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "5": "Return freq to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "14": "Call groups[''.join(sorted(word))].append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Compute freq.get(ch, 0) and 1 before applying Add. Track units or tensor dimensions, then write the result beside freq[ch]."
         }
       }
     },
@@ -870,7 +870,7 @@ registerChapter({
           "h": "The two-part skeleton"
         },
         {
-          "code": "def factorial(n):\n    if n <= 1:                 # 1. BASE CASE — stops the descent\n        return 1\n    return n * factorial(n - 1)  # 2. RECURSIVE STEP — smaller problem\n\ndef fib(n):\n    if n <= 1: return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(factorial(5))    # 120\nprint(fib(10))         # 55 — but fib(35) takes ~3s… why? (below)\n",
+          "code": "# Compute n! recursively with n <= 1 base case and n * factorial(n - 1) step\ndef factorial(n):\n    if n <= 1:                 # 1. BASE CASE — stops the descent\n        return 1\n    return n * factorial(n - 1)  # 2. RECURSIVE STEP — smaller problem\n\n# Naive binary-tree recursion recomputes overlapping Fibonacci subproblems\ndef fib(n):\n    if n <= 1: return n\n    return fib(n - 1) + fib(n - 2)\n\n# Evaluate factorial(5) and fib(10)\nprint(factorial(5))    # 120\nprint(fib(10))         # 55 — but fib(35) takes ~3s… why? (below)\n",
           "lang": "python",
           "label": "every recursion = base case + smaller self-call"
         },
@@ -888,7 +888,7 @@ registerChapter({
           "h": "Memoization — recursion with memory"
         },
         {
-          "code": "from functools import lru_cache\n\n@lru_cache(maxsize=None)          # the one-line fix\ndef fib(n):\n    if n <= 1: return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(200))                   # instant — each n computed once\n# fib(35) naive:    ~2.7 billion calls  → seconds\n# fib(35) memoized: 35 unique calls    → microseconds\n",
+          "code": "# Import lru_cache to memoize recursive calls by argument\nfrom functools import lru_cache\n\n# Cache fib(n) results so each integer 0..n is computed only once\n@lru_cache(maxsize=None)          # the one-line fix\ndef fib(n):\n    if n <= 1: return n\n    return fib(n - 1) + fib(n - 2)\n\n# Compute fib(200) in linear time without exponential blowup\nprint(fib(200))                   # instant — each n computed once\n# fib(35) naive:    ~2.7 billion calls  → seconds\n# fib(35) memoized: 35 unique calls    → microseconds\n",
           "lang": "python",
           "label": "fib: exponential → linear"
         },
@@ -906,7 +906,7 @@ registerChapter({
           "h": "Converting recursion → iteration (explicit stack)"
         },
         {
-          "code": "def sum_tree_iterative(root):          # vs recursive sum\n    total, stack = 0, [root]\n    while stack:\n        node = stack.pop()             # explicit stack = your own call frames\n        if node:\n            total += node.val\n            stack.append(node.left)\n            stack.append(node.right)\n    return total\n# recursion depth 10⁶ in Python? Convert. The OS stack is not yours to grow.\n",
+          "code": "# Sum all binary tree node values iteratively using an explicit stack\ndef sum_tree_iterative(root):          # vs recursive sum\n    total, stack = 0, [root]\n    while stack:\n        # Pop next node; skip None leaves and push non-null/null children\n        node = stack.pop()             # explicit stack = your own call frames\n        if node:\n            total += node.val\n            stack.append(node.left)\n            stack.append(node.right)\n    return total\n# recursion depth 10⁶ in Python? Convert. The OS stack is not yours to grow.\n",
           "lang": "python",
           "label": "same traversal, no recursion depth limit"
         },
@@ -950,15 +950,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "1": "Enter this branch only if n <= 1 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "3": "Return n * factorial(n - 1) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "6": "Return n to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "7": "Return fib(n - 1) + fib(n - 2) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "2": "Return 1 to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Enter this branch only if n <= 1 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "4": "Return n * factorial(n - 1) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "8": "Return n to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "9": "Return fib(n - 1) + fib(n - 2) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Return 1 to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -989,7 +989,7 @@ registerChapter({
           "h": "The node and the traversals"
         },
         {
-          "code": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val, self.left, self.right = val, left, right\n\ndef inorder(node):                    # left → node → right\n    if node:\n        inorder(node.left)\n        print(node.val, end=\" \")\n        inorder(node.right)\n\ndef preorder(node):                   # node → left → right  (copy/serialize)\n    if node:\n        print(node.val, end=\" \")\n        preorder(node.left)\n        preorder(node.right)\n\ndef postorder(node):                  # left → right → node  (delete/measure)\n    if node:\n        postorder(node.left)\n        postorder(node.right)\n        print(node.val, end=\" \")\n",
+          "code": "# Binary tree node storing value plus left and right child references\nclass TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val, self.left, self.right = val, left, right\n\n# Inorder DFS visits left subtree, current node, then right subtree\ndef inorder(node):                    # left → node → right\n    if node:\n        inorder(node.left)\n        print(node.val, end=\" \")\n        inorder(node.right)\n\n# Preorder DFS processes the node before descending into its children\ndef preorder(node):                   # node → left → right  (copy/serialize)\n    if node:\n        print(node.val, end=\" \")\n        preorder(node.left)\n        preorder(node.right)\n\n# Postorder DFS visits both subtrees before processing the parent node\ndef postorder(node):                  # left → right → node  (delete/measure)\n    if node:\n        postorder(node.left)\n        postorder(node.right)\n        print(node.val, end=\" \")\n",
           "lang": "python",
           "label": "TreeNode + DFS traversals"
         },
@@ -997,7 +997,7 @@ registerChapter({
           "h": "Level-order (BFS) with a queue"
         },
         {
-          "code": "from collections import deque\n\ndef level_order(root):\n    if not root: return []\n    out, q = [], deque([root])\n    while q:\n        level = []\n        for _ in range(len(q)):        # exactly this level's nodes\n            n = q.popleft()\n            level.append(n.val)\n            if n.left:  q.append(n.left)\n            if n.right: q.append(n.right)\n        out.append(level)\n    return out\n",
+          "code": "# Import deque for O(1) FIFO queue operations in breadth-first traversal\nfrom collections import deque\n\n# Group binary tree node values by depth level using BFS\ndef level_order(root):\n    if not root: return []\n    out, q = [], deque([root])\n    while q:\n        # Snapshot len(q) so inner loop drains exactly one depth level\n        level = []\n        for _ in range(len(q)):        # exactly this level's nodes\n            n = q.popleft()\n            level.append(n.val)\n            # Enqueue existing left and right children for the next level\n            if n.left:  q.append(n.left)\n            if n.right: q.append(n.right)\n        out.append(level)\n    return out\n",
           "lang": "python",
           "label": "collections.deque again"
         },
@@ -1008,7 +1008,7 @@ registerChapter({
           "h": "BST — ordered tree, O(log n) search"
         },
         {
-          "code": "def insert(root, val):\n    if not root: return TreeNode(val)\n    if val < root.val: root.left  = insert(root.left, val)\n    else:              root.right = insert(root.right, val)\n    return root\n\ndef search(root, val):\n    while root and root.val != val:\n        root = root.left if val < root.val else root.right\n    return root                        # O(h) — h = height\n\ndef is_bst(node, lo=float(\"-inf\"), hi=float(\"inf\")):\n    if not node: return True\n    if not (lo < node.val < hi): return False      # the ONLY real check\n    return is_bst(node.left, lo, node.val) and is_bst(node.right, node.val, hi)\n",
+          "code": "# Insert val into a BST preserving left < node <= right ordering\ndef insert(root, val):\n    if not root: return TreeNode(val)\n    if val < root.val: root.left  = insert(root.left, val)\n    else:              root.right = insert(root.right, val)\n    return root\n\n# Iteratively descend left or right until val is found or a None leaf is hit\ndef search(root, val):\n    while root and root.val != val:\n        root = root.left if val < root.val else root.right\n    return root                        # O(h) — h = height\n\n# Validate global BST property by tightening (lo, hi) bounds along every path\ndef is_bst(node, lo=float(\"-inf\"), hi=float(\"inf\")):\n    if not node: return True\n    if not (lo < node.val < hi): return False      # the ONLY real check\n    return is_bst(node.left, lo, node.val) and is_bst(node.right, node.val, hi)\n",
           "lang": "python",
           "label": "insert + search + validate"
         },
@@ -1026,7 +1026,7 @@ registerChapter({
           "h": "Depth-first returns — the general pattern"
         },
         {
-          "code": "def height(node):                     # classic 'returns information upward'\n    if not node: return 0\n    return 1 + max(height(node.left), height(node.right))\n\ndef is_balanced(node):                # O(n): compute + check together\n    def check(n):\n        if not n: return 0, True      # (height, balanced?)\n        lh, lb = check(n.left)\n        rh, rb = check(n.right)\n        return (1 + max(lh, rh), lb and rb and abs(lh - rh) <= 1)\n    return check(node)[1]\n",
+          "code": "# Compute tree height bottom-up as 1 + max child height\ndef height(node):                     # classic 'returns information upward'\n    if not node: return 0\n    return 1 + max(height(node.left), height(node.right))\n\n# Verify height-balance in a single O(n) postorder pass returning (height, is_balanced)\ndef is_balanced(node):                # O(n): compute + check together\n    def check(n):\n        if not n: return 0, True      # (height, balanced?)\n        # Recurse left and right once, then verify height gap <= 1\n        lh, lb = check(n.left)\n        rh, rb = check(n.right)\n        return (1 + max(lh, rh), lb and rb and abs(lh - rh) <= 1)\n    return check(node)[1]\n",
           "lang": "python",
           "label": "height & balance in one pass"
         },
@@ -1097,21 +1097,21 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "5": "Enter this branch only if node is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "11": "Enter this branch only if node is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "17": "Enter this branch only if node is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "2": "Evaluate (val, left, right) before assigning (self.val, self.left, self.right). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Call inorder and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Enter this branch only if node is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "14": "Enter this branch only if node is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "21": "Enter this branch only if node is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "3": "Evaluate (val, left, right) before assigning (self.val, self.left, self.right). Record its type and locate the first subsequent read. What shape or range does that read require?",
           "8": "Call inorder and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Call preorder and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "14": "Call preorder and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "18": "Call postorder and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "19": "Call postorder and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Call inorder and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Call preorder and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Call preorder and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "22": "Call postorder and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "23": "Call postorder and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1143,7 +1143,7 @@ registerChapter({
           "h": "Representation"
         },
         {
-          "code": "graph = {\n    \"A\": [\"B\", \"C\"],\n    \"B\": [\"A\", \"D\"],\n    \"C\": [\"A\", \"E\"],\n    \"D\": [\"B\"],\n    \"E\": [\"C\"],\n}\n# edge list → adjacency (the conversion you write constantly)\nfrom collections import defaultdict\ndef build(edges):\n    g = defaultdict(list)\n    for u, v in edges:\n        g[u].append(v)\n        g[v].append(u)          # undirected: both directions\n    return g\n",
+          "code": "# Represent an undirected graph directly as an adjacency dictionary\ngraph = {\n    \"A\": [\"B\", \"C\"],\n    \"B\": [\"A\", \"D\"],\n    \"C\": [\"A\", \"E\"],\n    \"D\": [\"B\"],\n    \"E\": [\"C\"],\n}\n# edge list → adjacency (the conversion you write constantly)\n# Convert an undirected edge list into an adjacency dict using defaultdict(list)\nfrom collections import defaultdict\ndef build(edges):\n    g = defaultdict(list)\n    for u, v in edges:\n        g[u].append(v)\n        g[v].append(u)          # undirected: both directions\n    return g\n",
           "lang": "python",
           "label": "adjacency dict — the default"
         },
@@ -1151,7 +1151,7 @@ registerChapter({
           "h": "BFS — shortest path in unweighted graphs"
         },
         {
-          "code": "from collections import deque\n\ndef bfs_shortest(g, start, goal):\n    q = deque([(start, [start])])       # node + path so far\n    visited = {start}\n    while q:\n        node, path = q.popleft()        # FIFO = level by level\n        if node == goal:\n            return path\n        for nb in g[node]:\n            if nb not in visited:\n                visited.add(nb)         # mark when ENQUEUED (no duplicates)\n                q.append((nb, path + [nb]))\n    return None\n\nprint(bfs_shortest(graph, \"A\", \"E\"))   # ['A', 'C', 'E']\n",
+          "code": "# Import deque for level-by-level breadth-first shortest-path search\nfrom collections import deque\n\n# Find shortest unweighted path from start to goal by storing path per queued node\ndef bfs_shortest(g, start, goal):\n    q = deque([(start, [start])])       # node + path so far\n    visited = {start}\n    while q:\n        # First time goal is popped in BFS guarantees minimum edge count\n        node, path = q.popleft()        # FIFO = level by level\n        if node == goal:\n            return path\n        # Mark neighbors visited upon enqueue so nodes are never queued twice\n        for nb in g[node]:\n            if nb not in visited:\n                visited.add(nb)         # mark when ENQUEUED (no duplicates)\n                q.append((nb, path + [nb]))\n    return None\n\nprint(bfs_shortest(graph, \"A\", \"E\"))   # ['A', 'C', 'E']\n",
           "lang": "python",
           "label": "queue + visited"
         },
@@ -1162,7 +1162,7 @@ registerChapter({
           "h": "DFS — recursion and iteration"
         },
         {
-          "code": "def dfs_recursive(g, node, visited=None):\n    visited = visited if visited is not None else set()\n    visited.add(node)\n    print(node, end=\" \")                # enter-time processing\n    for nb in g[node]:\n        if nb not in visited:\n            dfs_recursive(g, nb, visited)\n\ndef dfs_iterative(g, start):           # no recursion limit\n    visited, stack = set(), [start]\n    while stack:\n        node = stack.pop()             # LIFO = dive deep\n        if node in visited: continue\n        visited.add(node)\n        stack.extend(reversed(g[node]))  # reversed → visits in listed order\n    return visited\n",
+          "code": "# Explore graph depth-first recursively, tracking visited nodes across calls\ndef dfs_recursive(g, node, visited=None):\n    visited = visited if visited is not None else set()\n    visited.add(node)\n    # Visit current node, then recurse into any unvisited neighbors\n    print(node, end=\" \")                # enter-time processing\n    for nb in g[node]:\n        if nb not in visited:\n            dfs_recursive(g, nb, visited)\n\n# Emulate recursive DFS with an explicit stack to avoid Python recursion limits\ndef dfs_iterative(g, start):           # no recursion limit\n    visited, stack = set(), [start]\n    while stack:\n        # Skip already-visited nodes popped from the stack\n        node = stack.pop()             # LIFO = dive deep\n        if node in visited: continue\n        visited.add(node)\n        stack.extend(reversed(g[node]))  # reversed → visits in listed order\n    return visited\n",
           "lang": "python",
           "label": "both forms"
         },
@@ -1170,7 +1170,7 @@ registerChapter({
           "h": "Connected components — count the islands"
         },
         {
-          "code": "def count_islands(grid):\n    rows, cols = len(grid), len(grid[0])\n    seen = set()\n\n    def sink(r, c):                    # DFS flood-fill one island\n        if (r, c) in seen or not (0 <= r < rows and 0 <= c < cols) or grid[r][c] == \"0\":\n            return\n        seen.add((r, c))\n        for dr, dc in ((1,0), (-1,0), (0,1), (0,-1)):\n            sink(r + dr, c + dc)\n\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == \"1\" and (r, c) not in seen:\n                count += 1\n                sink(r, c)             # claim the whole island\n    return count\n\ngrid = [[\"1\",\"1\",\"0\"], [\"0\",\"1\",\"0\"], [\"0\",\"0\",\"1\"]]\nprint(count_islands(grid))             # 2\n",
+          "code": "# Count connected land ('1') components in a 2D grid using DFS flood-fill\ndef count_islands(grid):\n    rows, cols = len(grid), len(grid[0])\n    seen = set()\n\n    # Mark all 4-directionally connected land cells reachable from (r, c)\n    def sink(r, c):                    # DFS flood-fill one island\n        if (r, c) in seen or not (0 <= r < rows and 0 <= c < cols) or grid[r][c] == \"0\":\n            return\n        seen.add((r, c))\n        for dr, dc in ((1,0), (-1,0), (0,1), (0,-1)):\n            sink(r + dr, c + dc)\n\n    # Scan every cell and trigger flood-fill whenever an unvisited island is found\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == \"1\" and (r, c) not in seen:\n                count += 1\n                sink(r, c)             # claim the whole island\n    return count\n\n# Verify 2 distinct islands in the 3x3 sample grid\ngrid = [[\"1\",\"1\",\"0\"], [\"0\",\"1\",\"0\"], [\"0\",\"0\",\"1\"]]\nprint(count_islands(grid))             # 2\n",
           "lang": "python",
           "label": "the classic grid problem (Number of Islands)"
         },
@@ -1181,7 +1181,7 @@ registerChapter({
           "h": "Topological sort — dependency order"
         },
         {
-          "code": "from collections import deque\n\ndef topo_sort(nodes, edges):           # edges: (before, after)\n    g = {n: [] for n in nodes}\n    indeg = {n: 0 for n in nodes}\n    for u, v in edges:\n        g[u].append(v); indeg[v] += 1\n\n    q = deque(n for n in nodes if indeg[n] == 0)\n    order = []\n    while q:\n        n = q.popleft()\n        order.append(n)\n        for m in g[n]:\n            indeg[m] -= 1\n            if indeg[m] == 0: q.append(m)\n    return order if len(order) == len(nodes) else None   # None = cycle!\n\nprint(topo_sort([\"data\",\"features\",\"model\",\"eval\"],\n                [(\"data\",\"features\"), (\"features\",\"model\"), (\"model\",\"eval\")]))\n# ['data', 'features', 'model', 'eval'] — an ML DAG, topologically ordered\n",
+          "code": "# Import deque for Kahn's in-degree topological sort\nfrom collections import deque\n\n# Order DAG nodes respecting u -> v dependencies, returning None if a cycle exists\ndef topo_sort(nodes, edges):           # edges: (before, after)\n    g = {n: [] for n in nodes}\n    indeg = {n: 0 for n in nodes}\n    # Build adjacency lists and count incoming prerequisites per node\n    for u, v in edges:\n        g[u].append(v); indeg[v] += 1\n\n    # Seed queue with all zero-prerequisite nodes\n    q = deque(n for n in nodes if indeg[n] == 0)\n    order = []\n    while q:\n        # Emit ready node and decrement in-degree of each dependent node\n        n = q.popleft()\n        order.append(n)\n        for m in g[n]:\n            indeg[m] -= 1\n            if indeg[m] == 0: q.append(m)\n    return order if len(order) == len(nodes) else None   # None = cycle!\n\n# Order a linear 4-stage ML pipeline DAG\nprint(topo_sort([\"data\",\"features\",\"model\",\"eval\"],\n                [(\"data\",\"features\"), (\"features\",\"model\"), (\"model\",\"eval\")]))\n# ['data', 'features', 'model', 'eval'] — an ML DAG, topologically ordered\n",
           "lang": "python",
           "label": "Kahn's algorithm (BFS on in-degrees)"
         },
@@ -1262,14 +1262,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 10,
+        "line": 12,
         "guide": {
-          "0": "Evaluate {'A': ['B', 'C'], 'B': ['A', 'D'], 'C': ['A', 'E'], 'D': ['B'],… before assigning graph. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "10": "Evaluate the arguments to defaultdict and call it before binding g. Check the returned type. A function that mutates in place may return None.",
-          "11": "Bind (u, v) to each item of edges. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "14": "Return g to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "12": "Call g[u].append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "13": "Call g[v].append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "1": "Evaluate {'A': ['B', 'C'], 'B': ['A', 'D'], 'C': ['A', 'E'], 'D': ['B'],… before assigning graph. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Evaluate the arguments to defaultdict and call it before binding g. Check the returned type. A function that mutates in place may return None.",
+          "13": "Bind (u, v) to each item of edges. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "16": "Return g to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "14": "Call g[u].append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Call g[v].append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       }
     },
@@ -1294,7 +1294,7 @@ registerChapter({
           "h": "sorted vs .sort and the key= superpower"
         },
         {
-          "code": "nums = [5, 1, 4, 1, 5]\nnew = sorted(nums)              # returns a NEW list\nnums.sort()                     # sorts IN PLACE (returns None!)\n\nwords = [\"banana\", \"Cherry\", \"apple\"]\nprint(sorted(words))                        # ['Cherry', 'apple', 'banana'] (by codepoint)\nprint(sorted(words, key=str.lower))         # case-insensitive\n\nusers = [(\"Aarav\", 24), (\"Diya\", 19), (\"Kabir\", 31)]\nprint(sorted(users, key=lambda u: u[1]))    # by age\nprint(sorted(users, key=lambda u: (-u[1], u[0])))   # age desc, then name asc\n",
+          "code": "# Contrast sorted(nums) returning a new list vs. list.sort() mutating in place\nnums = [5, 1, 4, 1, 5]\nnew = sorted(nums)              # returns a NEW list\nnums.sort()                     # sorts IN PLACE (returns None!)\n\n# Sort strings lexicographically by codepoint vs. case-insensitively with key=str.lower\nwords = [\"banana\", \"Cherry\", \"apple\"]\nprint(sorted(words))                        # ['Cherry', 'apple', 'banana'] (by codepoint)\nprint(sorted(words, key=str.lower))         # case-insensitive\n\n# Sort tuples by age ascending, or by age descending with name ascending tie-break\nusers = [(\"Aarav\", 24), (\"Diya\", 19), (\"Kabir\", 31)]\nprint(sorted(users, key=lambda u: u[1]))    # by age\nprint(sorted(users, key=lambda u: (-u[1], u[0])))   # age desc, then name asc\n",
           "lang": "python",
           "label": "sort anything, any way"
         },
@@ -1364,7 +1364,7 @@ registerChapter({
           "h": "Binary search — the 10 lines you must own"
         },
         {
-          "code": "def binary_search(xs, target):\n    lo, hi = 0, len(xs) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if xs[mid] == target: return mid\n        if xs[mid] < target: lo = mid + 1\n        else:                hi = mid - 1\n    return -1\n\ndef lower_bound(xs, target):        # first index with xs[i] >= target\n    lo, hi = 0, len(xs)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if xs[mid] < target: lo = mid + 1\n        else:                hi = mid\n    return lo                        # == insertion point\n\nprint(binary_search([1, 3, 5, 7, 9], 7))   # 3\nprint(lower_bound([1, 3, 5, 5, 9], 5))     # 2 — leftmost of the run\n",
+          "code": "# Classic closed-interval [lo, hi] binary search returning target index or -1\ndef binary_search(xs, target):\n    lo, hi = 0, len(xs) - 1\n    while lo <= hi:\n        # Halve search interval around mid based on comparison with target\n        mid = (lo + hi) // 2\n        if xs[mid] == target: return mid\n        if xs[mid] < target: lo = mid + 1\n        else:                hi = mid - 1\n    return -1\n\n# Half-open [lo, hi) search returning the leftmost index where xs[i] >= target\ndef lower_bound(xs, target):        # first index with xs[i] >= target\n    lo, hi = 0, len(xs)\n    while lo < hi:\n        # Keep mid when xs[mid] >= target so hi converges on the first valid position\n        mid = (lo + hi) // 2\n        if xs[mid] < target: lo = mid + 1\n        else:                hi = mid\n    return lo                        # == insertion point\n\n# Test exact lookup and leftmost duplicate index lookup\nprint(binary_search([1, 3, 5, 7, 9], 7))   # 3\nprint(lower_bound([1, 3, 5, 5, 9], 5))     # 2 — leftmost of the run\n",
           "lang": "python",
           "label": "exact-match and boundary variants"
         },
@@ -1379,7 +1379,7 @@ registerChapter({
           "h": "bisect — binary search from the stdlib"
         },
         {
-          "code": "import bisect\n\nxs = [1, 3, 5, 5, 9]\nprint(bisect.bisect_left(xs, 5))    # 2 — leftmost insertion point\nprint(bisect.bisect_right(xs, 5))   # 4 — rightmost\nbisect.insort(xs, 4)                # insert keeping sorted — O(n) shift though\nprint(xs)                           # [1, 3, 4, 5, 5, 9]\n",
+          "code": "# Import stdlib bisect for O(log n) binary search on sorted lists\nimport bisect\n\n# Locate leftmost and rightmost insertion indices around duplicate 5s\nxs = [1, 3, 5, 5, 9]\nprint(bisect.bisect_left(xs, 5))    # 2 — leftmost insertion point\nprint(bisect.bisect_right(xs, 5))   # 4 — rightmost\n# Insert 4 in sorted position (O(n) list shift after O(log n) search)\nbisect.insort(xs, 4)                # insert keeping sorted — O(n) shift though\nprint(xs)                           # [1, 3, 4, 5, 5, 9]\n",
           "lang": "python",
           "label": "never hand-roll in production"
         },
@@ -1390,7 +1390,7 @@ registerChapter({
           "h": "Search on the answer — the pro pattern"
         },
         {
-          "code": "def min_eating_speed(piles, hours):\n    def ok(k):                       # can Koko finish with speed k?\n        return sum((p + k - 1) // k for p in piles) <= hours\n\n    lo, hi = 1, max(piles)\n    while lo < hi:                   # find smallest k where ok(k) is True\n        mid = (lo + hi) // 2\n        if ok(mid): hi = mid         # feasible — try smaller\n        else:       lo = mid + 1     # infeasible — must go bigger\n    return lo\n# O(n log max(p)) — the pattern behind 'min capacity to ship in D days' etc.\n",
+          "code": "# Binary search over monotonic answer space [1, max(piles)] for minimum eating rate\ndef min_eating_speed(piles, hours):\n    # Feasibility check: ceiling-divide each pile by speed k and sum hours needed\n    def ok(k):                       # can Koko finish with speed k?\n        return sum((p + k - 1) // k for p in piles) <= hours\n\n    # Shrink [lo, hi) until lo equals the minimum feasible speed\n    lo, hi = 1, max(piles)\n    while lo < hi:                   # find smallest k where ok(k) is True\n        mid = (lo + hi) // 2\n        if ok(mid): hi = mid         # feasible — try smaller\n        else:       lo = mid + 1     # infeasible — must go bigger\n    return lo\n# O(n log max(p)) — the pattern behind 'min capacity to ship in D days' etc.\n",
           "lang": "python",
           "label": "binary search a VALUE SPACE, not an array"
         },
@@ -1422,7 +1422,7 @@ registerChapter({
           "p": "Given sorted numbers, decide whether two positions sum to a target. If the endpoints sum too low, pairing the left value with any smaller right value cannot help. This proves that discarding the left position is safe. Mirror the argument for a sum above target."
         },
         {
-          "code": "def pair(a,target):\n    left,right = 0,len(a)-1\n    while left < right:\n        s = a[left]+a[right]\n        if s == target:\n            return True\n        if s < target:\n            left += 1\n        else:\n            right -= 1\n    return False\nprint(pair([2,2],4),pair([2],4),pair([-3,0,6],3))",
+          "code": "# Test if any pair in sorted list a sums to target using inward two pointers\ndef pair(a,target):\n    left,right = 0,len(a)-1\n    while left < right:\n        # Compare current pair sum to target and advance left or right inward\n        s = a[left]+a[right]\n        if s == target:\n            return True\n        if s < target:\n            left += 1\n        else:\n            right -= 1\n    return False\n# Check duplicate-element, single-element (False), and negative-value inputs\nprint(pair([2,2],4),pair([2],4),pair([-3,0,6],3))",
           "label": "Two pointers on sorted scores",
           "lang": "python",
           "verify": "run",
@@ -1451,17 +1451,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate [5, 1, 4, 1, 5] before assigning nums. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Evaluate the arguments to sorted and call it before binding new. Check the returned type. A function that mutates in place may return None.",
-          "2": "Call nums.sort and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "4": "Evaluate ['banana', 'Cherry', 'apple'] before assigning words. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Evaluate [('Aarav', 24), ('Diya', 19), ('Kabir', 31)] before assigning users. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate [5, 1, 4, 1, 5] before assigning nums. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate the arguments to sorted and call it before binding new. Check the returned type. A function that mutates in place may return None.",
+          "3": "Call nums.sort and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Evaluate ['banana', 'Cherry', 'apple'] before assigning words. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Evaluate [('Aarav', 24), ('Diya', 19), ('Kabir', 31)] before assigning users. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       },
       "appliedQuiz": true
@@ -1494,7 +1494,7 @@ registerChapter({
           "h": "Climbing stairs — the 'hello world' of DP"
         },
         {
-          "code": "# 1. naive recursion — O(2^n), recomputes everything\ndef climb(n):\n    if n <= 1: return 1\n    return climb(n - 1) + climb(n - 2)\n\n# 2. memoization (top-down) — O(n)\nfrom functools import lru_cache\n@lru_cache(maxsize=None)\ndef climb_memo(n):\n    if n <= 1: return 1\n    return climb_memo(n - 1) + climb_memo(n - 2)\n\n# 3. tabulation (bottom-up) — O(n) time, O(1) space\ndef climb_dp(n):\n    a, b = 1, 1                      # dp[0], dp[1]\n    for _ in range(n - 1):\n        a, b = b, a + b              # the transition, rolled forward\n    return b\n",
+          "code": "# 1. naive recursion — O(2^n), recomputes everything\n# Count ways to climb n stairs by 1 or 2 steps via uncached recursion\ndef climb(n):\n    if n <= 1: return 1\n    return climb(n - 1) + climb(n - 2)\n\n# 2. memoization (top-down) — O(n)\n# Cache subproblem counts in a hash table to eliminate duplicate branches\nfrom functools import lru_cache\n@lru_cache(maxsize=None)\ndef climb_memo(n):\n    if n <= 1: return 1\n    return climb_memo(n - 1) + climb_memo(n - 2)\n\n# 3. tabulation (bottom-up) — O(n) time, O(1) space\n# Roll only the previous two DP states forward in a loop\ndef climb_dp(n):\n    a, b = 1, 1                      # dp[0], dp[1]\n    for _ in range(n - 1):\n        a, b = b, a + b              # the transition, rolled forward\n    return b\n",
           "lang": "python",
           "label": "three stages of the same solution"
         },
@@ -1512,7 +1512,7 @@ registerChapter({
           "h": "Coin change — unbounded knapsack"
         },
         {
-          "code": "def coin_change(coins, amount):\n    INF = float(\"inf\")\n    dp = [0] + [INF] * amount        # dp[a] = min coins for amount a\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a and dp[a - c] + 1 < dp[a]:\n                dp[a] = dp[a - c] + 1    # take coin c, solve the smaller amount\n    return dp[amount] if dp[amount] != INF else -1\n\nprint(coin_change([1, 5, 12], 17))   # 3  (5 + 12)\nprint(coin_change([2], 3))           # -1 (impossible)\n",
+          "code": "# Compute minimum coins for amount using bottom-up 1D dynamic programming\ndef coin_change(coins, amount):\n    INF = float(\"inf\")\n    dp = [0] + [INF] * amount        # dp[a] = min coins for amount a\n    for a in range(1, amount + 1):\n        # Relax dp[a] across every coin c <= a\n        for c in coins:\n            if c <= a and dp[a - c] + 1 < dp[a]:\n                dp[a] = dp[a - c] + 1    # take coin c, solve the smaller amount\n    return dp[amount] if dp[amount] != INF else -1\n\n# Verify solvable (17 -> 3 coins) and unsolvable (3 with [2] -> -1) cases\nprint(coin_change([1, 5, 12], 17))   # 3  (5 + 12)\nprint(coin_change([2], 3))           # -1 (impossible)\n",
           "lang": "python",
           "label": "minimum coins to make amount"
         },
@@ -1520,7 +1520,7 @@ registerChapter({
           "h": "2D DP — longest common subsequence"
         },
         {
-          "code": "def lcs(a, b):\n    m, n = len(a), len(b)\n    dp = [[0] * (n + 1) for _ in range(m + 1)]   # dp[i][j] = LCS of a[:i], b[:j]\n    for i in range(1, m + 1):\n        for j in range(1, n + 1):\n            if a[i - 1] == b[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1          # match — extend diagonal\n            else:\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])  # skip one side\n    return dp[m][n]\n\nprint(lcs(\"AGGTAB\", \"GXTXAYB\"))      # 4 → \"GTAB\"\n",
+          "code": "# Compute Longest Common Subsequence length via a (m+1) x (n+1) DP table\ndef lcs(a, b):\n    m, n = len(a), len(b)\n    dp = [[0] * (n + 1) for _ in range(m + 1)]   # dp[i][j] = LCS of a[:i], b[:j]\n    for i in range(1, m + 1):\n        for j in range(1, n + 1):\n            # Extend diagonal LCS on character match; otherwise take max of skipping one char\n            if a[i - 1] == b[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1          # match — extend diagonal\n            else:\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])  # skip one side\n    return dp[m][n]\n\nprint(lcs(\"AGGTAB\", \"GXTXAYB\"))      # 4 → \"GTAB\"\n",
           "lang": "python",
           "label": "dp over two sequences"
         },
@@ -1623,16 +1623,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Return 1 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "3": "Return climb(n - 1) + climb(n - 2) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "9": "Return 1 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "10": "Return climb_memo(n - 1) + climb_memo(n - 2) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "14": "Evaluate (1, 1) before assigning (a, b). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "15": "Bind _ to each item of range(n - 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "17": "Return b to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "16": "Evaluate (b, a + b) before assigning (a, b). Record its type and locate the first subsequent read. What shape or range does that read require?"
+          "3": "Return 1 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "4": "Return climb(n - 1) + climb(n - 2) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "11": "Return 1 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "12": "Return climb_memo(n - 1) + climb_memo(n - 2) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "17": "Evaluate (1, 1) before assigning (a, b). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Bind _ to each item of range(n - 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "20": "Return b to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "19": "Evaluate (b, a + b) before assigning (a, b). Record its type and locate the first subsequent read. What shape or range does that read require?"
         }
       }
     },
@@ -1676,7 +1676,7 @@ registerChapter({
           "setup": "dsa"
         },
         {
-          "code": "import heapq\n\ndef top(rows, k):\n    if k <= 0:\n        return []\n    heap = []\n    for i, (score, name) in enumerate(rows):\n        item = (score, -i, name)\n        if len(heap) < k:\n            heapq.heappush(heap, item)\n        elif item > heap[0]:\n            heapq.heapreplace(heap, item)\n    return [(s, name) for s, _, name in sorted(heap, reverse=True)]\n\nrows = [(4,\"a\"), (1,\"b\"), (7,\"c\"), (7,\"d\"), (3,\"e\")]\nassert top(rows, 2) == [(7,\"c\"), (7,\"d\")]\nassert top(rows, 0) == []\nprint(top(iter(rows), 2))",
+          "code": "# Import heapq for an O(n log k) streaming top-k min-heap\nimport heapq\n\n# Return top k (score, name) pairs breaking score ties by earliest stream index\ndef top(rows, k):\n    if k <= 0:\n        return []\n    heap = []\n    for i, (score, name) in enumerate(rows):\n        # Negate index i so earlier items sort higher than later items on equal score\n        item = (score, -i, name)\n        if len(heap) < k:\n            heapq.heappush(heap, item)\n        elif item > heap[0]:\n            # Evict current smallest top-k element when a better item arrives\n            heapq.heapreplace(heap, item)\n    return [(s, name) for s, _, name in sorted(heap, reverse=True)]\n\n# Verify tie-breaking, k=0 edge case, and single-pass iterator consumption\nrows = [(4,\"a\"), (1,\"b\"), (7,\"c\"), (7,\"d\"), (3,\"e\")]\nassert top(rows, 2) == [(7,\"c\"), (7,\"d\")]\nassert top(rows, 0) == []\nprint(top(iter(rows), 2))",
           "lang": "python",
           "label": "lab_dsa.py",
           "out": "[(7, 'c'), (7, 'd')]"
@@ -1703,7 +1703,7 @@ registerChapter({
           "p": "A min-heap of k winners exposes the weakest accepted score at its root. Push until full, then replace the root only on improvement. A negative arrival index lets an earlier arrival win a tie. The extra tuple field also prevents comparison of arbitrary payload objects."
         },
         {
-          "code": "import heapq\ndef best(items,k):\n    heap = []\n    if k <= 0:\n        return []\n    for i,(name,score) in enumerate(items):\n        item = (score,-i,name)\n        if len(heap)<k:\n            heapq.heappush(heap,item)\n        elif item>heap[0]:\n            heapq.heapreplace(heap,item)\n    return [name for score,i,name in sorted(heap,reverse=True)]\nprint(best([(\"a\",4),(\"b\",8),(\"c\",4)],2))",
+          "code": "# Import heapq to maintain a bounded min-heap of the k highest-scoring items\nimport heapq\ndef best(items,k):\n    heap = []\n    if k <= 0:\n        return []\n    for i,(name,score) in enumerate(items):\n        # Store -i as tie-breaker so earlier stream items beat later ones on equal scores\n        item = (score,-i,name)\n        if len(heap)<k:\n            heapq.heappush(heap,item)\n        elif item>heap[0]:\n            # Pop lowest-ranked heap root and push the new item in one operation\n            heapq.heapreplace(heap,item)\n    return [name for score,i,name in sorted(heap,reverse=True)]\n# Keep top 2 winners from the 3-item stream\nprint(best([(\"a\",4),(\"b\",8),(\"c\",4)],2))",
           "label": "Keep only the winners",
           "lang": "python",
           "verify": "run",
@@ -1745,22 +1745,22 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 3,
+        "line": 5,
         "guide": {
-          "14": "Evaluate [(4, 'a'), (1, 'b'), (7, 'c'), (7, 'd'), (3, 'e')] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "15": "The invariant is top(rows, 2) == [(7, 'c'), (7, 'd')]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "16": "The invariant is top(rows, 0) == []. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Enter this branch only if k <= 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "5": "Evaluate [] before assigning heap. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Bind (i, (score, name)) to each item of enumerate(rows). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "12": "Return [(s, name) for s, _, name in sorted(heap, reverse=True)] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "4": "Return [] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "7": "Evaluate (score, -i, name) before assigning item. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "8": "Enter this branch only if len(heap) < k is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "9": "Call heapq.heappush and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "10": "Enter this branch only if item > heap[0] is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "11": "Call heapq.heapreplace and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "19": "Evaluate [(4, 'a'), (1, 'b'), (7, 'c'), (7, 'd'), (3, 'e')] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "20": "The invariant is top(rows, 2) == [(7, 'c'), (7, 'd')]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "21": "The invariant is top(rows, 0) == []. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Enter this branch only if k <= 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Evaluate [] before assigning heap. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Bind (i, (score, name)) to each item of enumerate(rows). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "16": "Return [(s, name) for s, _, name in sorted(heap, reverse=True)] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "6": "Return [] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "10": "Evaluate (score, -i, name) before assigning item. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Enter this branch only if len(heap) < k is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "12": "Call heapq.heappush and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Enter this branch only if item > heap[0] is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "15": "Call heapq.heapreplace and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       },
       "appliedQuiz": true

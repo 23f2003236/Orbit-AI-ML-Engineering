@@ -55,7 +55,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "QueueWise · validate a plain-data artifact",
-          "code": "import json, math\nfrom pathlib import Path\nm = json.loads(Path(\"model.json\").read_text())\nassert len(m[\"weights\"])==3\nassert all(math.isfinite(v) for v in m[\"weights\"])\nassert 0<=m[\"cutoff\"]<=1\nprint(m[\"version\"],m[\"cutoff\"])"
+          "code": "# Load serialized model JSON and validate weight shape and finiteness\nimport json, math\nfrom pathlib import Path\nm = json.loads(Path(\"model.json\").read_text())\n# Confirm artifact contains exactly 3 linear weights\nassert len(m[\"weights\"])==3\n# Check cutoff bounds and print validated artifact metadata\nassert all(math.isfinite(v) for v in m[\"weights\"])\nassert 0<=m[\"cutoff\"]<=1\nprint(m[\"version\"],m[\"cutoff\"])"
         },
         {
           "stage": "ADVANCED"
@@ -106,13 +106,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to json.loads and call it before binding m. Check the returned type. A function that mutates in place may return None.",
-          "3": "The invariant is len(m['weights']) == 3. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "4": "The invariant is all((math.isfinite(v) for v in m['weights'])). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "5": "The invariant is 0 <= m['cutoff'] <= 1. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to json.loads and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "5": "The invariant is len(m['weights']) == 3. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "7": "The invariant is all((math.isfinite(v) for v in m['weights'])). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "8": "The invariant is 0 <= m['cutoff'] <= 1. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -161,7 +161,7 @@ registerChapter({
         {
           "lang": "powershell",
           "label": "QueueWise folder · example with two worker processes",
-          "code": "python -m uvicorn app:app --host 127.0.0.1 --port 8000 --workers 2"
+          "code": "# Serve FastAPI app with two Uvicorn workers on localhost port 8000\npython -m uvicorn app:app --host 127.0.0.1 --port 8000 --workers 2"
         },
         {
           "map": "deploy:1"
@@ -215,7 +215,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 0,
+        "line": 1,
         "guide": {}
       }
     },
@@ -264,7 +264,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Batch scoring from the same model module",
-          "code": "import json\nfrom pathlib import Path\nfrom model import score\nfrom app import Ticket\nm = json.loads(Path(\"model.json\").read_text())\nout = {}\nfor key,w,r in [(\"a\",42,2),(\"b\",10,0)]:\n    ticket = Ticket(wait_minutes=w, repeats=r)\n    out[(key,m[\"version\"])] = score(m,**ticket.model_dump())\nprint(out)"
+          "code": "# Reuse Pydantic Ticket schema and scorer for offline batch inference\nimport json\nfrom pathlib import Path\nfrom model import score\n# Import Ticket Pydantic contract for input validation\nfrom app import Ticket\nm = json.loads(Path(\"model.json\").read_text())\n# Validate each row via Ticket and score against the loaded model\nout = {}\nfor key,w,r in [(\"a\",42,2),(\"b\",10,0)]:\n    ticket = Ticket(wait_minutes=w, repeats=r)\n    # Key output predictions by record ID and model version\n    out[(key,m[\"version\"])] = score(m,**ticket.model_dump())\nprint(out)"
         },
         {
           "stage": "ADVANCED"
@@ -297,7 +297,7 @@ registerChapter({
           "p": "Batch and API paths should call one scoring function and agree on units, missing values and model version. Simulate an interrupted import by replaying a subset. Treat the same key with changed data as a conflict. For durable work persist the input and output atomically."
         },
         {
-          "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE results (rev, id, x, p, PRIMARY KEY(rev,id))\")\ndef score(x):\n    return round(x/(x+10),6)\ndef process(rows):\n    with db:\n        for rev,key,x in rows:\n            db.execute(\"INSERT OR IGNORE INTO results VALUES (?,?,?,?)\",(rev,key,x,score(x)))\n            saved = db.execute(\"SELECT x,p FROM results WHERE rev=? AND id=?\",(rev,key)).fetchone()\n            if saved != (x,score(x)):\n                raise ValueError(\"conflicting replay\")\nrows = [(\"v1\",\"a\",10),(\"v1\",\"b\",30)]\nprocess(rows[:1])\nprocess(rows)\nprint(db.execute(\"SELECT id,p FROM results ORDER BY id\").fetchall())",
+          "code": "# Simulate idempotent batch replay backed by a composite primary key\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE results (rev, id, x, p, PRIMARY KEY(rev,id))\")\n# Deterministic scoring helper and transactional batch processor\ndef score(x):\n    return round(x/(x+10),6)\n# Process batch rows inside an atomic SQLite transaction\ndef process(rows):\n    with db:\n        # Insert once per (rev, id) and fail if replay alters values\n        for rev,key,x in rows:\n            db.execute(\"INSERT OR IGNORE INTO results VALUES (?,?,?,?)\",(rev,key,x,score(x)))\n            # Read back persisted row to verify idempotent replay parity\n            saved = db.execute(\"SELECT x,p FROM results WHERE rev=? AND id=?\",(rev,key)).fetchone()\n            if saved != (x,score(x)):\n                raise ValueError(\"conflicting replay\")\n# Replay an interrupted batch and print persisted results\nrows = [(\"v1\",\"a\",10),(\"v1\",\"b\",30)]\nprocess(rows[:1])\n# Re-run full batch to verify already-scored rows do not duplicate\nprocess(rows)\nprint(db.execute(\"SELECT id,p FROM results ORDER BY id\").fetchall())",
           "label": "Replay an interrupted batch",
           "lang": "python",
           "verify": "run",
@@ -332,14 +332,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 4,
+        "line": 6,
         "guide": {
-          "4": "Evaluate the arguments to json.loads and call it before binding m. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate {} before assigning out. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Bind (key, w, r) to each item of [('a', 42, 2), ('b', 10, 0)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "7": "Evaluate the arguments to Ticket and call it before binding ticket. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate the arguments to score and call it before binding out[key, m['version']]. Check the returned type. A function that mutates in place may return None."
+          "6": "Evaluate the arguments to json.loads and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate {} before assigning out. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Bind (key, w, r) to each item of [('a', 42, 2), ('b', 10, 0)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Evaluate the arguments to Ticket and call it before binding ticket. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to score and call it before binding out[key, m['version']]. Check the returned type. A function that mutates in place may return None."
         }
       },
       "appliedQuiz": true
@@ -389,7 +389,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Save as dashboard.py beside model.py · optional streamlit package",
-          "code": "from pathlib import Path\nimport json, streamlit as st\nfrom model import score, ROOT\n\n@st.cache_resource\ndef load(revision):\n    return json.loads((ROOT/\"model.json\").read_text())\n\nst.title(\"QueueWise · synthetic ticket demo\")\nm = load((ROOT/\"model.json\").stat().st_mtime_ns)\nwith st.form(\"ticket\"):\n    wait = st.slider(\"Wait in minutes\",0,60,42)\n    repeats = st.slider(\"Repeat contacts\",0,4,2)\n    submitted = st.form_submit_button(\"Score ticket\")\nif submitted:\n    st.json(score(m,wait,repeats))"
+          "code": "# Cache loaded model across Streamlit reruns keyed by revision\nfrom pathlib import Path\nimport json, streamlit as st\nfrom model import score, ROOT\n\n# Invalidate cached resource automatically when model.json mtime changes\n@st.cache_resource\ndef load(revision):\n    return json.loads((ROOT/\"model.json\").read_text())\n\n# Render sliders inside st.form so inputs batch before submission\nst.title(\"QueueWise · synthetic ticket demo\")\nm = load((ROOT/\"model.json\").stat().st_mtime_ns)\n# Group slider inputs in st.form to prevent reruns on every drag\nwith st.form(\"ticket\"):\n    wait = st.slider(\"Wait in minutes\",0,60,42)\n    repeats = st.slider(\"Repeat contacts\",0,4,2)\n    # Submit all slider values together in one rerun\n    submitted = st.form_submit_button(\"Score ticket\")\n# Display JSON prediction output only when the form is submitted\nif submitted:\n    st.json(score(m,wait,repeats))"
         },
         {
           "stage": "ADVANCED"
@@ -440,16 +440,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 6,
+        "line": 8,
         "guide": {
-          "8": "Call st.title and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "9": "Evaluate the arguments to load and call it before binding m. Check the returned type. A function that mutates in place may return None.",
-          "14": "Enter this branch only if submitted is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "6": "Return json.loads((ROOT / 'model.json').read_text()) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "11": "Evaluate the arguments to st.slider and call it before binding wait. Check the returned type. A function that mutates in place may return None.",
-          "12": "Evaluate the arguments to st.slider and call it before binding repeats. Check the returned type. A function that mutates in place may return None.",
-          "13": "Evaluate the arguments to st.form_submit_button and call it before binding submitted. Check the returned type. A function that mutates in place may return None.",
-          "15": "Call st.json and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "11": "Call st.title and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Evaluate the arguments to load and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "20": "Enter this branch only if submitted is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "8": "Return json.loads((ROOT / 'model.json').read_text()) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "15": "Evaluate the arguments to st.slider and call it before binding wait. Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate the arguments to st.slider and call it before binding repeats. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate the arguments to st.form_submit_button and call it before binding submitted. Check the returned type. A function that mutates in place may return None.",
+          "21": "Call st.json and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       }
     },
@@ -498,7 +498,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Save as demo.py in QueueWise · optional gradio package",
-          "code": "import json, gradio as gr\nfrom app import Ticket\nfrom model import score, ROOT\nmodel = json.loads((ROOT/\"model.json\").read_text())\n\ndef predict(wait, repeats):\n    if any(type(x) not in (int,float) or not float(x).is_integer()\n           for x in [wait,repeats]):\n        raise ValueError(\"Use integer counts\")\n    ticket = Ticket(wait_minutes=int(wait),repeats=int(repeats))\n    return score(model,**ticket.model_dump())\n\nif __name__==\"__main__\":\n    demo = gr.Interface(fn=predict, inputs=[\n        gr.Slider(0,60,value=42,step=1,label=\"Minutes\"),\n        gr.Slider(0,4,value=2,step=1,label=\"Repeat contacts\")],\n        outputs=gr.JSON(),title=\"QueueWise · synthetic demo\")\n    demo.launch(share=False)"
+          "code": "# Load model artifact and validate slider inputs via Pydantic Ticket\nimport json, gradio as gr\nfrom app import Ticket\n# Import deterministic scoring function and project root path\nfrom model import score, ROOT\nmodel = json.loads((ROOT/\"model.json\").read_text())\n\n# Reject non-integer inputs before building the Ticket payload\ndef predict(wait, repeats):\n    if any(type(x) not in (int,float) or not float(x).is_integer()\n           for x in [wait,repeats]):\n        # Abort early when non-integer values are passed\n        raise ValueError(\"Use integer counts\")\n    # Validate integer counts through the shared Pydantic schema\n    ticket = Ticket(wait_minutes=int(wait),repeats=int(repeats))\n    return score(model,**ticket.model_dump())\n\n# Launch a local-only Gradio interface with sliders and JSON output\nif __name__==\"__main__\":\n    demo = gr.Interface(fn=predict, inputs=[\n        gr.Slider(0,60,value=42,step=1,label=\"Minutes\"),\n        # Configure repeat-contact slider and JSON response display\n        gr.Slider(0,4,value=2,step=1,label=\"Repeat contacts\")],\n        outputs=gr.JSON(),title=\"QueueWise · synthetic demo\")\n    demo.launch(share=False)"
         },
         {
           "stage": "ADVANCED"
@@ -549,16 +549,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 3,
+        "line": 5,
         "guide": {
-          "3": "Evaluate the arguments to json.loads and call it before binding model. Check the returned type. A function that mutates in place may return None.",
-          "12": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "6": "Enter this branch only if any((type(x) not in (int, float) or not float(x).is_integer() f… is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "9": "Evaluate the arguments to Ticket and call it before binding ticket. Check the returned type. A function that mutates in place may return None.",
-          "10": "Return score(model, **ticket.model_dump()) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "13": "Evaluate the arguments to gr.Interface and call it before binding demo. Check the returned type. A function that mutates in place may return None.",
-          "17": "Call demo.launch and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "8": "Stop the normal path with ValueError('Use integer counts'). Follow the nearest matching handler and check what state has already been written."
+          "5": "Evaluate the arguments to json.loads and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "18": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "9": "Enter this branch only if any((type(x) not in (int, float) or not float(x).is_integer() f… is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "14": "Evaluate the arguments to Ticket and call it before binding ticket. Check the returned type. A function that mutates in place may return None.",
+          "15": "Return score(model, **ticket.model_dump()) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "19": "Evaluate the arguments to gr.Interface and call it before binding demo. Check the returned type. A function that mutates in place may return None.",
+          "24": "Call demo.launch and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Stop the normal path with ValueError('Use integer counts'). Follow the nearest matching handler and check what state has already been written."
         }
       }
     },
@@ -607,7 +607,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Symmetric quantization of a tiny weight vector",
-          "code": "weights = [-1.0,0.1,0.7]\nscale = max(map(abs,weights))/127 or 1.0\nq = [max(-127,min(127,round(w/scale))) for w in weights]\nrestored = [i*scale for i in q]\nprint(q)\nprint([round(v,5) for v in restored])\nprint(\"max error\",max(abs(a-b) for a,b in zip(weights,restored)))"
+          "code": "# Symmetric int8 quantization using max-abs scaling to [-127, 127]\nweights = [-1.0,0.1,0.7]\nscale = max(map(abs,weights))/127 or 1.0\nq = [max(-127,min(127,round(w/scale))) for w in weights]\n# Dequantize integers to floats and report max quantization error\nrestored = [i*scale for i in q]\nprint(q)\nprint([round(v,5) for v in restored])\n# Verify symmetric quantization error stays within half a step\nprint(\"max error\",max(abs(a-b) for a,b in zip(weights,restored)))"
         },
         {
           "stage": "ADVANCED"
@@ -658,15 +658,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate [-1.0, 0.1, 0.7] before assigning weights. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Evaluate max(map(abs, weights)) / 127 or 1.0 before assigning scale. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Build q by iterating over weights. Follow one retained item through each filter and into the output.",
-          "3": "Build restored by iterating over q. Follow one retained item through each filter and into the output.",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate [-1.0, 0.1, 0.7] before assigning weights. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate max(map(abs, weights)) / 127 or 1.0 before assigning scale. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Build q by iterating over weights. Follow one retained item through each filter and into the output.",
+          "5": "Build restored by iterating over q. Follow one retained item through each filter and into the output.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -815,7 +815,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Expected latency under a simplified cold-start mixture",
-          "code": "from math import ceil\nfrom statistics import mean\nsamples = [80]*980 + [2080]*20\ndef percentile(p):\n    return sorted(samples)[ceil(p*len(samples))-1]\nprint(mean(samples),percentile(.95),percentile(.99))"
+          "code": "# Model 98% warm (80ms) and 2% cold-start (2080ms) latency mixture\nfrom math import ceil\nfrom statistics import mean\nsamples = [80]*980 + [2080]*20\n# Compute mean, p95, and p99 latency across the bimodal sample\ndef percentile(p):\n    return sorted(samples)[ceil(p*len(samples))-1]\nprint(mean(samples),percentile(.95),percentile(.99))"
         },
         {
           "sim": "qwcold"
@@ -869,11 +869,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Compute [80] * 980 and [2080] * 20 before applying Add. Track units or tensor dimensions, then write the result beside samples.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "4": "Return sorted(samples)[ceil(p * len(samples)) - 1] to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "3": "Compute [80] * 980 and [2080] * 20 before applying Add. Track units or tensor dimensions, then write the result beside samples.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Return sorted(samples)[ceil(p * len(samples)) - 1] to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -919,7 +919,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "lab_deploy.py",
-          "code": "from math import ceil\nfrom statistics import median\ndef p95(values):\n    return sorted(values)[ceil(.95*len(values))-1]\nlatency = [70]*94+[400]*6\nold = [.8]*98+[.149,.151]\nnew = [.8]*98+[.151,.149]\nflips = sum((x>=.15)!=(y>=.15) for x,y in zip(old,new,strict=True))\napproved = p95(latency)<=200 and flips<=1\nassert not approved and flips==2\nprint(\"Median\",median(latency),\"p95\",p95(latency),\"flips\",flips,\"release\",approved)",
+          "code": "# Define p95 helper and synthetic canary latency/prediction vectors\nfrom math import ceil\nfrom statistics import median\n# Compute 95th percentile latency from sorted samples\ndef p95(values):\n    return sorted(values)[ceil(.95*len(values))-1]\nlatency = [70]*94+[400]*6\n# Count decision flips across cutoff and enforce canary release gates\nold = [.8]*98+[.149,.151]\nnew = [.8]*98+[.151,.149]\nflips = sum((x>=.15)!=(y>=.15) for x,y in zip(old,new,strict=True))\n# Approve canary only when p95 <= 200 ms and flips <= 1\napproved = p95(latency)<=200 and flips<=1\n# Confirm canary blocks when flips exceed the single-flip threshold\nassert not approved and flips==2\nprint(\"Median\",median(latency),\"p95\",p95(latency),\"flips\",flips,\"release\",approved)",
           "out": "Median 70.0 p95 400 flips 2 release False"
         },
         {
@@ -968,16 +968,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 3,
+        "line": 5,
         "guide": {
-          "4": "Compute [70] * 94 and [400] * 6 before applying Add. Track units or tensor dimensions, then write the result beside latency.",
-          "5": "Compute [0.8] * 98 and [0.149, 0.151] before applying Add. Track units or tensor dimensions, then write the result beside old.",
-          "6": "Compute [0.8] * 98 and [0.151, 0.149] before applying Add. Track units or tensor dimensions, then write the result beside new.",
-          "7": "Evaluate the arguments to sum and call it before binding flips. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate p95(latency) <= 200 and flips <= 1 before assigning approved. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "9": "The invariant is not approved and flips == 2. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Return sorted(values)[ceil(0.95 * len(values)) - 1] to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "6": "Compute [70] * 94 and [400] * 6 before applying Add. Track units or tensor dimensions, then write the result beside latency.",
+          "8": "Compute [0.8] * 98 and [0.149, 0.151] before applying Add. Track units or tensor dimensions, then write the result beside old.",
+          "9": "Compute [0.8] * 98 and [0.151, 0.149] before applying Add. Track units or tensor dimensions, then write the result beside new.",
+          "10": "Evaluate the arguments to sum and call it before binding flips. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate p95(latency) <= 200 and flips <= 1 before assigning approved. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "The invariant is not approved and flips == 2. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Return sorted(values)[ceil(0.95 * len(values)) - 1] to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     }

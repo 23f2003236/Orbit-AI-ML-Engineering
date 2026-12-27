@@ -58,7 +58,7 @@ registerChapter({
           "h": "Your first ndarray — and why it beats a list"
         },
         {
-          "code": "import numpy as np\n\npy_list = [1, 2, 3, 4]\narr = np.array(py_list)\n\nprint(arr)                          # [1 2 3 4]\nprint(\"dtype \", arr.dtype)          # int64  ← one type for ALL elements\nprint(\"shape \", arr.shape)          # (4,)\nprint(\"ndim  \", arr.ndim)           # 1\nprint(\"size  \", arr.size)           # 4\nprint(\"itemsize\", arr.itemsize)     # 8 bytes per element (int64)\n\n# the moment lists and arrays part ways:\nprint(py_list * 2)                  # [1, 2, 3, 4, 1, 2, 3, 4]  ← duplicates!\nprint(arr * 2)                      # [2 4 6 8]                 ← real math",
+          "code": "import numpy as np\n\n# Convert Python list into a homogeneous NumPy ndarray\npy_list = [1, 2, 3, 4]\narr = np.array(py_list)\n\nprint(arr)                          # [1 2 3 4]\nprint(\"dtype \", arr.dtype)          # int64  ← one type for ALL elements\nprint(\"shape \", arr.shape)          # (4,)\nprint(\"ndim  \", arr.ndim)           # 1\nprint(\"size  \", arr.size)           # 4\nprint(\"itemsize\", arr.itemsize)     # 8 bytes per element (int64)\n\n# the moment lists and arrays part ways:\nprint(py_list * 2)                  # [1, 2, 3, 4, 1, 2, 3, 4]  ← duplicates!\nprint(arr * 2)                      # [2 4 6 8]                 ← real math",
           "lang": "python",
           "label": "anatomy of an array",
           "out": "[1 2 3 4]\ndtype  int64\nshape  (4,)\nndim   1\nsize   4\nitemsize 8\n[1, 2, 3, 4, 1, 2, 3, 4]\n[2 4 6 8]"
@@ -125,7 +125,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\nw = np.array([0.25, -1.5, 2.0])        # float64 weights\nw32 = w.astype(np.float32)             # float32 — half the RAM\nprint(w.dtype, \"→\", w32.dtype)\n\npixels = np.array([200, 250, 10], dtype=np.uint8)\nprint(\"uint8 bytes:\", pixels.nbytes)   # 3 (vs 24 for int64)\n\ntiny = np.array([127], dtype=np.int8)\nprint(tiny + np.int8(1))               # [-128] ← silent overflow!",
+          "code": "import numpy as np\nw = np.array([0.25, -1.5, 2.0])        # float64 weights\nw32 = w.astype(np.float32)             # float32 — half the RAM\nprint(w.dtype, \"→\", w32.dtype)\n\n# Use unsigned 8-bit integers for 0-255 pixel values to save memory\npixels = np.array([200, 250, 10], dtype=np.uint8)\nprint(\"uint8 bytes:\", pixels.nbytes)   # 3 (vs 24 for int64)\n\ntiny = np.array([127], dtype=np.int8)\nprint(tiny + np.int8(1))               # [-128] ← silent overflow!",
           "lang": "python",
           "label": "astype converts — and overflow bites",
           "out": "float64 → float32\nuint8 bytes: 3\n[-128]"
@@ -169,7 +169,7 @@ registerChapter({
           "p": "A 20 GB feature matrix does not need 20 GB of RAM. <code>np.load(..., mmap_mode='r')</code> memory-maps the file: pages stream in from disk only when touched. You slice, index and compute on arrays far larger than memory — the same trick behind out-of-core training pipelines."
         },
         {
-          "code": "import numpy as np\n\nX = np.random.default_rng(0).normal(size=(50_000, 100)).astype(np.float32)\nnp.save(\"features.npy\", X)                 # ~20 MB on disk\n\nM = np.load(\"features.npy\", mmap_mode=\"r\") # loads instantly, 0 bytes of RAM\nprint(M.shape, M.dtype)\nprint(\"row 42,917 col 7 =\", M[42917, 7])   # paged in on demand\nprint(\"mean of col 0:\", M[:, 0].mean().round(4))",
+          "code": "import numpy as np\n\n# Generate a float32 feature matrix and persist it in binary .npy format\nX = np.random.default_rng(0).normal(size=(50_000, 100)).astype(np.float32)\nnp.save(\"features.npy\", X)                 # ~20 MB on disk\n\nM = np.load(\"features.npy\", mmap_mode=\"r\") # loads instantly, 0 bytes of RAM\nprint(M.shape, M.dtype)\nprint(\"row 42,917 col 7 =\", M[42917, 7])   # paged in on demand\nprint(\"mean of col 0:\", M[:, 0].mean().round(4))",
           "lang": "python",
           "label": "save once, map anywhere",
           "out": "(50000, 100) float32\nrow 42,917 col 7 = 0.82192606\nmean of col 0: 0.0034"
@@ -230,18 +230,18 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate [1, 2, 3, 4] before assigning py_list. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "3": "Evaluate the arguments to np.array and call it before binding arr. Check the returned type. A function that mutates in place may return None.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate [1, 2, 3, 4] before assigning py_list. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate the arguments to np.array and call it before binding arr. Check the returned type. A function that mutates in place may return None.",
           "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -269,7 +269,7 @@ registerChapter({
           "h": "From Python objects"
         },
         {
-          "code": "import numpy as np\n\nv = np.array([1, 2, 3])\nM = np.array([[1, 2, 3],\n              [4, 5, 6]])\nprint(v.shape, M.shape)\nprint(M)\n\nmixed = np.array([1, 2, 3.0])      # one float → everything floats\nprint(mixed.dtype)\nragged_try = np.array([[1, 2], [1, 2, 3]], dtype=object)  # no shape!\nprint(type(ragged_try), ragged_try.shape)",
+          "code": "import numpy as np\n\n# Create 1D and 2D arrays from nested Python lists\nv = np.array([1, 2, 3])\nM = np.array([[1, 2, 3],\n              [4, 5, 6]])\n# Inspect array shapes and values\nprint(v.shape, M.shape)\nprint(M)\n\nmixed = np.array([1, 2, 3.0])      # one float → everything floats\nprint(mixed.dtype)\nragged_try = np.array([[1, 2], [1, 2, 3]], dtype=object)  # no shape!\nprint(type(ragged_try), ragged_try.shape)",
           "lang": "python",
           "label": "np.array handles nesting and dtype inference",
           "out": "(3,) (2, 3)\n[[1 2 3]\n [4 5 6]]\nfloat64\n<class 'numpy.ndarray'> (2,)"
@@ -337,7 +337,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\nprint(np.zeros((2, 3), dtype=int))\nprint(np.full((2, 2), 7.5))\nprint(np.eye(3, dtype=int))\n\na = np.arange(1, 6)\nb = np.zeros_like(a)               # same shape AND dtype (int64!)\nprint(a, b, b.dtype)",
+          "code": "import numpy as np\n# Allocate constant and identity matrices with explicit dtypes\nprint(np.zeros((2, 3), dtype=int))\nprint(np.full((2, 2), 7.5))\nprint(np.eye(3, dtype=int))\n\n# Create a zero array matching the shape and dtype of a\na = np.arange(1, 6)\nb = np.zeros_like(a)               # same shape AND dtype (int64!)\nprint(a, b, b.dtype)",
           "lang": "python",
           "label": "generators in action",
           "out": "[[0 0 0]\n [0 0 0]]\n[[7.5 7.5]\n [7.5 7.5]]\n[[1 0 0]\n [0 1 0]\n [0 0 1]]\n[1 2 3 4 5] [0 0 0 0 0] int64"
@@ -356,7 +356,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\na = np.arange(0, 1, 0.1)\nb = np.linspace(0, 1, 11)\nprint(a, \"len =\", len(a))\nprint(b, \"len =\", len(b))\nprint(np.linspace(0, 10, 5))       # sweep a parameter 5 times",
+          "code": "import numpy as np\n# Contrast step-based arange against endpoint-exact linspace\na = np.arange(0, 1, 0.1)\nb = np.linspace(0, 1, 11)\n# Print values, lengths, and a 5-point parameter sweep\nprint(a, \"len =\", len(a))\nprint(b, \"len =\", len(b))\nprint(np.linspace(0, 10, 5))       # sweep a parameter 5 times",
           "lang": "python",
           "label": "see it with your own eyes",
           "out": "[0.  0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9] len = 10\n[0.  0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1. ] len = 11\n[ 0.   2.5  5.   7.5 10. ]"
@@ -368,7 +368,7 @@ registerChapter({
           "h": "Saving and loading — .npy, .npz and text formats"
         },
         {
-          "code": "import numpy as np\n\nW = np.arange(6, dtype=np.float32).reshape(2, 3)\nnp.save(\"weights.npy\", W)                  # single array, binary, fast\nW2 = np.load(\"weights.npy\")\nprint(W2.dtype, np.array_equal(W, W2))\n\nnp.savez(\"bundle.npz\", W=W, bias=np.array([0.1, 0.2]))   # zip of arrays\nbundle = np.load(\"bundle.npz\")\nprint(bundle.files)\nprint(bundle[\"bias\"])\n\ncsv_text = \"x,y\\n1,4.0\\n2,9.0\\n3,16.0\\n\"\ndata = np.genfromtxt(csv_text.splitlines(), delimiter=\",\", names=True)\nprint(data[\"x\"], data[\"y\"])",
+          "code": "import numpy as np\n\nW = np.arange(6, dtype=np.float32).reshape(2, 3)\nnp.save(\"weights.npy\", W)                  # single array, binary, fast\nW2 = np.load(\"weights.npy\")\nprint(W2.dtype, np.array_equal(W, W2))\n\nnp.savez(\"bundle.npz\", W=W, bias=np.array([0.1, 0.2]))   # zip of arrays\n# Reload .npz archive and inspect contained array names\nbundle = np.load(\"bundle.npz\")\nprint(bundle.files)\nprint(bundle[\"bias\"])\n\n# Parse named columns from CSV text into a structured array\ncsv_text = \"x,y\\n1,4.0\\n2,9.0\\n3,16.0\\n\"\ndata = np.genfromtxt(csv_text.splitlines(), delimiter=\",\", names=True)\nprint(data[\"x\"], data[\"y\"])",
           "lang": "python",
           "label": "numpy's own file formats",
           "out": "float32 True\n['W', 'bias']\n[0.1 0.2]\n[1. 2. 3.] [ 4.  9. 16.]"
@@ -387,7 +387,7 @@ registerChapter({
           "p": "<code>meshgrid</code> turns two 1-D ranges into two 2-D coordinate matrices — the standard way to evaluate any function over a plane (loss surfaces, decision boundaries, images)."
         },
         {
-          "code": "import numpy as np\nxs = np.linspace(-1, 1, 3)         # x: -1  0  1\nys = np.linspace(0, 2, 4)          # y:  0 .. 2\nX, Y = np.meshgrid(xs, ys)\nprint(X.shape, Y.shape)\nprint(X)\nZ = X**2 + Y**2\nprint(Z.round(2))",
+          "code": "import numpy as np\nxs = np.linspace(-1, 1, 3)         # x: -1  0  1\nys = np.linspace(0, 2, 4)          # y:  0 .. 2\n# Expand 1D coordinate axes into 2D grid matrices\nX, Y = np.meshgrid(xs, ys)\nprint(X.shape, Y.shape)\nprint(X)\n# Evaluate z = x^2 + y^2 vectorized over the entire grid\nZ = X**2 + Y**2\nprint(Z.round(2))",
           "lang": "python",
           "label": "evaluate z = x² + y² on a 3×4 grid",
           "out": "(4, 3) (4, 3)\n[[-1.  0.  1.]\n [-1.  0.  1.]\n [-1.  0.  1.]\n [-1.  0.  1.]]\n[[1.   0.   1.  ]\n [1.44 0.44 1.44]\n [2.78 1.78 2.78]\n [5.   4.   5.  ]]"
@@ -399,7 +399,7 @@ registerChapter({
           "h": "Pattern-built arrays — tile, repeat, fromfunction"
         },
         {
-          "code": "import numpy as np\npat = np.array([1, 0])\nprint(np.tile(pat, 4))                 # repeat the block 4×\nprint(np.repeat(pat, 4))               # repeat EACH element 4×\n\nf = np.fromfunction(lambda i, j: i == j, (3, 3))\nprint(f.astype(int))                   # identity without eye()\n\nbig = np.zeros((1000, 1000), dtype=np.float32)\nprint(big.nbytes / 1024 / 1024, \"MB\")  # know your memory before allocating",
+          "code": "import numpy as np\npat = np.array([1, 0])\nprint(np.tile(pat, 4))                 # repeat the block 4×\nprint(np.repeat(pat, 4))               # repeat EACH element 4×\n\n# Construct an indicator matrix from index coordinates via fromfunction\nf = np.fromfunction(lambda i, j: i == j, (3, 3))\nprint(f.astype(int))                   # identity without eye()\n\nbig = np.zeros((1000, 1000), dtype=np.float32)\nprint(big.nbytes / 1024 / 1024, \"MB\")  # know your memory before allocating",
           "lang": "python",
           "label": "build structure, not loops",
           "out": "[1 0 1 0 1 0 1 0]\n[1 1 1 1 0 0 0 0]\n[[1 0 0]\n [0 1 0]\n [0 0 1]]\n3.814697265625 MB"
@@ -449,16 +449,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to np.array and call it before binding v. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate the arguments to np.array and call it before binding M. Check the returned type. A function that mutates in place may return None.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Evaluate the arguments to np.array and call it before binding mixed. Check the returned type. A function that mutates in place may return None.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "10": "Evaluate the arguments to np.array and call it before binding ragged_try. Check the returned type. A function that mutates in place may return None.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to np.array and call it before binding v. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to np.array and call it before binding M. Check the returned type. A function that mutates in place may return None.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Evaluate the arguments to np.array and call it before binding mixed. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Evaluate the arguments to np.array and call it before binding ragged_try. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -492,7 +492,7 @@ registerChapter({
           "h": "Basic indexing and slicing — [row, col]"
         },
         {
-          "code": "import numpy as np\n\na = np.arange(1, 13).reshape(3, 4)\nprint(a)\nprint(\"a[1, 2] =\", a[1, 2])          # row 1, col 2 → 7\nprint(a[0:2, 1:3])                   # rows 0-1, cols 1-2\nprint(\"last row:\", a[-1])            # negative = from the end\nprint(\"col 0:\", a[:, 0])             # : = everything on that axis\nprint(\"every 2nd row:\\n\", a[::2])",
+          "code": "import numpy as np\n\n# Create a 3x4 grid numbered 1..12 for indexing practice\na = np.arange(1, 13).reshape(3, 4)\nprint(a)\nprint(\"a[1, 2] =\", a[1, 2])          # row 1, col 2 → 7\nprint(a[0:2, 1:3])                   # rows 0-1, cols 1-2\nprint(\"last row:\", a[-1])            # negative = from the end\nprint(\"col 0:\", a[:, 0])             # : = everything on that axis\nprint(\"every 2nd row:\\n\", a[::2])",
           "lang": "python",
           "label": "a 3×4 grid to play with",
           "out": "[[ 1  2  3  4]\n [ 5  6  7  8]\n [ 9 10 11 12]]\na[1, 2] = 7\n[[2 3]\n [6 7]]\nlast row: [ 9 10 11 12]\ncol 0: [1 5 9]\nevery 2nd row:\n [[ 1  2  3  4]\n [ 9 10 11 12]]"
@@ -507,7 +507,7 @@ registerChapter({
           "h": "Boolean masks — ask questions of the whole array"
         },
         {
-          "code": "import numpy as np\na = np.arange(1, 13).reshape(3, 4)\n\nm1 = a > 5\nprint(m1.astype(int))                # the mask itself is a bool array\nprint(a[m1])                         # apply it → 1-D copy\n\neven_big = (a % 2 == 0) & (a > 6)   # element-wise AND\nprint(a[even_big])\n\nprint(a[(a < 3) | (a > 10)])         # OR\nprint(a[~(a % 3 == 0)])              # NOT divisible by 3\n\nidx = np.where(a % 4 == 0)           # indices where True\nprint(idx[0], a[idx])",
+          "code": "import numpy as np\na = np.arange(1, 13).reshape(3, 4)\n\n# Build a boolean mask and filter matching elements\nm1 = a > 5\nprint(m1.astype(int))                # the mask itself is a bool array\nprint(a[m1])                         # apply it → 1-D copy\n\neven_big = (a % 2 == 0) & (a > 6)   # element-wise AND\nprint(a[even_big])\n\nprint(a[(a < 3) | (a > 10)])         # OR\nprint(a[~(a % 3 == 0)])              # NOT divisible by 3\n\nidx = np.where(a % 4 == 0)           # indices where True\nprint(idx[0], a[idx])",
           "lang": "python",
           "label": "masks combine with &amp; | ~ (never 'and')",
           "out": "[[0 0 0 0]\n [0 1 1 1]\n [1 1 1 1]]\n[ 6  7  8  9 10 11 12]\n[ 8 10 12]\n[ 1  2 11 12]\n[ 1  2  4  5  7  8 10 11]\n[0 1 2] [ 4  8 12]"
@@ -523,7 +523,7 @@ registerChapter({
           "h": "Fancy indexing — pick anything, in any order"
         },
         {
-          "code": "import numpy as np\na = np.arange(1, 13).reshape(3, 4)\n\nprint(a[[0, 2], [1, 3]])       # pairs (0,1) and (2,3) → [2, 12]\nprint(a[[2, 0, 1]])            # reorder rows\nrows = np.array([0, 0, 2])\ncols = np.array([1, 3, 3])\nprint(a[rows, cols])           # [2, 4, 12] — duplicates allowed\n\nnames = np.array([\"ann\", \"bo\", \"cy\", \"dee\"])\nprint(names[[3, 0]])           # ['dee' 'ann']",
+          "code": "import numpy as np\na = np.arange(1, 13).reshape(3, 4)\n\nprint(a[[0, 2], [1, 3]])       # pairs (0,1) and (2,3) → [2, 12]\nprint(a[[2, 0, 1]])            # reorder rows\n# Use index arrays to gather arbitrary (row, col) coordinates\nrows = np.array([0, 0, 2])\ncols = np.array([1, 3, 3])\nprint(a[rows, cols])           # [2, 4, 12] — duplicates allowed\n\nnames = np.array([\"ann\", \"bo\", \"cy\", \"dee\"])\nprint(names[[3, 0]])           # ['dee' 'ann']",
           "lang": "python",
           "label": "index arrays with arrays",
           "out": "[ 2 12]\n[[ 9 10 11 12]\n [ 1  2  3  4]\n [ 5  6  7  8]]\n[ 2  4 12]\n['dee' 'ann']"
@@ -548,7 +548,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\na = np.arange(1, 7)\n\nv = a[0:3]              # slice → VIEW\nv[:] = 999\nprint(a)                # a got hijacked!\n\na = np.arange(1, 7)\nc = a[0:3].copy()       # explicit COPY\nc[:] = 999\nprint(a)                # a survives\n\nf = a[[0, 1]]           # fancy index → COPY too\nf[:] = -1\nprint(a)\nprint(\"v.base is parent:\", True, \"| copy.base:\", None)",
+          "code": "import numpy as np\na = np.arange(1, 7)\n\nv = a[0:3]              # slice → VIEW\nv[:] = 999\nprint(a)                # a got hijacked!\n\na = np.arange(1, 7)\nc = a[0:3].copy()       # explicit COPY\nc[:] = 999\nprint(a)                # a survives\n\nf = a[[0, 1]]           # fancy index → COPY too\nf[:] = -1\nprint(a)\n# Summarize memory ownership differences between slices and copies\nprint(\"v.base is parent:\", True, \"| copy.base:\", None)",
           "lang": "python",
           "label": "prove it to yourself once, remember it forever",
           "out": "[999 999 999   4   5   6]\n[1 2 3 4 5 6]\n[1 2 3 4 5 6]\nv.base is parent: True | copy.base: None"
@@ -609,15 +609,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to np.arange(1, 13).reshape and call it before binding a. Check the returned type. A function that mutates in place may return None.",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to np.arange(1, 13).reshape and call it before binding a. Check the returned type. A function that mutates in place may return None.",
           "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -723,7 +723,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\nprint(np.broadcast_shapes((3,), (2, 3)))\nprint(np.broadcast_shapes((3, 1), (1, 4)))\nprint(np.broadcast_shapes((2, 3, 4), (3, 4)))\n\ntry:\n    np.broadcast_shapes((3,), (4,))\nexcept ValueError as e:\n    print(\"error:\", str(e)[:44], \"...\")",
+          "code": "import numpy as np\n# Query NumPy's broadcasting shape rules before allocating arrays\nprint(np.broadcast_shapes((3,), (2, 3)))\nprint(np.broadcast_shapes((3, 1), (1, 4)))\nprint(np.broadcast_shapes((2, 3, 4), (3, 4)))\n\n# Catch incompatible trailing dimensions via ValueError\ntry:\n    np.broadcast_shapes((3,), (4,))\nexcept ValueError as e:\n    print(\"error:\", str(e)[:44], \"...\")",
           "lang": "python",
           "label": "ask numpy before you guess",
           "out": "(2, 3)\n(3, 4)\n(2, 3, 4)\nerror: shape mismatch: objects cannot be broadcast  ..."
@@ -732,7 +732,7 @@ registerChapter({
           "h": "Row/column normalisation — the pattern you will type weekly"
         },
         {
-          "code": "import numpy as np\nX = np.array([[ 90., 60., 30.],\n              [ 20., 40., 60.]])\n\nrow_mean = X.mean(axis=1, keepdims=True)    # shape (2,1) — stays 2-D\nrow_std  = X.std(axis=1,  keepdims=True)\nZ = (X - row_mean) / row_std\nprint(row_mean.shape, row_std.shape)\nprint(Z.round(2))\n\n# same trick per-COLUMN (the ML feature-scaling version):\ncol_mean = X.mean(axis=0, keepdims=True)    # shape (1,3)\nprint(((X - col_mean) / X.std(axis=0, keepdims=True)).round(2))",
+          "code": "import numpy as np\n# Define a 2x3 matrix to standardize row-wise and column-wise\nX = np.array([[ 90., 60., 30.],\n              [ 20., 40., 60.]])\n\nrow_mean = X.mean(axis=1, keepdims=True)    # shape (2,1) — stays 2-D\nrow_std  = X.std(axis=1,  keepdims=True)\n# Broadcast per-row mean and std across columns to compute row z-scores\nZ = (X - row_mean) / row_std\nprint(row_mean.shape, row_std.shape)\nprint(Z.round(2))\n\n# same trick per-COLUMN (the ML feature-scaling version):\ncol_mean = X.mean(axis=0, keepdims=True)    # shape (1,3)\nprint(((X - col_mean) / X.std(axis=0, keepdims=True)).round(2))",
           "lang": "python",
           "label": "z-score each ROW of a matrix",
           "out": "(2, 1) (2, 1)\n[[ 1.22  0.   -1.22]\n [-1.22  0.    1.22]]\n[[ 1.  1. -1.]\n [-1. -1.  1.]]"
@@ -751,7 +751,7 @@ registerChapter({
           "h": "newaxis — invent dimensions on the fly"
         },
         {
-          "code": "import numpy as np\nx = np.array([1.0, 2.0, 3.0])\nprint(x.shape)\n\nprint(x[:, None].shape)            # column (3,1)\nprint(x[None, :].shape)            # row (1,3)\n\n# outer product without any function call:\nouter = x[:, None] * x[None, :]\nprint(outer)\n\n# pairwise distances |xi - xj| for all pairs:\nd = np.abs(x[:, None] - x[None, :])\nprint(d)",
+          "code": "import numpy as np\n# Start with a 1D vector of shape (3,)\nx = np.array([1.0, 2.0, 3.0])\nprint(x.shape)\n\nprint(x[:, None].shape)            # column (3,1)\nprint(x[None, :].shape)            # row (1,3)\n\n# outer product without any function call:\nouter = x[:, None] * x[None, :]\nprint(outer)\n\n# pairwise distances |xi - xj| for all pairs:\nd = np.abs(x[:, None] - x[None, :])\nprint(d)",
           "lang": "python",
           "label": "None / np.newaxis inserts a size-1 axis",
           "out": "(3,)\n(3, 1)\n(1, 3)\n[[1. 2. 3.]\n [2. 4. 6.]\n [3. 6. 9.]]\n[[0. 1. 2.]\n [1. 0. 1.]\n [2. 1. 0.]]"
@@ -767,7 +767,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\nM = np.array([[10., 20., 30.],\n              [ 1.,  2.,  3.]])\n\nv = np.array([1., 1., 1.])          # meant: subtract from each COLUMN\nprint(M - v)                        # broadcasts per ROW — wrong intent!\n\nright = M - v[None, :]              # explicit row vector, same thing\ncol_way = M - v.reshape(1, -1)      # clearer for readers\nprint(np.array_equal(M - v, right))",
+          "code": "import numpy as np\n# Define a 2x3 matrix and a 1D vector of length 3\nM = np.array([[10., 20., 30.],\n              [ 1.,  2.,  3.]])\n\nv = np.array([1., 1., 1.])          # meant: subtract from each COLUMN\nprint(M - v)                        # broadcasts per ROW — wrong intent!\n\nright = M - v[None, :]              # explicit row vector, same thing\ncol_way = M - v.reshape(1, -1)      # clearer for readers\nprint(np.array_equal(M - v, right))",
           "lang": "python",
           "label": "the misalignment demo — a classic interview puzzle",
           "out": "[[ 9. 19. 29.]\n [ 0.  1.  2.]]\nTrue"
@@ -866,7 +866,7 @@ registerChapter({
           "p": "A <b>ufunc</b> (universal function) applies an element-wise operation to entire arrays: <code>np.sqrt</code>, <code>np.exp</code>, <code>np.log</code>, <code>np.abs</code>, comparison operators, and the arithmetic you already know. They also accept the <code>out=</code> parameter to write results into an existing buffer — the trick behind zero-allocation hot loops."
         },
         {
-          "code": "import numpy as np\n\nprices = np.array([100.0, 121.0, 144.0])\nprint(np.sqrt(prices))              # [10. 11. 12.]\nprint(np.log(prices).round(3))\nprint(np.abs(np.array([-3, 0, 7])))\n\na = np.array([1, 5, 9])\nb = np.array([4, 4, 4])\nprint(np.maximum(a, b))             # element-wise max (not a total max!)\nprint(np.clip(a, 2, 7))             # clamp into [2, 7]\nprint(np.where(a > 4, \"big\", \"small\"))   # vectorised if/else",
+          "code": "import numpy as np\n\n# Apply element-wise square root, logarithm, and absolute value\nprices = np.array([100.0, 121.0, 144.0])\nprint(np.sqrt(prices))              # [10. 11. 12.]\nprint(np.log(prices).round(3))\nprint(np.abs(np.array([-3, 0, 7])))\n\n# Compare arrays element-wise, clamp bounds, and branch conditionally\na = np.array([1, 5, 9])\nb = np.array([4, 4, 4])\nprint(np.maximum(a, b))             # element-wise max (not a total max!)\nprint(np.clip(a, 2, 7))             # clamp into [2, 7]\nprint(np.where(a > 4, \"big\", \"small\"))   # vectorised if/else",
           "lang": "python",
           "label": "whole-array math",
           "out": "[10. 11. 12.]\n[4.605 4.796 4.97 ]\n[3 0 7]\n[4 5 9]\n[2 5 7]\n['small' 'big' 'big']"
@@ -935,7 +935,7 @@ registerChapter({
           "h": "Benchmark it — feel the 100×"
         },
         {
-          "code": "import numpy as np, time\n\nn = 10_000_000\nx = np.arange(n, dtype=np.float64)\n\nt0 = time.perf_counter()\ntotal = 0.0\nfor v in x:                 # the old habit\n    total += v * 2 + 1\nt1 = time.perf_counter()\n\ny = x * 2 + 1               # the vectorised way\ns = y.sum()\nt2 = time.perf_counter()\n\nprint(\"loop      %.0f ms\" % ((t1 - t0) * 1000))\nprint(\"vectorised %.0f ms\" % ((t2 - t1) * 1000))\nprint(\"speedup   ~%dx\" % ((t1 - t0) / max(t2 - t1, 1e-9)))\nprint(\"same result:\", abs(total - s) < 1e-6)",
+          "code": "import numpy as np, time\n\n# Allocate 10 million floats to benchmark Python loop vs NumPy ufuncs\nn = 10_000_000\nx = np.arange(n, dtype=np.float64)\n\n# Time scalar Python iteration over the array\nt0 = time.perf_counter()\ntotal = 0.0\nfor v in x:                 # the old habit\n    total += v * 2 + 1\nt1 = time.perf_counter()\n\ny = x * 2 + 1               # the vectorised way\ns = y.sum()\nt2 = time.perf_counter()\n\n# Report elapsed timings, speedup factor, and numerical equivalence\nprint(\"loop      %.0f ms\" % ((t1 - t0) * 1000))\nprint(\"vectorised %.0f ms\" % ((t2 - t1) * 1000))\nprint(\"speedup   ~%dx\" % ((t1 - t0) / max(t2 - t1, 1e-9)))\nprint(\"same result:\", abs(total - s) < 1e-6)",
           "lang": "python",
           "label": "loop vs vectorised · benchmark (timings vary by machine)",
           "out": "loop      1643 ms\nvectorised 30 ms\nspeedup   ~54x\nsame result: True"
@@ -951,7 +951,7 @@ registerChapter({
           "h": "axis + keepdims — vectorising 2-D reductions"
         },
         {
-          "code": "import numpy as np\nM = np.array([[1., 2., 3.],\n              [4., 5., 6.]])\n\nprint(M.sum(axis=0))                  # per-column: [5. 7. 9.]\nprint(M.sum(axis=1))                  # per-row:    [6. 15.]\nprint(M.sum(axis=1, keepdims=True))   # (2,1) for broadcasting\n\n# softmax per row — the neural-network classic, fully vectorised:\nlogits = np.array([[2.0, 1.0, 0.1],\n                   [0.5, 1.5, 2.5]])\nz = logits - logits.max(axis=1, keepdims=True)      # stability trick\np = np.exp(z) / np.exp(z).sum(axis=1, keepdims=True)\nprint(p.round(3))",
+          "code": "import numpy as np\n# Create a 2x3 matrix to demonstrate axis reductions\nM = np.array([[1., 2., 3.],\n              [4., 5., 6.]])\n\nprint(M.sum(axis=0))                  # per-column: [5. 7. 9.]\nprint(M.sum(axis=1))                  # per-row:    [6. 15.]\nprint(M.sum(axis=1, keepdims=True))   # (2,1) for broadcasting\n\n# softmax per row — the neural-network classic, fully vectorised:\nlogits = np.array([[2.0, 1.0, 0.1],\n                   [0.5, 1.5, 2.5]])\nz = logits - logits.max(axis=1, keepdims=True)      # stability trick\n# Exponentiate shifted logits and normalize across each row\np = np.exp(z) / np.exp(z).sum(axis=1, keepdims=True)\nprint(p.round(3))",
           "lang": "python",
           "label": "row/column operations in one line",
           "out": "[5. 7. 9.]\n[ 6. 15.]\n[[ 6.]\n [15.]]\n[[0.659 0.242 0.099]\n [0.09  0.245 0.665]]"
@@ -966,7 +966,7 @@ registerChapter({
           "p": "<code>np.einsum</code> evaluates sums over products of array elements using subscript letters: repeated letters inside an operand mean 'multiply along that axis', repeated letters <i>across</i> operands mean 'multiply and reduce', and letters missing from the output mean 'summed away'. One function covers dot products, transposes, row sums, outer products and attention scores."
         },
         {
-          "code": "import numpy as np\nA = np.arange(1, 7).reshape(2, 3).astype(float)\nx = np.array([1.0, 0.5, 2.0])\n\nprint(np.einsum('ij->i', A))          # row sums     → [6. 15.]\nprint(np.einsum('ij->j', A))          # column sums  → [5. 7. 9.]\nprint(np.einsum('ij,j->i', A, x))     # A @ x        → [8. 18.5]\nprint(np.einsum('ij->ji', A))         # transpose\nprint(np.einsum('i,i->', x, x))       # x · x (scalar)\n\n# and it composes with broadcasting for attention-style scores:\nQ = np.array([[1., 0.], [0., 1.]])\nK = np.array([[1., 1.], [2., 0.]])\nprint(np.einsum('id,jd->ij', Q, K))   # all query-key dot products",
+          "code": "import numpy as np\n# Define a 2x3 matrix A and 3-vector x for Einstein summation\nA = np.arange(1, 7).reshape(2, 3).astype(float)\nx = np.array([1.0, 0.5, 2.0])\n\nprint(np.einsum('ij->i', A))          # row sums     → [6. 15.]\nprint(np.einsum('ij->j', A))          # column sums  → [5. 7. 9.]\nprint(np.einsum('ij,j->i', A, x))     # A @ x        → [8. 18.5]\nprint(np.einsum('ij->ji', A))         # transpose\nprint(np.einsum('i,i->', x, x))       # x · x (scalar)\n\n# and it composes with broadcasting for attention-style scores:\nQ = np.array([[1., 0.], [0., 1.]])\nK = np.array([[1., 1.], [2., 0.]])\nprint(np.einsum('id,jd->ij', Q, K))   # all query-key dot products",
           "lang": "python",
           "label": "einsub? einsum.",
           "out": "[ 6. 15.]\n[5. 7. 9.]\n[ 8.  18.5]\n[[1. 4.]\n [2. 5.]\n [3. 6.]]\n5.25\n[[1. 2.]\n [1. 0.]]"
@@ -1027,17 +1027,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to np.array and call it before binding prices. Check the returned type. A function that mutates in place may return None.",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to np.array and call it before binding prices. Check the returned type. A function that mutates in place may return None.",
           "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "7": "Evaluate the arguments to np.array and call it before binding a. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate the arguments to np.array and call it before binding b. Check the returned type. A function that mutates in place may return None.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Evaluate the arguments to np.array and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to np.array and call it before binding b. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1072,7 +1072,7 @@ registerChapter({
           "h": "reshape — same bytes, new meaning"
         },
         {
-          "code": "import numpy as np\n\na = np.arange(12)\nM = a.reshape(3, 4)\nprint(M)\nprint(M.base is a)              # view → shares a's buffer\n\nflat = M.reshape(-1)            # -1 = \"numpy, you compute this dim\"\ncol  = a.reshape(-1, 1)         # column vector (12, 1)\nprint(flat.shape, col.shape)\n\nimg = np.arange(2*2*3).reshape(2, 2, 3)   # 2 px × 2 px × RGB\nprint(img.reshape(-1, 3).shape) # 4 pixels × 3 channels",
+          "code": "import numpy as np\n\n# Reshape a 1D range into a 3x4 view sharing the same memory\na = np.arange(12)\nM = a.reshape(3, 4)\nprint(M)\nprint(M.base is a)              # view → shares a's buffer\n\nflat = M.reshape(-1)            # -1 = \"numpy, you compute this dim\"\ncol  = a.reshape(-1, 1)         # column vector (12, 1)\nprint(flat.shape, col.shape)\n\nimg = np.arange(2*2*3).reshape(2, 2, 3)   # 2 px × 2 px × RGB\nprint(img.reshape(-1, 3).shape) # 4 pixels × 3 channels",
           "lang": "python",
           "label": "the -1 wildcard",
           "out": "[[ 0  1  2  3]\n [ 4  5  6  7]\n [ 8  9 10 11]]\nTrue\n(12,) (12, 1)\n(4, 3)"
@@ -1088,7 +1088,7 @@ registerChapter({
           "h": "transpose — flip the reading order"
         },
         {
-          "code": "import numpy as np\nM = np.arange(1, 7).reshape(2, 3)\nprint(M.T.shape)                       # (3, 2)\nprint(M.T)\n\nimg = np.arange(2*2*3).reshape(2, 2, 3)      # (H, W, C)\nchw = img.transpose(2, 0, 1)                 # → (C, H, W)\nprint(img.shape, \"→\", chw.shape)             # the CNN input layout\n\nT3 = np.arange(24).reshape(2, 3, 4)\nprint(T3.swapaxes(0, 2).shape)               # (4, 3, 2)",
+          "code": "import numpy as np\nM = np.arange(1, 7).reshape(2, 3)\nprint(M.T.shape)                       # (3, 2)\nprint(M.T)\n\nimg = np.arange(2*2*3).reshape(2, 2, 3)      # (H, W, C)\nchw = img.transpose(2, 0, 1)                 # → (C, H, W)\nprint(img.shape, \"→\", chw.shape)             # the CNN input layout\n\n# Swap axes 0 and 2 on a 3D tensor without copying data\nT3 = np.arange(24).reshape(2, 3, 4)\nprint(T3.swapaxes(0, 2).shape)               # (4, 3, 2)",
           "lang": "python",
           "label": ".T, swapaxes and the image → model layout",
           "out": "(3, 2)\n[[1 4]\n [2 5]\n [3 6]]\n(2, 2, 3) → (3, 2, 2)\n(4, 3, 2)"
@@ -1103,7 +1103,7 @@ registerChapter({
           "h": "Stacking — joining arrays along an axis"
         },
         {
-          "code": "import numpy as np\na = np.array([[1, 2, 3],\n              [4, 5, 6]])          # (2, 3)\nb = a * 10\n\nprint(np.vstack([a, b]).shape)      # (4, 3) — rows on rows\nprint(np.hstack([a, b]).shape)      # (2, 6) — columns beside columns\nprint(np.concatenate([a, b], axis=0).shape)   # same as vstack\nprint(np.stack([a, b]).shape)       # (2, 2, 3) — NEW leading axis\nprint(np.stack([a, b])[0, 1, 2])    # 6 → first array, row 1, col 2\n\nx = np.array([1, 2, 3]); y = np.array([4, 5, 6])\nprint(np.column_stack([x, y]))      # build a 2-D table from 1-D columns",
+          "code": "import numpy as np\n# Define two 2x3 matrices to compare stacking functions\na = np.array([[1, 2, 3],\n              [4, 5, 6]])          # (2, 3)\nb = a * 10\n\nprint(np.vstack([a, b]).shape)      # (4, 3) — rows on rows\nprint(np.hstack([a, b]).shape)      # (2, 6) — columns beside columns\nprint(np.concatenate([a, b], axis=0).shape)   # same as vstack\nprint(np.stack([a, b]).shape)       # (2, 2, 3) — NEW leading axis\nprint(np.stack([a, b])[0, 1, 2])    # 6 → first array, row 1, col 2\n\n# Stack two 1D vectors as columns of a 2D array\nx = np.array([1, 2, 3]); y = np.array([4, 5, 6])\nprint(np.column_stack([x, y]))      # build a 2-D table from 1-D columns",
           "lang": "python",
           "label": "vstack · hstack · concatenate · stack",
           "out": "(4, 3)\n(2, 6)\n(4, 3)\n(2, 2, 3)\n6\n[[1 4]\n [2 5]\n [3 6]]"
@@ -1155,7 +1155,7 @@ registerChapter({
           "h": "Splitting — the reverse operation"
         },
         {
-          "code": "import numpy as np\na = np.arange(12).reshape(4, 3)\n\ntop, bottom = np.vsplit(a, 2)         # 2 equal row-blocks\nprint(top.shape, bottom.shape)\np1, p2, p3 = np.array_split(a, 3, axis=0)   # unequal is fine\nprint(p1.shape, p2.shape, p3.shape)\nc1, c2 = np.hsplit(a, [1])            # cut after col 1 (custom point)\nprint(c1.shape, c2.shape)",
+          "code": "import numpy as np\n# Create a 4x3 matrix to demonstrate vertical and horizontal splits\na = np.arange(12).reshape(4, 3)\n\ntop, bottom = np.vsplit(a, 2)         # 2 equal row-blocks\nprint(top.shape, bottom.shape)\np1, p2, p3 = np.array_split(a, 3, axis=0)   # unequal is fine\nprint(p1.shape, p2.shape, p3.shape)\nc1, c2 = np.hsplit(a, [1])            # cut after col 1 (custom point)\nprint(c1.shape, c2.shape)",
           "lang": "python",
           "label": "equal and unequal cuts",
           "out": "(2, 3) (2, 3)\n(2, 3) (1, 3) (1, 3)\n(4, 1) (4, 2)"
@@ -1235,17 +1235,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to np.arange and call it before binding a. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate the arguments to a.reshape and call it before binding M. Check the returned type. A function that mutates in place may return None.",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to np.arange and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to a.reshape and call it before binding M. Check the returned type. A function that mutates in place may return None.",
           "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "7": "Evaluate the arguments to M.reshape and call it before binding flat. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate the arguments to a.reshape and call it before binding col. Check the returned type. A function that mutates in place may return None.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Evaluate the arguments to np.arange(2 * 2 * 3).reshape and call it before binding img. Check the returned type. A function that mutates in place may return None.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Evaluate the arguments to M.reshape and call it before binding flat. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to a.reshape and call it before binding col. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Evaluate the arguments to np.arange(2 * 2 * 3).reshape and call it before binding img. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1274,7 +1274,7 @@ registerChapter({
           "h": "The core family on a 1-D array"
         },
         {
-          "code": "import numpy as np\n\nx = np.array([4.0, 1.0, 7.0, 7.0, 2.0])\n\nprint(\"sum \", x.sum())            # 21.0\nprint(\"mean\", x.mean())           # 4.2\nprint(\"std \", round(x.std(), 3))  # population std (ddof=0)\nprint(\"min/max\", x.min(), x.max())\nprint(\"argmin/argmax\", x.argmin(), x.argmax())   # POSITIONS, not values\nprint(\"median\", np.median(x))\nprint(\"q25/q75  \", np.percentile(x, [25, 75]))\nprint(\"any/all  \", (x > 6).any(), (x > 6).all())",
+          "code": "import numpy as np\n\n# Define a 1D numeric array for basic summary reductions\nx = np.array([4.0, 1.0, 7.0, 7.0, 2.0])\n\nprint(\"sum \", x.sum())            # 21.0\nprint(\"mean\", x.mean())           # 4.2\nprint(\"std \", round(x.std(), 3))  # population std (ddof=0)\nprint(\"min/max\", x.min(), x.max())\nprint(\"argmin/argmax\", x.argmin(), x.argmax())   # POSITIONS, not values\nprint(\"median\", np.median(x))\nprint(\"q25/q75  \", np.percentile(x, [25, 75]))\nprint(\"any/all  \", (x > 6).any(), (x > 6).all())",
           "lang": "python",
           "label": "summarise one dimension",
           "out": "sum  21.0\nmean 4.2\nstd  2.482\nmin/max 1.0 7.0\nargmin/argmax 1 2\nmedian 4.0\nq25/q75   [2. 7.]\nany/all   True False"
@@ -1313,7 +1313,7 @@ registerChapter({
           "h": "NaN-aware aggregations — the real-world default"
         },
         {
-          "code": "import numpy as np\ntemps = np.array([21.5, 19.8, np.nan, 22.4, 18.9])\n\nprint(temps.mean())                # nan — infection spreads\nprint(np.nanmean(temps).round(3))  # ignores NaNs\nprint(np.nansum(temps))\nprint(np.nanmax(temps))\nprint(\"missing:\", int(np.isnan(temps).sum()), \"of\", temps.size)",
+          "code": "import numpy as np\n# Array containing a missing value (np.nan)\ntemps = np.array([21.5, 19.8, np.nan, 22.4, 18.9])\n\nprint(temps.mean())                # nan — infection spreads\nprint(np.nanmean(temps).round(3))  # ignores NaNs\n# Use nan-aware sum/max and count missing entries explicitly\nprint(np.nansum(temps))\nprint(np.nanmax(temps))\nprint(\"missing:\", int(np.isnan(temps).sum()), \"of\", temps.size)",
           "lang": "python",
           "label": "one NaN poisons the classical functions",
           "out": "nan\n20.65\n82.6\n22.4\nmissing: 1 of 5"
@@ -1329,7 +1329,7 @@ registerChapter({
           "h": "cumsum, diff and running statistics"
         },
         {
-          "code": "import numpy as np\nsales = np.array([120, 135, 128, 150, 118])\n\nprint(np.cumsum(sales))            # running total\nprint(np.diff(sales))              # day-over-day change (n-1 values)\nprint(np.gradient(sales.astype(float)).round(2))  # centred slopes\n\nt = np.arange(5)\nprint(np.cumsum(np.ones(5)))       # [1. 2. 3. 4. 5.] — running count",
+          "code": "import numpy as np\n# Daily sales sequence for cumulative sums and discrete differences\nsales = np.array([120, 135, 128, 150, 118])\n\nprint(np.cumsum(sales))            # running total\nprint(np.diff(sales))              # day-over-day change (n-1 values)\nprint(np.gradient(sales.astype(float)).round(2))  # centred slopes\n\nt = np.arange(5)\nprint(np.cumsum(np.ones(5)))       # [1. 2. 3. 4. 5.] — running count",
           "lang": "python",
           "label": "running totals and deltas",
           "out": "[120 255 383 533 651]\n[ 15  -7  22 -32]\n[ 15.    4.    7.5  -5.  -32. ]\n[1. 2. 3. 4. 5.]"
@@ -1341,7 +1341,7 @@ registerChapter({
           "h": "argmax traps and quantile interpolation"
         },
         {
-          "code": "import numpy as np\nx = np.array([5, 9, 9, 2])\n\nprint(x.argmax())                  # 1 — FIRST occurrence wins on ties\nprint(np.percentile(x, 50))        # 7.0 — interpolated between 5 and 9\nprint(np.percentile(x, 50, method='nearest'))      # 9\nprint(np.quantile(x, [0.25, 0.5, 0.75]))\n\nm = np.array([[3, np.nan], [np.nan, 4]])\nprint(np.nanargmax(m, axis=0))     # per-column position, NaN-skipping",
+          "code": "import numpy as np\n# Array with tied maximum values to inspect argmax and quantile methods\nx = np.array([5, 9, 9, 2])\n\nprint(x.argmax())                  # 1 — FIRST occurrence wins on ties\nprint(np.percentile(x, 50))        # 7.0 — interpolated between 5 and 9\n# Compare nearest-rank percentile and multi-quantile calculation\nprint(np.percentile(x, 50, method='nearest'))      # 9\nprint(np.quantile(x, [0.25, 0.5, 0.75]))\n\nm = np.array([[3, np.nan], [np.nan, 4]])\nprint(np.nanargmax(m, axis=0))     # per-column position, NaN-skipping",
           "lang": "python",
           "label": "the details interviews probe",
           "out": "1\n7.0\n9\n[4.25 7.   9.  ]\n[0 1]"
@@ -1453,17 +1453,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to np.array and call it before binding x. Check the returned type. A function that mutates in place may return None.",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to np.array and call it before binding x. Check the returned type. A function that mutates in place may return None.",
           "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1491,7 +1491,7 @@ registerChapter({
           "h": "The Generator — one object, every distribution"
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(42)          # seed 42 → reproducible stream\n\nprint(rng.random(3))                     # uniform [0, 1)\nprint(rng.normal(0, 1, size=3).round(3)) # mean 0, std 1\nprint(rng.integers(1, 7, size=6))        # dice: 1..6 (high EXCLUSIVE)\nprint(rng.uniform(-5, 5, 3).round(2))\nprint(rng.integers(0, 100, size=5))",
+          "code": "import numpy as np\n\nrng = np.random.default_rng(42)          # seed 42 → reproducible stream\n\nprint(rng.random(3))                     # uniform [0, 1)\nprint(rng.normal(0, 1, size=3).round(3)) # mean 0, std 1\nprint(rng.integers(1, 7, size=6))        # dice: 1..6 (high EXCLUSIVE)\n# Draw continuous uniform floats and random integers in [0, 100)\nprint(rng.uniform(-5, 5, 3).round(2))\nprint(rng.integers(0, 100, size=5))",
           "lang": "python",
           "label": "create a generator and draw",
           "out": "[0.77395605 0.43887844 0.85859792]\n[ 0.941 -1.951 -1.302]\n[5 5 5 5 4 1]\n[-0.5  -1.29  4.27]\n[78 64 40 82 54]"
@@ -1507,7 +1507,7 @@ registerChapter({
           "h": "Seeding — the reproducibility switch"
         },
         {
-          "code": "import numpy as np\nr1 = np.random.default_rng(7)\nr2 = np.random.default_rng(7)\nr3 = np.random.default_rng(8)\n\na = r1.normal(size=4)\nb = r2.normal(size=4)\nc = r3.normal(size=4)\nprint(np.array_equal(a, b))      # True — identical streams\nprint(np.array_equal(a, c))      # False — different seed",
+          "code": "import numpy as np\n# Create two generators with seed 7 and one with seed 8\nr1 = np.random.default_rng(7)\nr2 = np.random.default_rng(7)\nr3 = np.random.default_rng(8)\n\n# Draw normal samples and verify identical seeds yield identical streams\na = r1.normal(size=4)\nb = r2.normal(size=4)\nc = r3.normal(size=4)\nprint(np.array_equal(a, b))      # True — identical streams\nprint(np.array_equal(a, c))      # False — different seed",
           "lang": "python",
           "label": "same seed, same universe",
           "out": "True\nFalse"
@@ -1578,7 +1578,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\nrng = np.random.default_rng(0)\n\nprint(\"conversions:\", rng.binomial(n=100, p=0.05, size=4))   # of 100 users\nprint(\"arrivals/hr:\", rng.poisson(lam=12, size=6))\nprint(\"waiting min:\", rng.exponential(scale=5, size=3).round(1))\n\nwords = np.array([\"cat\", \"dog\", \"emu\", \"fox\"])\nprint(rng.choice(words, size=3, replace=False))",
+          "code": "import numpy as np\nrng = np.random.default_rng(0)\n\nprint(\"conversions:\", rng.binomial(n=100, p=0.05, size=4))   # of 100 users\n# Sample Poisson arrival counts and Exponential waiting times\nprint(\"arrivals/hr:\", rng.poisson(lam=12, size=6))\nprint(\"waiting min:\", rng.exponential(scale=5, size=3).round(1))\n\n# Sample 3 unique words without replacement\nwords = np.array([\"cat\", \"dog\", \"emu\", \"fox\"])\nprint(rng.choice(words, size=3, replace=False))",
           "lang": "python",
           "label": "draws in action",
           "out": "conversions: [6 4 2 1]\narrivals/hr: [13 16 16 14 16 10]\nwaiting min: [0.2 0.7 5.2]\n['dog' 'fox' 'emu']"
@@ -1587,7 +1587,7 @@ registerChapter({
           "h": "choice, shuffle, permutation — sampling data safely"
         },
         {
-          "code": "import numpy as np\nrng = np.random.default_rng(11)\n\nX = np.arange(100).reshape(20, 5)          # 20 samples, 5 features\nidx = rng.permutation(len(X))              # shuffled copy of positions\ncut = int(0.8 * len(X))\n\ntrain_idx, val_idx = idx[:cut], idx[cut:]\nprint(\"train:\", train_idx[:5], \"...\", len(train_idx))\nprint(\"val  :\", val_idx)\n\nshuffled = X[rng.permutation(len(X))]      # fancy index → COPY\nprint(\"X untouched:\",\n      np.array_equal(X, np.arange(100).reshape(20, 5)))",
+          "code": "import numpy as np\nrng = np.random.default_rng(11)\n\nX = np.arange(100).reshape(20, 5)          # 20 samples, 5 features\nidx = rng.permutation(len(X))              # shuffled copy of positions\ncut = int(0.8 * len(X))\n\n# Slice permuted indices for an 80/20 train/validation split\ntrain_idx, val_idx = idx[:cut], idx[cut:]\nprint(\"train:\", train_idx[:5], \"...\", len(train_idx))\nprint(\"val  :\", val_idx)\n\nshuffled = X[rng.permutation(len(X))]      # fancy index → COPY\nprint(\"X untouched:\",\n      np.array_equal(X, np.arange(100).reshape(20, 5)))",
           "lang": "python",
           "label": "split a dataset WITHOUT pandas",
           "out": "train: [18  2 15  9  8] ... 16\nval  : [10  7 16 14]\nX untouched: True"
@@ -1610,7 +1610,7 @@ registerChapter({
           "mcap": "The normal (Gaussian) density. By the Central Limit Theorem (Statistics chapter), sums of many small independent effects — measurement noise, daily returns, average user behaviour — land near this shape, which is why 'sample from N(0, 1)' is the default noise in ML."
         },
         {
-          "code": "import numpy as np\nrng = np.random.default_rng(3)\n\nn = 1_000_000\nx = rng.random(n)                 # points in [0,1)²\ny = rng.random(n)\ninside = (x**2 + y**2) <= 1.0     # inside the quarter circle?\n\npi_est = 4 * inside.mean()\nprint(\"π ≈\", round(float(pi_est), 4))\nprint(\"error :\", round(abs(pi_est - 3.14159265), 4))\nprint(\"hits  :\", int(inside.sum()), \"/\", n)",
+          "code": "import numpy as np\nrng = np.random.default_rng(3)\n\n# Sample 1,000,000 uniform 2D coordinates in [0, 1)^2\nn = 1_000_000\nx = rng.random(n)                 # points in [0,1)²\ny = rng.random(n)\ninside = (x**2 + y**2) <= 1.0     # inside the quarter circle?\n\n# Scale quarter-circle hit rate by 4 to estimate pi\npi_est = 4 * inside.mean()\nprint(\"π ≈\", round(float(pi_est), 4))\nprint(\"error :\", round(abs(pi_est - 3.14159265), 4))\nprint(\"hits  :\", int(inside.sum()), \"/\", n)",
           "lang": "python",
           "label": "Monte Carlo π — randomness becomes an estimator",
           "out": "π ≈ 3.1409\nerror : 0.0006\nhits  : 785237 / 1000000"
@@ -1680,8 +1680,8 @@ registerChapter({
           "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1725,7 +1725,7 @@ registerChapter({
           "setup": "numpy"
         },
         {
-          "code": "import numpy as np\nQ = np.array([[1., 0.], [4., 4.]])\nX = np.array([[0., 0.], [2., 1.], [4., 3.]])\nbest = np.full(len(Q), np.inf)\nindex = np.full(len(Q), -1)\nsize = 2\nfor offset in range(0, len(X), size):\n    B = X[offset:offset+size]\n    D = (Q*Q).sum(1)[:,None] + (B*B).sum(1) - 2*Q@B.T\n    j = D.argmin(1)\n    values = D[np.arange(len(Q)), j]\n    update = values < best\n    best[update] = values[update]\n    index[update] = offset + j[update]\nref = ((Q[:,None] - X)**2).sum(2).argmin(1)\nassert np.array_equal(index, ref)\nprint(index.tolist(), best.tolist())",
+          "code": "import numpy as np\n# Query points Q and database points X in 2D space\nQ = np.array([[1., 0.], [4., 4.]])\nX = np.array([[0., 0.], [2., 1.], [4., 3.]])\n# Track best squared distance and nearest index per query across chunks\nbest = np.full(len(Q), np.inf)\nindex = np.full(len(Q), -1)\nsize = 2\n# Iterate over X in chunks of size 2 to bound peak memory\nfor offset in range(0, len(X), size):\n    B = X[offset:offset+size]\n    # Compute pairwise squared distances via ||q||^2 + ||b||^2 - 2 q.b\n    D = (Q*Q).sum(1)[:,None] + (B*B).sum(1) - 2*Q@B.T\n    j = D.argmin(1)\n    values = D[np.arange(len(Q)), j]\n    # Update running nearest neighbor where the current chunk improves on best\n    update = values < best\n    best[update] = values[update]\n    index[update] = offset + j[update]\n# Cross-check chunked result against full unchunked pairwise distances\nref = ((Q[:,None] - X)**2).sum(2).argmin(1)\nassert np.array_equal(index, ref)\nprint(index.tolist(), best.tolist())",
           "lang": "python",
           "label": "lab_numpy.py",
           "out": "[0, 2] [1.0, 1.0]"
@@ -1777,24 +1777,24 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate the arguments to np.array and call it before binding Q. Check the returned type. A function that mutates in place may return None.",
-          "2": "Evaluate the arguments to np.array and call it before binding X. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate the arguments to np.full and call it before binding best. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to np.full and call it before binding index. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate 2 before assigning size. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Bind offset to each item of range(0, len(X), size). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "14": "Evaluate the arguments to ((Q[:, None] - X) ** 2).sum(2).argmin and call it before binding ref. Check the returned type. A function that mutates in place may return None.",
-          "15": "The invariant is np.array_equal(index, ref). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "7": "Evaluate X[offset:offset + size] before assigning B. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "8": "Compute (Q * Q).sum(1)[:, None] + (B * B).sum(1) and 2 * Q @ B.T before applying Sub. Track units or tensor dimensions, then write the result beside D.",
-          "9": "Evaluate the arguments to D.argmin and call it before binding j. Check the returned type. A function that mutates in place may return None.",
-          "10": "Evaluate D[np.arange(len(Q)), j] before assigning values. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "11": "Evaluate values < best before assigning update. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "12": "Evaluate values[update] before assigning best[update]. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "13": "Compute offset and j[update] before applying Add. Track units or tensor dimensions, then write the result beside index[update]."
+          "2": "Evaluate the arguments to np.array and call it before binding Q. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to np.array and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to np.full and call it before binding best. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to np.full and call it before binding index. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate 2 before assigning size. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Bind offset to each item of range(0, len(X), size). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "20": "Evaluate the arguments to ((Q[:, None] - X) ** 2).sum(2).argmin and call it before binding ref. Check the returned type. A function that mutates in place may return None.",
+          "21": "The invariant is np.array_equal(index, ref). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Evaluate X[offset:offset + size] before assigning B. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Compute (Q * Q).sum(1)[:, None] + (B * B).sum(1) and 2 * Q @ B.T before applying Sub. Track units or tensor dimensions, then write the result beside D.",
+          "13": "Evaluate the arguments to D.argmin and call it before binding j. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate D[np.arange(len(Q)), j] before assigning values. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Evaluate values < best before assigning update. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "17": "Evaluate values[update] before assigning best[update]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Compute offset and j[update] before applying Add. Track units or tensor dimensions, then write the result beside index[update]."
         }
       }
     }

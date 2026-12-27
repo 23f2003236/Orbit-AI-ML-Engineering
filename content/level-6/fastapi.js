@@ -55,7 +55,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Save as first.py in a clean folder",
-          "code": "from fastapi import FastAPI\n\napp = FastAPI(title=\"My first API\")\n\n@app.get(\"/health\")\ndef health():\n    return {\"status\": \"ok\"}"
+          "code": "# Initialize FastAPI app and expose a minimal /health endpoint\nfrom fastapi import FastAPI\n\napp = FastAPI(title=\"My first API\")\n\n# Return static readiness payload on GET /health\n@app.get(\"/health\")\ndef health():\n    return {\"status\": \"ok\"}"
         },
         {
           "stage": "ADVANCED"
@@ -106,10 +106,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to FastAPI and call it before binding app. Check the returned type. A function that mutates in place may return None.",
-          "6": "Return {'status': 'ok'} to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "3": "Evaluate the arguments to FastAPI and call it before binding app. Check the returned type. A function that mutates in place may return None.",
+          "8": "Return {'status': 'ok'} to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -158,7 +158,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "QueueWise route pattern · add to first.py",
-          "code": "from fastapi import HTTPException\n\n@app.get(\"/v1/models/{name}\")\ndef describe(name: str, detail: bool = False):\n    if name != \"queue\":\n        raise HTTPException(404, \"Unknown model\")\n    result = {\"name\": name}\n    if detail:\n        result[\"cutoff\"] = 0.15\n    return result"
+          "code": "# Define GET route accepting path param and optional query flag\nfrom fastapi import HTTPException\n\n@app.get(\"/v1/models/{name}\")\ndef describe(name: str, detail: bool = False):\n    # Return HTTP 404 for unknown models and conditionally add cutoff\n    if name != \"queue\":\n        raise HTTPException(404, \"Unknown model\")\n    result = {\"name\": name}\n    # Include cutoff metadata only when detail=true query param is passed\n    if detail:\n        result[\"cutoff\"] = 0.15\n    return result"
         },
         {
           "stage": "ADVANCED"
@@ -209,14 +209,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 4,
+        "line": 6,
         "guide": {
-          "4": "Enter this branch only if name != 'queue' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "6": "Evaluate {'name': name} before assigning result. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "7": "Enter this branch only if detail is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "9": "Return result to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "5": "Stop the normal path with HTTPException(404, 'Unknown model'). Follow the nearest matching handler and check what state has already been written.",
-          "8": "Evaluate 0.15 before assigning result['cutoff']. Record its type and locate the first subsequent read. What shape or range does that read require?"
+          "6": "Enter this branch only if name != 'queue' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "8": "Evaluate {'name': name} before assigning result. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Enter this branch only if detail is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "12": "Return result to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "7": "Stop the normal path with HTTPException(404, 'Unknown model'). Follow the nearest matching handler and check what state has already been written.",
+          "11": "Evaluate 0.15 before assigning result['cutoff']. Record its type and locate the first subsequent read. What shape or range does that read require?"
         }
       }
     },
@@ -265,7 +265,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Ticket contract · standalone Pydantic example",
-          "code": "from pydantic import BaseModel, ConfigDict, Field\n\nclass Ticket(BaseModel):\n    model_config = ConfigDict(strict=True, extra=\"forbid\")\n    wait_minutes: int = Field(ge=0, le=60)\n    repeats: int = Field(ge=0, le=4)\n\nticket = Ticket.model_validate({\"wait_minutes\":42, \"repeats\":2})\nprint(ticket.model_dump())"
+          "code": "# Define strict Pydantic schema rejecting coercion and extra fields\nfrom pydantic import BaseModel, ConfigDict, Field\n\n# Forbid type coercion and unknown keys on incoming ticket payloads\nclass Ticket(BaseModel):\n    model_config = ConfigDict(strict=True, extra=\"forbid\")\n    # Constrain wait_minutes and repeats to valid domain bounds\n    wait_minutes: int = Field(ge=0, le=60)\n    repeats: int = Field(ge=0, le=4)\n\n# Validate sample payload and serialize back to a Python dict\nticket = Ticket.model_validate({\"wait_minutes\":42, \"repeats\":2})\nprint(ticket.model_dump())"
         },
         {
           "stage": "ADVANCED"
@@ -316,11 +316,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 3,
+        "line": 5,
         "guide": {
-          "7": "Evaluate the arguments to Ticket.model_validate and call it before binding ticket. Check the returned type. A function that mutates in place may return None.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Evaluate the arguments to ConfigDict and call it before binding model_config. Check the returned type. A function that mutates in place may return None."
+          "11": "Evaluate the arguments to Ticket.model_validate and call it before binding ticket. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Evaluate the arguments to ConfigDict and call it before binding model_config. Check the returned type. A function that mutates in place may return None."
         }
       }
     },
@@ -369,7 +369,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Add to first.py · fixed demonstration result",
-          "code": "from pydantic import BaseModel, Field\n\nclass Result(BaseModel):\n    score: float = Field(ge=0, le=1)\n    review: bool\n    version: str\n\n@app.get(\"/example\", response_model=Result)\ndef example():\n    return {\"score\":0.33644, \"review\":True,\n            \"version\":\"qw-1\", \"debug\":\"local only\"}"
+          "code": "# Define Response model to validate and filter returned endpoint fields\nfrom pydantic import BaseModel, Field\n\n# Constrain score to [0, 1] and declare public response fields\nclass Result(BaseModel):\n    score: float = Field(ge=0, le=1)\n    # Expose review boolean and model version string\n    review: bool\n    version: str\n\n# FastAPI strips unlisted \"debug\" key per response_model=Result\n@app.get(\"/example\", response_model=Result)\ndef example():\n    # Return payload including extra internal debug field to test stripping\n    return {\"score\":0.33644, \"review\":True,\n            \"version\":\"qw-1\", \"debug\":\"local only\"}"
         },
         {
           "stage": "ADVANCED"
@@ -420,9 +420,9 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 9,
+        "line": 14,
         "guide": {
-          "9": "Return {'score': 0.33644, 'review': True, 'version': 'qw-1', 'debug': … to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "14": "Return {'score': 0.33644, 'review': True, 'version': 'qw-1', 'debug': … to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -471,7 +471,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Standalone async scheduling exercise",
-          "code": "import asyncio\n\nasync def lookup(name, seconds):\n    await asyncio.sleep(seconds)\n    return name\n\nasync def main():\n    async with asyncio.timeout(1):\n        return await asyncio.gather(\n            lookup(\"features\", 0.3), lookup(\"version\", 0.2)\n        )\n\nprint(asyncio.run(main()))"
+          "code": "# Simulate concurrent async I/O lookups bounded by a 1-second timeout\nimport asyncio\n\n# Simulate non-blocking async I/O wait before returning name\nasync def lookup(name, seconds):\n    await asyncio.sleep(seconds)\n    return name\n\n# Run both coroutines concurrently via asyncio.gather inside timeout\nasync def main():\n    async with asyncio.timeout(1):\n        # Await concurrent lookups and fail if total exceeds 1 second\n        return await asyncio.gather(\n            lookup(\"features\", 0.3), lookup(\"version\", 0.2)\n        )\n\n# Run the async gather entry point and print returned list\nprint(asyncio.run(main()))"
         },
         {
           "stage": "ADVANCED"
@@ -522,11 +522,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 4,
+        "line": 6,
         "guide": {
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "4": "Return name to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "8": "Return await asyncio.gather(lookup('features', 0.3), lookup('version',… to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Return name to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "12": "Return await asyncio.gather(lookup('features', 0.3), lookup('version',… to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -575,7 +575,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Standalone client · run with QueueWise listening",
-          "code": "import httpx\nurl = \"http://127.0.0.1:8000/v1/inspect\"\nfor data in [b\"one\\ntwo\\n\", b\"x\"*65537]:\n    r = httpx.post(url, files={\"file\":(\"demo.txt\",data,\"text/plain\")}, timeout=5)\n    print(r.status_code, r.json())"
+          "code": "# Upload small and oversized multipart text payloads to /v1/inspect\nimport httpx\nurl = \"http://127.0.0.1:8000/v1/inspect\"\n# Post each buffer with a 5-second timeout and print status/JSON\nfor data in [b\"one\\ntwo\\n\", b\"x\"*65537]:\n    r = httpx.post(url, files={\"file\":(\"demo.txt\",data,\"text/plain\")}, timeout=5)\n    print(r.status_code, r.json())"
         },
         {
           "stage": "ADVANCED"
@@ -626,12 +626,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate 'http://127.0.0.1:8000/v1/inspect' before assigning url. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Bind data to each item of [b'one\\ntwo\\n', b'x' * 65537]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "3": "Evaluate the arguments to httpx.post and call it before binding r. Check the returned type. A function that mutates in place may return None.",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "2": "Evaluate 'http://127.0.0.1:8000/v1/inspect' before assigning url. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Bind data to each item of [b'one\\ntwo\\n', b'x' * 65537]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "5": "Evaluate the arguments to httpx.post and call it before binding r. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -680,7 +680,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Test the local API from the QueueWise folder",
-          "code": "from fastapi.testclient import TestClient\nfrom app import app\n\nwith TestClient(app) as client:\n    res = client.options(\"/v1/predict\", headers={\n        \"Origin\":\"http://localhost:5173\",\n        \"Access-Control-Request-Method\":\"POST\",\n        \"Access-Control-Request-Headers\":\"content-type\"})\n    print(res.status_code, res.headers.get(\"access-control-allow-origin\"))"
+          "code": "# Send an in-memory CORS preflight OPTIONS request via TestClient\nfrom fastapi.testclient import TestClient\nfrom app import app\n\nwith TestClient(app) as client:\n    # Verify allowed origin header returned for the frontend dev origin\n    res = client.options(\"/v1/predict\", headers={\n        \"Origin\":\"http://localhost:5173\",\n        \"Access-Control-Request-Method\":\"POST\",\n        # Request CORS preflight headers and inspect allowed origin\n        \"Access-Control-Request-Headers\":\"content-type\"})\n    print(res.status_code, res.headers.get(\"access-control-allow-origin\"))"
         },
         {
           "stage": "ADVANCED"
@@ -731,10 +731,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 4,
+        "line": 6,
         "guide": {
-          "4": "Evaluate the arguments to client.options and call it before binding res. Check the returned type. A function that mutates in place may return None.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "6": "Evaluate the arguments to client.options and call it before binding res. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -783,10 +783,10 @@ registerChapter({
         {
           "lang": "python",
           "label": "Optional dependency · PyJWT with crypto support · trusted issuer configuration required",
-          "code": "import os, jwt\nfrom fastapi import Depends, HTTPException\nfrom fastapi.security import HTTPAuthorizationCredentials, HTTPBearer\n\nscheme = HTTPBearer(auto_error=False)\nPUBLIC_KEY = os.environ[\"ISSUER_PUBLIC_KEY_PEM\"]\nISSUER = os.environ[\"TOKEN_ISSUER\"]\n\ndef require_prediction(auth: HTTPAuthorizationCredentials | None = Depends(scheme)):\n    denied = HTTPException(401, \"Invalid credentials\",\n                           headers={\"WWW-Authenticate\":\"Bearer\"})\n    if not auth:\n        raise denied\n    try:\n        claims = jwt.decode(auth.credentials, PUBLIC_KEY,\n            algorithms=[\"RS256\"], audience=\"queuewise\", issuer=ISSUER,\n            options={\"require\":[\"exp\",\"sub\",\"iss\",\"aud\"]})\n    except jwt.InvalidTokenError:\n        raise denied\n    scopes = claims.get(\"scope\", \"\")\n    if not isinstance(scopes, str) or \"predict\" not in scopes.split():\n        raise HTTPException(403, \"Missing permission\")\n    return claims[\"sub\"]"
+          "code": "# Configure HTTP Bearer auth and load trusted RS256 issuer settings\nimport os, jwt\nfrom fastapi import Depends, HTTPException\nfrom fastapi.security import HTTPAuthorizationCredentials, HTTPBearer\n\n# Extract Bearer token without auto-failing so custom 401 applies\nscheme = HTTPBearer(auto_error=False)\nPUBLIC_KEY = os.environ[\"ISSUER_PUBLIC_KEY_PEM\"]\nISSUER = os.environ[\"TOKEN_ISSUER\"]\n\n# FastAPI dependency verifying JWT signature, claims, and scope\ndef require_prediction(auth: HTTPAuthorizationCredentials | None = Depends(scheme)):\n    denied = HTTPException(401, \"Invalid credentials\",\n                           headers={\"WWW-Authenticate\":\"Bearer\"})\n    # Reject requests missing an Authorization Bearer header\n    if not auth:\n        raise denied\n    # Decode RS256 token enforcing audience, issuer, and required claims\n    try:\n        claims = jwt.decode(auth.credentials, PUBLIC_KEY,\n            algorithms=[\"RS256\"], audience=\"queuewise\", issuer=ISSUER,\n            # Verify required exp, sub, iss, and aud JWT claims\n            options={\"require\":[\"exp\",\"sub\",\"iss\",\"aud\"]})\n    except jwt.InvalidTokenError:\n        raise denied\n    # Require \"predict\" scope before returning the authenticated subject\n    scopes = claims.get(\"scope\", \"\")\n    if not isinstance(scopes, str) or \"predict\" not in scopes.split():\n        raise HTTPException(403, \"Missing permission\")\n    # Return authenticated subject identifier to the route handler\n    return claims[\"sub\"]"
         },
         {
-          "code": "from fastapi import FastAPI\napi = FastAPI()\n\n@api.get(\"/whoami\")\ndef whoami(subject: str = Depends(require_prediction)):\n    return {\"subject\":subject}",
+          "code": "# Expose a protected route injecting subject via require_prediction\nfrom fastapi import FastAPI\napi = FastAPI()\n\n# Protect route with require_prediction dependency injection\n@api.get(\"/whoami\")\ndef whoami(subject: str = Depends(require_prediction)):\n    return {\"subject\":subject}",
           "lang": "python",
           "label": "Optional protected route · append to the configured JWT example"
         },
@@ -847,20 +847,20 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 4,
+        "line": 6,
         "guide": {
-          "4": "Evaluate the arguments to HTTPBearer and call it before binding scheme. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate os.environ['ISSUER_PUBLIC_KEY_PEM'] before assigning PUBLIC_KEY. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Evaluate os.environ['TOKEN_ISSUER'] before assigning ISSUER. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "9": "Evaluate the arguments to HTTPException and call it before binding denied. Check the returned type. A function that mutates in place may return None.",
-          "11": "Enter this branch only if not auth is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "19": "Evaluate the arguments to claims.get and call it before binding scopes. Check the returned type. A function that mutates in place may return None.",
-          "20": "Enter this branch only if not isinstance(scopes, str) or 'predict' not in scopes.split() is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "22": "Return claims['sub'] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "12": "Stop the normal path with denied. Follow the nearest matching handler and check what state has already been written.",
-          "14": "Evaluate the arguments to jwt.decode and call it before binding claims. Check the returned type. A function that mutates in place may return None.",
-          "21": "Stop the normal path with HTTPException(403, 'Missing permission'). Follow the nearest matching handler and check what state has already been written.",
-          "18": "Stop the normal path with denied. Follow the nearest matching handler and check what state has already been written."
+          "6": "Evaluate the arguments to HTTPBearer and call it before binding scheme. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate os.environ['ISSUER_PUBLIC_KEY_PEM'] before assigning PUBLIC_KEY. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate os.environ['TOKEN_ISSUER'] before assigning ISSUER. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Evaluate the arguments to HTTPException and call it before binding denied. Check the returned type. A function that mutates in place may return None.",
+          "15": "Enter this branch only if not auth is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "26": "Evaluate the arguments to claims.get and call it before binding scopes. Check the returned type. A function that mutates in place may return None.",
+          "27": "Enter this branch only if not isinstance(scopes, str) or 'predict' not in scopes.split() is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "30": "Return claims['sub'] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "16": "Stop the normal path with denied. Follow the nearest matching handler and check what state has already been written.",
+          "19": "Evaluate the arguments to jwt.decode and call it before binding claims. Check the returned type. A function that mutates in place may return None.",
+          "28": "Stop the normal path with HTTPException(403, 'Missing permission'). Follow the nearest matching handler and check what state has already been written.",
+          "24": "Stop the normal path with denied. Follow the nearest matching handler and check what state has already been written."
         }
       }
     },
@@ -909,7 +909,7 @@ registerChapter({
         {
           "lang": "powershell",
           "label": "QueueWise folder · run after activating Python 3.13",
-          "code": "python -m pip install -r requirements-test.txt\npython model.py\npython -m unittest -v\npython -m uvicorn app:app --host 127.0.0.1 --port 8000"
+          "code": "# Install test deps, build model artifact, run tests, and serve API\npython -m pip install -r requirements-test.txt\npython model.py\npython -m unittest -v\n# Launch Uvicorn ASGI server bound to localhost port 8000\npython -m uvicorn app:app --host 127.0.0.1 --port 8000"
         },
         {
           "qwplay": true
@@ -945,7 +945,7 @@ registerChapter({
           "p": "A scorer in a notebook consumes minutes. An HTTP adapter receiving seconds would silently corrupt scores without a strict contract. Share one feature transformation between both paths. Rehearse the test below with the trained model from campaign.py and a versioned feature schema."
         },
         {
-          "code": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, ConfigDict, Field\nclass Request(BaseModel):\n    model_config = ConfigDict(strict=True,extra=\"forbid\")\n    minutes: int = Field(ge=0,le=1440)\ndef score(minutes):\n    return minutes/(10+minutes)\napp = FastAPI()\n@app.post(\"/v1/predict\")\ndef predict(row:Request):\n    return {\"revision\":\"v1\",\"score\":score(row.minutes)}\nwith TestClient(app) as client:\n    for n in [0,10,1440]:\n        assert client.post(\"/v1/predict\",json={\"minutes\":n}).json()[\"score\"] == score(n)\n    print(client.post(\"/v1/predict\",json={\"seconds\":60}).status_code)",
+          "code": "# Define strict request schema, scorer, and FastAPI POST route\nfrom fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, ConfigDict, Field\n# Enforce strict integer minutes in [0, 1440] without extra fields\nclass Request(BaseModel):\n    model_config = ConfigDict(strict=True,extra=\"forbid\")\n    minutes: int = Field(ge=0,le=1440)\n# Map wait minutes into [0, 1) and mount /v1/predict endpoint\ndef score(minutes):\n    return minutes/(10+minutes)\n# Register POST /v1/predict handler returning version and score\napp = FastAPI()\n@app.post(\"/v1/predict\")\n# Handle POST /v1/predict using validated Pydantic request\ndef predict(row:Request):\n    return {\"revision\":\"v1\",\"score\":score(row.minutes)}\n# Verify API output matches direct score() and unknown fields return 422\nwith TestClient(app) as client:\n    for n in [0,10,1440]:\n        assert client.post(\"/v1/predict\",json={\"minutes\":n}).json()[\"score\"] == score(n)\n    # Confirm unknown payload key \"seconds\" triggers HTTP 422\n    print(client.post(\"/v1/predict\",json={\"seconds\":60}).status_code)",
           "label": "Verify serving parity in memory",
           "lang": "python",
           "verify": "run",
@@ -980,7 +980,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {}
       },
       "appliedQuiz": true
@@ -1027,7 +1027,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "lab_fastapi.py",
-          "code": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, Field\n\nclass Input(BaseModel):\n    repeats: int = Field(strict=True,ge=0,le=4)\n\nclass Reply(BaseModel):\n    review: bool\n\napi = FastAPI()\n\n@api.post(\"/score\", response_model=Reply)\ndef score(item: Input):\n    return {\"review\":item.repeats>=2,\"internal\":\"ignored\"}\n\nwith TestClient(api) as client:\n    for value in [0,2,4,\"2\",-1,5]:\n        r = client.post(\"/score\",json={\"repeats\":value})\n        expected = type(value)==int and 0<=value<=4\n        assert r.status_code==(200 if expected else 422)\n        if expected:\n            assert r.json()=={\"review\":value>=2}\n        print(repr(value),r.status_code)",
+          "code": "# Define strict int input and filtered output models for /score\nfrom fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, Field\n\n# Require strict integer repeats in [0, 4]\nclass Input(BaseModel):\n    repeats: int = Field(strict=True,ge=0,le=4)\n\n# Declare response model exposing only the boolean review flag\nclass Reply(BaseModel):\n    review: bool\n\n# Mount /score returning an extra internal field to verify filtering\napi = FastAPI()\n\n@api.post(\"/score\", response_model=Reply)\n# Compute review decision and include extra field stripped by Reply\ndef score(item: Input):\n    return {\"review\":item.repeats>=2,\"internal\":\"ignored\"}\n\n# Test valid ints, string coercion rejection, and bounds via TestClient\nwith TestClient(api) as client:\n    for value in [0,2,4,\"2\",-1,5]:\n        r = client.post(\"/score\",json={\"repeats\":value})\n        # Expect 200 only for true ints in [0, 4], else 422\n        expected = type(value)==int and 0<=value<=4\n        # Verify 200/422 status codes and stripped response payload\n        assert r.status_code==(200 if expected else 422)\n        if expected:\n            assert r.json()=={\"review\":value>=2}\n        # Assert stripped JSON body matches expected decision\n        print(repr(value),r.status_code)",
           "out": "0 200\n2 200\n4 200\n'2' 422\n-1 422\n5 422"
         },
         {
@@ -1076,17 +1076,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 10,
+        "line": 14,
         "guide": {
-          "10": "Evaluate the arguments to FastAPI and call it before binding api. Check the returned type. A function that mutates in place may return None.",
-          "14": "Return {'review': item.repeats >= 2, 'internal': 'ignored'} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "17": "Bind value to each item of [0, 2, 4, '2', -1, 5]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "18": "Evaluate the arguments to client.post and call it before binding r. Check the returned type. A function that mutates in place may return None.",
-          "19": "Evaluate type(value) == int and 0 <= value <= 4 before assigning expected. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "20": "The invariant is r.status_code == (200 if expected else 422). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "21": "Enter this branch only if expected is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "22": "The invariant is r.json() == {'review': value >= 2}. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it."
+          "14": "Evaluate the arguments to FastAPI and call it before binding api. Check the returned type. A function that mutates in place may return None.",
+          "19": "Return {'review': item.repeats >= 2, 'internal': 'ignored'} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "23": "Bind value to each item of [0, 2, 4, '2', -1, 5]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "24": "Evaluate the arguments to client.post and call it before binding r. Check the returned type. A function that mutates in place may return None.",
+          "26": "Evaluate type(value) == int and 0 <= value <= 4 before assigning expected. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "28": "The invariant is r.status_code == (200 if expected else 422). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "29": "Enter this branch only if expected is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "32": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "30": "The invariant is r.json() == {'review': value >= 2}. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it."
         }
       }
     }

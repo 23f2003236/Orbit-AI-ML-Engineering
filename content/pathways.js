@@ -1,6 +1,8 @@
 "use strict";
 // Preserve published lesson offsets. The lab is the last lesson in each chapter.
+// Expand a chapter ID into a space-separated string of all its lesson keys ('id:0 id:1 ...').
 const wholeChapter = id => DATA.chapters.find(c=>c.id===id).topics.map((_,i)=>id+':'+i).join(' ');
+// Shared five-stage foundation sequence completed before branching into AI vs ML specialization.
 const commonPath = [
   tracks[0],
   ['01','Programming and tests',tracks[1][2],tracks[1][3]+' python:9 python:10 git:2 git:5 git:7 dsa:0 dsa:1 dsa:3 dsa:4 dsa:8 dsa:10',tracks[1][4]],
@@ -14,6 +16,7 @@ const commonPath = [
    'ml:0 ml:2 ml:3 ml:4 ml:6 ml:8 supervised:0 supervised:2 supervised:3 supervised:7 ensembles:2 feateng:0 feateng:1 feateng:2 evaluation:0 evaluation:1 evaluation:2 evaluation:3 evaluation:5 evaluation:8 '+wholeChapter('sklearn')+' diagnosis:0 diagnosis:1 diagnosis:5',
    'Explain the baseline, decision time, held-out cost and one model failure.']
 ];
+// Role-specific study plans combining common foundations with either Applied AI or Classical/DL ML tracks.
 const rolePaths = {
   ai:[...commonPath,...tracks.slice(3).map((t,i)=>[padPath(i+5),...t.slice(1)])],
   ml:[...commonPath,
@@ -31,7 +34,9 @@ const rolePaths = {
      'Hand a clean checkout to a peer. Explain a rejected experiment and one monitoring trigger.']
   ]
 };
+// Zero-pad stage numbers for consistent UI headings ('01'..'08').
 function padPath(i){return String(i).padStart(2,'0')}
+// Independent portfolio project specifications backed by runnable Field Kit baselines.
 const builds = {
   campaign:{
     name:'Campaign prediction · data to API', key:'dataquality:7',
@@ -70,6 +75,7 @@ const builds = {
     fail:'A revoked citation or cross-account disclosure blocks release even if aggregate quality improves.'
   }
 };
+// Self-assessed interview readiness drills (timed coding/SQL, ML take-home, debugging, project defence).
 const screens = [
  ['45 min · Python and SQL','Use candidates.py and interview_lab.py in the field kit. Solve without the answer key. Handle duplicates, missing values and timestamp ties.','All ten verify.py checks pass and you can explain one query plan.'],
  ['150 min · ML take-home','Use a fresh dataset. Freeze splits before EDA, build a rule and fitted model, and submit a short decision memo with one failed idea.','A peer can rerun one command and reproduce the baseline, slices and decision.'],

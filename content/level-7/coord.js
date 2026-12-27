@@ -93,7 +93,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "def route(order, verified):\n    if not order: return \"clarify\"\n    return \"track\" if verified else \"verify\"\nprint(route(None,False), route(42,True))",
+          "code": "# Deterministic router: clarify missing order or verify identity first\ndef route(order, verified):\n    if not order: return \"clarify\"\n    return \"track\" if verified else \"verify\"\n# Verify clarify and track outcomes on sample inputs\nprint(route(None,False), route(42,True))",
           "out": "clarify track"
         },
         {
@@ -167,11 +167,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "1": "Return 'clarify' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "2": "Return 'track' if verified else 'verify' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Return 'clarify' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Return 'track' if verified else 'verify' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -256,7 +256,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "facts = [(\"language\",True),(\"temporary_address\",False)]\nprint([k for k,allowed in facts if allowed])",
+          "code": "# Filter session attributes to retain only consent-allowed memory\nfacts = [(\"language\",True),(\"temporary_address\",False)]\nprint([k for k,allowed in facts if allowed])",
           "out": "['language']"
         },
         {
@@ -327,10 +327,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 0,
+        "line": 1,
         "guide": {
-          "0": "Evaluate [('language', True), ('temporary_address', False)] before assigning facts. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate [('language', True), ('temporary_address', False)] before assigning facts. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -415,7 +415,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "available = {\"search\",\"export\"}\ngranted = {\"search\"}\nprint(sorted(available.intersection(granted)))",
+          "code": "# Enforce least-privilege tool access via intersection with granted scopes\navailable = {\"search\",\"export\"}\ngranted = {\"search\"}\nprint(sorted(available.intersection(granted)))",
           "out": "['search']"
         },
         {
@@ -486,11 +486,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate {'search', 'export'} before assigning available. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Evaluate {'search'} before assigning granted. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate {'search', 'export'} before assigning available. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate {'search'} before assigning granted. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -575,7 +575,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "done = {}\nfor task,value in [(\"ship\",1),(\"bill\",2),(\"bill\",2)]:\n    done[task] = value\nprint(len(done),sum(done.values()))",
+          "code": "# Key committed actions by task name so retries overwrite idempotently\ndone = {}\nfor task,value in [(\"ship\",1),(\"bill\",2),(\"bill\",2)]:\n    done[task] = value\n# Confirm duplicate bill event does not double-count total\nprint(len(done),sum(done.values()))",
           "out": "2 3"
         },
         {
@@ -646,12 +646,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate {} before assigning done. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Bind (task, value) to each item of [('ship', 1), ('bill', 2), ('bill', 2)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "2": "Bind done[task] to the same object as value. Rebinding one name and changing a shared object have different effects."
+          "1": "Evaluate {} before assigning done. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind (task, value) to each item of [('ship', 1), ('bill', 2), ('bill', 2)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Bind done[task] to the same object as value. Rebinding one name and changing a shared object have different effects."
         }
       }
     },
@@ -736,7 +736,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "approved = (\"order-7\",50)\nfor current in [(\"order-7\",50),(\"order-7\",70)]:\n    print(\"eligible\" if current == approved else \"review\")",
+          "code": "# Re-verify live request parameters against human-approved tuple\napproved = (\"order-7\",50)\nfor current in [(\"order-7\",50),(\"order-7\",70)]:\n    print(\"eligible\" if current == approved else \"review\")",
           "out": "eligible\nreview"
         },
         {
@@ -807,11 +807,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate ('order-7', 50) before assigning approved. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Bind current to each item of [('order-7', 50), ('order-7', 70)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate ('order-7', 50) before assigning approved. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind current to each item of [('order-7', 50), ('order-7', 70)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -861,7 +861,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Reference solution · synthetic inputs",
-          "code": "ledger = {}\ndef commit(op, requested, approved):\n    if requested != approved:\n        return \"needs review\"\n    if op in ledger:\n        return \"confirmed\" if ledger[op] == requested else \"conflict\"\n    ledger[op] = requested\n    return \"committed\"\nreview = (\"case-8\",40)\nassert commit(\"e\",(\"case-8\",50),review) == \"needs review\"\nprint(commit(\"e\",review,review))\nprint(commit(\"e\",review,review))\nassert len(ledger)==1\nnew = (\"case-8\",50)\nassert commit(\"e\",new,new) == \"conflict\"\nprint(ledger)",
+          "code": "# Guard idempotent commits against unapproved edits and payload drift\nledger = {}\ndef commit(op, requested, approved):\n    # Block commit unless live payload matches approved tuple\n    if requested != approved:\n        return \"needs review\"\n    # Return confirmed on exact replay or conflict if payload changed\n    if op in ledger:\n        return \"confirmed\" if ledger[op] == requested else \"conflict\"\n    # Persist first approved commit into idempotency ledger\n    ledger[op] = requested\n    return \"committed\"\n# Verify drift rejection, idempotent double-commit, and conflict check\nreview = (\"case-8\",40)\nassert commit(\"e\",(\"case-8\",50),review) == \"needs review\"\n# Execute first approved commit and print status\nprint(commit(\"e\",review,review))\nprint(commit(\"e\",review,review))\n# Verify repeated identical commit returns confirmed without duplicating\nassert len(ledger)==1\n# Confirm new approval cannot overwrite an already-committed op ID\nnew = (\"case-8\",50)\nassert commit(\"e\",new,new) == \"conflict\"\nprint(ledger)",
           "out": "committed\nconfirmed\n{'e': ('case-8', 40)}"
         },
         {
@@ -917,23 +917,23 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 4,
         "guide": {
-          "0": "Evaluate {} before assigning ledger. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "8": "Evaluate ('case-8', 40) before assigning review. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "9": "The invariant is commit('e', ('case-8', 50), review) == 'needs review'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "12": "The invariant is len(ledger) == 1. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "13": "Evaluate ('case-8', 50) before assigning new. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "14": "The invariant is commit('e', new, new) == 'conflict'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "2": "Enter this branch only if requested != approved is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "4": "Enter this branch only if op in ledger is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "6": "Bind ledger[op] to the same object as requested. Rebinding one name and changing a shared object have different effects.",
-          "7": "Return 'committed' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "3": "Return 'needs review' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "5": "Return 'confirmed' if ledger[op] == requested else 'conflict' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "1": "Evaluate {} before assigning ledger. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Evaluate ('case-8', 40) before assigning review. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "The invariant is commit('e', ('case-8', 50), review) == 'needs review'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "The invariant is len(ledger) == 1. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "21": "Evaluate ('case-8', 50) before assigning new. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "22": "The invariant is commit('e', new, new) == 'conflict'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Enter this branch only if requested != approved is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Enter this branch only if op in ledger is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "10": "Bind ledger[op] to the same object as requested. Rebinding one name and changing a shared object have different effects.",
+          "11": "Return 'committed' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "Return 'needs review' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "8": "Return 'confirmed' if ledger[op] == requested else 'conflict' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     }

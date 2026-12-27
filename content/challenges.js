@@ -1,6 +1,8 @@
 "use strict";
 // Each exercise checks behaviour in a local Python process. No answer matching.
+// Format per entry: [title, prompt, python signature or 'SQL', [[args, expected], ...]].
 const codingTasks = {
+ // Level 1 foundations: strict string/number parsing, sliding window, two pointers, heaps, and SQLite window/correlated queries.
  'python:3':['Parse a duration','Return a nonnegative integer from a nonempty string of ASCII decimal digits, else None. Reject whitespace, booleans and signs. Inputs have at most 20 characters.','parse(value)',[
    [['001'],1],[['0'],0],[['-2'],null],[[true],null],[[' 4'],null],[[''],null],[['२'],null],[[3],null]]],
  'dsa:1':['Sliding window','Return the length of the longest substring without repeated characters. Aim for a single pass.','distinct(text)',[
@@ -13,6 +15,7 @@ const codingTasks = {
    [[['b',2,1,'late'],['b',2,2,'done'],['a',1,2,'x']],[['a','x'],['b','done'],['c',null]]],
    [[['c',4,1,'ok'],['c',3,9,'old']],[['a',null],['b',null],['c','ok']]],
    [[],[['a',null],['b',null],['c',null]]]]],
+ // Level 2-4 ML & DL data/metric exercises: deduplication, precision, label cutoff delays, cost threshold, slice recall, batch weighting.
  'dataquality:2':['Reconcile deliveries','Return a dictionary of unique event counts per owner for [event_id, owner] pairs. Return None on conflicting owners.','reconcile(rows)',[
    [[[['1','A'],['1','A'],['2','B']]],{A:1,B:1}],[[[['1','A'],['1','B']]],null],[[[]],{}]]],
  'evaluation:1':['Precision','Return TP divided by all positive predictions. Return None when there are no predictions.','precision(tp, fp)',[
@@ -23,6 +26,7 @@ const codingTasks = {
    [[[1,0,1],[.5,.6,.1],.5],6],[[[],[],.5],0],[[[0,1],[.1,.9],.5],0],[[[1,1],[0,0],.5],10]]],
  'diagnosis:6':['Slice recall','Return one recall per [true positives, false negatives] pair. Use None for undefined rates.','rates(rows)',[
    [[[[0,0],[0,4],[4,1]]],[null,0,.8]],[[[]],[]],[[[[2,0],[1,1]]],[1,.5]]]],
+ // Level 5 RAG + Level 1/5/7 schema, prompt caching, session cache isolation, and LLM release gate checks.
  'rag:6':['Retrieval coverage','Return the fraction of distinct gold documents present in the first k results. Repeated hits occupy slots. Empty gold means None.','recall(ids, gold, k)',[
    [[['a','a','b'],['a','b'],2],.5],[[[],['a'],3],0],[[['x'],[],1],null],[[['a'],['a','a'],1],1]]],
  'pytorch:8':['Weight unequal batches','Given [mean loss, size] pairs, return mean loss per example. Return None if total size is zero.','mean_loss(batches)',[

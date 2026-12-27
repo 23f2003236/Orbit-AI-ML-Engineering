@@ -39,7 +39,7 @@ registerChapter({
           "h": "Fit a line, read the coefficients"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\nrng = np.random.default_rng(0)\narea = rng.uniform(40, 160, 100)                 # flat size, m²\nprice = 2200 * area + 15000 + rng.normal(scale=40000, size=100)\n\nX, y = area.reshape(-1, 1), price\nlr = LinearRegression().fit(X, y)\n\nprint(\"slope (price per m²):\", round(lr.coef_[0]))\nprint(\"intercept (base):    \", round(lr.intercept_))\nprint(\"R² on train:         \", round(lr.score(X, y), 3))\nprint(\"predict 90 m²:       \", round(lr.predict([[90]])[0]))",
+          "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\n# Synthesize linear flat-area vs price data with Gaussian noise\nrng = np.random.default_rng(0)\narea = rng.uniform(40, 160, 100)                 # flat size, m²\nprice = 2200 * area + 15000 + rng.normal(scale=40000, size=100)\n\n# Reshape 1D feature to 2D matrix and fit ordinary least squares\nX, y = area.reshape(-1, 1), price\nlr = LinearRegression().fit(X, y)\n\n# Inspect learned slope, intercept, R^2 fit, and 90 m^2 prediction\nprint(\"slope (price per m²):\", round(lr.coef_[0]))\nprint(\"intercept (base):    \", round(lr.intercept_))\nprint(\"R² on train:         \", round(lr.score(X, y), 3))\nprint(\"predict 90 m²:       \", round(lr.predict([[90]])[0]))",
           "lang": "python",
           "label": "closed-form intuition in sklearn",
           "out": "slope (price per m²): 2156\nintercept (base):     16445\nR² on train:          0.804\npredict 90 m²:        210523"
@@ -61,7 +61,7 @@ registerChapter({
           "h": "Multiple features and what the coefficients mean"
         },
         {
-          "code": "import numpy as np, pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nrng = np.random.default_rng(1)\nn = 500\ndf = pd.DataFrame({\n    \"area\":     rng.uniform(40, 160, n),\n    \"age\":      rng.uniform(0, 40, n),\n    \"district\": rng.integers(1, 6, n),       # 1 = best district\n})\ndf[\"price\"] = (2100*df[\"area\"] - 900*df[\"age\"]\n               + 18000*(6 - df[\"district\"]) + rng.normal(scale=35000, size=n))\n\nlr = LinearRegression().fit(df[[\"area\", \"age\", \"district\"]], df[\"price\"])\nprint(pd.Series(lr.coef_, index=[\"area\", \"age\", \"district\"]).round(0))\nprint(\"intercept:\", round(lr.intercept_))",
+          "code": "import numpy as np, pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\n# Generate 500 synthetic apartments with area, age, and district tier\nrng = np.random.default_rng(1)\nn = 500\n# Populate feature columns spanning floor area, building age, and district rank\ndf = pd.DataFrame({\n    \"area\":     rng.uniform(40, 160, n),\n    \"age\":      rng.uniform(0, 40, n),\n    \"district\": rng.integers(1, 6, n),       # 1 = best district\n})\n# Construct noisy linear price target from all three features\ndf[\"price\"] = (2100*df[\"area\"] - 900*df[\"age\"]\n               + 18000*(6 - df[\"district\"]) + rng.normal(scale=35000, size=n))\n\n# Fit multiple linear regression and inspect per-feature partial slopes\nlr = LinearRegression().fit(df[[\"area\", \"age\", \"district\"]], df[\"price\"])\nprint(pd.Series(lr.coef_, index=[\"area\", \"age\", \"district\"]).round(0))\nprint(\"intercept:\", round(lr.intercept_))",
           "lang": "python",
           "label": "one model, three levers",
           "out": "area         2108.0\nage          -984.0\ndistrict   -18805.0\ndtype: float64\nintercept: 111947"
@@ -115,7 +115,7 @@ registerChapter({
           "mcap": "Ordinary least squares in closed form — no loop needed"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\nrng = np.random.default_rng(2)\nX = rng.normal(size=(200, 3))\ny = X @ np.array([2.0, -1.0, 0.5]) + 3.0 + rng.normal(scale=0.1, size=200)\n\nXb = np.hstack([np.ones((200, 1)), X])            # add bias column\nw_hand = np.linalg.inv(Xb.T @ Xb) @ Xb.T @ y      # normal equation\nprint(\"by hand:        \", w_hand.round(3))\n\nlr = LinearRegression().fit(X, y)\nprint(\"sklearn:        \", np.append(lr.intercept_, lr.coef_).round(3))",
+          "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\n# Generate 200x3 regression problem with known weights [2.0, -1.0, 0.5] and bias 3.0\nrng = np.random.default_rng(2)\nX = rng.normal(size=(200, 3))\ny = X @ np.array([2.0, -1.0, 0.5]) + 3.0 + rng.normal(scale=0.1, size=200)\n\n# Prepend constant 1s column and solve the OLS normal equation (X^T X)^-1 X^T y\nXb = np.hstack([np.ones((200, 1)), X])            # add bias column\nw_hand = np.linalg.inv(Xb.T @ Xb) @ Xb.T @ y      # normal equation\nprint(\"by hand:        \", w_hand.round(3))\n\n# Verify closed-form normal equation matches sklearn's LinearRegression\nlr = LinearRegression().fit(X, y)\nprint(\"sklearn:        \", np.append(lr.intercept_, lr.coef_).round(3))",
           "lang": "python",
           "label": "solve OLS by hand, verify against sklearn",
           "out": "by hand:         [ 2.999  1.988 -1.012  0.513]\nsklearn:         [ 2.999  1.988 -1.012  0.513]"
@@ -180,17 +180,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 8,
+        "line": 10,
         "guide": {
-          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to rng.uniform and call it before binding area. Check the returned type. A function that mutates in place may return None.",
-          "5": "Compute 2200 * area + 15000 and rng.normal(scale=40000, size=100) before applying Add. Track units or tensor dimensions, then write the result beside price.",
-          "7": "Evaluate (area.reshape(-1, 1), price) before assigning (X, y). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "8": "Evaluate the arguments to LinearRegression().fit and call it before binding lr. Check the returned type. A function that mutates in place may return None.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to rng.uniform and call it before binding area. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute 2200 * area + 15000 and rng.normal(scale=40000, size=100) before applying Add. Track units or tensor dimensions, then write the result beside price.",
+          "9": "Evaluate (area.reshape(-1, 1), price) before assigning (X, y). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Evaluate the arguments to LinearRegression().fit and call it before binding lr. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -221,7 +221,7 @@ registerChapter({
           "h": "The expansion is just feature engineering"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.preprocessing import PolynomialFeatures\n\nX = np.array([[2.0, 3.0]])\npf = PolynomialFeatures(degree=2, include_bias=False)\nXt = pf.fit_transform(X)                      # fit FIRST...\nprint(pf.get_feature_names_out())             # ...then read the learned names\nprint(Xt)",
+          "code": "import numpy as np\nfrom sklearn.preprocessing import PolynomialFeatures\n\n# Expand [x1, x2] = [2, 3] into degree-2 polynomial terms without constant bias\nX = np.array([[2.0, 3.0]])\npf = PolynomialFeatures(degree=2, include_bias=False)\nXt = pf.fit_transform(X)                      # fit FIRST...\n# Print generated monomial names [x0, x1, x0^2, x0*x1, x1^2] and values\nprint(pf.get_feature_names_out())             # ...then read the learned names\nprint(Xt)",
           "lang": "python",
           "label": "what PolynomialFeatures actually does",
           "out": "['x0' 'x1' 'x0^2' 'x0 x1' 'x1^2']\n[[2. 3. 4. 6. 9.]]"
@@ -230,7 +230,7 @@ registerChapter({
           "p": "Degree 2 on two inputs yields five columns: both originals, both squares, and the interaction x₀·x₁. The model on the expanded matrix is still a linear regression — the curve lives in the features, not in a new algorithm. That is why Pipeline(PolynomialFeatures, Ridge) cross-validates exactly like any other belt."
         },
         {
-          "code": "import numpy as np\nfrom sklearn.linear_model import Ridge\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.metrics import root_mean_squared_error\n\nrng = np.random.default_rng(5)\nX = rng.uniform(0, 10, 120).reshape(-1, 1)\ny = 0.8 * X[:, 0]**2 - 6 * X[:, 0] + 30 + rng.normal(scale=3.0, size=120)\n\nmodel = Pipeline([(\"pf\", PolynomialFeatures(degree=2, include_bias=False)),\n                  (\"ridge\", Ridge(alpha=1.0))]).fit(X, y)\nprint(\"train RMSE:\", round(root_mean_squared_error(y, model.predict(X)), 2))\nprint(\"predict x=7:\", round(model.predict([[7.0]])[0], 1))",
+          "code": "import numpy as np\nfrom sklearn.linear_model import Ridge\n# Import polynomial expander, pipeline, and RMSE metric\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.metrics import root_mean_squared_error\n\n# Generate noisy quadratic observations on [0, 10]\nrng = np.random.default_rng(5)\nX = rng.uniform(0, 10, 120).reshape(-1, 1)\ny = 0.8 * X[:, 0]**2 - 6 * X[:, 0] + 30 + rng.normal(scale=3.0, size=120)\n\n# Chain degree-2 polynomial expansion with L2-regularized Ridge regression\nmodel = Pipeline([(\"pf\", PolynomialFeatures(degree=2, include_bias=False)),\n                  (\"ridge\", Ridge(alpha=1.0))]).fit(X, y)\nprint(\"train RMSE:\", round(root_mean_squared_error(y, model.predict(X)), 2))\nprint(\"predict x=7:\", round(model.predict([[7.0]])[0], 1))",
           "lang": "python",
           "label": "fit the curve, not a wiggly mess",
           "out": "train RMSE: 3.14\npredict x=7: 27.6"
@@ -242,7 +242,7 @@ registerChapter({
           "h": "Degree is a capacity dial — sweep it honestly"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.linear_model import Ridge\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.model_selection import cross_val_score\n\nrng = np.random.default_rng(5)\nX = rng.uniform(0, 10, 120).reshape(-1, 1)\ny = 0.8 * X[:, 0]**2 - 6 * X[:, 0] + 30 + rng.normal(scale=3.0, size=120)\n\nfor d in (1, 2, 5, 12):\n    m = Pipeline([(\"pf\", PolynomialFeatures(degree=d, include_bias=False)),\n                  (\"r\", Ridge(alpha=1.0))])\n    s = cross_val_score(m, X, y, cv=5,\n                        scoring=\"neg_root_mean_squared_error\")\n    print(f\"degree {d:2d}  CV RMSE {-s.mean():.3f} ± {s.std():.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.linear_model import Ridge\n# Import polynomial expansion, pipeline, and CV scorer\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.model_selection import cross_val_score\n\n# Synthesize noisy quadratic data to test polynomial capacity selection\nrng = np.random.default_rng(5)\nX = rng.uniform(0, 10, 120).reshape(-1, 1)\ny = 0.8 * X[:, 0]**2 - 6 * X[:, 0] + 30 + rng.normal(scale=3.0, size=120)\n\n# Evaluate polynomial degrees 1, 2, 5, and 12 with 5-fold CV RMSE\nfor d in (1, 2, 5, 12):\n    m = Pipeline([(\"pf\", PolynomialFeatures(degree=d, include_bias=False)),\n                  (\"r\", Ridge(alpha=1.0))])\n    # Score polynomial degree d via 5-fold cross-validated RMSE\n    s = cross_val_score(m, X, y, cv=5,\n                        scoring=\"neg_root_mean_squared_error\")\n    print(f\"degree {d:2d}  CV RMSE {-s.mean():.3f} ± {s.std():.3f}\")",
           "lang": "python",
           "label": "validation picks the degree, not your eye",
           "out": "degree  1  CV RMSE 7.225 ± 0.450\ndegree  2  CV RMSE 3.159 ± 0.375\ndegree  5  CV RMSE 3.172 ± 0.331\ndegree 12  CV RMSE 3.213 ± 0.403"
@@ -295,7 +295,7 @@ registerChapter({
           "h": "Why extrapolation is where polynomials go to die"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.linear_model import Ridge\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.pipeline import Pipeline\n\nrng = np.random.default_rng(5)\nX = rng.uniform(0, 10, 120).reshape(-1, 1)\ny = 0.8 * X[:, 0]**2 - 6 * X[:, 0] + 30 + rng.normal(scale=3.0, size=120)\n\nm12 = Pipeline([(\"pf\", PolynomialFeatures(degree=12, include_bias=False)),\n                (\"r\", Ridge(alpha=1.0))]).fit(X, y)\nm2 = Pipeline([(\"pf\", PolynomialFeatures(degree=2, include_bias=False)),\n               (\"r\", Ridge(alpha=1.0))]).fit(X, y)\nprint(\"inside range x=8:   d2 %8.1f | d12 %10.1f\" % (\n    m2.predict([[8.0]])[0], m12.predict([[8.0]])[0]))\nprint(\"outside    x=14:    d2 %8.1f | d12 %10.1f\" % (\n    m2.predict([[14.0]])[0], m12.predict([[14.0]])[0]))",
+          "code": "import numpy as np\nfrom sklearn.linear_model import Ridge\n# Import polynomial expander and pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.pipeline import Pipeline\n\n# Sample noisy quadratic data strictly within [0, 10]\nrng = np.random.default_rng(5)\nX = rng.uniform(0, 10, 120).reshape(-1, 1)\ny = 0.8 * X[:, 0]**2 - 6 * X[:, 0] + 30 + rng.normal(scale=3.0, size=120)\n\n# Fit an over-parameterized degree-12 model vs a well-specified degree-2 model\nm12 = Pipeline([(\"pf\", PolynomialFeatures(degree=12, include_bias=False)),\n                (\"r\", Ridge(alpha=1.0))]).fit(X, y)\nm2 = Pipeline([(\"pf\", PolynomialFeatures(degree=2, include_bias=False)),\n               (\"r\", Ridge(alpha=1.0))]).fit(X, y)\n# Contrast in-range prediction (x=8) against out-of-range extrapolation (x=14)\nprint(\"inside range x=8:   d2 %8.1f | d12 %10.1f\" % (\n    m2.predict([[8.0]])[0], m12.predict([[8.0]])[0]))\nprint(\"outside    x=14:    d2 %8.1f | d12 %10.1f\" % (\n    m2.predict([[14.0]])[0], m12.predict([[14.0]])[0]))",
           "lang": "python",
           "label": "the tails are a minefield",
           "out": "inside range x=8:   d2     33.8 | d12       32.9\noutside    x=14:    d2    105.3 | d12    97015.6"
@@ -360,13 +360,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 3,
+        "line": 4,
         "guide": {
-          "3": "Evaluate the arguments to np.array and call it before binding X. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to PolynomialFeatures and call it before binding pf. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to pf.fit_transform and call it before binding Xt. Check the returned type. A function that mutates in place may return None.",
-          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "4": "Evaluate the arguments to np.array and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to PolynomialFeatures and call it before binding pf. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to pf.fit_transform and call it before binding Xt. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -402,7 +402,7 @@ registerChapter({
           "h": "Fit it, read it as evidence"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.linear_model import LogisticRegression\n\n# hours studied vs exam pass\nX = np.array([[0.5],[1],[1.5],[2],[2.5],[3],[3.5],[4],[4.5],[5],[5.5],[6]])\ny = np.array([0,0,0,0,0,1,0,1,0,1,1,1])\n\nclf = LogisticRegression(C=100.0).fit(X, y)\nxs = np.array([[2.0],[3.0],[4.0],[5.0]])\nprobs = clf.predict_proba(xs)[:, 1]\nprint(\"p(pass) at 2,3,4,5h:\", probs.round(3))\nprint(\"weights: w=%.2f b=%.2f\" % (clf.coef_[0,0], clf.intercept_[0]))\nprint(\"boundary\", round(float(-clf.intercept_[0]/clf.coef_[0,0]), 3))",
+          "code": "import numpy as np\nfrom sklearn.linear_model import LogisticRegression\n\n# hours studied vs exam pass\nX = np.array([[0.5],[1],[1.5],[2],[2.5],[3],[3.5],[4],[4.5],[5],[5.5],[6]])\ny = np.array([0,0,0,0,0,1,0,1,0,1,1,1])\n\n# Fit weakly regularized logistic regression and inspect predicted pass probabilities\nclf = LogisticRegression(C=100.0).fit(X, y)\nxs = np.array([[2.0],[3.0],[4.0],[5.0]])\nprobs = clf.predict_proba(xs)[:, 1]\n# Print probabilities, fitted log-odds parameters, and 50% decision boundary (-b/w)\nprint(\"p(pass) at 2,3,4,5h:\", probs.round(3))\nprint(\"weights: w=%.2f b=%.2f\" % (clf.coef_[0,0], clf.intercept_[0]))\nprint(\"boundary\", round(float(-clf.intercept_[0]/clf.coef_[0,0]), 3))",
           "lang": "python",
           "label": "probabilities, not just labels",
           "out": "p(pass) at 2,3,4,5h: [0.078 0.255 0.581 0.849]\nweights: w=1.40 b=-5.28\nboundary 3.766",
@@ -415,7 +415,7 @@ registerChapter({
           "h": "The threshold is a BUSINESS decision"
         },
         {
-          "code": "import numpy as np\nprobs = np.array([0.078, 0.255, 0.581, 0.849])\n\nfor t in (0.3, 0.5, 0.9):\n    print(f\"threshold {t}: decisions {list(map(int, probs >= t))}\")",
+          "code": "import numpy as np\nprobs = np.array([0.078, 0.255, 0.581, 0.849])\n\n# Threshold identical probability scores at 0.3, 0.5, and 0.9 operating points\nfor t in (0.3, 0.5, 0.9):\n    print(f\"threshold {t}: decisions {list(map(int, probs >= t))}\")",
           "lang": "python",
           "label": "same model, different operating points",
           "out": "threshold 0.3: decisions [0, 0, 1, 1]\nthreshold 0.5: decisions [0, 0, 1, 1]\nthreshold 0.9: decisions [0, 0, 0, 0]",
@@ -431,7 +431,7 @@ registerChapter({
           "h": "Multiclass without breaking a sweat"
         },
         {
-          "code": "from sklearn.datasets import load_iris\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import accuracy_score\n\nX, y = load_iris(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)\nprint(\"accuracy:\", round(accuracy_score(y_te, clf.predict(X_te)), 3))\nprint(\"probabilities for first test flower:\",\n      clf.predict_proba(X_te[:1]).round(3)[0])",
+          "code": "from sklearn.datasets import load_iris\nfrom sklearn.linear_model import LogisticRegression\n# Import stratified splitter, scaler, pipeline, and accuracy metric\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import accuracy_score\n\n# Load 3-class Iris dataset and split stratified\nX, y = load_iris(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\n# Fit scaled multinomial logistic regression and inspect softmax probabilities\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)\n# Evaluate test accuracy and print 3-class probabilities for the first sample\nprint(\"accuracy:\", round(accuracy_score(y_te, clf.predict(X_te)), 3))\nprint(\"probabilities for first test flower:\",\n      clf.predict_proba(X_te[:1]).round(3)[0])",
           "lang": "python",
           "label": "multinomial logistic regression",
           "out": "accuracy: 0.974\nprobabilities for first test flower: [0.971 0.029 0.   ]"
@@ -486,7 +486,7 @@ registerChapter({
           "h": "Calibration: is 0.8 actually right 80% of the time?"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import brier_score_loss\nfrom sklearn.tree import DecisionTreeClassifier\n\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\nlr = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)\ndt = DecisionTreeClassifier(random_state=0).fit(X_tr, y_tr)\n\nprint(\"logreg brier:\", round(brier_score_loss(y_te, lr.predict_proba(X_te)[:,1]), 4))\nprint(\"deep tree brier:\", round(brier_score_loss(y_te, dt.predict_proba(X_te)[:,1]), 4))",
+          "code": "import numpy as np\nfrom sklearn.datasets import load_breast_cancer\n# Import logistic regression, splitter, pipeline, Brier score, and decision tree\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\n# Import pipeline, Brier score loss, and DecisionTreeClassifier\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import brier_score_loss\nfrom sklearn.tree import DecisionTreeClassifier\n\n# Load breast cancer data and hold out a stratified test set\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\n# Fit well-calibrated logistic regression vs an unpruned overconfident tree\nlr = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)\ndt = DecisionTreeClassifier(random_state=0).fit(X_tr, y_tr)\n\n# Compare probability calibration quality via Brier score (lower is better)\nprint(\"logreg brier:\", round(brier_score_loss(y_te, lr.predict_proba(X_te)[:,1]), 4))\nprint(\"deep tree brier:\", round(brier_score_loss(y_te, dt.predict_proba(X_te)[:,1]), 4))",
           "lang": "python",
           "label": "brier score + reliability intuition",
           "out": "logreg brier: 0.0267\ndeep tree brier: 0.0979",
@@ -556,11 +556,11 @@ registerChapter({
         "guide": {
           "4": "Evaluate the arguments to np.array and call it before binding X. Check the returned type. A function that mutates in place may return None.",
           "5": "Evaluate the arguments to np.array and call it before binding y. Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to LogisticRegression(C=100.0).fit and call it before binding clf. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate the arguments to np.array and call it before binding xs. Check the returned type. A function that mutates in place may return None.",
-          "9": "Evaluate clf.predict_proba(xs)[:, 1] before assigning probs. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Evaluate the arguments to LogisticRegression(C=100.0).fit and call it before binding clf. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to np.array and call it before binding xs. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate clf.predict_proba(xs)[:, 1] before assigning probs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       },
       "appliedQuiz": true
@@ -593,7 +593,7 @@ registerChapter({
           "h": "Grow one, read one"
         },
         {
-          "code": "import numpy as np, pandas as pd\nfrom sklearn.tree import DecisionTreeClassifier, export_text\n\nrng = np.random.default_rng(0)\nn = 300\ndf = pd.DataFrame({\n    \"tenure\": rng.integers(1, 72, n),                 # months\n    \"spend\":  rng.normal(60, 25, n).clip(5).round(1),\n})\n# churn rule hidden in data: short tenure AND low spend\ndf[\"churn\"] = ((df[\"tenure\"] < 12) & (df[\"spend\"] < 50)).astype(int)\n\ntree = DecisionTreeClassifier(max_depth=3, random_state=0).fit(\n    df[[\"tenure\", \"spend\"]], df[\"churn\"])        # features ONLY — never the target\nprint(export_text(tree, feature_names=[\"tenure\", \"spend\"]))\nprint(\"train accuracy:\", tree.score(df[[\"tenure\", \"spend\"]], df[\"churn\"]))",
+          "code": "import numpy as np, pandas as pd\nfrom sklearn.tree import DecisionTreeClassifier, export_text\n\n# Synthesize customer tenure and monthly spend features\nrng = np.random.default_rng(0)\nn = 300\n# Sample tenure (months) and clipped monthly spend\ndf = pd.DataFrame({\n    \"tenure\": rng.integers(1, 72, n),                 # months\n    \"spend\":  rng.normal(60, 25, n).clip(5).round(1),\n})\n# churn rule hidden in data: short tenure AND low spend\ndf[\"churn\"] = ((df[\"tenure\"] < 12) & (df[\"spend\"] < 50)).astype(int)\n\n# Fit depth-3 decision tree and print human-readable split rules\ntree = DecisionTreeClassifier(max_depth=3, random_state=0).fit(\n    df[[\"tenure\", \"spend\"]], df[\"churn\"])        # features ONLY — never the target\nprint(export_text(tree, feature_names=[\"tenure\", \"spend\"]))\nprint(\"train accuracy:\", tree.score(df[[\"tenure\", \"spend\"]], df[\"churn\"]))",
           "lang": "python",
           "label": "train a tree, export the rules",
           "out": "|--- tenure <= 12.00\n|   |--- spend <= 49.80\n|   |   |--- class: 1\n|   |--- spend >  49.80\n|   |   |--- class: 0\n|--- tenure >  12.00\n|   |--- class: 0\n\ntrain accuracy: 1.0"
@@ -615,7 +615,7 @@ registerChapter({
           "h": "Watch the splits get greedier — and the imports justify themselves"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.tree import DecisionTreeClassifier\n\nrng = np.random.default_rng(1)\nn = 400\nX = rng.normal(size=(n, 2))\ny = (X[:, 0] > 0.5).astype(int)          # informative axis\nnoise = (rng.normal(size=n) > 2.0).astype(int)\ny = np.where(noise == 1, 1 - y, y)       # 3% label noise\n\nfor depth in (1, 2, 5, None):\n    t = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(X, y)\n    print(f\"depth={str(depth):5s}  train acc {t.score(X, y):.3f}\"\n          f\"  leaves {t.get_n_leaves()}\")",
+          "code": "import numpy as np\nfrom sklearn.tree import DecisionTreeClassifier\n\n# Generate 1D threshold rule with 3% randomly flipped label noise\nrng = np.random.default_rng(1)\nn = 400\nX = rng.normal(size=(n, 2))\n# Define clean threshold target then flip ~3% of labels via Gaussian tail\ny = (X[:, 0] > 0.5).astype(int)          # informative axis\nnoise = (rng.normal(size=n) > 2.0).astype(int)\ny = np.where(noise == 1, 1 - y, y)       # 3% label noise\n\n# Sweep max_depth to show how unpruned trees memorize noise with many leaves\nfor depth in (1, 2, 5, None):\n    t = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(X, y)\n    print(f\"depth={str(depth):5s}  train acc {t.score(X, y):.3f}\"\n          f\"  leaves {t.get_n_leaves()}\")",
           "lang": "python",
           "label": "information gain per split",
           "out": "depth=1      train acc 0.975  leaves 2\ndepth=2      train acc 0.975  leaves 4\ndepth=5      train acc 0.993  leaves 16\ndepth=None   train acc 1.000  leaves 20"
@@ -668,7 +668,7 @@ registerChapter({
           "h": "Feature importance — useful, with a known bias"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.inspection import permutation_importance\nfrom sklearn.model_selection import train_test_split\n\nrng = np.random.default_rng(2)\nn = 1000\nX = rng.normal(size=(n, 4))\nX = np.hstack([X, rng.normal(size=(n, 1))])     # column 4 = pure noise\ny = (X[:, 0] + 0.5 * X[:, 1] > 0).astype(int)   # cols 0,1 matter\n\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\nt = DecisionTreeClassifier(random_state=0).fit(X_tr, y_tr)\nprint(\"impurity importances:\", t.feature_importances_.round(3))\n\nr = permutation_importance(t, X_te, y_te, n_repeats=10, random_state=0)\nprint(\"permutation importances:\", r.importances_mean.round(3))",
+          "code": "import numpy as np\nfrom sklearn.tree import DecisionTreeClassifier\n# Import permutation importance and train/test splitter\nfrom sklearn.inspection import permutation_importance\nfrom sklearn.model_selection import train_test_split\n\n# Create 4 standard features plus 1 noise column; only cols 0 and 1 drive y\nrng = np.random.default_rng(2)\nn = 1000\n# Stack 4 normal columns with 1 extra pure-noise feature (col 4)\nX = rng.normal(size=(n, 4))\nX = np.hstack([X, rng.normal(size=(n, 1))])     # column 4 = pure noise\ny = (X[:, 0] + 0.5 * X[:, 1] > 0).astype(int)   # cols 0,1 matter\n\n# Fit unpruned tree on train split and inspect impurity vs test permutation scores\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\nt = DecisionTreeClassifier(random_state=0).fit(X_tr, y_tr)\nprint(\"impurity importances:\", t.feature_importances_.round(3))\n\nr = permutation_importance(t, X_te, y_te, n_repeats=10, random_state=0)\nprint(\"permutation importances:\", r.importances_mean.round(3))",
           "lang": "python",
           "label": "impurity-based importances vs a sanity check",
           "out": "impurity importances: [0.759 0.225 0.009 0.    0.007]\npermutation importances: [ 0.408  0.161 -0.002  0.     0.002]"
@@ -733,15 +733,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 12,
+        "line": 15,
         "guide": {
-          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate 300 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "5": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "10": "Evaluate the arguments to ((df['tenure'] < 12) & (df['spend'] < 50)).astype and call it before binding df['churn']. Check the returned type. A function that mutates in place may return None.",
-          "12": "Evaluate the arguments to DecisionTreeClassifier(max_depth=3, random_state=0).fit and call it before binding tree. Check the returned type. A function that mutates in place may return None.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate 300 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to ((df['tenure'] < 12) & (df['spend'] < 50)).astype and call it before binding df['churn']. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to DecisionTreeClassifier(max_depth=3, random_state=0).fit and call it before binding tree. Check the returned type. A function that mutates in place may return None.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -772,7 +772,7 @@ registerChapter({
           "h": "k votes, k matters"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\nfor k in (1, 5, 25, 75):\n    knn = KNeighborsClassifier(n_neighbors=k).fit(X_tr, y_tr)\n    print(f\"k={k:3d}  train {knn.score(X_tr, y_tr):.3f}  test {knn.score(X_te, y_te):.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.neighbors import KNeighborsClassifier\n# Import splitter and breast cancer dataset\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.datasets import load_breast_cancer\n\n# Load breast cancer data and create a stratified split\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\n# Sweep neighborhood size k to contrast memorization (k=1) vs oversmoothing (k=75)\nfor k in (1, 5, 25, 75):\n    knn = KNeighborsClassifier(n_neighbors=k).fit(X_tr, y_tr)\n    print(f\"k={k:3d}  train {knn.score(X_tr, y_tr):.3f}  test {knn.score(X_te, y_te):.3f}\")",
           "lang": "python",
           "label": "same data, three k",
           "out": "k=  1  train 1.000  test 0.916\nk=  5  train 0.946  test 0.916\nk= 25  train 0.937  test 0.923\nk= 75  train 0.915  test 0.888"
@@ -794,7 +794,7 @@ registerChapter({
           "h": "Scaling fixes the geometry — watch it"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.model_selection import train_test_split, cross_val_score\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.datasets import load_wine\n\nX, y = load_wine(return_X_y=True)   # features on wildly different scales\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\nraw = KNeighborsClassifier().fit(X_tr, y_tr)\nscaled = make_pipeline(StandardScaler(), KNeighborsClassifier()).fit(X_tr, y_tr)\nprint(\"unscaled test acc:\", round(raw.score(X_te, y_te), 3))\nprint(\"scaled   test acc:\", round(scaled.score(X_te, y_te), 3))",
+          "code": "import numpy as np\nfrom sklearn.neighbors import KNeighborsClassifier\n# Import splitter, StandardScaler, pipeline, and wine dataset\nfrom sklearn.model_selection import train_test_split, cross_val_score\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.datasets import load_wine\n\n# Load wine features whose magnitudes vary by orders of magnitude\nX, y = load_wine(return_X_y=True)   # features on wildly different scales\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\n# Compare Euclidean KNN before and after standardizing feature scales\nraw = KNeighborsClassifier().fit(X_tr, y_tr)\nscaled = make_pipeline(StandardScaler(), KNeighborsClassifier()).fit(X_tr, y_tr)\nprint(\"unscaled test acc:\", round(raw.score(X_te, y_te), 3))\nprint(\"scaled   test acc:\", round(scaled.score(X_te, y_te), 3))",
           "lang": "python",
           "label": "before/after scaling",
           "out": "unscaled test acc: 0.667\nscaled   test acc: 0.933"
@@ -849,7 +849,7 @@ registerChapter({
           "h": "The curse of dimensionality, measured"
         },
         {
-          "code": "import numpy as np\n\nfrom sklearn.metrics import pairwise_distances\n\nrng = np.random.default_rng(0)\nfor d in (2, 10, 100, 1000):\n    X = rng.uniform(size=(500, d))\n    D = pairwise_distances(X)              # 500x500 — memory-safe\n    np.fill_diagonal(D, np.inf)\n    near, far = D.min(axis=1).mean(), D.max(axis=1).mean()\n    print(f\"d={d:5d}  mean nearest {near:.3f}  mean farthest {far:.3f}  ratio {near/far:.3f}\")",
+          "code": "import numpy as np\n\nfrom sklearn.metrics import pairwise_distances\n\n# Measure concentration of pairwise Euclidean distances as dimension d grows\nrng = np.random.default_rng(0)\nfor d in (2, 10, 100, 1000):\n    X = rng.uniform(size=(500, d))\n    D = pairwise_distances(X)              # 500x500 — memory-safe\n    # Exclude zero self-distances and compare mean nearest vs farthest ratio\n    np.fill_diagonal(D, np.inf)\n    near, far = D.min(axis=1).mean(), D.max(axis=1).mean()\n    print(f\"d={d:5d}  mean nearest {near:.3f}  mean farthest {far:.3f}  ratio {near/far:.3f}\")",
           "lang": "python",
           "label": "nearest neighbour stops being near",
           "out": "d=    2  mean nearest 0.023  mean farthest inf  ratio 0.000\nd=   10  mean nearest 0.556  mean farthest inf  ratio 0.000\nd=  100  mean nearest 3.371  mean farthest inf  ratio 0.000\nd= 1000  mean nearest 12.219  mean farthest inf  ratio 0.000"
@@ -914,13 +914,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 9,
+        "line": 12,
         "guide": {
-          "5": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
-          "8": "Bind k to each item of (1, 5, 25, 75). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "9": "Evaluate the arguments to KNeighborsClassifier(n_neighbors=k).fit and call it before binding knn. Check the returned type. A function that mutates in place may return None.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "7": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "11": "Bind k to each item of (1, 5, 25, 75). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "12": "Evaluate the arguments to KNeighborsClassifier(n_neighbors=k).fit and call it before binding knn. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -958,7 +958,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\nfrom sklearn.svm import SVC\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n\nrng = np.random.default_rng(0)\nX = np.vstack([rng.normal([0, 0], 0.7, (50, 2)),\n               rng.normal([3, 3], 0.7, (50, 2))])\ny = np.array([0]*50 + [1]*50)\n\nsvm = make_pipeline(StandardScaler(), SVC(kernel=\"linear\", C=1.0)).fit(X, y)\nsv = svm[-1].support_vectors_\nprint(\"support vectors:\", len(sv), \"of\", len(X), \"points\")\nprint(\"dual_coef_ rows: \", svm[-1].dual_coef_.shape)",
+          "code": "import numpy as np\nfrom sklearn.svm import SVC\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n\n# Generate two linearly separable Gaussian clusters in 2D\nrng = np.random.default_rng(0)\nX = np.vstack([rng.normal([0, 0], 0.7, (50, 2)),\n               rng.normal([3, 3], 0.7, (50, 2))])\ny = np.array([0]*50 + [1]*50)\n\n# Fit scaled linear-kernel SVM and inspect the subset of support vectors\nsvm = make_pipeline(StandardScaler(), SVC(kernel=\"linear\", C=1.0)).fit(X, y)\nsv = svm[-1].support_vectors_\nprint(\"support vectors:\", len(sv), \"of\", len(X), \"points\")\nprint(\"dual_coef_ rows: \", svm[-1].dual_coef_.shape)",
           "lang": "python",
           "label": "linear SVM on separable data",
           "out": "support vectors: 6 of 100 points\ndual_coef_ rows:  (1, 6)"
@@ -973,7 +973,7 @@ registerChapter({
           "h": "The kernel trick: curved boundaries, linear machinery"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.datasets import make_circles\nfrom sklearn.metrics import accuracy_score\n\nX, y = make_circles(factor=0.3, noise=0.08, random_state=0)   # ring inside ring\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\nlin = make_pipeline(StandardScaler(), SVC(kernel=\"linear\")).fit(X_tr, y_tr)\nrbf = make_pipeline(StandardScaler(), SVC(kernel=\"rbf\", C=1.0, gamma=\"scale\")).fit(X_tr, y_tr)\nprint(\"linear SVM :\", round(accuracy_score(y_te, lin.predict(X_te)), 3))\nprint(\"RBF    SVM :\", round(accuracy_score(y_te, rbf.predict(X_te)), 3))",
+          "code": "import numpy as np\nfrom sklearn.svm import SVC\n# Import splitter, scaler, pipeline, concentric circles dataset, and accuracy\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n# Import non-linear circles dataset generator and accuracy metric\nfrom sklearn.datasets import make_circles\nfrom sklearn.metrics import accuracy_score\n\n# Generate non-linearly separable concentric circles\nX, y = make_circles(factor=0.3, noise=0.08, random_state=0)   # ring inside ring\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\n# Contrast linear hyperplane vs RBF kernel mapping rings into separable space\nlin = make_pipeline(StandardScaler(), SVC(kernel=\"linear\")).fit(X_tr, y_tr)\nrbf = make_pipeline(StandardScaler(), SVC(kernel=\"rbf\", C=1.0, gamma=\"scale\")).fit(X_tr, y_tr)\nprint(\"linear SVM :\", round(accuracy_score(y_te, lin.predict(X_te)), 3))\nprint(\"RBF    SVM :\", round(accuracy_score(y_te, rbf.predict(X_te)), 3))",
           "lang": "python",
           "label": "RBF kernel rescues the rings",
           "out": "linear SVM : 0.64\nRBF    SVM : 1.0"
@@ -1028,7 +1028,7 @@ registerChapter({
           "h": "The C × gamma grid, honestly swept"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import train_test_split, GridSearchCV\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.datasets import make_moons\n\nX, y = make_moons(noise=0.25, random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\ngrid = GridSearchCV(\n    Pipeline([(\"sc\", StandardScaler()), (\"svc\", SVC(kernel=\"rbf\"))]),\n    {\"svc__C\": [0.1, 1, 10, 100], \"svc__gamma\": [0.1, 1, 10]},\n    cv=5).fit(X_tr, y_tr)\n\nprint(\"best C, gamma:\", grid.best_params_)\nprint(\"best CV acc:  \", round(grid.best_score_, 3))\nprint(\"test acc:     \", round(grid.score(X_te, y_te), 3))",
+          "code": "import numpy as np\nfrom sklearn.svm import SVC\n# Import GridSearchCV, scaler, pipeline, and two-moons dataset\nfrom sklearn.model_selection import train_test_split, GridSearchCV\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.datasets import make_moons\n\n# Generate noisy two-moons data and hold out a stratified test set\nX, y = make_moons(noise=0.25, random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\n# Grid-search regularization C and RBF bandwidth gamma inside a scaled pipeline\ngrid = GridSearchCV(\n    Pipeline([(\"sc\", StandardScaler()), (\"svc\", SVC(kernel=\"rbf\"))]),\n    {\"svc__C\": [0.1, 1, 10, 100], \"svc__gamma\": [0.1, 1, 10]},\n    cv=5).fit(X_tr, y_tr)\n\n# Report optimal (C, gamma), CV accuracy, and held-out test accuracy\nprint(\"best C, gamma:\", grid.best_params_)\nprint(\"best CV acc:  \", round(grid.best_score_, 3))\nprint(\"test acc:     \", round(grid.score(X_te, y_te), 3))",
           "lang": "python",
           "label": "the classic SVM tuning surface",
           "out": "best C, gamma: {'svc__C': 10, 'svc__gamma': 1}\nbest CV acc:   0.947\ntest acc:      1.0"
@@ -1093,15 +1093,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 6,
+        "line": 7,
         "guide": {
-          "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to np.vstack and call it before binding X. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate the arguments to np.array and call it before binding y. Check the returned type. A function that mutates in place may return None.",
-          "10": "Evaluate the arguments to make_pipeline(StandardScaler(), SVC(kernel='linear', C=1.0)).fit and call it before binding svm. Check the returned type. A function that mutates in place may return None.",
-          "11": "Evaluate svm[-1].support_vectors_ before assigning sv. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "6": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to np.vstack and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to np.array and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to make_pipeline(StandardScaler(), SVC(kernel='linear', C=1.0)).fit and call it before binding svm. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate svm[-1].support_vectors_ before assigning sv. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1132,7 +1132,7 @@ registerChapter({
           "h": "Spam filtering in eight lines of belief updating"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.feature_extraction.text import CountVectorizer\nfrom sklearn.naive_bayes import MultinomialNB\n\nmails = [\"cheap meds now click here\", \"win free prize claim\",\n         \"meeting agenda attached\", \"lunch tomorrow team\",\n         \"free vacation winner selected\", \"project update review\",\n         \"urgent wire transfer request\", \"standup notes shared\"]\ny = np.array([1, 1, 0, 0, 1, 0, 1, 0])     # 1 = spam\n\nvec = CountVectorizer()\nX = vec.fit_transform(mails)               # word-count matrix\nnb = MultinomialNB().fit(X, y)\n\ntest = [\"free prize win now\", \"team review meeting\"]\nXt = vec.transform(test)\nprint(\"predictions:\", nb.predict(Xt))\nprint(\"P(spam):    \", nb.predict_proba(Xt)[:, 1].round(3))",
+          "code": "import numpy as np\nfrom sklearn.feature_extraction.text import CountVectorizer\nfrom sklearn.naive_bayes import MultinomialNB\n\n# Toy spam/ham corpus with binary spam labels\nmails = [\"cheap meds now click here\", \"win free prize claim\",\n         \"meeting agenda attached\", \"lunch tomorrow team\",\n         \"free vacation winner selected\", \"project update review\",\n         # Mark spam messages as 1 and ham messages as 0\n         \"urgent wire transfer request\", \"standup notes shared\"]\ny = np.array([1, 1, 0, 0, 1, 0, 1, 0])     # 1 = spam\n\n# Convert messages to bag-of-words counts and fit Multinomial Naive Bayes\nvec = CountVectorizer()\nX = vec.fit_transform(mails)               # word-count matrix\nnb = MultinomialNB().fit(X, y)\n\n# Vectorize unseen messages using training vocabulary and predict spam probability\ntest = [\"free prize win now\", \"team review meeting\"]\nXt = vec.transform(test)\nprint(\"predictions:\", nb.predict(Xt))\nprint(\"P(spam):    \", nb.predict_proba(Xt)[:, 1].round(3))",
           "lang": "python",
           "label": "MultinomialNB on word counts",
           "out": "predictions: [1 0]\nP(spam):     [0.937 0.081]"
@@ -1191,7 +1191,7 @@ registerChapter({
           }
         },
         {
-          "code": "from sklearn.datasets import load_wine\nfrom sklearn.naive_bayes import GaussianNB\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.model_selection import cross_val_score\nimport numpy as np\n\nX, y = load_wine(return_X_y=True)\n\nnb = cross_val_score(GaussianNB(), X, y, cv=5)\nlr = cross_val_score(make_pipeline(StandardScaler(),\n                                   LogisticRegression(max_iter=2000)), X, y, cv=5)\nprint(\"GaussianNB          %.3f ± %.3f\" % (nb.mean(), nb.std()))\nprint(\"LogisticRegression  %.3f ± %.3f\" % (lr.mean(), lr.std()))",
+          "code": "from sklearn.datasets import load_wine\nfrom sklearn.naive_bayes import GaussianNB\n# Import logistic regression, scaler, pipeline, and 5-fold CV scorer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n# Import 5-fold cross-validation helper and numpy\nfrom sklearn.model_selection import cross_val_score\nimport numpy as np\n\nX, y = load_wine(return_X_y=True)\n\n# Compare generative GaussianNB baseline against discriminative LogisticRegression\nnb = cross_val_score(GaussianNB(), X, y, cv=5)\nlr = cross_val_score(make_pipeline(StandardScaler(),\n                                   LogisticRegression(max_iter=2000)), X, y, cv=5)\n# Print 5-fold mean ± std accuracy for both models\nprint(\"GaussianNB          %.3f ± %.3f\" % (nb.mean(), nb.std()))\nprint(\"LogisticRegression  %.3f ± %.3f\" % (lr.mean(), lr.std()))",
           "lang": "python",
           "label": "GaussianNB as the minute-zero baseline",
           "out": "GaussianNB          0.966 ± 0.021\nLogisticRegression  0.983 ± 0.014"
@@ -1209,7 +1209,7 @@ registerChapter({
           "p": "The product over-counts correlated evidence: 'free' and 'prize' both firing inflates P(spam) twice. But classification only needs the ARGMAX — correlated evidence usually inflates the right class more, so the decision survives even when the probability number is inflated. Where it genuinely breaks: heavily duplicated features (the same signal copied into 5 columns = 5× the evidence) and cases where the probability VALUE must be calibrated (risk scoring). Then: deduplicate features, or calibrate with CalibratedClassifierCV."
         },
         {
-          "code": "import numpy as np\nfrom sklearn.naive_bayes import GaussianNB\nfrom sklearn.model_selection import train_test_split\n\nrng = np.random.default_rng(0)\nsignal = rng.normal(size=(500, 1))\nnoise  = rng.normal(size=(500, 4))\nX = np.hstack([signal, noise])\ny = (signal[:, 0] > 0).astype(int)\nX_dup = np.hstack([signal]*5 + [noise])          # same signal, 5 copies\n\nfor name, Xs in [(\"1 copy of signal\", X), (\"5 copies of signal\", X_dup)]:\n    X_tr, X_te, y_tr, y_te = train_test_split(Xs, y, random_state=0)\n    nb = GaussianNB().fit(X_tr, y_tr)\n    p = nb.predict_proba(X_te[:1])[0, 1]\n    print(f\"{name}: acc {nb.score(X_te, y_te):.3f}  first-row P(pos) {p:.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.naive_bayes import GaussianNB\nfrom sklearn.model_selection import train_test_split\n\n# Build dataset with 1 true signal feature + 4 noise features, then duplicate signal 5x\nrng = np.random.default_rng(0)\nsignal = rng.normal(size=(500, 1))\nnoise  = rng.normal(size=(500, 4))\n# Create single-signal dataset and a 5x-duplicated-signal variant\nX = np.hstack([signal, noise])\ny = (signal[:, 0] > 0).astype(int)\nX_dup = np.hstack([signal]*5 + [noise])          # same signal, 5 copies\n\n# Show conditional-independence violation inflates/distorts predicted probabilities\nfor name, Xs in [(\"1 copy of signal\", X), (\"5 copies of signal\", X_dup)]:\n    X_tr, X_te, y_tr, y_te = train_test_split(Xs, y, random_state=0)\n    nb = GaussianNB().fit(X_tr, y_tr)\n    # Inspect predicted probability on the first test row alongside accuracy\n    p = nb.predict_proba(X_te[:1])[0, 1]\n    print(f\"{name}: acc {nb.score(X_te, y_te):.3f}  first-row P(pos) {p:.3f}\")",
           "lang": "python",
           "label": "duplicated features corrupt the confidence, not the argmax",
           "out": "1 copy of signal: acc 0.968  first-row P(pos) 0.175\n5 copies of signal: acc 0.992  first-row P(pos) 0.001"
@@ -1267,17 +1267,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 4,
+        "line": 5,
         "guide": {
-          "4": "Evaluate ['cheap meds now click here', 'win free prize claim', 'meeting … before assigning mails. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "8": "Evaluate the arguments to np.array and call it before binding y. Check the returned type. A function that mutates in place may return None.",
-          "10": "Evaluate the arguments to CountVectorizer and call it before binding vec. Check the returned type. A function that mutates in place may return None.",
-          "11": "Evaluate the arguments to vec.fit_transform and call it before binding X. Check the returned type. A function that mutates in place may return None.",
-          "12": "Evaluate the arguments to MultinomialNB().fit and call it before binding nb. Check the returned type. A function that mutates in place may return None.",
-          "14": "Evaluate ['free prize win now', 'team review meeting'] before assigning test. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "15": "Evaluate the arguments to vec.transform and call it before binding Xt. Check the returned type. A function that mutates in place may return None.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Evaluate ['cheap meds now click here', 'win free prize claim', 'meeting … before assigning mails. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Evaluate the arguments to np.array and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to CountVectorizer and call it before binding vec. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to vec.fit_transform and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to MultinomialNB().fit and call it before binding nb. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate ['free prize win now', 'team review meeting'] before assigning test. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "19": "Evaluate the arguments to vec.transform and call it before binding Xt. Check the returned type. A function that mutates in place may return None.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1309,7 +1309,7 @@ registerChapter({
           "h": "Watch L1 zero-out a fake feature"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.linear_model import Lasso\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n\nrng = np.random.default_rng(0)\nn = 200\nX = rng.normal(size=(n, 6))\ny = 3*X[:,0] - 2*X[:,1] + rng.normal(scale=0.3, size=n)   # only 2 real features\n\nfor a in (0.001, 0.1, 1.0, 10.0):\n    las = make_pipeline(StandardScaler(), Lasso(alpha=a)).fit(X, y)\n    w = las[-1].coef_.round(2)\n    print(f\"alpha={a:5}  coefs {w}  nonzero {np.sum(w != 0)}\")",
+          "code": "import numpy as np\nfrom sklearn.linear_model import Lasso\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n\n# Generate 6 standardized-scale features where only columns 0 and 1 drive y\nrng = np.random.default_rng(0)\nn = 200\nX = rng.normal(size=(n, 6))\ny = 3*X[:,0] - 2*X[:,1] + rng.normal(scale=0.3, size=n)   # only 2 real features\n\n# Sweep L1 penalty alpha to show progressive coefficient shrinkage to exact zero\nfor a in (0.001, 0.1, 1.0, 10.0):\n    las = make_pipeline(StandardScaler(), Lasso(alpha=a)).fit(X, y)\n    w = las[-1].coef_.round(2)\n    print(f\"alpha={a:5}  coefs {w}  nonzero {np.sum(w != 0)}\")",
           "lang": "python",
           "label": "lasso as an automatic feature selector",
           "out": "alpha=0.001  coefs [ 2.83 -1.9   0.02  0.03  0.02 -0.07]  nonzero 6\nalpha=  0.1  coefs [ 2.71 -1.79  0.    0.    0.   -0.  ]  nonzero 2\nalpha=  1.0  coefs [ 1.72 -0.8   0.    0.    0.   -0.  ]  nonzero 2\nalpha= 10.0  coefs [ 0. -0.  0.  0.  0.  0.]  nonzero 0"
@@ -1378,7 +1378,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\nfrom sklearn.linear_model import Ridge, Lasso\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n\nrng = np.random.default_rng(1)\nn = 300\na = rng.normal(size=n)\nb = a + rng.normal(scale=0.01, size=n)          # b ≈ a (collinear)\ny = 2*a + rng.normal(scale=0.3, size=n)\nX = np.column_stack([a, b])\n\nr = make_pipeline(StandardScaler(), Ridge(alpha=1.0)).fit(X, y)\nl = make_pipeline(StandardScaler(), Lasso(alpha=0.05)).fit(X, y)\nprint(\"ridge coefs:\", r[-1].coef_.round(2))\nprint(\"lasso coefs:\", l[-1].coef_.round(2))",
+          "code": "import numpy as np\nfrom sklearn.linear_model import Ridge, Lasso\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n\n# Construct two nearly identical collinear features (b ≈ a)\nrng = np.random.default_rng(1)\nn = 300\na = rng.normal(size=n)\n# Add tiny jitter to create a highly correlated twin column b\nb = a + rng.normal(scale=0.01, size=n)          # b ≈ a (collinear)\ny = 2*a + rng.normal(scale=0.3, size=n)\nX = np.column_stack([a, b])\n\n# Compare L2 Ridge (splits weight evenly) vs L1 Lasso (zeros one twin)\nr = make_pipeline(StandardScaler(), Ridge(alpha=1.0)).fit(X, y)\nl = make_pipeline(StandardScaler(), Lasso(alpha=0.05)).fit(X, y)\nprint(\"ridge coefs:\", r[-1].coef_.round(2))\nprint(\"lasso coefs:\", l[-1].coef_.round(2))",
           "lang": "python",
           "label": "ridge tames collinearity that lasso coin-flips",
           "out": "ridge coefs: [0.93 0.87]\nlasso coefs: [1.75 0.  ]"
@@ -1393,7 +1393,7 @@ registerChapter({
           "h": "Tuning alpha honestly + the ElasticNet compromise"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.linear_model import ElasticNetCV\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.model_selection import cross_val_score\n\nrng = np.random.default_rng(2)\nn = 400\nX = rng.normal(size=(n, 30))\nX[:, 5] = X[:, 4] + rng.normal(scale=0.05, size=n)     # one duplicated pair\ny = 4*X[:, 0] - 3*X[:, 1] + rng.normal(scale=0.5, size=n)\n\nenc = make_pipeline(StandardScaler(), ElasticNetCV(\n    l1_ratio=[0.1, 0.5, 0.9, 1.0], alphas=np.logspace(-3, 1, 15), cv=5))\nprint(\"CV RMSE:\", round(-cross_val_score(enc, X, y, cv=5,\n      scoring=\"neg_root_mean_squared_error\").mean(), 3))\n\nenc.fit(X, y)\nprint(\"chosen l1_ratio:\", enc[-1].l1_ratio_)\nprint(\"chosen alpha:   \", round(enc[-1].alpha_, 4))\nprint(\"nonzero coefs:  \", int(np.sum(enc[-1].coef_ != 0)), \"of\", X.shape[1])",
+          "code": "import numpy as np\nfrom sklearn.linear_model import ElasticNetCV\n# Import scaler, pipeline, and CV scorer\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.model_selection import cross_val_score\n\n# Generate 30 features with collinear pair (cols 4, 5) and sparse true signal\nrng = np.random.default_rng(2)\nn = 400\nX = rng.normal(size=(n, 30))\n# Inject collinearity on col 5 while only cols 0 and 1 drive y\nX[:, 5] = X[:, 4] + rng.normal(scale=0.05, size=n)     # one duplicated pair\ny = 4*X[:, 0] - 3*X[:, 1] + rng.normal(scale=0.5, size=n)\n\n# Jointly tune L1/L2 mixing ratio and penalty alpha via internal 5-fold CV\nenc = make_pipeline(StandardScaler(), ElasticNetCV(\n    l1_ratio=[0.1, 0.5, 0.9, 1.0], alphas=np.logspace(-3, 1, 15), cv=5))\nprint(\"CV RMSE:\", round(-cross_val_score(enc, X, y, cv=5,\n      scoring=\"neg_root_mean_squared_error\").mean(), 3))\n\n# Fit on full data to inspect selected l1_ratio, alpha, and active feature count\nenc.fit(X, y)\nprint(\"chosen l1_ratio:\", enc[-1].l1_ratio_)\nprint(\"chosen alpha:   \", round(enc[-1].alpha_, 4))\nprint(\"nonzero coefs:  \", int(np.sum(enc[-1].coef_ != 0)), \"of\", X.shape[1])",
           "lang": "python",
           "label": "ElasticNetCV sweeps the mix and the strength",
           "out": "CV RMSE: 0.484\nchosen l1_ratio: 1.0\nchosen alpha:    0.0268\nnonzero coefs:   7 of 30"
@@ -1458,16 +1458,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 11,
+        "line": 13,
         "guide": {
-          "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate 200 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "7": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",
-          "8": "Compute 3 * X[:, 0] - 2 * X[:, 1] and rng.normal(scale=0.3, size=n) before applying Add. Track units or tensor dimensions, then write the result beside y.",
-          "10": "Bind a to each item of (0.001, 0.1, 1.0, 10.0). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "11": "Evaluate the arguments to make_pipeline(StandardScaler(), Lasso(alpha=a)).fit and call it before binding las. Check the returned type. A function that mutates in place may return None.",
-          "12": "Evaluate the arguments to las[-1].coef_.round and call it before binding w. Check the returned type. A function that mutates in place may return None.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "6": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate 200 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute 3 * X[:, 0] - 2 * X[:, 1] and rng.normal(scale=0.3, size=n) before applying Add. Track units or tensor dimensions, then write the result beside y.",
+          "12": "Bind a to each item of (0.001, 0.1, 1.0, 10.0). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "13": "Evaluate the arguments to make_pipeline(StandardScaler(), Lasso(alpha=a)).fit and call it before binding las. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to las[-1].coef_.round and call it before binding w. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1511,7 +1511,7 @@ registerChapter({
           "setup": "supervised"
         },
         {
-          "code": "from math import ceil, inf\nerrors = [4,1,3,2,6,1,2,9,5]\ndef interval(yhat, coverage):\n    k = ceil((len(errors)+1)*coverage)\n    radius = sorted(errors)[k-1] if k <= len(errors) else inf\n    return yhat-radius, yhat+radius\nassert interval(30,.8) == (24,36)\nprint(interval(30,.8), interval(30,.95))",
+          "code": "from math import ceil, inf\n# Calibration absolute residuals from held-out split conformal calibration set\nerrors = [4,1,3,2,6,1,2,9,5]\ndef interval(yhat, coverage):\n    # Compute finite-sample conformal quantile index ceil((n+1)*coverage)\n    k = ceil((len(errors)+1)*coverage)\n    radius = sorted(errors)[k-1] if k <= len(errors) else inf\n    return yhat-radius, yhat+radius\n# Verify 80% interval radius=6 and infinite fallback when 95% exceeds n=9\nassert interval(30,.8) == (24,36)\nprint(interval(30,.8), interval(30,.95))",
           "lang": "python",
           "label": "lab_supervised.py",
           "out": "(24, 36) (-inf, inf)"
@@ -1566,14 +1566,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate [4, 1, 3, 2, 6, 1, 2, 9, 5] before assigning errors. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "The invariant is interval(30, 0.8) == (24, 36). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Evaluate the arguments to ceil and call it before binding k. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate sorted(errors)[k - 1] if k <= len(errors) else inf before assigning radius. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "5": "Return (yhat - radius, yhat + radius) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "2": "Evaluate [4, 1, 3, 2, 6, 1, 2, 9, 5] before assigning errors. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "The invariant is interval(30, 0.8) == (24, 36). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Evaluate the arguments to ceil and call it before binding k. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate sorted(errors)[k - 1] if k <= len(errors) else inf before assigning radius. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Return (yhat - radius, yhat + radius) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     }

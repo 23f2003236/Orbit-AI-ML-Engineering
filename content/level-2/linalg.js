@@ -43,7 +43,7 @@ registerChapter({
           "h": "Vectors in numpy — the three-second tour"
         },
         {
-          "code": "import numpy as np\n\na = np.array([2.0, 1.0])\nb = np.array([2.0, 1.2])\nv = np.array([3.0, 4.0])\n\nprint(\"a + b      :\", a + b)              # component-wise\nprint(\"3 * v      :\", 3 * v)              # scaling\nprint(\"|v| length :\", round(float(np.linalg.norm(v)), 4))   # sqrt(9+16) = 5\nprint(\"unit v     :\", v / np.linalg.norm(v))  # direction only",
+          "code": "import numpy as np\n\n# Define three 2D vectors for arithmetic and normalization\na = np.array([2.0, 1.0])\nb = np.array([2.0, 1.2])\nv = np.array([3.0, 4.0])\n\nprint(\"a + b      :\", a + b)              # component-wise\nprint(\"3 * v      :\", 3 * v)              # scaling\nprint(\"|v| length :\", round(float(np.linalg.norm(v)), 4))   # sqrt(9+16) = 5\nprint(\"unit v     :\", v / np.linalg.norm(v))  # direction only",
           "lang": "python",
           "label": "creation, arithmetic, length",
           "out": "a + b      : [4.  2.2]\n3 * v      : [ 9. 12.]\n|v| length : 5.0\nunit v     : [0.6 0.8]"
@@ -56,7 +56,7 @@ registerChapter({
           "mcap": "Scale each vector, then add. The SPAN of a set of vectors is every combination you can build from them — the space they 'reach'. Two independent 2-D vectors span the whole plane; three vectors in a plane span only that plane (they are linearly dependent)."
         },
         {
-          "code": "import numpy as np\n\nA = np.array([[2.0, 1.0],\n              [1.0, 1.5]])          # two basis vectors as columns? watch shapes!\ntarget = np.array([4.0, 3.5])\n\nc = np.linalg.solve(A, target)       # solve c1*v1 + c2*v2 = target\nprint(\"coefficients:\", c)               # the weights of the combination\nprint(\"rebuild     :\", A @ c)            # verify it lands on target",
+          "code": "import numpy as np\n\n# Store two basis vectors as columns of A and define target vector\nA = np.array([[2.0, 1.0],\n              [1.0, 1.5]])          # two basis vectors as columns? watch shapes!\ntarget = np.array([4.0, 3.5])\n\nc = np.linalg.solve(A, target)       # solve c1*v1 + c2*v2 = target\nprint(\"coefficients:\", c)               # the weights of the combination\nprint(\"rebuild     :\", A @ c)            # verify it lands on target",
           "lang": "python",
           "label": "span: can this vector be built from those?",
           "out": "coefficients: [1.1 1.8]\nrebuild     : [4.  3.5]"
@@ -126,7 +126,7 @@ registerChapter({
           "p": "An embedding model assigns each item a vector so that GEOMETRY encodes MEANING: similar items land close together, relationships become consistent directions (king − man + woman ≈ queen in classical word2vec). Every vector-DB lookup in the RAG chapter is a nearest-neighbour search in exactly this space — this lesson is where that magic starts."
         },
         {
-          "code": "import numpy as np\n\n# pretend these are 4-D embeddings (real ones are 768+ D)\nvecs = {\n    \"man\":   np.array([0.9, 0.2, 0.1, 0.5]),\n    \"woman\": np.array([0.9, 0.8, 0.1, 0.5]),\n    \"king\":  np.array([0.8, 0.1, 0.9, 0.6]),\n    \"queen\": np.array([0.8, 0.7, 0.9, 0.6]),\n}\ngender_dir = vecs[\"woman\"] - vecs[\"man\"]        # a meaningful DIRECTION\nguess = vecs[\"king\"] + gender_dir               # king + (woman − man)\n\ndef cos(u, w):\n    return float(u @ w / (np.linalg.norm(u) * np.linalg.norm(w)))\n\nfor name, v in vecs.items():\n    print(f\"cos(guess, {name}) = {cos(guess, v):.3f}\")",
+          "code": "import numpy as np\n\n# pretend these are 4-D embeddings (real ones are 768+ D)\nvecs = {\n    \"man\":   np.array([0.9, 0.2, 0.1, 0.5]),\n    \"woman\": np.array([0.9, 0.8, 0.1, 0.5]),\n    \"king\":  np.array([0.8, 0.1, 0.9, 0.6]),\n    \"queen\": np.array([0.8, 0.7, 0.9, 0.6]),\n}\ngender_dir = vecs[\"woman\"] - vecs[\"man\"]        # a meaningful DIRECTION\nguess = vecs[\"king\"] + gender_dir               # king + (woman − man)\n\n# Compute cosine similarity between two embedding vectors\ndef cos(u, w):\n    return float(u @ w / (np.linalg.norm(u) * np.linalg.norm(w)))\n\n# Rank similarity of the analogy vector against all vocabulary entries\nfor name, v in vecs.items():\n    print(f\"cos(guess, {name}) = {cos(guess, v):.3f}\")",
           "lang": "python",
           "label": "the famous analogy, done with toy embeddings",
           "out": "cos(guess, man) = 0.965\ncos(guess, woman) = 0.997\ncos(guess, king) = 0.998\ncos(guess, queen) = 1.000"
@@ -175,15 +175,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to np.array and call it before binding a. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate the arguments to np.array and call it before binding b. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to np.array and call it before binding v. Check the returned type. A function that mutates in place may return None.",
-          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to np.array and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to np.array and call it before binding b. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to np.array and call it before binding v. Check the returned type. A function that mutates in place may return None.",
           "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -219,7 +219,7 @@ registerChapter({
           "mcap": "m rows, n columns. The transpose Aᵀ flips rows and columns — in code <code>.T</code>. The golden rule of shapes: an (m×n) matrix multiplies only an n-vector, producing an m-vector."
         },
         {
-          "code": "import numpy as np\n\nA = np.array([[1.0, -0.4],\n              [1.0,  1.3]])\nv = np.array([2.0, 1.0])\n\nprint(\"shape of A   :\", A.shape)          # (2, 2)\nprint(\"A @ v        :\", A @ v)              # transform the vector\nprint(\"A.T          :\", A.T.tolist())       # transpose\nprint(\"det(A)       :\", round(float(np.linalg.det(A)), 4))   # area scale factor",
+          "code": "import numpy as np\n\n# Define a 2x2 linear transformation matrix A and input vector v\nA = np.array([[1.0, -0.4],\n              [1.0,  1.3]])\nv = np.array([2.0, 1.0])\n\nprint(\"shape of A   :\", A.shape)          # (2, 2)\nprint(\"A @ v        :\", A @ v)              # transform the vector\nprint(\"A.T          :\", A.T.tolist())       # transpose\nprint(\"det(A)       :\", round(float(np.linalg.det(A)), 4))   # area scale factor",
           "lang": "python",
           "label": "matrices in numpy — shapes are the whole game",
           "out": "shape of A   : (2, 2)\nA @ v        : [1.6 3.3]\nA.T          : [[1.0, 1.0], [-0.4, 1.3]]\ndet(A)       : 1.7"
@@ -292,7 +292,7 @@ registerChapter({
           "mcap": "Transpose reverses the order of products. This identity is the engine of backpropagation (gradient shapes must mirror forward shapes) — memorise it now, thank yourself in the Calculus chapter."
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(26)\nA = rng.normal(size=(3, 4))\nB = rng.normal(size=(4, 2))\n\nprint(\"shapes:\", A.shape, B.shape, (A @ B).shape)\nprint(\"reversal law holds:\", np.allclose((A @ B).T, B.T @ A.T))\n\nX = rng.normal(size=(200, 5))                 # 200 rows, 5 features\nC = (X - X.mean(0)).T @ (X - X.mean(0)) / (200 - 1)   # sample covariance\nprint(\"covariance is symmetric:\", np.allclose(C, C.T))",
+          "code": "import numpy as np\n\nrng = np.random.default_rng(26)\n# Generate two compatible matrices A (3x4) and B (4x2)\nA = rng.normal(size=(3, 4))\nB = rng.normal(size=(4, 2))\n\n# Verify (A @ B)^T equals B^T @ A^T\nprint(\"shapes:\", A.shape, B.shape, (A @ B).shape)\nprint(\"reversal law holds:\", np.allclose((A @ B).T, B.T @ A.T))\n\nX = rng.normal(size=(200, 5))                 # 200 rows, 5 features\nC = (X - X.mean(0)).T @ (X - X.mean(0)) / (200 - 1)   # sample covariance\nprint(\"covariance is symmetric:\", np.allclose(C, C.T))",
           "lang": "python",
           "label": "verify the reversal law + a data-science matrix",
           "out": "shapes: (3, 4) (4, 2) (3, 2)\nreversal law holds: True\ncovariance is symmetric: True"
@@ -350,14 +350,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to np.array and call it before binding A. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to np.array and call it before binding v. Check the returned type. A function that mutates in place may return None.",
-          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to np.array and call it before binding A. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to np.array and call it before binding v. Check the returned type. A function that mutates in place may return None.",
           "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -394,7 +394,7 @@ registerChapter({
           "mcap": "The definition and the shape law. If the inner numbers disagree, multiplication does not exist — every 'matmul shape error' you will ever see is this law in action."
         },
         {
-          "code": "import numpy as np\n\nA = np.array([[1., 4., 2.],\n              [3., 0., 5.]])\nB = np.array([[2., 6.],\n              [1., 0.],\n              [3., 4.]])\n\nprint(\"A @ B = matrix product:\\n\", A @ B)\nprint(\"A * B would ERROR (shapes 2×3 vs 3×2) — * is element-wise!\")\nprint(\"A * A (element-wise square):\\n\", A * A)",
+          "code": "import numpy as np\n\n# Create a 2x3 matrix A and a 3x2 matrix B\nA = np.array([[1., 4., 2.],\n              [3., 0., 5.]])\nB = np.array([[2., 6.],\n              [1., 0.],\n              [3., 4.]])\n\n# Contrast matrix multiplication (@) with element-wise multiplication (*)\nprint(\"A @ B = matrix product:\\n\", A @ B)\nprint(\"A * B would ERROR (shapes 2×3 vs 3×2) — * is element-wise!\")\nprint(\"A * A (element-wise square):\\n\", A * A)",
           "lang": "python",
           "label": "numpy @ vs * — the eternal beginner trap",
           "out": "A @ B = matrix product:\n [[12. 14.]\n [21. 38.]]\nA * A (element-wise square):\n [[ 1. 16.  4.]\n [ 9.  0. 25.]]"
@@ -455,7 +455,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\nimport time\n\nrng = np.random.default_rng(27)\nA = rng.normal(size=(2000, 2))\nB = rng.normal(size=(2, 2000))\nC = rng.normal(size=(2000, 2))\n\nt0 = time.perf_counter(); _ = (A @ B) @ C          # huge intermediate\nt1 = time.perf_counter(); _ = A @ (B @ C)          # tiny intermediates\nprint(\"left-first :\", round((t1-t0)*1000, 2), \"ms\")\nprint(\"right-first:\", round((time.perf_counter()-t1)*1000, 2), \"ms\")",
+          "code": "import numpy as np\nimport time\n\nrng = np.random.default_rng(27)\n# Construct tall/wide factors where parenthesization changes FLOPs drastically\nA = rng.normal(size=(2000, 2))\nB = rng.normal(size=(2, 2000))\nC = rng.normal(size=(2000, 2))\n\nt0 = time.perf_counter(); _ = (A @ B) @ C          # huge intermediate\nt1 = time.perf_counter(); _ = A @ (B @ C)          # tiny intermediates\n# Compare wall-clock runtime of left-associated vs right-associated order\nprint(\"left-first :\", round((t1-t0)*1000, 2), \"ms\")\nprint(\"right-first:\", round((time.perf_counter()-t1)*1000, 2), \"ms\")",
           "lang": "python",
           "label": "associativity as a performance decision",
           "out": "left-first : 4.97 ms\nright-first: 0.51 ms"
@@ -470,7 +470,7 @@ registerChapter({
           "p": "Instead of remembering transposes and reshapes, <code>einsum</code> declares WHICH indices repeat and which survive. Attention scores, batched matmuls, tensor contractions — all one line. Reading einsum fluently is a senior-level signal."
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(28)\nQ = rng.normal(size=(4, 8))            # 4 queries, 8 dims\nK = rng.normal(size=(6, 8))            # 6 keys,   8 dims\nX = rng.normal(size=(10, 8))           # 10 samples, 8 features\n\nS = np.einsum(\"qd,kd->qk\", Q, K)       # attention score matrix (4×6)\nprint(\"scores:\", S.shape)\n\nBX = rng.normal(size=(3, 10, 8))       # batch of 3\nW  = rng.normal(size=(8, 5))\nout = np.einsum(\"btf,fh->bth\", BX, W)  # batched matmul\nprint(\"batched:\", out.shape)\n\nM = np.cov(X.T)\nprint(\"quadratic form xᵀMx per sample:\", np.einsum(\"ti,ij,tj->t\", X, M, X).shape)",
+          "code": "import numpy as np\n\nrng = np.random.default_rng(28)\nQ = rng.normal(size=(4, 8))            # 4 queries, 8 dims\nK = rng.normal(size=(6, 8))            # 6 keys,   8 dims\nX = rng.normal(size=(10, 8))           # 10 samples, 8 features\n\nS = np.einsum(\"qd,kd->qk\", Q, K)       # attention score matrix (4×6)\nprint(\"scores:\", S.shape)\n\nBX = rng.normal(size=(3, 10, 8))       # batch of 3\nW  = rng.normal(size=(8, 5))\nout = np.einsum(\"btf,fh->bth\", BX, W)  # batched matmul\nprint(\"batched:\", out.shape)\n\n# Compute sample covariance and quadratic form x^T M x per sample\nM = np.cov(X.T)\nprint(\"quadratic form xᵀMx per sample:\", np.einsum(\"ti,ij,tj->t\", X, M, X).shape)",
           "lang": "python",
           "label": "einsum: attention, batched matmul, quadratic form",
           "out": "scores: (4, 6)\nbatched: (3, 10, 5)\nquadratic form xᵀMx per sample: (10,)"
@@ -526,13 +526,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to np.array and call it before binding A. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to np.array and call it before binding B. Check the returned type. A function that mutates in place may return None.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to np.array and call it before binding A. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to np.array and call it before binding B. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -573,7 +573,7 @@ registerChapter({
           "mcap": "Zero dot product = orthogonal = 'no shared direction'. Orthogonality is the mathematical form of 'these features carry separate information'."
         },
         {
-          "code": "import numpy as np\n\na = np.array([3.0, 4.0])\nb = np.array([4.0, 3.0])\n\ndot = float(a @ b)\ncos_t = dot / (np.linalg.norm(a) * np.linalg.norm(b))\nprint(\"a·b            :\", dot)                    # 24\nprint(\"cos(θ)         :\", round(cos_t, 4))\nprint(\"angle (deg)    :\", round(float(np.degrees(np.arccos(cos_t))), 2))\nprint(\"orthogonal test:\", float(np.array([3.,4.]) @ np.array([-4.,3.])))  # 0",
+          "code": "import numpy as np\n\n# Define two 2D vectors and compute their inner product and cosine angle\na = np.array([3.0, 4.0])\nb = np.array([4.0, 3.0])\n\ndot = float(a @ b)\ncos_t = dot / (np.linalg.norm(a) * np.linalg.norm(b))\nprint(\"a·b            :\", dot)                    # 24\n# Convert cosine similarity to degrees and check an orthogonal vector pair\nprint(\"cos(θ)         :\", round(cos_t, 4))\nprint(\"angle (deg)    :\", round(float(np.degrees(np.arccos(cos_t))), 2))\nprint(\"orthogonal test:\", float(np.array([3.,4.]) @ np.array([-4.,3.])))  # 0",
           "lang": "python",
           "label": "algebra vs geometry — same number",
           "out": "a·b            : 24.0\ncos(θ)         : 0.96\nangle (deg)    : 16.26\northogonal test: 0.0"
@@ -596,7 +596,7 @@ registerChapter({
           "mcap": "The projection is a's shadow on b's direction: the best approximation of a using only b. Every least-squares fit, every PCA component, every residual decomposition is this formula scaled up."
         },
         {
-          "code": "import numpy as np\n\na = np.array([3.0, 4.0])\nb = np.array([1.0, 0.0])                 # project onto x-axis\n\nproj = (a @ b / (b @ b)) * b\nleft = a - proj                          # orthogonal leftover\nprint(\"projection :\", proj, \"  leftover:\", left)\nprint(\"orthogonal :\", float(left @ b) == 0.0)\nprint(\"best approx: ‖a − proj‖ =\", float(np.linalg.norm(left)), \"(shortest possible)\")",
+          "code": "import numpy as np\n\n# Define vector a and direction b onto which a is projected\na = np.array([3.0, 4.0])\nb = np.array([1.0, 0.0])                 # project onto x-axis\n\n# Compute orthogonal projection of a onto b and the residual vector\nproj = (a @ b / (b @ b)) * b\nleft = a - proj                          # orthogonal leftover\nprint(\"projection :\", proj, \"  leftover:\", left)\n# Confirm the residual is perpendicular to b and minimizes distance\nprint(\"orthogonal :\", float(left @ b) == 0.0)\nprint(\"best approx: ‖a − proj‖ =\", float(np.linalg.norm(left)), \"(shortest possible)\")",
           "lang": "python",
           "label": "projection = best approximation on a direction",
           "out": "projection : [3. 0.]   leftover: [0. 4.]\northogonal : True\nbest approx: ‖a − proj‖ = 4.0 (shortest possible)"
@@ -612,7 +612,7 @@ registerChapter({
           "mcap": "QKᵀ is pure dot products (query-key alignment); the √d_k keeps dot products from exploding (variance grows with dimension — lesson: Expectation & Variance); softmax converts scores to weights; V is averaged by those weights. You now read the transformer equation line by line."
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(29)\nd, L = 8, 4                              # embedding size, sequence length\nQ = rng.normal(size=(L, d)); K = rng.normal(size=(L, d)); V = rng.normal(size=(L, d))\n\nscores = Q @ K.T / np.sqrt(d)            # (L, L) alignment of every pair\nw = np.exp(scores) / np.exp(scores).sum(-1, keepdims=True)   # softmax rows\nout = w @ V\nprint(\"attention weights row 0:\", w[0].round(3), \"sums to\", float(w[0].sum()))",
+          "code": "import numpy as np\n\nrng = np.random.default_rng(29)\nd, L = 8, 4                              # embedding size, sequence length\n# Sample random Query, Key, and Value matrices of shape (L, d)\nQ = rng.normal(size=(L, d)); K = rng.normal(size=(L, d)); V = rng.normal(size=(L, d))\n\nscores = Q @ K.T / np.sqrt(d)            # (L, L) alignment of every pair\nw = np.exp(scores) / np.exp(scores).sum(-1, keepdims=True)   # softmax rows\n# Mix Value vectors using normalized attention weights\nout = w @ V\nprint(\"attention weights row 0:\", w[0].round(3), \"sums to\", float(w[0].sum()))",
           "lang": "python",
           "label": "attention scores by hand — 6 lines, no torch",
           "out": "attention weights row 0: [0.291 0.246 0.228 0.235] sums to 1.0"
@@ -661,16 +661,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to np.array and call it before binding a. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate the arguments to np.array and call it before binding b. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to float and call it before binding dot. Check the returned type. A function that mutates in place may return None.",
-          "6": "Compute dot and np.linalg.norm(a) * np.linalg.norm(b) before applying Div. Track units or tensor dimensions, then write the result beside cos_t.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to np.array and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to np.array and call it before binding b. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to float and call it before binding dot. Check the returned type. A function that mutates in place may return None.",
+          "7": "Compute dot and np.linalg.norm(a) * np.linalg.norm(b) before applying Div. Track units or tensor dimensions, then write the result beside cos_t.",
           "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -707,7 +707,7 @@ registerChapter({
           "mcap": "Two readings: (1) find input x that A transforms into b; (2) express b as a linear combination of A's COLUMNS. Reading (2) is the key to existence: b must live in the column space."
         },
         {
-          "code": "import numpy as np\n\nA = np.array([[2.0, 1.0],\n              [1.0, 3.0]])\nb = np.array([3.0, 5.0])\n\nx = np.linalg.solve(A, b)              # LU-based solver: fast, stable\nprint(\"x       :\", x)\nprint(\"check   :\", A @ x, \" == b?\", np.allclose(A @ x, b))\nprint(\"inverse :\", np.linalg.inv(A) @ x)   # works, but do NOT do this in prod",
+          "code": "import numpy as np\n\n# Define a well-conditioned 2x2 linear system Ax = b\nA = np.array([[2.0, 1.0],\n              [1.0, 3.0]])\nb = np.array([3.0, 5.0])\n\nx = np.linalg.solve(A, b)              # LU-based solver: fast, stable\n# Verify Ax recovers b and contrast with explicit matrix inversion\nprint(\"x       :\", x)\nprint(\"check   :\", A @ x, \" == b?\", np.allclose(A @ x, b))\nprint(\"inverse :\", np.linalg.inv(A) @ x)   # works, but do NOT do this in prod",
           "lang": "python",
           "label": "solve, never invert",
           "out": "x       : [0.8 1.4]\ncheck   : [3. 5.]  == b? True\ninverse : [0.8 1.4]"
@@ -770,7 +770,7 @@ registerChapter({
           "mcap": "If b is not reachable, minimise the squared distance to it. Setting the derivative to zero produces the normal equations — the same AᵀA structure returns in ridge regression and PCA. In practice you call <code>lstsq</code>, which uses SVD internally instead of squaring the condition number."
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(30)\nn = 500\nsize  = rng.normal(90, 20, n)                 # sq meters\nrooms = rng.integers(1, 6, n).astype(float)   # rooms\nprice = 3000*size + 90000*rooms + rng.normal(0, 200000, n)   # ₹\n\nA = np.column_stack([size, rooms, np.ones(n)])   # design matrix + bias\nb = price\n\nx, res, rank, sv = np.linalg.lstsq(A, b, rcond=None)\nprint(\"rank:\", rank, \"of\", A.shape[1])\nprint(\"coef size :\", round(float(x[0]), 1), \"₹/m²\")\nprint(\"coef rooms:\", round(float(x[1]), 0), \"₹/room\")\nprint(\"bias      :\", round(float(x[2]), 0))",
+          "code": "import numpy as np\n\nrng = np.random.default_rng(30)\nn = 500\n# Simulate house features and noisy linear prices\nsize  = rng.normal(90, 20, n)                 # sq meters\nrooms = rng.integers(1, 6, n).astype(float)   # rooms\nprice = 3000*size + 90000*rooms + rng.normal(0, 200000, n)   # ₹\n\nA = np.column_stack([size, rooms, np.ones(n)])   # design matrix + bias\nb = price\n\n# Solve overdetermined least squares via SVD-backed lstsq\nx, res, rank, sv = np.linalg.lstsq(A, b, rcond=None)\nprint(\"rank:\", rank, \"of\", A.shape[1])\n# Inspect recovered feature weights and intercept\nprint(\"coef size :\", round(float(x[0]), 1), \"₹/m²\")\nprint(\"coef rooms:\", round(float(x[1]), 0), \"₹/room\")\nprint(\"bias      :\", round(float(x[2]), 0))",
           "lang": "python",
           "label": "least squares = linear regression with zero ceremony",
           "out": "rank: 3 of 3\ncoef size : 2999.4 ₹/m²\ncoef rooms: 90118.0 ₹/room\nbias      : -13558.0"
@@ -793,7 +793,7 @@ registerChapter({
           "mcap": "The condition number κ amplifies input noise: κ = 1000 means a 0.1% data error can bend the answer by up to 100%. Correlated features blow up κ — which is exactly why ridge regularisation (κ shrink) and PCA preprocessing exist."
         },
         {
-          "code": "import numpy as np\n\ngood = np.array([[2.0, 0.0], [0.0, 1.0]])\nill  = np.array([[1.0, 1.0], [1.0, 1.000001]])     # nearly dependent columns\n\nfor name, A in ((\"well-conditioned\", good), (\"ill-conditioned\", ill)):\n    x_true = np.linalg.solve(A, np.array([1.0, 1.0]))\n    b_noisy = np.array([1.0, 1.0]) + np.array([0.0, 1e-6])\n    x_noisy = np.linalg.solve(A, b_noisy)\n    print(f\"{name:>18}: κ = {np.linalg.cond(A):>10.1f}   answer shift = \"\n          f\"{np.max(np.abs(x_noisy - x_true)):.2e}\")",
+          "code": "import numpy as np\n\n# Contrast a well-conditioned matrix against a nearly singular one\ngood = np.array([[2.0, 0.0], [0.0, 1.0]])\nill  = np.array([[1.0, 1.0], [1.0, 1.000001]])     # nearly dependent columns\n\nfor name, A in ((\"well-conditioned\", good), (\"ill-conditioned\", ill)):\n    # Solve with exact RHS and with a 1e-6 perturbation in b\n    x_true = np.linalg.solve(A, np.array([1.0, 1.0]))\n    b_noisy = np.array([1.0, 1.0]) + np.array([0.0, 1e-6])\n    x_noisy = np.linalg.solve(A, b_noisy)\n    # Print condition number kappa and resulting solution error\n    print(f\"{name:>18}: κ = {np.linalg.cond(A):>10.1f}   answer shift = \"\n          f\"{np.max(np.abs(x_noisy - x_true)):.2e}\")",
           "lang": "python",
           "label": "watch κ destroy the answer",
           "out": " well-conditioned: κ =        2.0   answer shift = 2.50e-01\n ill-conditioned: κ =  2000002.0   answer shift = 5.00e-01"
@@ -842,14 +842,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to np.array and call it before binding A. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to np.array and call it before binding b. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to np.linalg.solve and call it before binding x. Check the returned type. A function that mutates in place may return None.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to np.array and call it before binding A. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to np.array and call it before binding b. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to np.linalg.solve and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -886,7 +886,7 @@ registerChapter({
           "mcap": "Find v that A only SCALES (left). Nonzero solutions exist only for special λ's — the roots of the characteristic polynomial (right): the eigenvalue detector."
         },
         {
-          "code": "import numpy as np\n\nA = np.array([[4.0, 1.0],\n              [2.0, 3.0]])\n\nvals, vecs = np.linalg.eig(A)\nprint(\"eigenvalues :\", vals.round(4))\nprint(\"eigenvectors:\\n\", vecs.round(4))\n\n# verify Av = λv column-by-column\nfor i in range(2):\n    lhs = A @ vecs[:, i]\n    rhs = vals[i] * vecs[:, i]\n    print(f\"check {i}: Av == λv →\", np.allclose(lhs, rhs))",
+          "code": "import numpy as np\n\n# Define a 2x2 matrix for eigendecomposition\nA = np.array([[4.0, 1.0],\n              [2.0, 3.0]])\n\n# Compute eigenvalues and right eigenvectors\nvals, vecs = np.linalg.eig(A)\nprint(\"eigenvalues :\", vals.round(4))\nprint(\"eigenvectors:\\n\", vecs.round(4))\n\n# verify Av = λv column-by-column\nfor i in range(2):\n    # Check that A scales each eigenvector by its eigenvalue\n    lhs = A @ vecs[:, i]\n    rhs = vals[i] * vecs[:, i]\n    print(f\"check {i}: Av == λv →\", np.allclose(lhs, rhs))",
           "lang": "python",
           "label": "eigen-things in numpy — compute and VERIFY",
           "out": "eigenvalues : [5. 2.]\neigenvectors:\n [[ 0.7071 -0.4472]\n [ 0.7071  0.8944]]\ncheck 0: Av == λv → True\ncheck 1: Av == λv → True"
@@ -942,7 +942,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(31)\nX = rng.multivariate_normal([0, 0], [[5, 3], [3, 2]], size=20_000)  # correlated\n\nC = np.cov(X.T)\nvals, vecs = np.linalg.eigh(C)                # symmetric → use eigh\norder = vals.argsort()[::-1]\nvals, vecs = vals[order], vecs[:, order]\n\nprint(\"covariance eigenvalues:\", vals.round(3))\nprint(\"total variance        :\", round(float(np.trace(C)), 3))\nprint(\"PC1 explains          :\", round(float(vals[0]/vals.sum())*100, 1), \"%\")\nprint(\"PC1 direction         :\", vecs[:, 0].round(3))\n\nZ = X @ vecs[:, :1]                            # project onto PC1\nprint(\"projected shape:\", Z.shape)",
+          "code": "import numpy as np\n\nrng = np.random.default_rng(31)\nX = rng.multivariate_normal([0, 0], [[5, 3], [3, 2]], size=20_000)  # correlated\n\nC = np.cov(X.T)\nvals, vecs = np.linalg.eigh(C)                # symmetric → use eigh\n# Sort eigenvalues and eigenvectors in descending variance order\norder = vals.argsort()[::-1]\nvals, vecs = vals[order], vecs[:, order]\n\n# Report spectrum, total trace variance, and leading PC1 share\nprint(\"covariance eigenvalues:\", vals.round(3))\nprint(\"total variance        :\", round(float(np.trace(C)), 3))\nprint(\"PC1 explains          :\", round(float(vals[0]/vals.sum())*100, 1), \"%\")\nprint(\"PC1 direction         :\", vecs[:, 0].round(3))\n\nZ = X @ vecs[:, :1]                            # project onto PC1\nprint(\"projected shape:\", Z.shape)",
           "lang": "python",
           "label": "mini-PCA by hand on 2-D data",
           "out": "covariance eigenvalues: [6.668 0.331]\ntotal variance        : 7.0\nPC1 explains          : 95.3 %\nPC1 direction         : [0.842 0.539]\nprojected shape: (20000, 1)"
@@ -1004,16 +1004,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to np.array and call it before binding A. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to np.linalg.eig and call it before binding (vals, vecs). Check the returned type. A function that mutates in place may return None.",
-          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "10": "Bind i to each item of range(2). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "11": "Compute A and vecs[:, i] before applying MatMult. Track units or tensor dimensions, then write the result beside lhs.",
-          "12": "Compute vals[i] and vecs[:, i] before applying Mult. Track units or tensor dimensions, then write the result beside rhs.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to np.array and call it before binding A. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to np.linalg.eig and call it before binding (vals, vecs). Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Bind i to each item of range(2). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "Compute A and vecs[:, i] before applying MatMult. Track units or tensor dimensions, then write the result beside lhs.",
+          "15": "Compute vals[i] and vecs[:, i] before applying Mult. Track units or tensor dimensions, then write the result beside rhs.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1082,7 +1082,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\n\na = np.array([3.0, -4.0, 12.0])\nb = np.array([1.0,  1.0,  2.0])\n\nprint(\"L1 :\", float(np.linalg.norm(a, 1)))          # 19\nprint(\"L2 :\", round(float(np.linalg.norm(a, 2)), 4)) # 13\nprint(\"L∞ :\", float(np.linalg.norm(a, np.inf)))     # 12\n\nd2 = np.linalg.norm(a - b)                          # euclidean\nd1 = np.linalg.norm(a - b, 1)                       # manhattan\nprint(\"euclidean(a,b):\", round(float(d2), 4), \" manhattan:\", float(d1))",
+          "code": "import numpy as np\n\n# Define two 3D vectors to evaluate L1, L2, and L-infinity norms\na = np.array([3.0, -4.0, 12.0])\nb = np.array([1.0,  1.0,  2.0])\n\nprint(\"L1 :\", float(np.linalg.norm(a, 1)))          # 19\nprint(\"L2 :\", round(float(np.linalg.norm(a, 2)), 4)) # 13\nprint(\"L∞ :\", float(np.linalg.norm(a, np.inf)))     # 12\n\nd2 = np.linalg.norm(a - b)                          # euclidean\nd1 = np.linalg.norm(a - b, 1)                       # manhattan\nprint(\"euclidean(a,b):\", round(float(d2), 4), \" manhattan:\", float(d1))",
           "lang": "python",
           "label": "norms and the distances built from them",
           "out": "L1 : 19.0\nL2 : 13.0\nL∞ : 12.0\neuclidean(a,b): 11.4891  manhattan: 17.0"
@@ -1097,7 +1097,7 @@ registerChapter({
           "p": "Distance between vectors defines every neighbour-based system. Euclidean for physical/feature space, Manhattan for high-dim grids and L1-nature data, cosine for direction-based text/embedding similarity (next lesson), Hamming for binary strings, and Mahalanobis — Euclidean that respects the covariance shape."
         },
         {
-          "code": "import numpy as np\n\ndef dists(a, b):\n    return {\n        \"euclidean\": float(np.linalg.norm(a-b)),\n        \"manhattan\": float(np.linalg.norm(a-b, 1)),\n    }\n\nu, v = np.array([0., 0.]), np.array([3., 4.])\nw  = np.array([30., 40.])                 # scaled-up v: same direction, 10× size\nu2 = np.array([0., 0.]); outlier = np.array([10., 0.])\n\nprint(\"v  :\", dists(u, v))\nprint(\"10v:\", dists(u, w), \" ← both grow linearly: norms are homogeneous\")\nprint(\"one huge coordinate:\", dists(u2, outlier))",
+          "code": "import numpy as np\n\n# Helper returning Euclidean (L2) and Manhattan (L1) distances\ndef dists(a, b):\n    return {\n        \"euclidean\": float(np.linalg.norm(a-b)),\n        \"manhattan\": float(np.linalg.norm(a-b, 1)),\n    }\n\n# Compare scaled vector vs single-coordinate outlier\nu, v = np.array([0., 0.]), np.array([3., 4.])\nw  = np.array([30., 40.])                 # scaled-up v: same direction, 10× size\nu2 = np.array([0., 0.]); outlier = np.array([10., 0.])\n\n# Show linear homogeneity and how one large coordinate affects L1 vs L2\nprint(\"v  :\", dists(u, v))\nprint(\"10v:\", dists(u, w), \" ← both grow linearly: norms are homogeneous\")\nprint(\"one huge coordinate:\", dists(u2, outlier))",
           "lang": "python",
           "label": "when metrics disagree — the outlier effect",
           "out": "v  : {'euclidean': 5.0, 'manhattan': 7.0}\n10v: {'euclidean': 50.0, 'manhattan': 70.0}  ← both grow linearly: norms are homogeneous\none huge coordinate: {'euclidean': 10.0, 'manhattan': 10.0}"
@@ -1119,7 +1119,7 @@ registerChapter({
           "p": "In high dimensions, Euclidean distances CONCENTRATE: nearest and farthest neighbours become almost equidistant, so plain kNN loses contrast. Remedies: cosine/direction-based similarity, dimensionality reduction (PCA/SVD), approximate NN indexes (HNSW, IVF — the vector-DB chapter), or learned metric spaces (contrastive embeddings)."
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(32)\nD = 512\nq = rng.normal(size=D)\npool = rng.normal(size=(20_000, D))\nd = np.linalg.norm(pool - q, axis=1)\n\nprint(\"mean distance :\", round(float(d.mean()), 3))\nprint(\"min / max     :\", round(float(d.min()), 3), \"/\", round(float(d.max()), 3))\nprint(\"relative gap  :\", round(float((d.max()-d.min())/d.mean())*100, 2), \"% — tiny ⇒ neighbours barely differ\")",
+          "code": "import numpy as np\n\nrng = np.random.default_rng(32)\n# Draw a 512-D query and 20,000 isotropic Gaussian points\nD = 512\nq = rng.normal(size=D)\npool = rng.normal(size=(20_000, D))\n# Compute Euclidean distances from the query to every pool vector\nd = np.linalg.norm(pool - q, axis=1)\n\nprint(\"mean distance :\", round(float(d.mean()), 3))\nprint(\"min / max     :\", round(float(d.min()), 3), \"/\", round(float(d.max()), 3))\n# Measure relative spread (max - min) / mean to illustrate concentration\nprint(\"relative gap  :\", round(float((d.max()-d.min())/d.mean())*100, 2), \"% — tiny ⇒ neighbours barely differ\")",
           "lang": "python",
           "label": "distance concentration, demonstrated",
           "out": "mean distance : 32.037\nmin / max     : 30.439 / 33.664\nrelative gap  : 10.05 % — tiny ⇒ neighbours barely differ"
@@ -1168,16 +1168,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to np.array and call it before binding a. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate the arguments to np.array and call it before binding b. Check the returned type. A function that mutates in place may return None.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to np.array and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to np.array and call it before binding b. Check the returned type. A function that mutates in place may return None.",
           "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Evaluate the arguments to np.linalg.norm and call it before binding d2. Check the returned type. A function that mutates in place may return None.",
-          "10": "Evaluate the arguments to np.linalg.norm and call it before binding d1. Check the returned type. A function that mutates in place may return None.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Evaluate the arguments to np.linalg.norm and call it before binding d2. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to np.linalg.norm and call it before binding d1. Check the returned type. A function that mutates in place may return None.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1214,7 +1214,7 @@ registerChapter({
           "mcap": "U and V are orthonormal (pure rotations); Σ is diagonal with non-negative singular values in decreasing order. Singular values are the square roots of AᵀA's eigenvalues — the 'true stretch factors' of the map."
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(33)\nA = rng.normal(size=(6, 4))\n\nU, S, Vt = np.linalg.svd(A)               # full SVD\nprint(\"U:\", U.shape, \" S:\", S.shape, \" Vt:\", Vt.shape)\nprint(\"singular values:\", S.round(3))\nprint(\"A rebuilt ok   :\", np.allclose(U[:, :4] @ np.diag(S) @ Vt, A))\nprint(\"rank from SVD  :\", int((S > 1e-10).sum()))",
+          "code": "import numpy as np\n\nrng = np.random.default_rng(33)\n# Create a random 6x4 matrix for full SVD\nA = rng.normal(size=(6, 4))\n\nU, S, Vt = np.linalg.svd(A)               # full SVD\nprint(\"U:\", U.shape, \" S:\", S.shape, \" Vt:\", Vt.shape)\nprint(\"singular values:\", S.round(3))\n# Reconstruct A from U, Sigma, Vt and count non-zero singular values\nprint(\"A rebuilt ok   :\", np.allclose(U[:, :4] @ np.diag(S) @ Vt, A))\nprint(\"rank from SVD  :\", int((S > 1e-10).sum()))",
           "lang": "python",
           "label": "svd in one call — and what to look at",
           "out": "U: (6, 6)  S: (4,)  Vt: (4, 4)\nsingular values: [3.28  2.384 1.55  0.784]\nA rebuilt ok   : True\nrank from SVD  : 4"
@@ -1237,7 +1237,7 @@ registerChapter({
           "mcap": "Keep the top k singular triplets and you hold the BEST rank-k approximation (in both spectral and Frobenius norm) — a theorem-guaranteed optimum, not a heuristic. The error is exactly the first discarded σ."
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(34)\nsignal = rng.normal(size=(200, 2)) @ np.array([[3.0, 0], [0, 1.5]])\nA = signal + 0.05 * rng.normal(size=(200, 2))     # mostly rank-2 + noise\n\nU, S, Vt = np.linalg.svd(A, full_matrices=False)\nenergy = S**2 / (S**2).sum()\n\nprint(\"σ            :\", S.round(3))\nprint(\"energy per σ :\", (energy*100).round(1), \"%\")\nA2 = U[:, :2] @ np.diag(S[:2]) @ Vt[:2, :]\nprint(\"reconstruction error:\", round(float(np.linalg.norm(A - A2)), 4))\nprint(\"original noise std  :\", 0.05, \" ← error matches the noise level\")",
+          "code": "import numpy as np\n\nrng = np.random.default_rng(34)\nsignal = rng.normal(size=(200, 2)) @ np.array([[3.0, 0], [0, 1.5]])\nA = signal + 0.05 * rng.normal(size=(200, 2))     # mostly rank-2 + noise\n\n# Compute thin SVD and fractional variance energy per singular value\nU, S, Vt = np.linalg.svd(A, full_matrices=False)\nenergy = S**2 / (S**2).sum()\n\nprint(\"σ            :\", S.round(3))\nprint(\"energy per σ :\", (energy*100).round(1), \"%\")\n# Reconstruct rank-2 approximation and measure Frobenius residual\nA2 = U[:, :2] @ np.diag(S[:2]) @ Vt[:2, :]\nprint(\"reconstruction error:\", round(float(np.linalg.norm(A - A2)), 4))\nprint(\"original noise std  :\", 0.05, \" ← error matches the noise level\")",
           "lang": "python",
           "label": "compress a matrix: keep 2 of 4 directions",
           "out": "σ            : [6.126 3.014 0.213 0.151]\nenergy per σ : [80.1 19.4  0.2  0.2] %\nreconstruction error: 0.4103\noriginal noise std  : 0.05  ← error matches the noise level"
@@ -1257,7 +1257,7 @@ registerChapter({
           ]
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(35)\ndocs, terms = 40, 100\nA = (rng.random((terms, docs)) < 0.08).astype(float)   # sparse-ish bag of words\n\nU, S, Vt = np.linalg.svd(A, full_matrices=False)\nk = 5\nAk = U[:, :k] @ np.diag(S[:k]) @ Vt[:k, :]\n\nprint(\"original size :\", A.shape, \"=\", A.size, \"numbers\")\nprint(\"compressed    :\", (U.shape[1] if U.shape[1] else 0) or U.shape[0], \"→ storing U(100×5)+S(5)+V(40×5) =\", 100*5+5+40*5)\nprint(\"kept energy   :\", round(float((S[:k]**2).sum()/(S**2).sum())*100, 1), \"%\")\nprint(\"docs are now 5-D vectors: doc-space shape\", Vt[:k, :].T.shape)",
+          "code": "import numpy as np\n\nrng = np.random.default_rng(35)\n# Build a sparse binary term-by-document matrix (100 terms x 40 docs)\ndocs, terms = 40, 100\nA = (rng.random((terms, docs)) < 0.08).astype(float)   # sparse-ish bag of words\n\n# Compute rank-5 truncated SVD (latent semantic approximation)\nU, S, Vt = np.linalg.svd(A, full_matrices=False)\nk = 5\nAk = U[:, :k] @ np.diag(S[:k]) @ Vt[:k, :]\n\n# Compare storage footprint and retained spectral energy\nprint(\"original size :\", A.shape, \"=\", A.size, \"numbers\")\nprint(\"compressed    :\", (U.shape[1] if U.shape[1] else 0) or U.shape[0], \"→ storing U(100×5)+S(5)+V(40×5) =\", 100*5+5+40*5)\nprint(\"kept energy   :\", round(float((S[:k]**2).sum()/(S**2).sum())*100, 1), \"%\")\nprint(\"docs are now 5-D vectors: doc-space shape\", Vt[:k, :].T.shape)",
           "lang": "python",
           "label": "truncated SVD on a real-shaped term×doc matrix",
           "out": "original size : (100, 40) = 4000 numbers\ncompressed    : 100 → storing U(100×5)+S(5)+V(40×5) = 705\nkept energy   : 31.4 %\ndocs are now 5-D vectors: doc-space shape (40, 5)"
@@ -1306,15 +1306,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 5,
+        "line": 6,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate the arguments to rng.normal and call it before binding A. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to np.linalg.svd and call it before binding (U, S, Vt). Check the returned type. A function that mutates in place may return None.",
-          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Evaluate the arguments to rng.normal and call it before binding A. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to np.linalg.svd and call it before binding (U, S, Vt). Check the returned type. A function that mutates in place may return None.",
           "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1350,7 +1350,7 @@ registerChapter({
           "mcap": "Dot product, normalised by both lengths — pure direction. 1 = same direction, 0 = unrelated (orthogonal), −1 = opposite. Length independence makes it the default for text embeddings."
         },
         {
-          "code": "import numpy as np\nfrom sklearn.metrics.pairwise import cosine_similarity\n\ndoc = np.array([2.0, 1.0, 0.0, 3.0])\nq_short = np.array([0.8, 0.4, 0.0, 1.2])     # ~0.4 × doc: same topic, shorter\nq_other = np.array([0.0, 0.0, 3.0, 0.0])     # different topic\n\ndef cos(a, b):\n    return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))\n\nprint(\"cos(doc, short) :\", round(cos(doc, q_short), 4))    # 1.0\nprint(\"cos(doc, other) :\", round(cos(doc, q_other), 4))    # 0.0\nprint(\"sklearn agrees  :\", cosine_similarity(doc.reshape(1,-1), q_short.reshape(1,-1))[0,0].round(4))",
+          "code": "import numpy as np\nfrom sklearn.metrics.pairwise import cosine_similarity\n\ndoc = np.array([2.0, 1.0, 0.0, 3.0])\nq_short = np.array([0.8, 0.4, 0.0, 1.2])     # ~0.4 × doc: same topic, shorter\nq_other = np.array([0.0, 0.0, 3.0, 0.0])     # different topic\n\n# Compute cosine similarity as normalized dot product\ndef cos(a, b):\n    return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))\n\nprint(\"cos(doc, short) :\", round(cos(doc, q_short), 4))    # 1.0\nprint(\"cos(doc, other) :\", round(cos(doc, q_other), 4))    # 0.0\nprint(\"sklearn agrees  :\", cosine_similarity(doc.reshape(1,-1), q_short.reshape(1,-1))[0,0].round(4))",
           "lang": "python",
           "label": "cosine from scratch, then the sklearn version",
           "out": "cos(doc, short) : 1.0\ncos(doc, other) : 0.0\nsklearn agrees  : 1.0"
@@ -1406,7 +1406,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\nfrom sklearn.feature_extraction.text import TfidfVectorizer\n\ndocs = [\n    \"gradient descent minimises the loss function\",\n    \"neural networks learn weights by backpropagation\",\n    \"the quick brown fox jumps over the lazy dog\",\n    \"stochastic gradient descent with mini-batches\",\n]\nquery = [\"how does gradient descent train models\"]\n\ntf = TfidfVectorizer()\nD = tf.fit_transform(docs).toarray()         # docs as vectors\nq = tf.transform(query).toarray()\n\nsims = cosine_similarity(q, D)[0]\nfor i, s in enumerate(sims):\n    print(f\"doc {i}: {s:.3f}  {docs[i][:45]}\")\nprint(\"retrieved:\", docs[int(sims.argmax())][:45], \"← top-1\")",
+          "code": "import numpy as np\nfrom sklearn.feature_extraction.text import TfidfVectorizer\n\n# Mini document corpus and search query\ndocs = [\n    \"gradient descent minimises the loss function\",\n    \"neural networks learn weights by backpropagation\",\n    \"the quick brown fox jumps over the lazy dog\",\n    \"stochastic gradient descent with mini-batches\",\n]\nquery = [\"how does gradient descent train models\"]\n\n# Vectorize corpus and query into TF-IDF representations\ntf = TfidfVectorizer()\nD = tf.fit_transform(docs).toarray()         # docs as vectors\nq = tf.transform(query).toarray()\n\n# Score every document by cosine similarity and pick the top match\nsims = cosine_similarity(q, D)[0]\nfor i, s in enumerate(sims):\n    print(f\"doc {i}: {s:.3f}  {docs[i][:45]}\")\nprint(\"retrieved:\", docs[int(sims.argmax())][:45], \"← top-1\")",
           "lang": "python",
           "label": "mini semantic search — the RAG retrieval loop",
           "out": "doc 0: 0.520  gradient descent minimises the loss func\ndoc 1: 0.133  neural networks learn weights by backpropa\ndoc 2: 0.000  the quick brown fox jumps over the lazy do\ndoc 3: 0.436  stochastic gradient descent with mini-batc\nretrieved: gradient descent minimises the loss func ← top-1"
@@ -1421,7 +1421,7 @@ registerChapter({
           "p": "Production search never brute-forces a million cosines per query. Approximate Nearest Neighbour indexes (HNSW graphs, IVF clusters, LSH) trade tiny recall loss for millisecond latency; normalised embeddings let systems swap cosine for plain dot products (identical ranking, cheaper kernels). This exact pipeline — embed → normalise → ANN index → top-k → rerank — is the spine of the RAG and vector-DB chapters ahead."
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(36)\nE = rng.normal(size=(100_000, 128))          # embedding bank\nq = rng.normal(size=128)\n\nEn = E / np.linalg.norm(E, axis=1, keepdims=True)   # unit sphere\nqn = q / np.linalg.norm(q)\n\nsims_cos = (En @ qn)                         # 100k cosines as ONE matmul\ntop5 = np.argsort(-sims_cos)[:5]\nprint(\"top-5 indices:\", top5.tolist())\nprint(\"their cosines:\", sims_cos[top5].round(4).tolist())",
+          "code": "import numpy as np\n\nrng = np.random.default_rng(36)\nE = rng.normal(size=(100_000, 128))          # embedding bank\nq = rng.normal(size=128)\n\nEn = E / np.linalg.norm(E, axis=1, keepdims=True)   # unit sphere\nqn = q / np.linalg.norm(q)\n\nsims_cos = (En @ qn)                         # 100k cosines as ONE matmul\n# Select indices of the 5 highest cosine similarities\ntop5 = np.argsort(-sims_cos)[:5]\nprint(\"top-5 indices:\", top5.tolist())\nprint(\"their cosines:\", sims_cos[top5].round(4).tolist())",
           "lang": "python",
           "label": "normalise once, then dot == cosine (the production trick)",
           "out": "top-5 indices: [30453, 85913, 54276, 9102, 71873]\ntheir cosines: [0.4023, 0.3901, 0.3762, 0.3738, 0.3726]"
@@ -1475,10 +1475,10 @@ registerChapter({
           "3": "Evaluate the arguments to np.array and call it before binding doc. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate the arguments to np.array and call it before binding q_short. Check the returned type. A function that mutates in place may return None.",
           "5": "Evaluate the arguments to np.array and call it before binding q_other. Check the returned type. A function that mutates in place may return None.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b))) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b))) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -1522,7 +1522,7 @@ registerChapter({
           "setup": "linalg"
         },
         {
-          "code": "import numpy as np\nX = np.array([[1,1],[2,2.0001],[3,2.9999]], dtype=float)\ny = np.array([2.,4.,6.])\nz = y + [0,.01,0]\ndef fit(target, strength):\n    A = np.vstack([X, np.sqrt(strength)*np.eye(2)])\n    return np.linalg.lstsq(A, np.r_[target,0,0], rcond=None)[0]\nprint(\"Condition number\", round(np.linalg.cond(X)))\nfor lam in [0,.1]:\n    change = fit(z,lam) - fit(y,lam)\n    print(lam, \"weight shift\", round(np.linalg.norm(change),4),\n          \"prediction shift\", round(np.linalg.norm(X@change),4))\nassert np.linalg.norm(fit(z,.1)-fit(y,.1)) < .01",
+          "code": "import numpy as np\n# Construct an ill-conditioned 3x2 design matrix and perturbed target z\nX = np.array([[1,1],[2,2.0001],[3,2.9999]], dtype=float)\ny = np.array([2.,4.,6.])\nz = y + [0,.01,0]\n# Solve Ridge regression by appending sqrt(strength)*I to the design matrix\ndef fit(target, strength):\n    A = np.vstack([X, np.sqrt(strength)*np.eye(2)])\n    return np.linalg.lstsq(A, np.r_[target,0,0], rcond=None)[0]\nprint(\"Condition number\", round(np.linalg.cond(X)))\n# Compare weight and prediction sensitivity for OLS (lam=0) vs Ridge (lam=0.1)\nfor lam in [0,.1]:\n    change = fit(z,lam) - fit(y,lam)\n    print(lam, \"weight shift\", round(np.linalg.norm(change),4),\n          \"prediction shift\", round(np.linalg.norm(X@change),4))\n# Confirm Ridge regularization stabilizes weights under target noise\nassert np.linalg.norm(fit(z,.1)-fit(y,.1)) < .01",
           "lang": "python",
           "label": "lab_linalg.py",
           "out": "Condition number 53886\n0 weight shift 83.8039 prediction shift 0.0098\n0.1 weight shift 0.001 prediction shift 0.0053"
@@ -1574,18 +1574,18 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate the arguments to np.array and call it before binding X. Check the returned type. A function that mutates in place may return None.",
-          "2": "Evaluate the arguments to np.array and call it before binding y. Check the returned type. A function that mutates in place may return None.",
-          "3": "Compute y and [0, 0.01, 0] before applying Add. Track units or tensor dimensions, then write the result beside z.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Bind lam to each item of [0, 0.1]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "12": "The invariant is np.linalg.norm(fit(z, 0.1) - fit(y, 0.1)) < 0.01. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "5": "Evaluate the arguments to np.vstack and call it before binding A. Check the returned type. A function that mutates in place may return None.",
-          "6": "Return np.linalg.lstsq(A, np.r_[target, 0, 0], rcond=None)[0] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "9": "Compute fit(z, lam) and fit(y, lam) before applying Sub. Track units or tensor dimensions, then write the result beside change.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "2": "Evaluate the arguments to np.array and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate the arguments to np.array and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "4": "Compute y and [0, 0.01, 0] before applying Add. Track units or tensor dimensions, then write the result beside z.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Bind lam to each item of [0, 0.1]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "16": "The invariant is np.linalg.norm(fit(z, 0.1) - fit(y, 0.1)) < 0.01. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "7": "Evaluate the arguments to np.vstack and call it before binding A. Check the returned type. A function that mutates in place may return None.",
+          "8": "Return np.linalg.lstsq(A, np.r_[target, 0, 0], rcond=None)[0] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "12": "Compute fit(z, lam) and fit(y, lam) before applying Sub. Track units or tensor dimensions, then write the result beside change.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     }

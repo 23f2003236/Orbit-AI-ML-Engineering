@@ -41,7 +41,7 @@ registerChapter({
           "h": "One-hot: the honest default for low cardinality"
         },
         {
-          "code": "import pandas as pd\nfrom sklearn.preprocessing import OneHotEncoder\n\ndf = pd.DataFrame({\"plan\": [\"free\", \"pro\", \"basic\", \"pro\", \"free\"],\n                   \"region\": [\"W\", \"E\", \"W\", \"W\", \"S\"]})\n\nenc = OneHotEncoder(sparse_output=False, handle_unknown=\"ignore\")\nenc.fit(df)\nprint(enc.get_feature_names_out())\nprint(enc.transform(pd.DataFrame([{\"plan\": \"pro\", \"region\": \"N\"}])))\nprint(\"unknown category 'N' became all-zeros — no crash in production\")",
+          "code": "import pandas as pd\nfrom sklearn.preprocessing import OneHotEncoder\n\n# Toy categorical DataFrame with plan and region columns\ndf = pd.DataFrame({\"plan\": [\"free\", \"pro\", \"basic\", \"pro\", \"free\"],\n                   \"region\": [\"W\", \"E\", \"W\", \"W\", \"S\"]})\n\n# Fit dense OneHotEncoder that emits all-zero vectors for unseen inference categories\nenc = OneHotEncoder(sparse_output=False, handle_unknown=\"ignore\")\nenc.fit(df)\nprint(enc.get_feature_names_out())\n# Transform an inference row containing unseen region 'N' without raising\nprint(enc.transform(pd.DataFrame([{\"plan\": \"pro\", \"region\": \"N\"}])))\nprint(\"unknown category 'N' became all-zeros — no crash in production\")",
           "lang": "python",
           "label": "OneHotEncoder inside a ColumnTransformer",
           "out": "['plan_basic' 'plan_free' 'plan_pro' 'region_E' 'region_S' 'region_W']\n[[0. 0. 1. 0. 0. 0.]]\nunknown category 'N' became all-zeros — no crash in production"
@@ -63,7 +63,7 @@ registerChapter({
           "h": "Ordinal when order is real — and when it is a lie"
         },
         {
-          "code": "import pandas as pd\nfrom sklearn.preprocessing import OrdinalEncoder\n\ntier = pd.DataFrame({\"tier\": [\"bronze\", \"gold\", \"silver\", \"gold\", \"bronze\"]})\nenc = OrdinalEncoder(categories=[[\"bronze\", \"silver\", \"gold\", \"platinum\"]])\ntier[\"tier_code\"] = enc.fit_transform(tier)\nprint(tier)\nprint(\"learned order:\", enc.categories_[0].tolist())",
+          "code": "import pandas as pd\nfrom sklearn.preprocessing import OrdinalEncoder\n\n# Explicitly supply ordered tier levels so alphabetical sorting is not used\ntier = pd.DataFrame({\"tier\": [\"bronze\", \"gold\", \"silver\", \"gold\", \"bronze\"]})\nenc = OrdinalEncoder(categories=[[\"bronze\", \"silver\", \"gold\", \"platinum\"]])\n# Transform tier strings to ordered integers 0..3 and inspect category mapping\ntier[\"tier_code\"] = enc.fit_transform(tier)\nprint(tier)\nprint(\"learned order:\", enc.categories_[0].tolist())",
           "lang": "python",
           "label": "explicit ordinal encoding",
           "out": "     tier  tier_code\n0  bronze        0.0\n1    gold        2.0\n2  silver        1.0\n3    gold        2.0\n4  bronze        0.0\nlearned order: ['bronze', 'silver', 'gold', 'platinum']"
@@ -130,7 +130,7 @@ registerChapter({
           "h": "Production realities: drift, schema and the transform contract"
         },
         {
-          "code": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.preprocessing import OneHotEncoder, OrdinalEncoder\n\nX = pd.DataFrame({\n    \"plan\":   [\"free\", \"pro\", \"basic\", \"pro\"],\n    \"tier\":   [\"bronze\", \"gold\", \"silver\", \"gold\"],\n    \"city\":   [\"Mumbai\", \"Delhi\", \"Pune\", \"Jaipur\"],   # high-cardinality in real life\n})\n\npre = ColumnTransformer([\n    (\"oh\",  OneHotEncoder(handle_unknown=\"ignore\",\n                          min_frequency=0.2, max_categories=5), [\"city\"]),\n    (\"ord\", OrdinalEncoder(categories=[[\"bronze\", \"silver\", \"gold\"]],\n                           handle_unknown=\"use_encoded_value\",\n                           unknown_value=-1), [\"tier\"]),\n    (\"pass\", \"passthrough\", [\"plan_code\"] if \"plan_code\" in X else []),\n    ], remainder=\"drop\")\n\n# plan is left out here on purpose: see target-encoding topic for the high-card path\nXt = pre.fit_transform(X.assign(plan_code=[0, 1, 2, 1]))\nprint(pre.get_feature_names_out())\nprint(\"infrequent cities bucketed:\", Xt.shape)",
+          "code": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.preprocessing import OneHotEncoder, OrdinalEncoder\n\n# Mixed categorical DataFrame with nominal plan, ordered tier, and city\nX = pd.DataFrame({\n    \"plan\":   [\"free\", \"pro\", \"basic\", \"pro\"],\n    \"tier\":   [\"bronze\", \"gold\", \"silver\", \"gold\"],\n    # Include city column to demonstrate rare-category grouping\n    \"city\":   [\"Mumbai\", \"Delhi\", \"Pune\", \"Jaipur\"],   # high-cardinality in real life\n})\n\n# Combine rare-category-grouped OHE, safe ordinal encoding, and passthrough columns\npre = ColumnTransformer([\n    (\"oh\",  OneHotEncoder(handle_unknown=\"ignore\",\n                          min_frequency=0.2, max_categories=5), [\"city\"]),\n    # Map ordered tiers and assign -1 to unseen inference tiers\n    (\"ord\", OrdinalEncoder(categories=[[\"bronze\", \"silver\", \"gold\"]],\n                           handle_unknown=\"use_encoded_value\",\n                           unknown_value=-1), [\"tier\"]),\n    (\"pass\", \"passthrough\", [\"plan_code\"] if \"plan_code\" in X else []),\n    ], remainder=\"drop\")\n\n# plan is left out here on purpose: see target-encoding topic for the high-card path\nXt = pre.fit_transform(X.assign(plan_code=[0, 1, 2, 1]))\nprint(pre.get_feature_names_out())\nprint(\"infrequent cities bucketed:\", Xt.shape)",
           "lang": "python",
           "label": "the full categorical front-end, deployment-shaped",
           "out": "['oh__city_Delhi' 'oh__city_Jaipur' 'oh__city_Mumbai' 'oh__city_Pune'\n 'ord__tier']\ninfrequent cities bucketed: (4, 5)"
@@ -188,14 +188,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 3,
+        "line": 4,
         "guide": {
-          "3": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to OneHotEncoder and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
-          "7": "Call enc.fit and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "4": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to OneHotEncoder and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
+          "9": "Call enc.fit and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -226,7 +226,7 @@ registerChapter({
           "h": "The four scalers and their personalities"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.preprocessing import (StandardScaler, MinMaxScaler,\n                                   RobustScaler, Normalizer)\n\ncol = np.array([[12.], [14.], [13.], [11.], [15.], [900.]])   # one whale\n\nfor name, sc in [(\"Standard \", StandardScaler()),\n                 (\"MinMax  \", MinMaxScaler()),\n                 (\"Robust  \", RobustScaler()),\n                 (\"Normaliz\", Normalizer())]:\n    out = sc.fit_transform(col).ravel()[:4]\n    print(name, \"first 4:\", out.round(2), \" whale:\",\n          sc.transform([[900.]])[0][0].round(2))",
+          "code": "import numpy as np\nfrom sklearn.preprocessing import (StandardScaler, MinMaxScaler,\n                                   RobustScaler, Normalizer)\n\n# Column of typical values (11..15) plus one extreme outlier (900)\ncol = np.array([[12.], [14.], [13.], [11.], [15.], [900.]])   # one whale\n\n# Compare how standard, min-max, IQR-robust, and unit-norm scalers react to 900\nfor name, sc in [(\"Standard \", StandardScaler()),\n                 (\"MinMax  \", MinMaxScaler()),\n                 # RobustScaler centers by median and scales by IQR\n                 (\"Robust  \", RobustScaler()),\n                 (\"Normaliz\", Normalizer())]:\n    # Fit scaler on column and print scaled regular values vs extreme outlier\n    out = sc.fit_transform(col).ravel()[:4]\n    print(name, \"first 4:\", out.round(2), \" whale:\",\n          sc.transform([[900.]])[0][0].round(2))",
           "lang": "python",
           "label": "same column, four scalers, one outlier",
           "out": "Standard  first 4: [-0.45 -0.44 -0.45 -0.45]  whale: 2.24\nMinMax   first 4: [0. 0. 0. 0.]  whale: 1.0\nRobust   first 4: [-0.6  0.2 -0.2 -1. ]  whale: 354.6\nNormaliz first 4: [1. 1. 1. 1.]  whale: 1.0"
@@ -286,7 +286,7 @@ registerChapter({
           "h": "Scaling changes convergence — watch a linear model speed up"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.linear_model import SGDRegressor\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import mean_squared_error\n\nrng = np.random.default_rng(0)\nn = 5000\nX = np.column_stack([rng.uniform(0, 100000, n),      # income in rupees\n                     rng.uniform(18, 80, n),         # age in years\n                     rng.normal(size=n)])            # already fine\ny = 0.0003*X[:,0] + 50*X[:,1] + 3*X[:,2] + rng.normal(scale=10, size=n)\n\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\n\nraw = SGDRegressor(max_iter=200, random_state=0).fit(X_tr, y_tr)\nsc  = make_pipeline(StandardScaler(),\n                    SGDRegressor(max_iter=200, random_state=0)).fit(X_tr, y_tr)\nprint(\"unscaled test RMSE:\", round(np.sqrt(mean_squared_error(y_te, raw.predict(X_te))), 1))\nprint(\"scaled   test RMSE:\", round(np.sqrt(mean_squared_error(y_te, sc.predict(X_te))), 1))",
+          "code": "import numpy as np\nfrom sklearn.linear_model import SGDRegressor\n# Import StandardScaler, pipeline, splitter, and MSE metric\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import mean_squared_error\n\n# Create features spanning vastly different numeric scales (1e5 vs 1e1 vs 1e0)\nrng = np.random.default_rng(0)\nn = 5000\n# Stack rupee income, age in years, and standard normal noise\nX = np.column_stack([rng.uniform(0, 100000, n),      # income in rupees\n                     rng.uniform(18, 80, n),         # age in years\n                     rng.normal(size=n)])            # already fine\ny = 0.0003*X[:,0] + 50*X[:,1] + 3*X[:,2] + rng.normal(scale=10, size=n)\n\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\n\n# Compare gradient-descent convergence without vs with StandardScaler\nraw = SGDRegressor(max_iter=200, random_state=0).fit(X_tr, y_tr)\nsc  = make_pipeline(StandardScaler(),\n                    SGDRegressor(max_iter=200, random_state=0)).fit(X_tr, y_tr)\n# Evaluate test RMSE for unscaled vs standardized SGD regression\nprint(\"unscaled test RMSE:\", round(np.sqrt(mean_squared_error(y_te, raw.predict(X_te))), 1))\nprint(\"scaled   test RMSE:\", round(np.sqrt(mean_squared_error(y_te, sc.predict(X_te))), 1))",
           "lang": "python",
           "label": "unscaled vs scaled: same model, same data",
           "out": "unscaled test RMSE: 1.1774495258381507e+18\nscaled   test RMSE: 9.9"
@@ -308,7 +308,7 @@ registerChapter({
           "h": "Target scaling for regression — the forgotten half"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.compose import TransformedTargetRegressor\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.pipeline import make_pipeline\n\nrng = np.random.default_rng(0)\nX = rng.normal(size=(800, 4))\ny = np.exp(3 + 0.5*X[:,0] + rng.normal(scale=0.4, size=800))   # log-normal $\n\nmodel = make_pipeline(StandardScaler(),\n                      TransformedTargetRegressor(\n                          regressor=LinearRegression(),\n                          func=np.log, inverse_func=np.exp))\ns = cross_val_score(model, X, y, cv=5,\n                    scoring=\"neg_root_mean_squared_error\")\nprint(\"log-target model CV RMSE:\", round(-s.mean(), 1))\n\nraw = make_pipeline(StandardScaler(), LinearRegression())\ns2 = cross_val_score(raw, X, y, cv=5,\n                     scoring=\"neg_root_mean_squared_error\")\nprint(\"raw-target model CV RMSE:\", round(-s2.mean(), 1))",
+          "code": "import numpy as np\nfrom sklearn.compose import TransformedTargetRegressor\n# Import linear regressor, scaler, CV scorer, and pipeline\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.pipeline import make_pipeline\n\n# Generate right-skewed log-normal targets\nrng = np.random.default_rng(0)\nX = rng.normal(size=(800, 4))\ny = np.exp(3 + 0.5*X[:,0] + rng.normal(scale=0.4, size=800))   # log-normal $\n\n# Fit linear model in log(y) space and automatically invert predictions with exp\nmodel = make_pipeline(StandardScaler(),\n                      TransformedTargetRegressor(\n                          regressor=LinearRegression(),\n                          func=np.log, inverse_func=np.exp))\n# Evaluate log-target model in original dollar units via 5-fold CV RMSE\ns = cross_val_score(model, X, y, cv=5,\n                    scoring=\"neg_root_mean_squared_error\")\nprint(\"log-target model CV RMSE:\", round(-s.mean(), 1))\n\n# Compare against fitting LinearRegression directly on raw skewed y\nraw = make_pipeline(StandardScaler(), LinearRegression())\ns2 = cross_val_score(raw, X, y, cv=5,\n                     scoring=\"neg_root_mean_squared_error\")\nprint(\"raw-target model CV RMSE:\", round(-s2.mean(), 1))",
           "lang": "python",
           "label": "scale y too: TransformedTargetRegressor",
           "out": "log-target model CV RMSE: 11.9\nraw-target model CV RMSE: 12.2"
@@ -366,12 +366,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 4,
+        "line": 5,
         "guide": {
-          "4": "Evaluate the arguments to np.array and call it before binding col. Check the returned type. A function that mutates in place may return None.",
-          "6": "Bind (name, sc) to each item of [('Standard ', StandardScaler()), ('MinMax  ', MinMaxScaler()),…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "10": "Evaluate sc.fit_transform(col).ravel()[:4] before assigning out. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Evaluate the arguments to np.array and call it before binding col. Check the returned type. A function that mutates in place may return None.",
+          "8": "Bind (name, sc) to each item of [('Standard ', StandardScaler()), ('MinMax  ', MinMaxScaler()),…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "Evaluate sc.fit_transform(col).ravel()[:4] before assigning out. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -405,7 +405,7 @@ registerChapter({
           "h": "SimpleImputer + the indicator that often matters more"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\n\nrng = np.random.default_rng(0)\nn = 1000\nincome = rng.normal(50, 15, n)\nX = np.column_stack([income, rng.normal(size=n)])\n# salary hidden for high earners (MNAR-ish): missingness IS signal\nmask = rng.random(n) < (income > 65) * 0.8\nX[mask, 0] = np.nan\ny = (income > 55).astype(int)\n\nfor add_ind in (False, True):\n    steps = [(\"imp\", SimpleImputer(strategy=\"median\",\n                                   add_indicator=add_ind)),\n             (\"sc\", StandardScaler()),\n             (\"clf\", LogisticRegression())]\n    s = cross_val_score(Pipeline(steps), X, y, cv=5)\n    print(f\"add_indicator={add_ind}:  CV acc {s.mean():.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.impute import SimpleImputer\n# Import pipeline, scaler, classifier, and CV scorer\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\n\n# Simulate MNAR missingness where high earners omit income more often\nrng = np.random.default_rng(0)\nn = 1000\nincome = rng.normal(50, 15, n)\nX = np.column_stack([income, rng.normal(size=n)])\n# salary hidden for high earners (MNAR-ish): missingness IS signal\nmask = rng.random(n) < (income > 65) * 0.8\nX[mask, 0] = np.nan\ny = (income > 55).astype(int)\n\n# Compare median imputation alone vs adding binary missingness indicator columns\nfor add_ind in (False, True):\n    steps = [(\"imp\", SimpleImputer(strategy=\"median\",\n                                   add_indicator=add_ind)),\n             (\"sc\", StandardScaler()),\n             (\"clf\", LogisticRegression())]\n    # Score 5-fold CV accuracy with or without the missingness flag\n    s = cross_val_score(Pipeline(steps), X, y, cv=5)\n    print(f\"add_indicator={add_ind}:  CV acc {s.mean():.3f}\")",
           "lang": "python",
           "label": "impute AND flag, inside a pipeline",
           "out": "add_indicator=False:  CV acc 0.801\nadd_indicator=True:  CV acc 0.996"
@@ -427,7 +427,7 @@ registerChapter({
           "h": "Beyond the median: KNN and iterative imputation"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.impute import SimpleImputer, KNNImputer\nfrom sklearn.experimental import enable_iterative_imputer\nfrom sklearn.impute import IterativeImputer\n\nrng = np.random.default_rng(1)\nX = rng.normal(size=(200, 5))\nX[:, 1] = X[:, 0] * 0.9 + rng.normal(scale=0.2, size=200)   # correlated\nX[:40, 0] = np.nan                                          # 20% missing col 0\n\nfor name, imp in [(\"median    \", SimpleImputer(strategy=\"median\")),\n                  (\"knn(5)    \", KNNImputer(n_neighbors=5)),\n                  (\"iterative \", IterativeImputer(random_state=0))]:\n    Xt = imp.fit_transform(X)\n    print(f\"{name} col-0 fill values (first 5): \"\n          f\"{Xt[:5, 0].round(2)}\")",
+          "code": "import numpy as np\nfrom sklearn.impute import SimpleImputer, KNNImputer\n# Enable experimental IterativeImputer (MICE-style multivariate imputation)\nfrom sklearn.experimental import enable_iterative_imputer\nfrom sklearn.impute import IterativeImputer\n\n# Create correlated columns where 20% of column 0 is missing\nrng = np.random.default_rng(1)\nX = rng.normal(size=(200, 5))\nX[:, 1] = X[:, 0] * 0.9 + rng.normal(scale=0.2, size=200)   # correlated\nX[:40, 0] = np.nan                                          # 20% missing col 0\n\n# Compare univariate median fill against multivariate KNN and iterative imputers\nfor name, imp in [(\"median    \", SimpleImputer(strategy=\"median\")),\n                  (\"knn(5)    \", KNNImputer(n_neighbors=5)),\n                  (\"iterative \", IterativeImputer(random_state=0))]:\n    # Fit imputer and inspect filled values for the first 5 missing rows\n    Xt = imp.fit_transform(X)\n    print(f\"{name} col-0 fill values (first 5): \"\n          f\"{Xt[:5, 0].round(2)}\")",
           "lang": "python",
           "label": "KNNImputer borrows from similar rows",
           "out": "median     col-0 fill values (first 5): [-0.15 -0.15 -0.15 -0.15 -0.15]\nknn(5)     col-0 fill values (first 5): [ 0.5   0.45  0.29  0.7  -0.52]\niterative  col-0 fill values (first 5): [ 0.38  0.6   0.03  0.75 -0.5 ]"
@@ -487,7 +487,7 @@ registerChapter({
           "h": "The leakage mechanics of learned imputation — and why CV saves you"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.model_selection import KFold\n\nrng = np.random.default_rng(2)\nX = rng.normal(0, 1, (400, 1))\nX[:80] = 100.0                                  # cluster of big values\nX[380:] = np.nan                                # missing at the end\n\nkf = KFold(n_splits=4, shuffle=True, random_state=0)\nmeds = []\nfor tr, va in kf.split(X):\n    imp = SimpleImputer(strategy=\"median\").fit(X[tr])\n    meds.append(round(float(imp.statistics_[0]), 1))\nprint(\"per-fold medians:\", meds)\nprint(\"median on ALL data:\", round(float(\n      SimpleImputer(strategy=\"median\").fit(X).statistics_[0]), 1))\nprint(\"fold-to-fold spread -> imputation is a LEARNED transform\")",
+          "code": "import numpy as np\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.model_selection import KFold\n\n# Construct clustered data with missing entries at the end\nrng = np.random.default_rng(2)\nX = rng.normal(0, 1, (400, 1))\nX[:80] = 100.0                                  # cluster of big values\nX[380:] = np.nan                                # missing at the end\n\n# Fit SimpleImputer inside each training fold to observe learned median variation\nkf = KFold(n_splits=4, shuffle=True, random_state=0)\nmeds = []\nfor tr, va in kf.split(X):\n    # Learn median strictly from fold training indices X[tr]\n    imp = SimpleImputer(strategy=\"median\").fit(X[tr])\n    meds.append(round(float(imp.statistics_[0]), 1))\n# Contrast per-fold medians against leaky full-dataset median\nprint(\"per-fold medians:\", meds)\nprint(\"median on ALL data:\", round(float(\n      SimpleImputer(strategy=\"median\").fit(X).statistics_[0]), 1))\nprint(\"fold-to-fold spread -> imputation is a LEARNED transform\")",
           "lang": "python",
           "label": "imputer statistics differ per fold — prove it",
           "out": "per-fold medians: [0.3, 0.3, 0.3, 0.4]\nmedian on ALL data: 0.3\nfold-to-fold spread -> imputation is a LEARNED transform"
@@ -545,19 +545,19 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 21,
+        "line": 25,
         "guide": {
-          "7": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate 1000 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "9": "Evaluate the arguments to rng.normal and call it before binding income. Check the returned type. A function that mutates in place may return None.",
-          "10": "Evaluate the arguments to np.column_stack and call it before binding X. Check the returned type. A function that mutates in place may return None.",
-          "12": "Evaluate rng.random(n) < (income > 65) * 0.8 before assigning mask. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "13": "Evaluate np.nan before assigning X[mask, 0]. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "14": "Evaluate the arguments to (income > 55).astype and call it before binding y. Check the returned type. A function that mutates in place may return None.",
-          "16": "Bind add_ind to each item of (False, True). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "17": "Evaluate [('imp', SimpleImputer(strategy='median', add_indicator=add_ind… before assigning steps. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "21": "Evaluate the arguments to cross_val_score and call it before binding s. Check the returned type. A function that mutates in place may return None.",
-          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "9": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate 1000 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Evaluate the arguments to rng.normal and call it before binding income. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to np.column_stack and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate rng.random(n) < (income > 65) * 0.8 before assigning mask. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Evaluate np.nan before assigning X[mask, 0]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Evaluate the arguments to (income > 55).astype and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "19": "Bind add_ind to each item of (False, True). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "20": "Evaluate [('imp', SimpleImputer(strategy='median', add_indicator=add_ind… before assigning steps. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "25": "Evaluate the arguments to cross_val_score and call it before binding s. Check the returned type. A function that mutates in place may return None.",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -592,7 +592,7 @@ registerChapter({
           "h": "Detect with IQR and z-scores — and know their biases"
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(0)\nx = rng.exponential(scale=100, size=1000)      # heavy right tail (real revenue shape)\n\nq1, q3 = np.percentile(x, [25, 75])\niqr = q3 - q1\niqr_flags = (x < q1 - 1.5*iqr) | (x > q3 + 1.5*iqr)\n\nz = (x - x.mean()) / x.std()\nz_flags = np.abs(z) > 3\n\nprint(\"IQR  flags:\", int(iqr_flags.sum()), \"of 1000\")\nprint(\"z>3  flags:\", int(z_flags.sum()), \"of 1000\")\nprint(\"mean:\", round(x.mean(), 1), \" median:\", round(np.median(x), 1))\nprint(\"-> on exponential data, z-scores call the TAIL 'anomalies'; IQR is tamer\")",
+          "code": "import numpy as np\n\n# Sample heavy-tailed exponential revenue-like distribution\nrng = np.random.default_rng(0)\nx = rng.exponential(scale=100, size=1000)      # heavy right tail (real revenue shape)\n\n# Compute Tukey 1.5*IQR outlier bounds\nq1, q3 = np.percentile(x, [25, 75])\niqr = q3 - q1\niqr_flags = (x < q1 - 1.5*iqr) | (x > q3 + 1.5*iqr)\n\n# Compute symmetric z-score > 3 outlier flags for comparison\nz = (x - x.mean()) / x.std()\nz_flags = np.abs(z) > 3\n\n# Print flagged counts and mean vs median skew gap\nprint(\"IQR  flags:\", int(iqr_flags.sum()), \"of 1000\")\nprint(\"z>3  flags:\", int(z_flags.sum()), \"of 1000\")\nprint(\"mean:\", round(x.mean(), 1), \" median:\", round(np.median(x), 1))\nprint(\"-> on exponential data, z-scores call the TAIL 'anomalies'; IQR is tamer\")",
           "lang": "python",
           "label": "IQR vs z-score on skewed data",
           "out": "IQR  flags: 47 of 1000\nz>3  flags: 14 of 1000\nmean: 102.2  median: 74.3\n-> on exponential data, z-scores call the TAIL 'anomalies'; IQR is tamer"
@@ -614,7 +614,7 @@ registerChapter({
           "h": "Cap, winsorise, transform — three treatments, measured"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import FunctionTransformer, StandardScaler\n\nrng = np.random.default_rng(0)\nn = 800\nspend = rng.exponential(scale=50, size=n)                     # heavy tail\ny = 2*np.log1p(spend) + rng.normal(scale=0.3, size=n)    # truth is LOGARITHMIC\n\ndef cap(x, p=99):\n    hi = np.percentile(x, p)\n    return np.clip(x, None, hi)\n\nmodels = {\n    \"raw spend       \": make_pipeline(StandardScaler(), LinearRegression()),\n    \"log1p transform \": make_pipeline(\n        FunctionTransformer(np.log1p), StandardScaler(), LinearRegression()),\n    \"capped at p99   \": make_pipeline(\n        FunctionTransformer(cap), StandardScaler(), LinearRegression()),\n}\nfor name, m in models.items():\n    s = cross_val_score(m, spend.reshape(-1, 1), y, cv=5,\n                        scoring=\"neg_root_mean_squared_error\")\n    print(f\"{name}  CV RMSE {-s.mean():.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n# Import CV scorer, pipeline, and feature-transform utilities\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import FunctionTransformer, StandardScaler\n\n# Generate heavy-tailed spend where true target scales logarithmically\nrng = np.random.default_rng(0)\nn = 800\nspend = rng.exponential(scale=50, size=n)                     # heavy tail\ny = 2*np.log1p(spend) + rng.normal(scale=0.3, size=n)    # truth is LOGARITHMIC\n\ndef cap(x, p=99):\n    # Winsorize upper tail at the p-th percentile\n    hi = np.percentile(x, p)\n    return np.clip(x, None, hi)\n\n# Compare raw linear, log1p-transformed, and p99-capped models via 5-fold CV\nmodels = {\n    \"raw spend       \": make_pipeline(StandardScaler(), LinearRegression()),\n    # Apply log1p to compress right skew before scaling\n    \"log1p transform \": make_pipeline(\n        FunctionTransformer(np.log1p), StandardScaler(), LinearRegression()),\n    # Apply stateless p99 winsorization via FunctionTransformer\n    \"capped at p99   \": make_pipeline(\n        FunctionTransformer(cap), StandardScaler(), LinearRegression()),\n}\n# Evaluate 5-fold CV RMSE across all three outlier-handling strategies\nfor name, m in models.items():\n    s = cross_val_score(m, spend.reshape(-1, 1), y, cv=5,\n                        scoring=\"neg_root_mean_squared_error\")\n    print(f\"{name}  CV RMSE {-s.mean():.3f}\")",
           "lang": "python",
           "label": "does capping help or hurt a model?",
           "out": "raw spend         CV RMSE 1.330\nlog1p transform   CV RMSE 0.293\ncapped at p99     CV RMSE 1.223"
@@ -669,7 +669,7 @@ registerChapter({
           "h": "The trap: fitting caps on the full dataset leaks"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.base import BaseEstimator, TransformerMixin\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import KFold\n\nclass QuantileCap(BaseEstimator, TransformerMixin):\n    def __init__(self, p=0.99):\n        self.p = p\n    def fit(self, X, y=None):\n        self.hi_ = np.quantile(X, self.p, axis=0)\n        return self\n    def transform(self, X):\n        return np.minimum(X, self.hi_)\n\nrng = np.random.default_rng(3)\nX = rng.normal(size=(400, 1))\nX[:20] = 15.0                                # planted whales\n\nkf = KFold(4, shuffle=True, random_state=0)\nths = [round(float(QuantileCap().fit(X[tr]).hi_[0]), 2) for tr, _ in kf.split(X)]\nprint(\"per-fold cap thresholds:\", ths)\nprint(\"cap fitted on ALL data :\", round(float(QuantileCap().fit(X).hi_[0]), 2))\nprint(\"a global cap lets fold-4's whales set the threshold every other fold sees\")",
+          "code": "import numpy as np\nfrom sklearn.base import BaseEstimator, TransformerMixin\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import KFold\n\n# Custom sklearn transformer learning per-column upper quantile caps during fit\nclass QuantileCap(BaseEstimator, TransformerMixin):\n    def __init__(self, p=0.99):\n        self.p = p\n    # Store per-column quantile threshold computed strictly on fit input X\n    def fit(self, X, y=None):\n        self.hi_ = np.quantile(X, self.p, axis=0)\n        return self\n    # Clip observations at the fitted training-fold cap\n    def transform(self, X):\n        return np.minimum(X, self.hi_)\n\n# Inject 20 extreme values to show how global fitting leaks across folds\nrng = np.random.default_rng(3)\nX = rng.normal(size=(400, 1))\nX[:20] = 15.0                                # planted whales\n\n# Compare per-fold fitted cap thresholds against global all-data cap\nkf = KFold(4, shuffle=True, random_state=0)\nths = [round(float(QuantileCap().fit(X[tr]).hi_[0]), 2) for tr, _ in kf.split(X)]\n# Show that global quantile fitting leaks outlier thresholds across folds\nprint(\"per-fold cap thresholds:\", ths)\nprint(\"cap fitted on ALL data :\", round(float(QuantileCap().fit(X).hi_[0]), 2))\nprint(\"a global cap lets fold-4's whales set the threshold every other fold sees\")",
           "lang": "python",
           "label": "cap thresholds differ per fold — cap inside the pipeline",
           "out": "per-fold cap thresholds: [15.0, 15.0, 15.0, 15.0]\ncap fitted on ALL data : 15.0\na global cap lets fold-4's whales set the threshold every other fold sees"
@@ -727,19 +727,19 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 9,
+        "line": 12,
         "guide": {
-          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate the arguments to rng.exponential and call it before binding x. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to np.percentile and call it before binding (q1, q3). Check the returned type. A function that mutates in place may return None.",
-          "6": "Compute q3 and q1 before applying Sub. Track units or tensor dimensions, then write the result beside iqr.",
-          "7": "Compute x < q1 - 1.5 * iqr and x > q3 + 1.5 * iqr before applying BitOr. Track units or tensor dimensions, then write the result beside iqr_flags.",
-          "9": "Compute x - x.mean() and x.std() before applying Div. Track units or tensor dimensions, then write the result beside z.",
-          "10": "Evaluate np.abs(z) > 3 before assigning z_flags. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to rng.exponential and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to np.percentile and call it before binding (q1, q3). Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute q3 and q1 before applying Sub. Track units or tensor dimensions, then write the result beside iqr.",
+          "9": "Compute x < q1 - 1.5 * iqr and x > q3 + 1.5 * iqr before applying BitOr. Track units or tensor dimensions, then write the result beside iqr_flags.",
+          "12": "Compute x - x.mean() and x.std() before applying Div. Track units or tensor dimensions, then write the result beside z.",
+          "13": "Evaluate np.abs(z) > 3 before assigning z_flags. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -774,7 +774,7 @@ registerChapter({
           "h": "Filter first: variance, correlation, mutual information"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.feature_selection import (VarianceThreshold,\n                                       mutual_info_classif)\n\nrng = np.random.default_rng(0)\nn = 600\nX = np.column_stack([\n    rng.normal(size=n),                      # 0: signal\n    rng.normal(size=n),                      # 1: noise\n    rng.choice([7.0], n),                    # 2: CONSTANT\n    (rng.normal(size=n) > 0).astype(float),  # 3: weak signal\n])\ny = (X[:, 0] + 0.2*X[:, 3] > 0).astype(int)\n\nvt = VarianceThreshold(threshold=0.0).fit(X)\nprint(\"constant columns removed:\", np.where(~vt.get_support())[0])\n\nmi = mutual_info_classif(X, y, random_state=0)\nprint(\"mutual information per column:\", mi.round(3))\nprint(\"columns worth keeping by MI > 0.02:\", np.where(mi > 0.02)[0])",
+          "code": "import numpy as np\nfrom sklearn.feature_selection import (VarianceThreshold,\n                                       mutual_info_classif)\n\n# Build 4 columns: strong signal, noise, zero-variance constant, and weak binary signal\nrng = np.random.default_rng(0)\nn = 600\n# Construct 4 synthetic feature columns with varying signal strengths\nX = np.column_stack([\n    rng.normal(size=n),                      # 0: signal\n    rng.normal(size=n),                      # 1: noise\n    # Include a constant column (zero variance) and a binary threshold column\n    rng.choice([7.0], n),                    # 2: CONSTANT\n    (rng.normal(size=n) > 0).astype(float),  # 3: weak signal\n])\ny = (X[:, 0] + 0.2*X[:, 3] > 0).astype(int)\n\n# Drop zero-variance columns before computing univariate mutual information\nvt = VarianceThreshold(threshold=0.0).fit(X)\nprint(\"constant columns removed:\", np.where(~vt.get_support())[0])\n\n# Score nonlinear feature-target dependence via mutual information\nmi = mutual_info_classif(X, y, random_state=0)\nprint(\"mutual information per column:\", mi.round(3))\nprint(\"columns worth keeping by MI > 0.02:\", np.where(mi > 0.02)[0])",
           "lang": "python",
           "label": "three zero-cost filters",
           "out": "constant columns removed: [2]\nmutual information per column: [0.631 0.005 0.019 0.   ]\ncolumns worth keeping by MI > 0.02: [0]"
@@ -796,7 +796,7 @@ registerChapter({
           "h": "Embedded selection: Lasso and importances do it for free"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.linear_model import Lasso\nfrom sklearn.ensemble import RandomForestRegressor\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n\nrng = np.random.default_rng(1)\nn = 400\nX = rng.normal(size=(n, 8))\nX[:, 2] = X[:, 0] + rng.normal(scale=0.05, size=n)      # redundant twin\ny = 3*X[:,0] - 2*X[:,1] + rng.normal(scale=0.3, size=n)\n\nlas = make_pipeline(StandardScaler(),\n                    Lasso(alpha=0.05)).fit(X, y)\nprint(\"lasso coefs:   \", las[-1].coef_.round(2))\n\nrf = RandomForestRegressor(n_estimators=300, random_state=0).fit(X, y)\nprint(\"rf importances:\", rf.feature_importances_.round(2))",
+          "code": "import numpy as np\nfrom sklearn.linear_model import Lasso\n# Import Random Forest, scaler, and pipeline helper\nfrom sklearn.ensemble import RandomForestRegressor\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n\n# Create dataset where col 2 is a near-duplicate of col 0 (collinear pair)\nrng = np.random.default_rng(1)\nn = 400\n# Generate 8 features, force col 2 ≈ col 0, and build linear target from cols 0,1\nX = rng.normal(size=(n, 8))\nX[:, 2] = X[:, 0] + rng.normal(scale=0.05, size=n)      # redundant twin\ny = 3*X[:,0] - 2*X[:,1] + rng.normal(scale=0.3, size=n)\n\n# L1 Lasso tends to pick one of the collinear twins and zero the other\nlas = make_pipeline(StandardScaler(),\n                    Lasso(alpha=0.05)).fit(X, y)\nprint(\"lasso coefs:   \", las[-1].coef_.round(2))\n\n# Random Forest splits importance across correlated twins\nrf = RandomForestRegressor(n_estimators=300, random_state=0).fit(X, y)\nprint(\"rf importances:\", rf.feature_importances_.round(2))",
           "lang": "python",
           "label": "L1 as a selector + RF importances as cross-check",
           "out": "lasso coefs:    [ 2.83 -1.99  0.04 -0.    0.   -0.   -0.   -0.  ]\nrf importances: [0.32 0.32 0.34 0.   0.   0.   0.   0.  ]"
@@ -851,7 +851,7 @@ registerChapter({
           "h": "Selection is a learned transform — the leakage surface is real"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.feature_selection import SelectFromModel\nfrom sklearn.linear_model import Lasso\nfrom sklearn.ensemble import RandomForestRegressor\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.model_selection import cross_val_score\n\nrng = np.random.default_rng(2)\nn = 500\nX = rng.normal(size=(n, 30))\nX[:, 3] = X[:, 3] + 2.0                                # shift one column\ny = 4*X[:, 3] - 3*X[:, 0] + rng.normal(scale=0.4, size=n)\n\nsel = Pipeline([\n    (\"scale\", StandardScaler()),\n    (\"select\", SelectFromModel(Lasso(alpha=0.05))),\n    (\"rf\", RandomForestRegressor(n_estimators=200, random_state=0)),\n])\ns = cross_val_score(sel, X, y, cv=5, scoring=\"r2\")\nprint(\"pipeline-selected RF CV R²:\", round(s.mean(), 3))\n\nrisky = RandomForestRegressor(n_estimators=200, random_state=0)\nsel_cols = Lasso(alpha=0.05).fit(StandardScaler().fit_transform(X), y)\nkeep = np.where(np.abs(sel_cols.coef_) > 0)[0]\nrisky.fit(StandardScaler().fit_transform(X)[:, keep], y)\nXs = StandardScaler().fit_transform(X)\nprint(\"select-on-all-data R² (LEAKY):  \",\n      round(risky.score(Xs[:, keep], y), 3), \" <- in-sample flattery\")",
+          "code": "import numpy as np\nfrom sklearn.feature_selection import SelectFromModel\n# Import Lasso selector, Random Forest, pipeline, scaler, and CV scorer\nfrom sklearn.linear_model import Lasso\nfrom sklearn.ensemble import RandomForestRegressor\nfrom sklearn.pipeline import Pipeline\n# Import feature scaler and 5-fold CV evaluator\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.model_selection import cross_val_score\n\n# Generate 30 features where only columns 0 and 3 drive the target\nrng = np.random.default_rng(2)\nn = 500\n# Create 30 normal columns, shift col 3, and define sparse linear target\nX = rng.normal(size=(n, 30))\nX[:, 3] = X[:, 3] + 2.0                                # shift one column\ny = 4*X[:, 3] - 3*X[:, 0] + rng.normal(scale=0.4, size=n)\n\n# Leak-free pattern: embed SelectFromModel inside the CV-evaluated Pipeline\nsel = Pipeline([\n    (\"scale\", StandardScaler()),\n    (\"select\", SelectFromModel(Lasso(alpha=0.05))),\n    (\"rf\", RandomForestRegressor(n_estimators=200, random_state=0)),\n])\n# Evaluate honest out-of-fold R^2 with selection re-fit per training fold\ns = cross_val_score(sel, X, y, cv=5, scoring=\"r2\")\nprint(\"pipeline-selected RF CV R²:\", round(s.mean(), 3))\n\n# Leaky pattern: select features and evaluate in-sample on the full dataset\nrisky = RandomForestRegressor(n_estimators=200, random_state=0)\nsel_cols = Lasso(alpha=0.05).fit(StandardScaler().fit_transform(X), y)\nkeep = np.where(np.abs(sel_cols.coef_) > 0)[0]\n# Fit and score RF on the exact same selected full-dataset columns (inflated R^2)\nrisky.fit(StandardScaler().fit_transform(X)[:, keep], y)\nXs = StandardScaler().fit_transform(X)\nprint(\"select-on-all-data R² (LEAKY):  \",\n      round(risky.score(Xs[:, keep], y), 3), \" <- in-sample flattery\")",
           "lang": "python",
           "label": "SelectFromModel inside the pipeline — the safe pattern",
           "out": "pipeline-selected RF CV R²: 0.976\nselect-on-all-data R² (LEAKY):   0.997  <- in-sample flattery"
@@ -909,17 +909,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 14,
+        "line": 18,
         "guide": {
-          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate 600 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Evaluate the arguments to np.column_stack and call it before binding X. Check the returned type. A function that mutates in place may return None.",
-          "12": "Evaluate the arguments to (X[:, 0] + 0.2 * X[:, 3] > 0).astype and call it before binding y. Check the returned type. A function that mutates in place may return None.",
-          "14": "Evaluate the arguments to VarianceThreshold(threshold=0.0).fit and call it before binding vt. Check the returned type. A function that mutates in place may return None.",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "17": "Evaluate the arguments to mutual_info_classif and call it before binding mi. Check the returned type. A function that mutates in place may return None.",
-          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate 600 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate the arguments to np.column_stack and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to (X[:, 0] + 0.2 * X[:, 3] > 0).astype and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate the arguments to VarianceThreshold(threshold=0.0).fit and call it before binding vt. Check the returned type. A function that mutates in place may return None.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Evaluate the arguments to mutual_info_classif and call it before binding mi. Check the returned type. A function that mutates in place may return None.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -951,7 +951,7 @@ registerChapter({
           "h": "Log first: the one-line fix for heavy tails"
         },
         {
-          "code": "import numpy as np\nfrom scipy import stats\n\nrng = np.random.default_rng(0)\nx = rng.exponential(scale=100, size=1000)       # revenue-like tail\n\nprint(\"raw   skew:\", round(float(stats.skew(x)), 2))\nxl = np.log1p(x)\nprint(\"log1p skew:\", round(float(stats.skew(xl)), 2))\nprint(\"raw   range:\", round(x.min(), 1), \"-\", round(x.max(), 1))\nprint(\"log1p range:\", round(xl.min(), 2), \"-\", round(xl.max(), 2))",
+          "code": "import numpy as np\nfrom scipy import stats\n\n# Sample skewed exponential data and compare skewness/range before vs after log1p\nrng = np.random.default_rng(0)\nx = rng.exponential(scale=100, size=1000)       # revenue-like tail\n\nprint(\"raw   skew:\", round(float(stats.skew(x)), 2))\nxl = np.log1p(x)\n# Report compressed skewness and value range after log1p transform\nprint(\"log1p skew:\", round(float(stats.skew(xl)), 2))\nprint(\"raw   range:\", round(x.min(), 1), \"-\", round(x.max(), 1))\nprint(\"log1p range:\", round(xl.min(), 2), \"-\", round(xl.max(), 2))",
           "lang": "python",
           "label": "before/after log1p on exponential data",
           "out": "raw   skew: 2.19\nlog1p skew: -0.89\nraw   range: 0.0 - 815.1\nlog1p range: 0.05 - 6.7"
@@ -973,7 +973,7 @@ registerChapter({
           "h": "Binning: per-segment effects for nonlinear relationships"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.preprocessing import KBinsDiscretizer, StandardScaler\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.model_selection import cross_val_score\n\nrng = np.random.default_rng(1)\nn = 600\nx = rng.uniform(0, 100, n)\ny = np.where(x < 20, 5, np.where(x < 60, 2, 8)) + rng.normal(scale=0.4, size=n)\nX = x.reshape(-1, 1)\n\nraw = cross_val_score(make_pipeline(StandardScaler(), LinearRegression()),\n                      X, y, cv=5, scoring=\"r2\")\nbinned = make_pipeline(\n    KBinsDiscretizer(n_bins=5, encode=\"onehot\",\n                     strategy=\"quantile\"),\n    LinearRegression())\nb_score = cross_val_score(binned, X, y, cv=5, scoring=\"r2\")\nprint(\"raw linear CV R²:      \", round(raw.mean(), 3))\nprint(\"binned(5) linear CV R²:\", round(b_score.mean(), 3))",
+          "code": "import numpy as np\nfrom sklearn.preprocessing import KBinsDiscretizer, StandardScaler\n# Import linear regressor, pipeline, and CV scorer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.model_selection import cross_val_score\n\n# Generate piecewise-constant step function where raw linear fit fails\nrng = np.random.default_rng(1)\nn = 600\n# Create 3-regime step target y across [0, 100] and reshape X to 2D\nx = rng.uniform(0, 100, n)\ny = np.where(x < 20, 5, np.where(x < 60, 2, 8)) + rng.normal(scale=0.4, size=n)\nX = x.reshape(-1, 1)\n\n# Compare raw linear regression vs quantile-binned one-hot linear regression\nraw = cross_val_score(make_pipeline(StandardScaler(), LinearRegression()),\n                      X, y, cv=5, scoring=\"r2\")\n# Discretize x into 5 equal-count quantile bins and one-hot encode bin IDs\nbinned = make_pipeline(\n    KBinsDiscretizer(n_bins=5, encode=\"onehot\",\n                     strategy=\"quantile\"),\n    LinearRegression())\n# Score binned linear pipeline via 5-fold CV R^2 and compare against raw linear\nb_score = cross_val_score(binned, X, y, cv=5, scoring=\"r2\")\nprint(\"raw linear CV R²:      \", round(raw.mean(), 3))\nprint(\"binned(5) linear CV R²:\", round(b_score.mean(), 3))",
           "lang": "python",
           "label": "KBinsDiscretizer + one-hot = learned breakpoints",
           "out": "raw linear CV R²:       0.376\nbinned(5) linear CV R²: 0.906"
@@ -1028,7 +1028,7 @@ registerChapter({
           "h": "Splines and target-aware transforms — beyond boxes"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.preprocessing import SplineTransformer, StandardScaler\nfrom sklearn.linear_model import Ridge\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.model_selection import cross_val_score\n\nrng = np.random.default_rng(2)\nn = 500\nx = rng.uniform(0, 10, n)\ny = np.sin(x) + rng.normal(scale=0.2, size=n)     # smooth nonlinearity\nX = x.reshape(-1, 1)\n\nraw = cross_val_score(make_pipeline(StandardScaler(), Ridge()), X, y, cv=5,\n                      scoring=\"r2\")\nspl = cross_val_score(make_pipeline(SplineTransformer(n_knots=6, degree=3),\n                                    Ridge()), X, y, cv=5, scoring=\"r2\")\nprint(\"linear ridge CV R²:  \", round(raw.mean(), 3))\nprint(\"spline ridge CV R²:  \", round(spl.mean(), 3))",
+          "code": "import numpy as np\nfrom sklearn.preprocessing import SplineTransformer, StandardScaler\n# Import Ridge regression, pipeline, and CV scorer\nfrom sklearn.linear_model import Ridge\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.model_selection import cross_val_score\n\n# Generate smooth sinusoidal relationship where a straight line underfits\nrng = np.random.default_rng(2)\nn = 500\n# Sample x on [0, 10] and add Gaussian noise to sin(x)\nx = rng.uniform(0, 10, n)\ny = np.sin(x) + rng.normal(scale=0.2, size=n)     # smooth nonlinearity\nX = x.reshape(-1, 1)\n\n# Compare linear Ridge vs cubic B-spline basis + Ridge in 5-fold CV\nraw = cross_val_score(make_pipeline(StandardScaler(), Ridge()), X, y, cv=5,\n                      scoring=\"r2\")\n# Expand x into 6-knot cubic B-spline basis functions before Ridge regression\nspl = cross_val_score(make_pipeline(SplineTransformer(n_knots=6, degree=3),\n                                    Ridge()), X, y, cv=5, scoring=\"r2\")\nprint(\"linear ridge CV R²:  \", round(raw.mean(), 3))\nprint(\"spline ridge CV R²:  \", round(spl.mean(), 3))",
           "lang": "python",
           "label": "spline transform: smooth nonlinearity, linear machinery",
           "out": "linear ridge CV R²:   -0.003\nspline ridge CV R²:   0.899"
@@ -1086,15 +1086,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 7,
+        "line": 8,
         "guide": {
-          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to rng.exponential and call it before binding x. Check the returned type. A function that mutates in place may return None.",
-          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "7": "Evaluate the arguments to np.log1p and call it before binding xl. Check the returned type. A function that mutates in place may return None.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to rng.exponential and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Evaluate the arguments to np.log1p and call it before binding xl. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1128,7 +1128,7 @@ registerChapter({
           "h": "Explode the timestamp — the standard decomposition"
         },
         {
-          "code": "import pandas as pd, numpy as np\n\nts = pd.to_datetime([\"2026-03-09 07:30\", \"2026-12-25 22:15\",\n                     \"2026-07-04 13:00\", \"2026-01-01 05:00\"])\ndf = pd.DataFrame({\"ts\": ts})\ndf[\"hour\"] = df[\"ts\"].dt.hour\ndf[\"dow\"] = df[\"ts\"].dt.dayofweek            # 0=Mon\ndf[\"month\"] = df[\"ts\"].dt.month\ndf[\"is_weekend\"] = (df[\"dow\"] >= 5).astype(int)\ndf[\"days_from_start\"] = (df[\"ts\"] - df[\"ts\"].min()).dt.days\nprint(df[[\"hour\", \"dow\", \"month\", \"is_weekend\", \"days_from_start\"]])",
+          "code": "import pandas as pd, numpy as np\n\n# Parse timestamp strings and derive calendar and elapsed-time features\nts = pd.to_datetime([\"2026-03-09 07:30\", \"2026-12-25 22:15\",\n                     \"2026-07-04 13:00\", \"2026-01-01 05:00\"])\n# Extract hour of day and weekday index (0=Monday .. 6=Sunday)\ndf = pd.DataFrame({\"ts\": ts})\ndf[\"hour\"] = df[\"ts\"].dt.hour\ndf[\"dow\"] = df[\"ts\"].dt.dayofweek            # 0=Mon\n# Extract month, weekend indicator, and days elapsed since earliest record\ndf[\"month\"] = df[\"ts\"].dt.month\ndf[\"is_weekend\"] = (df[\"dow\"] >= 5).astype(int)\ndf[\"days_from_start\"] = (df[\"ts\"] - df[\"ts\"].min()).dt.days\nprint(df[[\"hour\", \"dow\", \"month\", \"is_weekend\", \"days_from_start\"]])",
           "lang": "python",
           "label": "the datetime feature factory",
           "out": "   hour  dow  month  is_weekend  days_from_start\n0     7    0      3           0               67\n1    22    4     12           0              358\n2    13    5      7           1              184\n3     5    3      1           0                0"
@@ -1150,7 +1150,7 @@ registerChapter({
           "h": "Cyclical encoding: sin/cos closes the clock"
         },
         {
-          "code": "import numpy as np, pandas as pd\n\ndf = pd.DataFrame({\"hour\": [0, 6, 12, 18, 23]})\ndf[\"h_sin\"] = np.sin(2*np.pi*df[\"hour\"]/24)\ndf[\"h_cos\"] = np.cos(2*np.pi*df[\"hour\"]/24)\nprint(df.round(3))\n\n# Euclidean distance 23 -> 0 in cycle space:\np23 = np.array([df.h_sin.iloc[-1], df.h_cos.iloc[-1]])\np0  = np.array([df.h_sin.iloc[0],  df.h_cos.iloc[0]])\nprint(\"distance 23h -> 0h (cyclical):\", round(np.linalg.norm(p23-p0), 3))\nprint(\"distance 23h -> 0h (raw):     \", abs(23-0))",
+          "code": "import numpy as np, pandas as pd\n\n# Encode 24-hour clock cyclically onto unit-circle (sin, cos) coordinates\ndf = pd.DataFrame({\"hour\": [0, 6, 12, 18, 23]})\ndf[\"h_sin\"] = np.sin(2*np.pi*df[\"hour\"]/24)\ndf[\"h_cos\"] = np.cos(2*np.pi*df[\"hour\"]/24)\nprint(df.round(3))\n\n# Euclidean distance 23 -> 0 in cycle space:\np23 = np.array([df.h_sin.iloc[-1], df.h_cos.iloc[-1]])\np0  = np.array([df.h_sin.iloc[0],  df.h_cos.iloc[0]])\n# Verify 23:00 and 00:00 are adjacent on the circle despite 23 vs 0 numeric gap\nprint(\"distance 23h -> 0h (cyclical):\", round(np.linalg.norm(p23-p0), 3))\nprint(\"distance 23h -> 0h (raw):     \", abs(23-0))",
           "lang": "python",
           "label": "hour as a circle, not a line",
           "out": "   hour  h_sin  h_cos\n0     0  0.000  1.000\n1     6  1.000  0.000\n2    12  0.000 -1.000\n3    18 -1.000 -0.000\n4    23 -0.259  0.966\ndistance 23h -> 0h (cyclical): 0.261\ndistance 23h -> 0h (raw):      23"
@@ -1217,7 +1217,7 @@ registerChapter({
           "h": "Lags and rolling windows — powerful, and one shift away from leakage"
         },
         {
-          "code": "import numpy as np, pandas as pd\n\ndays = pd.date_range(\"2026-01-01\", periods=12)\ndf = pd.DataFrame({\"day\": days,\n                   \"sales\": [10,12,11,15,14,18,17,21,20,24,22,26]})\n\ndf[\"lag_1\"] = df[\"sales\"].shift(1)             # yesterday\ndf[\"lag_7\"] = df[\"sales\"].shift(7)             # same day last week\ndf[\"roll7_mean\"] = df[\"sales\"].shift(1).rolling(7).mean()   # ends at t-1!\nprint(df[[\"sales\",\"lag_1\",\"lag_7\",\"roll7_mean\"]].head(10).to_string(index=False))\nprint()\nprint(\"row 12 would be predicted from features ending at row 11 — future-free\")",
+          "code": "import numpy as np, pandas as pd\n\n# Create a 12-day daily sales series\ndays = pd.date_range(\"2026-01-01\", periods=12)\ndf = pd.DataFrame({\"day\": days,\n                   \"sales\": [10,12,11,15,14,18,17,21,20,24,22,26]})\n\n# Shift strictly into the past before rolling so target sales[t] never leaks\ndf[\"lag_1\"] = df[\"sales\"].shift(1)             # yesterday\ndf[\"lag_7\"] = df[\"sales\"].shift(7)             # same day last week\ndf[\"roll7_mean\"] = df[\"sales\"].shift(1).rolling(7).mean()   # ends at t-1!\n# Print first 10 rows confirming lag/rolling features never peek at current sales\nprint(df[[\"sales\",\"lag_1\",\"lag_7\",\"roll7_mean\"]].head(10).to_string(index=False))\nprint()\nprint(\"row 12 would be predicted from features ending at row 11 — future-free\")",
           "lang": "python",
           "label": "leakage-safe history features",
           "out": " sales  lag_1  lag_7  roll7_mean\n    10    NaN    NaN         NaN\n    12   10.0    NaN         NaN\n    11   12.0    NaN         NaN\n    15   11.0    NaN         NaN\n    14   15.0    NaN         NaN\n    18   14.0    NaN         NaN\n    17   18.0    NaN         NaN\n    21   17.0   10.0   13.857143\n    20   21.0   12.0   15.428571\n    24   20.0   11.0   16.571429\n\nrow 12 would be predicted from features ending at row 11 — future-free"
@@ -1275,16 +1275,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to pd.to_datetime and call it before binding ts. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate df['ts'].dt.hour before assigning df['hour']. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Evaluate df['ts'].dt.dayofweek before assigning df['dow']. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "7": "Evaluate df['ts'].dt.month before assigning df['month']. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "8": "Evaluate the arguments to (df['dow'] >= 5).astype and call it before binding df['is_weekend']. Check the returned type. A function that mutates in place may return None.",
-          "9": "Evaluate (df['ts'] - df['ts'].min()).dt.days before assigning df['days_from_start']. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to pd.to_datetime and call it before binding ts. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate df['ts'].dt.hour before assigning df['hour']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate df['ts'].dt.dayofweek before assigning df['dow']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Evaluate df['ts'].dt.month before assigning df['month']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Evaluate the arguments to (df['dow'] >= 5).astype and call it before binding df['is_weekend']. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate (df['ts'] - df['ts'].min()).dt.days before assigning df['days_from_start']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1316,7 +1316,7 @@ registerChapter({
           "h": "The leak, demonstrated"
         },
         {
-          "code": "import numpy as np, pandas as pd\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.linear_model import LogisticRegression\n\nrng = np.random.default_rng(0)\nn = 600\ncity = rng.choice([f\"city_{i}\" for i in range(60)], n)\ny = rng.integers(0, 2, n)                      # target INDEPENDENT of city!\ndf = pd.DataFrame({\"city\": city, \"y\": y})\n\nnaive = df[\"city\"].map(df.groupby(\"city\")[\"y\"].mean())   # LEAKY encoding\ns = cross_val_score(LogisticRegression(), naive.to_frame(), y, cv=5)\nprint(\"naive target-encoding CV acc:\", round(s.mean(), 3))\nprint(\"truth (random guessing):     0.500\")\nprint(\"the 'feature' leaked each row's own label into its own encoding\")",
+          "code": "import numpy as np, pandas as pd\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.linear_model import LogisticRegression\n\n# Generate pure-noise binary targets completely independent of city labels\nrng = np.random.default_rng(0)\nn = 600\n# Sample 60 random city categories and independent 50/50 binary labels\ncity = rng.choice([f\"city_{i}\" for i in range(60)], n)\ny = rng.integers(0, 2, n)                      # target INDEPENDENT of city!\ndf = pd.DataFrame({\"city\": city, \"y\": y})\n\n# Compute naive in-sample target mean encoding and evaluate inflated CV score\nnaive = df[\"city\"].map(df.groupby(\"city\")[\"y\"].mean())   # LEAKY encoding\ns = cross_val_score(LogisticRegression(), naive.to_frame(), y, cv=5)\n# Report illusory CV accuracy vs true 0.500 chance baseline\nprint(\"naive target-encoding CV acc:\", round(s.mean(), 3))\nprint(\"truth (random guessing):     0.500\")\nprint(\"the 'feature' leaked each row's own label into its own encoding\")",
           "lang": "python",
           "label": "naive encoding inflates CV — watch it lie",
           "out": "naive target-encoding CV acc: 0.638\ntruth (random guessing):     0.500\nthe 'feature' leaked each row's own label into its own encoding"
@@ -1338,7 +1338,7 @@ registerChapter({
           "h": "Out-of-fold encoding: the leak-proof construction"
         },
         {
-          "code": "import numpy as np, pandas as pd\nfrom sklearn.model_selection import StratifiedKFold\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\n\nrng = np.random.default_rng(0)\nn = 600\ncity = rng.choice([f\"city_{i}\" for i in range(60)], n)\ny = rng.integers(0, 2, n)\ndf = pd.DataFrame({\"city\": city, \"y\": y})\n\ndef oof_target_encode(col, y, n_splits=5, m=20, seed=0):\n    skf = StratifiedKFold(n_splits, shuffle=True, random_state=seed)\n    enc = np.zeros(len(y))\n    prior = y.mean()\n    for tr, va in skf.split(col, y):\n        stats = (pd.DataFrame({\"c\": col.iloc[tr], \"y\": y.iloc[tr]})\n                 .groupby(\"c\")[\"y\"].agg([\"mean\", \"count\"]))\n        smooth = (stats[\"count\"]*stats[\"mean\"] + m*prior) / (stats[\"count\"] + m)\n        enc[va] = col.iloc[va].map(smooth).fillna(prior)\n    return enc\n\nenc_oof = oof_target_encode(df[\"city\"], df[\"y\"])\ns = cross_val_score(LogisticRegression(), enc_oof.reshape(-1,1), y, cv=5)\nprint(\"OOF target-encoding CV acc:\", round(s.mean(), 3))\nprint(\"honest! city truly carries no signal\")",
+          "code": "import numpy as np, pandas as pd\nfrom sklearn.model_selection import StratifiedKFold\n# Import classifier and CV scorer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\n\n# Generate independent random cities and binary targets\nrng = np.random.default_rng(0)\nn = 600\n# Assign 60 random city labels paired with uncorrelated binary targets\ncity = rng.choice([f\"city_{i}\" for i in range(60)], n)\ny = rng.integers(0, 2, n)\ndf = pd.DataFrame({\"city\": city, \"y\": y})\n\ndef oof_target_encode(col, y, n_splits=5, m=20, seed=0):\n    # Encode each validation fold using only training-fold smoothed target means\n    skf = StratifiedKFold(n_splits, shuffle=True, random_state=seed)\n    enc = np.zeros(len(y))\n    prior = y.mean()\n    for tr, va in skf.split(col, y):\n        # Apply additive m-estimate smoothing toward the global training prior\n        stats = (pd.DataFrame({\"c\": col.iloc[tr], \"y\": y.iloc[tr]})\n                 .groupby(\"c\")[\"y\"].agg([\"mean\", \"count\"]))\n        smooth = (stats[\"count\"]*stats[\"mean\"] + m*prior) / (stats[\"count\"] + m)\n        # Map smoothed training statistics onto validation rows, falling back to prior\n        enc[va] = col.iloc[va].map(smooth).fillna(prior)\n    return enc\n\n# Verify OOF target encoding yields honest ~0.50 CV accuracy on uninformative cities\nenc_oof = oof_target_encode(df[\"city\"], df[\"y\"])\ns = cross_val_score(LogisticRegression(), enc_oof.reshape(-1,1), y, cv=5)\nprint(\"OOF target-encoding CV acc:\", round(s.mean(), 3))\nprint(\"honest! city truly carries no signal\")",
           "lang": "python",
           "label": "manual OOF target encoder — 20 lines that save projects",
           "out": "OOF target-encoding CV acc: 0.517\nhonest! city truly carries no signal"
@@ -1360,7 +1360,7 @@ registerChapter({
           "h": "Smoothing, unknown categories, and the production contract"
         },
         {
-          "code": "import numpy as np, pandas as pd\nfrom sklearn.preprocessing import TargetEncoder\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\n\nrng = np.random.default_rng(1)\nn = 3000\ncity = rng.choice([f\"c{i}\" for i in range(400)], n)      # long tail\nsignal = np.where(city == \"c0\", 1, 0)                     # one city = hot\ny = rng.binomial(1, 0.2 + 0.6*signal)\n\npipe = make_pipeline(TargetEncoder(smooth=\"auto\", cv=5),\n                     LogisticRegression(max_iter=1000))\ns = cross_val_score(pipe, city.reshape(-1,1), y, cv=5)\nprint(\"400-city column, CV AUC-style acc:\", round(s.mean(), 3))\n\nenc = TargetEncoder(smooth=\"auto\").fit(city.reshape(-1,1), y)\nprint(\"seen 'c0' encodes to:\", enc.transform(pd.DataFrame({\"city\":[\"c0\"]})).round(3)[0])\nprint(\"unseen 'z9' falls back to prior:\",\n      float(enc.transform(pd.DataFrame({\"city\":[\"z9\"]})).round(3)[0]))",
+          "code": "import numpy as np, pandas as pd\nfrom sklearn.preprocessing import TargetEncoder\n# Import pipeline, classifier, and CV scorer\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\n\n# Simulate 400 high-cardinality cities where only 'c0' boosts conversion\nrng = np.random.default_rng(1)\nn = 3000\n# Draw 400 cities and boost positive probability exclusively for city 'c0'\ncity = rng.choice([f\"c{i}\" for i in range(400)], n)      # long tail\nsignal = np.where(city == \"c0\", 1, 0)                     # one city = hot\ny = rng.binomial(1, 0.2 + 0.6*signal)\n\n# Evaluate built-in cross-fitted TargetEncoder inside a sklearn pipeline\npipe = make_pipeline(TargetEncoder(smooth=\"auto\", cv=5),\n                     LogisticRegression(max_iter=1000))\ns = cross_val_score(pipe, city.reshape(-1,1), y, cv=5)\nprint(\"400-city column, CV AUC-style acc:\", round(s.mean(), 3))\n\n# Fit standalone TargetEncoder to inspect seen vs unseen category fallback\nenc = TargetEncoder(smooth=\"auto\").fit(city.reshape(-1,1), y)\nprint(\"seen 'c0' encodes to:\", enc.transform(pd.DataFrame({\"city\":[\"c0\"]})).round(3)[0])\nprint(\"unseen 'z9' falls back to prior:\",\n      float(enc.transform(pd.DataFrame({\"city\":[\"z9\"]})).round(3)[0]))",
           "lang": "python",
           "label": "sklearn's TargetEncoder end-to-end",
           "out": "400-city column, CV AUC-style acc: 0.799\nseen 'c0' encodes to: [1.]\nunseen 'z9' falls back to prior: 0.201"
@@ -1463,18 +1463,18 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 10,
+        "line": 13,
         "guide": {
-          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate 600 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Evaluate the arguments to rng.choice and call it before binding city. Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to rng.integers and call it before binding y. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "10": "Evaluate the arguments to df['city'].map and call it before binding naive. Check the returned type. A function that mutates in place may return None.",
-          "11": "Evaluate the arguments to cross_val_score and call it before binding s. Check the returned type. A function that mutates in place may return None.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate 600 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate the arguments to rng.choice and call it before binding city. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to rng.integers and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to df['city'].map and call it before binding naive. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to cross_val_score and call it before binding s. Check the returned type. A function that mutates in place may return None.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1518,7 +1518,7 @@ registerChapter({
           "setup": "feateng"
         },
         {
-          "code": "rows = [(\"A\",0),(\"B\",1),(\"A\",1),(\"C\",0)]\ndef encode(train, key, m=2):\n    prior = sum(y for _,y in train)/len(train)\n    vals = [y for k,y in train if k==key]\n    return (sum(vals)+m*prior)/(len(vals)+m)\n\nresult = []\nfor i,(key,_) in enumerate(rows):\n    train = [row for j,row in enumerate(rows) if j//2 != i//2]\n    result.append(round(encode(train,key),3))\nassert result == [.667,.5,.333,.5]\nprint(\"Training\",result,\"new D\",encode(rows,\"D\"))",
+          "code": "# Tiny (category, target) dataset for 2-fold out-of-fold target encoding\nrows = [(\"A\",0),(\"B\",1),(\"A\",1),(\"C\",0)]\ndef encode(train, key, m=2):\n    # Compute global training prior and m-smoothed category mean\n    prior = sum(y for _,y in train)/len(train)\n    vals = [y for k,y in train if k==key]\n    return (sum(vals)+m*prior)/(len(vals)+m)\n\nresult = []\nfor i,(key,_) in enumerate(rows):\n    # Exclude the current 2-row block (j//2 == i//2) to prevent target leakage\n    train = [row for j,row in enumerate(rows) if j//2 != i//2]\n    result.append(round(encode(train,key),3))\n# Verify OOF smoothed encodings and fallback encoding for unseen key 'D'\nassert result == [.667,.5,.333,.5]\nprint(\"Training\",result,\"new D\",encode(rows,\"D\"))",
           "lang": "python",
           "label": "lab_feateng.py",
           "out": "Training [0.667, 0.5, 0.333, 0.5] new D 0.5"
@@ -1573,18 +1573,18 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 2,
+        "line": 4,
         "guide": {
-          "0": "Evaluate [('A', 0), ('B', 1), ('A', 1), ('C', 0)] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Evaluate [] before assigning result. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "7": "Bind (i, (key, _)) to each item of enumerate(rows). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "10": "The invariant is result == [0.667, 0.5, 0.333, 0.5]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "2": "Compute sum((y for _, y in train)) and len(train) before applying Div. Track units or tensor dimensions, then write the result beside prior.",
-          "3": "Build vals by iterating over train. Follow one retained item through each filter and into the output.",
-          "4": "Return (sum(vals) + m * prior) / (len(vals) + m) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "8": "Build train by iterating over enumerate(rows). Follow one retained item through each filter and into the output.",
-          "9": "Call result.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "1": "Evaluate [('A', 0), ('B', 1), ('A', 1), ('C', 0)] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate [] before assigning result. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Bind (i, (key, _)) to each item of enumerate(rows). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "The invariant is result == [0.667, 0.5, 0.333, 0.5]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Compute sum((y for _, y in train)) and len(train) before applying Div. Track units or tensor dimensions, then write the result beside prior.",
+          "5": "Build vals by iterating over train. Follow one retained item through each filter and into the output.",
+          "6": "Return (sum(vals) + m * prior) / (len(vals) + m) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "11": "Build train by iterating over enumerate(rows). Follow one retained item through each filter and into the output.",
+          "12": "Call result.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       }
     }

@@ -41,7 +41,7 @@ registerChapter({
           "h": "Decompose with one call"
         },
         {
-          "code": "import numpy as np, pandas as pd\nfrom statsmodels.tsa.seasonal import seasonal_decompose\n\nrng = np.random.default_rng(0)\nmonths = pd.date_range(\"2023-01\", periods=48, freq=\"MS\")\ntrend = np.linspace(100, 160, 48)\nseasonal = np.array([8, 6, 2, -2, 0, 4, 10, 12, 4, -2, -4, 6] * 4)\ny = trend + seasonal + rng.normal(scale=2.0, size=48)\ns = pd.Series(y, index=months, name=\"sales\")\n\nres = seasonal_decompose(s, model=\"additive\", period=12)\nprint(\"trend first/last:\", res.trend.dropna().iloc[[0, -1]].round(1).tolist())\nprint(\"seasonal December effect:\", round(res.seasonal.iloc[7], 1))\nprint(\"residual std:\", round(res.resid.std(), 2))\nprint(\"reconstruction max abs error:\", round(\n      np.nanmax(np.abs(res.trend + res.seasonal + res.resid - s)), 6))",
+          "code": "import numpy as np, pandas as pd\nfrom statsmodels.tsa.seasonal import seasonal_decompose\n\n# Synthesize 48 months of additive trend + 12-month seasonality + noise\nrng = np.random.default_rng(0)\nmonths = pd.date_range(\"2023-01\", periods=48, freq=\"MS\")\ntrend = np.linspace(100, 160, 48)\n# Combine repeating 12-month seasonal offsets with Gaussian noise\nseasonal = np.array([8, 6, 2, -2, 0, 4, 10, 12, 4, -2, -4, 6] * 4)\ny = trend + seasonal + rng.normal(scale=2.0, size=48)\ns = pd.Series(y, index=months, name=\"sales\")\n\n# Decompose into trend, seasonal, and residual components and check reconstruction\nres = seasonal_decompose(s, model=\"additive\", period=12)\nprint(\"trend first/last:\", res.trend.dropna().iloc[[0, -1]].round(1).tolist())\nprint(\"seasonal December effect:\", round(res.seasonal.iloc[7], 1))\n# Verify residual noise scale and exact additive reconstruction identity\nprint(\"residual std:\", round(res.resid.std(), 2))\nprint(\"reconstruction max abs error:\", round(\n      np.nanmax(np.abs(res.trend + res.seasonal + res.resid - s)), 6))",
           "lang": "python",
           "label": "seasonal_decompose on monthly data",
           "out": "trend first/last: [111.2, 157.1]\nseasonal December effect: 9.8\nresidual std: 1.3\nreconstruction max abs error: 0.0"
@@ -63,7 +63,7 @@ registerChapter({
           "h": "Detrending and deseasonalising — the two questions every series answers"
         },
         {
-          "code": "import numpy as np, pandas as pd\nfrom statsmodels.tsa.seasonal import seasonal_decompose\n\nrng = np.random.default_rng(0)\nmonths = pd.date_range(\"2023-01\", periods=48, freq=\"MS\")\ny = pd.Series(np.linspace(100, 160, 48)\n              + np.array([8, 6, 2, -2, 0, 4, 10, 12, 4, -2, -4, 6] * 4)\n              + rng.normal(scale=2.0, size=48), index=months)\n\nres = seasonal_decompose(y, model=\"additive\", period=12)\ndetrended = y - res.trend\ndeseason = y - res.seasonal\nboth = y - res.trend - res.seasonal\n\nprint(\"raw      std:\", round(y.std(), 1))\nprint(\"detrended std:\", round(detrended.std(), 1))\nprint(\"deseason std :\", round(deseason.std(), 1))\nprint(\"both removed :\", round(both.std(), 1),\n      \"(≈ residual std = irreducible noise)\")",
+          "code": "import numpy as np, pandas as pd\nfrom statsmodels.tsa.seasonal import seasonal_decompose\n\n# Build 4-year monthly series combining linear trend, annual cycle, and noise\nrng = np.random.default_rng(0)\nmonths = pd.date_range(\"2023-01\", periods=48, freq=\"MS\")\n# Sum linear trend, 12-month seasonality, and normal noise into a Series\ny = pd.Series(np.linspace(100, 160, 48)\n              + np.array([8, 6, 2, -2, 0, 4, 10, 12, 4, -2, -4, 6] * 4)\n              + rng.normal(scale=2.0, size=48), index=months)\n\n# Subtract trend and seasonal components sequentially to isolate residual noise\nres = seasonal_decompose(y, model=\"additive\", period=12)\ndetrended = y - res.trend\ndeseason = y - res.seasonal\nboth = y - res.trend - res.seasonal\n\n# Compare standard deviation reduction as structured components are removed\nprint(\"raw      std:\", round(y.std(), 1))\nprint(\"detrended std:\", round(detrended.std(), 1))\n# Show remaining variation after removing seasonality and both components\nprint(\"deseason std :\", round(deseason.std(), 1))\nprint(\"both removed :\", round(both.std(), 1),\n      \"(≈ residual std = irreducible noise)\")",
           "lang": "python",
           "label": "remove layers, see what remains",
           "out": "raw      std: 19.0\ndetrended std: 5.5\ndeseason std : 18.4\nboth removed : 1.3 (≈ residual std = irreducible noise)"
@@ -118,7 +118,7 @@ registerChapter({
           "h": "STL: decomposition that adapts when seasonality evolves"
         },
         {
-          "code": "import numpy as np, pandas as pd\nfrom statsmodels.tsa.seasonal import STL, seasonal_decompose\n\nrng = np.random.default_rng(1)\nmonths = pd.date_range(\"2022-01\", periods=60, freq=\"MS\")\ntrend = np.linspace(100, 180, 60)\n# seasonality GROWS with level: multiplicative behaviour\nseasonal = np.array([0.10, 0.06, 0.02, -0.02, 0, 0.05,\n                     0.12, 0.14, 0.05, -0.02, -0.05, 0.08] * 5) * trend\ny = pd.Series(trend + seasonal + rng.normal(scale=2.0, size=60),\n              index=months)\n\nstl = STL(y, period=12, robust=True).fit()\ncls = seasonal_decompose(y, model=\"additive\", period=12)\n\ndec = [12, 24, 36, 48, 59]\nprint(\"December seasonal (STL):      \",\n      [round(stl.seasonal.iloc[d], 1) for d in dec])\nprint(\"December seasonal (classical):\",\n      [round(cls.seasonal.iloc[d], 1) for d in dec])\nprint(\"true December contribution:   \",\n      [round(y.iloc[d] - trend[d] - rng_normal_fixed(d), 1)\n       for d in dec]\n      if False else \"grows 10.0 -> 14.4 with level\")",
+          "code": "import numpy as np, pandas as pd\nfrom statsmodels.tsa.seasonal import STL, seasonal_decompose\n\n# Simulate 5 years where seasonal amplitude grows proportionally with trend level\nrng = np.random.default_rng(1)\nmonths = pd.date_range(\"2022-01\", periods=60, freq=\"MS\")\ntrend = np.linspace(100, 180, 60)\n# seasonality GROWS with level: multiplicative behaviour\nseasonal = np.array([0.10, 0.06, 0.02, -0.02, 0, 0.05,\n                     0.12, 0.14, 0.05, -0.02, -0.05, 0.08] * 5) * trend\ny = pd.Series(trend + seasonal + rng.normal(scale=2.0, size=60),\n              index=months)\n\n# Compare adaptive LOESS-based STL against fixed-amplitude classical decomposition\nstl = STL(y, period=12, robust=True).fit()\ncls = seasonal_decompose(y, model=\"additive\", period=12)\n\n# Inspect December seasonal estimates across years (12, 24, 36, 48, 59)\ndec = [12, 24, 36, 48, 59]\nprint(\"December seasonal (STL):      \",\n      [round(stl.seasonal.iloc[d], 1) for d in dec])\n# Compare classical constant seasonal factor against STL's growing amplitude\nprint(\"December seasonal (classical):\",\n      [round(cls.seasonal.iloc[d], 1) for d in dec])\nprint(\"true December contribution:   \",\n      [round(y.iloc[d] - trend[d] - rng_normal_fixed(d), 1)\n       for d in dec]\n      if False else \"grows 10.0 -> 14.4 with level\")",
           "lang": "python",
           "label": "STL vs classical on drifting seasonality",
           "out": "December seasonal (STL):       [np.float64(5.8), np.float64(7.0), np.float64(8.7), np.float64(10.4), np.float64(6.0)]\nDecember seasonal (classical): [np.float64(6.5), np.float64(6.5), np.float64(6.5), np.float64(6.5), np.float64(6.2)]\ntrue December contribution:    grows 10.0 -> 14.4 with level"
@@ -176,19 +176,19 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 5,
+        "line": 6,
         "guide": {
-          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to pd.date_range and call it before binding months. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to np.linspace and call it before binding trend. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to np.array and call it before binding seasonal. Check the returned type. A function that mutates in place may return None.",
-          "7": "Compute trend + seasonal and rng.normal(scale=2.0, size=48) before applying Add. Track units or tensor dimensions, then write the result beside y.",
-          "8": "Evaluate the arguments to pd.Series and call it before binding s. Check the returned type. A function that mutates in place may return None.",
-          "10": "Evaluate the arguments to seasonal_decompose and call it before binding res. Check the returned type. A function that mutates in place may return None.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to pd.date_range and call it before binding months. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to np.linspace and call it before binding trend. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to np.array and call it before binding seasonal. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute trend + seasonal and rng.normal(scale=2.0, size=48) before applying Add. Track units or tensor dimensions, then write the result beside y.",
+          "10": "Evaluate the arguments to pd.Series and call it before binding s. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to seasonal_decompose and call it before binding res. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -219,7 +219,7 @@ registerChapter({
           "h": "ADF on raw vs differenced data"
         },
         {
-          "code": "import numpy as np\nfrom statsmodels.tsa.stattools import adfuller\n\nrng = np.random.default_rng(0)\nt = np.arange(200)\ny_trend = 0.3*t + rng.normal(scale=3.0, size=200)          # trending\ny_stat  = rng.normal(scale=3.0, size=200)                  # stationary\n\nfor name, s in [(\"trending raw \", y_trend),\n                (\"trending diff\", np.diff(y_trend)),\n                (\"stationary   \", y_stat)]:\n    stat, pval, *_ = adfuller(s)\n    print(f\"{name}: ADF stat {stat:7.3f}   p-value {pval:.4f}\"\n          f\"   -> {'stationary' if pval < 0.05 else 'NON-stationary'}\")",
+          "code": "import numpy as np\nfrom statsmodels.tsa.stattools import adfuller\n\n# Generate linear-trend series and pure stationary white noise\nrng = np.random.default_rng(0)\nt = np.arange(200)\ny_trend = 0.3*t + rng.normal(scale=3.0, size=200)          # trending\ny_stat  = rng.normal(scale=3.0, size=200)                  # stationary\n\n# Run Augmented Dickey-Fuller unit-root test before and after first differencing\nfor name, s in [(\"trending raw \", y_trend),\n                (\"trending diff\", np.diff(y_trend)),\n                (\"stationary   \", y_stat)]:\n    # Extract ADF test statistic and p-value (p < 0.05 rejects unit root)\n    stat, pval, *_ = adfuller(s)\n    print(f\"{name}: ADF stat {stat:7.3f}   p-value {pval:.4f}\"\n          f\"   -> {'stationary' if pval < 0.05 else 'NON-stationary'}\")",
           "lang": "python",
           "label": "test, difference, re-test",
           "out": "trending raw : ADF stat  -0.712   p-value 0.8436   -> NON-stationary\ntrending diff: ADF stat  -7.501   p-value 0.0000   -> stationary\nstationary   : ADF stat -11.339   p-value 0.0000   -> stationary"
@@ -241,7 +241,7 @@ registerChapter({
           "h": "ADF + KPSS: run both, trust the pair"
         },
         {
-          "code": "import numpy as np\nfrom statsmodels.tsa.stattools import adfuller, kpss\nimport warnings\nwarnings.filterwarnings(\"ignore\")\n\nrng = np.random.default_rng(1)\nt = np.arange(150)\nseries = {\n    \"trending      \": 0.25*t + rng.normal(scale=2.0, size=150),\n    \"stationary    \": rng.normal(scale=2.0, size=150),\n    \"stationary+drift\": rng.normal(scale=2.0, size=150) + np.linspace(0, 8, 150),\n}\nfor name, s in series.items():\n    adf_p = adfuller(s)[1]\n    kpss_p = kpss(s, regression=\"c\", nlags=\"auto\")[1]\n    adf_verdict = \"stationary\" if adf_p < 0.05 else \"non-stationary\"\n    kpss_verdict = \"stationary\" if kpss_p > 0.05 else \"non-stationary\"\n    agree = \"AGREE\" if adf_verdict == kpss_verdict else \"MIXED -> difference once\"\n    print(f\"{name}: ADF p={adf_p:.3f} ({adf_verdict:13s})  \"\n          f\"KPSS p={kpss_p:.3f} ({kpss_verdict:13s})  {agree}\")",
+          "code": "import numpy as np\nfrom statsmodels.tsa.stattools import adfuller, kpss\nimport warnings\nwarnings.filterwarnings(\"ignore\")\n\n# Build trending, stationary, and level-drifting series\nrng = np.random.default_rng(1)\nt = np.arange(150)\n# Construct three test series: trending, stationary noise, and stationary+drift\nseries = {\n    \"trending      \": 0.25*t + rng.normal(scale=2.0, size=150),\n    \"stationary    \": rng.normal(scale=2.0, size=150),\n    \"stationary+drift\": rng.normal(scale=2.0, size=150) + np.linspace(0, 8, 150),\n}\n# Cross-check ADF (H0: non-stationary) against KPSS (H0: stationary)\nfor name, s in series.items():\n    adf_p = adfuller(s)[1]\n    kpss_p = kpss(s, regression=\"c\", nlags=\"auto\")[1]\n    # Interpret opposite null hypotheses: ADF p<0.05 stationary, KPSS p>0.05 stationary\n    adf_verdict = \"stationary\" if adf_p < 0.05 else \"non-stationary\"\n    kpss_verdict = \"stationary\" if kpss_p > 0.05 else \"non-stationary\"\n    agree = \"AGREE\" if adf_verdict == kpss_verdict else \"MIXED -> difference once\"\n    print(f\"{name}: ADF p={adf_p:.3f} ({adf_verdict:13s})  \"\n          f\"KPSS p={kpss_p:.3f} ({kpss_verdict:13s})  {agree}\")",
           "lang": "python",
           "label": "the two-test verdict matrix",
           "out": "trending      : ADF p=0.955 (non-stationary)  KPSS p=0.010 (non-stationary)  AGREE\nstationary    : ADF p=0.000 (stationary   )  KPSS p=0.100 (stationary   )  AGREE\nstationary+drift: ADF p=0.726 (non-stationary)  KPSS p=0.010 (non-stationary)  AGREE"
@@ -296,7 +296,7 @@ registerChapter({
           "h": "Trend-stationary vs difference-stationary — the decision that picks your model"
         },
         {
-          "code": "import numpy as np\nfrom statsmodels.tsa.stattools import adfuller\nimport warnings\nwarnings.filterwarnings(\"ignore\")\n\nrng = np.random.default_rng(2)\nt = np.arange(200)\ntrend_stat = 0.2*t + rng.normal(scale=2.0, size=200)      # trend-stationary\ndiff_stat = np.cumsum(rng.normal(scale=1.0, size=200))    # random walk (unit root)\n\nfor name, s in [(\"trend-stationary \", trend_stat),\n                (\"random walk      \", diff_stat)]:\n    detrended = s - np.polyval(np.polyfit(t, s, 1), t)\n    differenced = np.diff(s)\n    print(f\"{name}: ADF(detrended) p={adfuller(detrended)[1]:.4f}   \"\n          f\"ADF(differenced) p={adfuller(differenced)[1]:.4f}\")",
+          "code": "import numpy as np\nfrom statsmodels.tsa.stattools import adfuller\nimport warnings\nwarnings.filterwarnings(\"ignore\")\n\n# Contrast deterministic trend-stationary process vs stochastic random walk\nrng = np.random.default_rng(2)\nt = np.arange(200)\ntrend_stat = 0.2*t + rng.normal(scale=2.0, size=200)      # trend-stationary\ndiff_stat = np.cumsum(rng.normal(scale=1.0, size=200))    # random walk (unit root)\n\n# Test linear detrending vs first differencing via ADF p-values\nfor name, s in [(\"trend-stationary \", trend_stat),\n                (\"random walk      \", diff_stat)]:\n    # Remove linear trend via OLS fit vs computing first differences y[t]-y[t-1]\n    detrended = s - np.polyval(np.polyfit(t, s, 1), t)\n    differenced = np.diff(s)\n    print(f\"{name}: ADF(detrended) p={adfuller(detrended)[1]:.4f}   \"\n          f\"ADF(differenced) p={adfuller(differenced)[1]:.4f}\")",
           "lang": "python",
           "label": "detrend vs difference: which stationarises which series",
           "out": "trend-stationary : ADF(detrended) p=0.0000   ADF(differenced) p=0.0000\nrandom walk      : ADF(detrended) p=0.3848   ADF(differenced) p=0.0000"
@@ -354,15 +354,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 11,
+        "line": 14,
         "guide": {
-          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to np.arange and call it before binding t. Check the returned type. A function that mutates in place may return None.",
-          "5": "Compute 0.3 * t and rng.normal(scale=3.0, size=200) before applying Add. Track units or tensor dimensions, then write the result beside y_trend.",
-          "6": "Evaluate the arguments to rng.normal and call it before binding y_stat. Check the returned type. A function that mutates in place may return None.",
-          "8": "Bind (name, s) to each item of [('trending raw ', y_trend), ('trending diff', np.diff(y_trend)…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "11": "Evaluate the arguments to adfuller and call it before binding (stat, pval, *_). Check the returned type. A function that mutates in place may return None.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to np.arange and call it before binding t. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute 0.3 * t and rng.normal(scale=3.0, size=200) before applying Add. Track units or tensor dimensions, then write the result beside y_trend.",
+          "7": "Evaluate the arguments to rng.normal and call it before binding y_stat. Check the returned type. A function that mutates in place may return None.",
+          "10": "Bind (name, s) to each item of [('trending raw ', y_trend), ('trending diff', np.diff(y_trend)…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "Evaluate the arguments to adfuller and call it before binding (stat, pval, *_). Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -393,7 +393,7 @@ registerChapter({
           "h": "ACF/PACF on a pure AR(1) — the textbook signature"
         },
         {
-          "code": "import numpy as np\nfrom statsmodels.tsa.stattools import acf, pacf\n\nrng = np.random.default_rng(0)\nn = 2000\neps = rng.normal(scale=1.0, size=n)\ny = np.zeros(n)\nfor t in range(1, n):\n    y[t] = 0.8*y[t-1] + eps[t]                 # AR(1), phi = 0.8\n\na = acf(y, nlags=8)\np = pacf(y, nlags=8)\nprint(\"lag :\", list(range(9)))\nprint(\"ACF :\", a.round(2))\nprint(\"PACF:\", p.round(2))\nprint(\"AR(1) theory: ACF decays 0.8^k;  PACF cuts off after lag 1\")",
+          "code": "import numpy as np\nfrom statsmodels.tsa.stattools import acf, pacf\n\n# Simulate 2000 steps of an AR(1) process with phi=0.8\nrng = np.random.default_rng(0)\nn = 2000\neps = rng.normal(scale=1.0, size=n)\n# Iterate AR(1) recurrence y[t] = 0.8*y[t-1] + eps[t]\ny = np.zeros(n)\nfor t in range(1, n):\n    y[t] = 0.8*y[t-1] + eps[t]                 # AR(1), phi = 0.8\n\n# Compare ACF (geometric decay) vs PACF (sharp cutoff after lag 1)\na = acf(y, nlags=8)\np = pacf(y, nlags=8)\n# Print lag indices alongside autocorrelation and partial autocorrelation values\nprint(\"lag :\", list(range(9)))\nprint(\"ACF :\", a.round(2))\nprint(\"PACF:\", p.round(2))\nprint(\"AR(1) theory: ACF decays 0.8^k;  PACF cuts off after lag 1\")",
           "lang": "python",
           "label": "generate AR(1), read the shapes",
           "out": "lag : [0, 1, 2, 3, 4, 5, 6, 7, 8]\nACF : [1.   0.8  0.64 0.52 0.41 0.32 0.26 0.21 0.17]\nPACF: [ 1.    0.8   0.01  0.01 -0.02 -0.02  0.03  0.01 -0.01]\nAR(1) theory: ACF decays 0.8^k;  PACF cuts off after lag 1"
@@ -415,7 +415,7 @@ registerChapter({
           "h": "The full signature table — diagnosis before fitting"
         },
         {
-          "code": "import numpy as np\nfrom statsmodels.tsa.stattools import acf, pacf\n\nrng = np.random.default_rng(1)\nn = 3000\neps = rng.normal(size=n)\n\nar = np.zeros(n)\nfor t in range(1, n): ar[t] = 0.7*ar[t-1] + eps[t]          # AR(1)\n\nma = np.zeros(n)\nfor t in range(1, n): ma[t] = eps[t] + 0.7*eps[t-1]         # MA(1)\n\nfor name, s in [(\"AR(1)\", ar), (\"MA(1)\", ma)]:\n    a = acf(s, nlags=6); p = pacf(s, nlags=6)\n    print(f\"{name} ACF [1..6]: {a[1:].round(2)}\")\n    print(f\"{name} PACF[1..6]: {p[1:].round(2)}\")",
+          "code": "import numpy as np\nfrom statsmodels.tsa.stattools import acf, pacf\n\n# Simulate AR(1) and MA(1) processes from the same white-noise innovations\nrng = np.random.default_rng(1)\nn = 3000\neps = rng.normal(size=n)\n\nar = np.zeros(n)\nfor t in range(1, n): ar[t] = 0.7*ar[t-1] + eps[t]          # AR(1)\n\nma = np.zeros(n)\nfor t in range(1, n): ma[t] = eps[t] + 0.7*eps[t-1]         # MA(1)\n\n# Compare ACF/PACF signatures: AR cuts off in PACF, MA cuts off in ACF\nfor name, s in [(\"AR(1)\", ar), (\"MA(1)\", ma)]:\n    a = acf(s, nlags=6); p = pacf(s, nlags=6)\n    print(f\"{name} ACF [1..6]: {a[1:].round(2)}\")\n    print(f\"{name} PACF[1..6]: {p[1:].round(2)}\")",
           "lang": "python",
           "label": "AR, MA and ARMA side by side",
           "out": "AR(1) ACF [1..6]: [0.7  0.48 0.34 0.23 0.15 0.1 ]\nAR(1) PACF[1..6]: [ 0.7  -0.    0.01 -0.01 -0.02  0.02]\nMA(1) ACF [1..6]: [ 0.47 -0.    0.01  0.   -0.03 -0.01]\nMA(1) PACF[1..6]: [ 0.47 -0.28  0.2  -0.15  0.07 -0.04]"
@@ -475,7 +475,7 @@ registerChapter({
           "h": "Residual whiteness: the Ljung-Box gate"
         },
         {
-          "code": "import numpy as np\nfrom statsmodels.tsa.arima.model import ARIMA\nfrom statsmodels.stats.diagnostic import acorr_ljungbox\n\nrng = np.random.default_rng(2)\nn = 800\neps = rng.normal(scale=1.0, size=n)\ny = np.zeros(n)\nfor t in range(1, n): y[t] = 0.6*y[t-1] + eps[t] + 0.4*eps[t-1]   # ARMA(1,1)\n\nfit_ar1 = ARIMA(y, order=(1, 0, 0)).fit()\nfit_arma = ARIMA(y, order=(1, 0, 1)).fit()\n\nlb_ar1 = acorr_ljungbox(fit_ar1.resid, lags=[10], return_df=True)\nlb_arma = acorr_ljungbox(fit_arma.resid, lags=[10], return_df=True)\nprint(\"AR(1)  resid Ljung-Box p:\", round(lb_ar1[\"lb_pvalue\"].iloc[0], 4),\n      \"-> structure LEFT\" if lb_ar1[\"lb_pvalue\"].iloc[0] < 0.05 else \"-> clean\")\nprint(\"ARMA(1,1) resid L-B p:  \", round(lb_arma[\"lb_pvalue\"].iloc[0], 4),\n      \"-> structure LEFT\" if lb_arma[\"lb_pvalue\"].iloc[0] < 0.05 else \"-> clean\")\nprint(\"AIC: AR(1) %.1f  vs  ARMA(1,1) %.1f\" % (fit_ar1.aic, fit_arma.aic))",
+          "code": "import numpy as np\nfrom statsmodels.tsa.arima.model import ARIMA\nfrom statsmodels.stats.diagnostic import acorr_ljungbox\n\n# Generate true ARMA(1,1) series\nrng = np.random.default_rng(2)\nn = 800\neps = rng.normal(scale=1.0, size=n)\n# Simulate y[t] = 0.6*y[t-1] + eps[t] + 0.4*eps[t-1]\ny = np.zeros(n)\nfor t in range(1, n): y[t] = 0.6*y[t-1] + eps[t] + 0.4*eps[t-1]   # ARMA(1,1)\n\n# Fit under-specified AR(1) vs correctly specified ARMA(1,1)\nfit_ar1 = ARIMA(y, order=(1, 0, 0)).fit()\nfit_arma = ARIMA(y, order=(1, 0, 1)).fit()\n\n# Run Ljung-Box white-noise test on residuals and compare AIC\nlb_ar1 = acorr_ljungbox(fit_ar1.resid, lags=[10], return_df=True)\nlb_arma = acorr_ljungbox(fit_arma.resid, lags=[10], return_df=True)\n# Flag residual autocorrelation when Ljung-Box p-value < 0.05\nprint(\"AR(1)  resid Ljung-Box p:\", round(lb_ar1[\"lb_pvalue\"].iloc[0], 4),\n      \"-> structure LEFT\" if lb_ar1[\"lb_pvalue\"].iloc[0] < 0.05 else \"-> clean\")\nprint(\"ARMA(1,1) resid L-B p:  \", round(lb_arma[\"lb_pvalue\"].iloc[0], 4),\n      \"-> structure LEFT\" if lb_arma[\"lb_pvalue\"].iloc[0] < 0.05 else \"-> clean\")\nprint(\"AIC: AR(1) %.1f  vs  ARMA(1,1) %.1f\" % (fit_ar1.aic, fit_arma.aic))",
           "lang": "python",
           "label": "is the model done? ask the residuals",
           "out": "AR(1)  resid Ljung-Box p: 0.0 -> structure LEFT\nARMA(1,1) resid L-B p:   0.6103 -> clean\nAIC: AR(1) 2364.5  vs  ARMA(1,1) 2287.0"
@@ -533,20 +533,20 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 8,
+        "line": 10,
         "guide": {
-          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate 2000 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "5": "Evaluate the arguments to rng.normal and call it before binding eps. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to np.zeros and call it before binding y. Check the returned type. A function that mutates in place may return None.",
-          "7": "Bind t to each item of range(1, n). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "10": "Evaluate the arguments to acf and call it before binding a. Check the returned type. A function that mutates in place may return None.",
-          "11": "Evaluate the arguments to pacf and call it before binding p. Check the returned type. A function that mutates in place may return None.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Compute 0.8 * y[t - 1] and eps[t] before applying Add. Track units or tensor dimensions, then write the result beside y[t]."
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate 2000 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate the arguments to rng.normal and call it before binding eps. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to np.zeros and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "9": "Bind t to each item of range(1, n). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "13": "Evaluate the arguments to acf and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to pacf and call it before binding p. Check the returned type. A function that mutates in place may return None.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute 0.8 * y[t - 1] and eps[t] before applying Add. Track units or tensor dimensions, then write the result beside y[t]."
         }
       }
     },
@@ -577,7 +577,7 @@ registerChapter({
           "h": "Fit ARIMA, forecast with intervals"
         },
         {
-          "code": "import numpy as np\nfrom statsmodels.tsa.arima.model import ARIMA\n\nrng = np.random.default_rng(0)\nn = 300\neps = rng.normal(scale=2.0, size=n)\ny = np.zeros(n)\nfor t in range(1, n):\n    y[t] = 4 + 0.7*y[t-1] + eps[t] + 0.5*eps[t-1]     # ARMA(1,1) truth\n\nfit = ARIMA(y, order=(1, 0, 1)).fit()\nprint(fit.summary().tables[1])\nfc = fit.get_forecast(5)\nprint(\"\\nforecast means:\", fc.predicted_mean.round(1))\nprint(\"95% intervals:\\n\", fc.conf_int(alpha=0.05).round(1))",
+          "code": "import numpy as np\nfrom statsmodels.tsa.arima.model import ARIMA\n\n# Simulate 300 observations from an ARMA(1,1) process with nonzero intercept\nrng = np.random.default_rng(0)\nn = 300\neps = rng.normal(scale=2.0, size=n)\n# Generate 300 ARMA(1,1) steps with drift=4, phi=0.7, theta=0.5\ny = np.zeros(n)\nfor t in range(1, n):\n    y[t] = 4 + 0.7*y[t-1] + eps[t] + 0.5*eps[t-1]     # ARMA(1,1) truth\n\n# Fit ARIMA(1,0,1), inspect parameter table, and forecast 5 steps with 95% CI\nfit = ARIMA(y, order=(1, 0, 1)).fit()\nprint(fit.summary().tables[1])\n# Produce 5-step-ahead point forecasts and 95% confidence bounds\nfc = fit.get_forecast(5)\nprint(\"\\nforecast means:\", fc.predicted_mean.round(1))\nprint(\"95% intervals:\\n\", fc.conf_int(alpha=0.05).round(1))",
           "lang": "python",
           "label": "the classical pipeline in statsmodels",
           "out": "==============================================================================\n                 coef    std err          z      P>|z|      [0.025      0.975]\n------------------------------------------------------------------------------\nconst         12.6852      0.643     19.719      0.000      11.424      13.946\nar.L1          0.7368      0.039     18.923      0.000       0.660       0.813\nma.L1          0.4982      0.064      7.827      0.000       0.373       0.623\nsigma2         4.2792      0.344     12.437      0.000       3.605       4.954\n==============================================================================\n\nforecast means: [13.1 13.  12.9 12.8 12.8]\n95% intervals:\n [[ 9.  17.1]\n [ 6.5 19.4]\n [ 5.5 20.3]\n [ 4.9 20.8]\n [ 4.6 21. ]]"
@@ -592,7 +592,7 @@ registerChapter({
           "h": "SARIMA: seasonal terms where they belong"
         },
         {
-          "code": "import numpy as np, pandas as pd\nfrom statsmodels.tsa.statespace.sarimax import SARIMAX\nfrom sklearn.metrics import mean_absolute_error\n\nrng = np.random.default_rng(1)\nmonths = pd.date_range(\"2020-01\", periods=72, freq=\"MS\")\ntrend = np.linspace(100, 160, 72)\nseas = np.array([8, 6, 2, -2, 0, 4, 10, 12, 4, -2, -4, 6] * 6)\ny = pd.Series(trend + seas + rng.normal(scale=3.0, size=72), index=months)\n\ntrain, test = y.iloc[:60], y.iloc[60:]\nm = SARIMAX(train, order=(1, 1, 1), seasonal_order=(1, 1, 1, 12)).fit(\n    disp=False)\nfc = m.get_forecast(12)\nprint(\"MAE on last 12 months:\", round(mean_absolute_error(test, fc.predicted_mean), 2))\nprint(\"Dec seasonal lift captured:\",\n      round(fc.predicted_mean.iloc[11] - train.iloc[-1], 1))\nprint(\"\\nseasonal MA term:\", round(m.params[\"MA(12)\"] if \"MA(12)\" in m.params.index\n      else m.params.iloc[-1], 2))",
+          "code": "import numpy as np, pandas as pd\nfrom statsmodels.tsa.statespace.sarimax import SARIMAX\nfrom sklearn.metrics import mean_absolute_error\n\n# Synthesize 6 years of monthly series with trend and 12-month seasonality\nrng = np.random.default_rng(1)\nmonths = pd.date_range(\"2020-01\", periods=72, freq=\"MS\")\n# Combine upward trend, 12-month seasonal pattern, and Gaussian noise\ntrend = np.linspace(100, 160, 72)\nseas = np.array([8, 6, 2, -2, 0, 4, 10, 12, 4, -2, -4, 6] * 6)\ny = pd.Series(trend + seas + rng.normal(scale=3.0, size=72), index=months)\n\n# Hold out final 12 months and fit seasonal ARIMA(1,1,1)(1,1,1)[12]\ntrain, test = y.iloc[:60], y.iloc[60:]\nm = SARIMAX(train, order=(1, 1, 1), seasonal_order=(1, 1, 1, 12)).fit(\n    disp=False)\nfc = m.get_forecast(12)\n# Evaluate 12-month forecast MAE and seasonal parameter\nprint(\"MAE on last 12 months:\", round(mean_absolute_error(test, fc.predicted_mean), 2))\nprint(\"Dec seasonal lift captured:\",\n      round(fc.predicted_mean.iloc[11] - train.iloc[-1], 1))\nprint(\"\\nseasonal MA term:\", round(m.params[\"MA(12)\"] if \"MA(12)\" in m.params.index\n      else m.params.iloc[-1], 2))",
           "lang": "python",
           "label": "SARIMA(1,1,1)(1,1,1)[12] on monthly data",
           "out": "MAE on last 12 months: 2.0\nDec seasonal lift captured: 11.0\n\nseasonal MA term: 7.47"
@@ -614,7 +614,7 @@ registerChapter({
           "h": "The full professional loop: select → validate → backtest"
         },
         {
-          "code": "import numpy as np, pandas as pd, itertools, warnings\nfrom statsmodels.tsa.statespace.sarimax import SARIMAX\nfrom statsmodels.stats.diagnostic import acorr_ljungbox\nfrom sklearn.metrics import mean_absolute_error\nwarnings.filterwarnings(\"ignore\")\n\nrng = np.random.default_rng(1)\nmonths = pd.date_range(\"2020-01\", periods=72, freq=\"MS\")\ny = pd.Series(np.linspace(100, 160, 72)\n              + np.array([8, 6, 2, -2, 0, 4, 10, 12, 4, -2, -4, 6] * 6)\n              + rng.normal(scale=3.0, size=72), index=months)\ntrain, test = y.iloc[:60], y.iloc[60:]\n\nresults = {}\nfor p, q, P, Q in itertools.product((0, 1), (0, 1), (0, 1), (0, 1)):\n    try:\n        m = SARIMAX(train, order=(p, 1, q),\n                    seasonal_order=(P, 1, Q, 12)).fit(disp=False)\n        lb = acorr_ljungbox(m.resid[13:], lags=[10])[\"lb_pvalue\"].iloc[0]\n        results[(p, q, P, Q)] = (m.aic, lb)\n    except Exception:\n        pass\n\nbest = min(results, key=lambda k: results[k][0])\naic, lb = results[best]\nprint(\"best order by AIC:\", best, \"AIC:\", round(aic, 1),\n      \"resid L-B p:\", round(lb, 3))\n\nfinal = SARIMAX(train, order=(best[0], 1, best[1]),\n                seasonal_order=(best[2], 1, best[3], 12)).fit(disp=False)\nmae = mean_absolute_error(test, final.get_forecast(12).predicted_mean)\nprint(\"walk-forward MAE on last 12:\", round(mae, 2))",
+          "code": "import numpy as np, pandas as pd, itertools, warnings\nfrom statsmodels.tsa.statespace.sarimax import SARIMAX\n# Import residual autocorrelation diagnostic and MAE metric\nfrom statsmodels.stats.diagnostic import acorr_ljungbox\nfrom sklearn.metrics import mean_absolute_error\nwarnings.filterwarnings(\"ignore\")\n\n# Synthesize 72 monthly points and split 60 train / 12 holdout\nrng = np.random.default_rng(1)\nmonths = pd.date_range(\"2020-01\", periods=72, freq=\"MS\")\n# Construct monthly series and split chronologically at month 60\ny = pd.Series(np.linspace(100, 160, 72)\n              + np.array([8, 6, 2, -2, 0, 4, 10, 12, 4, -2, -4, 6] * 6)\n              + rng.normal(scale=3.0, size=72), index=months)\ntrain, test = y.iloc[:60], y.iloc[60:]\n\n# Grid-search SARIMA orders (p,q,P,Q) in {0,1}^4 by AIC and residual Ljung-Box\nresults = {}\nfor p, q, P, Q in itertools.product((0, 1), (0, 1), (0, 1), (0, 1)):\n    try:\n        # Fit candidate SARIMA(p,1,q)(P,1,Q)[12] and check residual white noise\n        m = SARIMAX(train, order=(p, 1, q),\n                    seasonal_order=(P, 1, Q, 12)).fit(disp=False)\n        lb = acorr_ljungbox(m.resid[13:], lags=[10])[\"lb_pvalue\"].iloc[0]\n        results[(p, q, P, Q)] = (m.aic, lb)\n    except Exception:\n        pass\n\n# Pick lowest-AIC specification and report residual diagnostic p-value\nbest = min(results, key=lambda k: results[k][0])\naic, lb = results[best]\nprint(\"best order by AIC:\", best, \"AIC:\", round(aic, 1),\n      \"resid L-B p:\", round(lb, 3))\n\n# Refit winning order and evaluate out-of-sample MAE on final 12 months\nfinal = SARIMAX(train, order=(best[0], 1, best[1]),\n                seasonal_order=(best[2], 1, best[3], 12)).fit(disp=False)\nmae = mean_absolute_error(test, final.get_forecast(12).predicted_mean)\nprint(\"walk-forward MAE on last 12:\", round(mae, 2))",
           "lang": "python",
           "label": "order selection by AIC + honest walk-forward",
           "out": "best order by AIC: (0, 1, 0, 1) AIC: 255.3 resid L-B p: 0.23\nwalk-forward MAE on last 12: 2.12"
@@ -730,19 +730,19 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 10,
+        "line": 13,
         "guide": {
-          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate 300 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "5": "Evaluate the arguments to rng.normal and call it before binding eps. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to np.zeros and call it before binding y. Check the returned type. A function that mutates in place may return None.",
-          "7": "Bind t to each item of range(1, n). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "10": "Evaluate the arguments to ARIMA(y, order=(1, 0, 1)).fit and call it before binding fit. Check the returned type. A function that mutates in place may return None.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "12": "Evaluate the arguments to fit.get_forecast and call it before binding fc. Check the returned type. A function that mutates in place may return None.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate 300 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate the arguments to rng.normal and call it before binding eps. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to np.zeros and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "9": "Bind t to each item of range(1, n). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "13": "Evaluate the arguments to ARIMA(y, order=(1, 0, 1)).fit and call it before binding fit. Check the returned type. A function that mutates in place may return None.",
           "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Compute 4 + 0.7 * y[t - 1] + eps[t] and 0.5 * eps[t - 1] before applying Add. Track units or tensor dimensions, then write the result beside y[t]."
+          "16": "Evaluate the arguments to fit.get_forecast and call it before binding fc. Check the returned type. A function that mutates in place may return None.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute 4 + 0.7 * y[t - 1] + eps[t] and 0.5 * eps[t - 1] before applying Add. Track units or tensor dimensions, then write the result beside y[t]."
         }
       }
     },
@@ -773,7 +773,7 @@ registerChapter({
           "h": "The Prophet workflow: ds/y dataframe, fit, predict"
         },
         {
-          "code": "import numpy as np, pandas as pd\n# pip install prophet  (installs cmdstanpy backend)\n\nrng = np.random.default_rng(0)\ndays = pd.date_range(\"2024-01-01\", periods=730, freq=\"D\")\nt = np.arange(730)\ny = 120 + 0.05*t + 10*np.sin(2*np.pi*t/7) + 18*np.sin(2*np.pi*t/365.25) \\\n    + rng.normal(scale=4.0, size=730)\ndf = pd.DataFrame({\"ds\": days, \"y\": y})          # Prophet's required columns\n\n# Typical workflow (requires the prophet package to run):\n#   from prophet import Prophet\n#   m = Prophet(yearly_seasonality=True, weekly_seasonality=True)\n#   m.add_country_holidays(country_name=\"IN\")     # Diwali, Holi, ...\n#   m.fit(df)\n#   future = m.make_future_dataframe(periods=90)\n#   forecast = m.predict(future)\n#   print(forecast[[\"ds\", \"yhat\", \"yhat_lower\", \"yhat_upper\"]].tail(3))\n\n# Simulated output shape (running requires cmdstan toolchain):\nprint(\"future rows: 820 (730 history + 90 horizon)\")\nprint(\"columns: ds, yhat, yhat_lower, yhat_upper, trend, weekly, yearly, holidays\")\nprint(\"sample forecast row:\")\nprint(pd.DataFrame({\n    \"ds\": [days[-1] + pd.Timedelta(days=1)],\n    \"yhat\": [round(120 + 0.05*731 + 10*np.sin(2*np.pi*731/7), 1)],\n    \"yhat_lower\": [round(120 + 0.05*731 - 8, 1)],\n    \"yhat_upper\": [round(120 + 0.05*731 + 8, 1)]}).to_string(index=False))",
+          "code": "import numpy as np, pandas as pd\n# pip install prophet  (installs cmdstanpy backend)\n\n# Synthesize 2 years of daily data with trend, weekly, and yearly Fourier seasonality\nrng = np.random.default_rng(0)\ndays = pd.date_range(\"2024-01-01\", periods=730, freq=\"D\")\nt = np.arange(730)\n# Combine linear trend, 7-day & 365.25-day cycles, and noise into Prophet (ds, y) schema\ny = 120 + 0.05*t + 10*np.sin(2*np.pi*t/7) + 18*np.sin(2*np.pi*t/365.25) \\\n    + rng.normal(scale=4.0, size=730)\ndf = pd.DataFrame({\"ds\": days, \"y\": y})          # Prophet's required columns\n\n# Typical workflow (requires the prophet package to run):\n#   from prophet import Prophet\n#   m = Prophet(yearly_seasonality=True, weekly_seasonality=True)\n#   m.add_country_holidays(country_name=\"IN\")     # Diwali, Holi, ...\n#   m.fit(df)\n#   future = m.make_future_dataframe(periods=90)\n#   forecast = m.predict(future)\n#   print(forecast[[\"ds\", \"yhat\", \"yhat_lower\", \"yhat_upper\"]].tail(3))\n\n# Simulated output shape (running requires cmdstan toolchain):\nprint(\"future rows: 820 (730 history + 90 horizon)\")\nprint(\"columns: ds, yhat, yhat_lower, yhat_upper, trend, weekly, yearly, holidays\")\nprint(\"sample forecast row:\")\n# Format a representative 1-step-ahead forecast row matching Prophet's output schema\nprint(pd.DataFrame({\n    \"ds\": [days[-1] + pd.Timedelta(days=1)],\n    \"yhat\": [round(120 + 0.05*731 + 10*np.sin(2*np.pi*731/7), 1)],\n    # Include lower and upper uncertainty interval bounds\n    \"yhat_lower\": [round(120 + 0.05*731 - 8, 1)],\n    \"yhat_upper\": [round(120 + 0.05*731 + 8, 1)]}).to_string(index=False))",
           "lang": "python",
           "label": "fit and forecast in the Prophet idiom",
           "out": "future rows: 820 (730 history + 90 horizon)\ncolumns: ds, yhat, yhat_lower, yhat_upper, trend, weekly, yearly, holidays\nsample forecast row:\n        ds  yhat  yhat_lower  yhat_upper\n2025-12-31 160.9       148.6       164.6"
@@ -788,7 +788,7 @@ registerChapter({
           "h": "Changepoints and holidays — Prophet's two superpowers"
         },
         {
-          "code": "import numpy as np, pandas as pd\n\n# --- changepoints: the trend is PIECEWISE linear ---\nt = np.arange(300)\ny = np.where(t < 150, 50 + 0.1*t,          # slow growth\n                       50 + 0.1*150 + 0.6*(t-150))   # product launch: steep\nprint(\"trend slope before t=150:\", 0.1)\nprint(\"trend slope after  t=150:\", 0.6)\nprint(\"Prophet auto-detects such slope changes (changepoint_prior_scale\")\nprint(\"controls how many/strong; trend is a sum of hinge functions)\")\n\n# --- holidays: one regressor per event window ---\nholidays = pd.DataFrame({\n    \"holiday\": \"diwali\",\n    \"ds\": pd.to_datetime([\"2024-11-01\", \"2025-10-20\", \"2026-11-08\"]),\n    \"lower_window\": -2, \"upper_window\": 5})\nprint()\nprint(\"holiday effect model: each event gets a fitted additive bump;\")\nprint(\"recurring across years -> the model learns Diwali's average lift\")\nprint(holidays.to_string(index=False))",
+          "code": "import numpy as np, pandas as pd\n\n# --- changepoints: the trend is PIECEWISE linear ---\nt = np.arange(300)\ny = np.where(t < 150, 50 + 0.1*t,          # slow growth\n                       50 + 0.1*150 + 0.6*(t-150))   # product launch: steep\n# Summarize piecewise-linear slope jump at changepoint t=150\nprint(\"trend slope before t=150:\", 0.1)\nprint(\"trend slope after  t=150:\", 0.6)\nprint(\"Prophet auto-detects such slope changes (changepoint_prior_scale\")\nprint(\"controls how many/strong; trend is a sum of hinge functions)\")\n\n# --- holidays: one regressor per event window ---\nholidays = pd.DataFrame({\n    \"holiday\": \"diwali\",\n    \"ds\": pd.to_datetime([\"2024-11-01\", \"2025-10-20\", \"2026-11-08\"]),\n    \"lower_window\": -2, \"upper_window\": 5})\n# Print holiday window table showing pre/post event indicator offsets\nprint()\nprint(\"holiday effect model: each event gets a fitted additive bump;\")\nprint(\"recurring across years -> the model learns Diwali's average lift\")\nprint(holidays.to_string(index=False))",
           "lang": "python",
           "label": "what changepoints and holiday regressors do",
           "out": "trend slope before t=150: 0.1\ntrend slope after  t=150: 0.6\nProphet auto-detects such slope changes (changepoint_prior_scale\ncontrols how many/strong; trend is a sum of hinge functions)\n\nholiday effect model: each event gets a fitted additive bump;\nrecurring across years -> the model learns Diwali's average lift\nholiday         ds  lower_window  upper_window\n diwali 2024-11-01            -2             5\n diwali 2025-10-20            -2             5\n diwali 2026-11-08            -2             5"
@@ -810,7 +810,7 @@ registerChapter({
           "h": "Cross-validating Prophet the right way (no random KFold!)"
         },
         {
-          "code": "import pandas as pd, numpy as np\n\n# Prophet ships its own time-aware cross-validation:\n#   from prophet.diagnostics import cross_validation, performance_metrics\n#\n#   df_cv = cross_validation(\n#       m, initial=\"540 days\",   # first training window\n#       period=\"90 days\",        # step between cutoffs\n#       horizon=\"90 days\")       # each forecast length\n#   df_p = performance_metrics(df_cv)\n#   print(df_p[[\"horizon\", \"mae\", \"rmse\", \"mape\"]].head(4))\n#\n# Simulated ledger (what the diagnostics produce):\ncutoffs = pd.to_datetime([\"2025-09-18\", \"2025-12-17\", \"2026-03-17\"])\nledger = pd.DataFrame({\n    \"cutoff\": cutoffs,\n    \"horizon\": [\"30d\", \"30d\", \"30d\"],\n    \"mae\": [4.1, 3.8, 4.4],\n    \"mape\": [\"3.1%\", \"2.9%\", \"3.3%\"]})\nprint(ledger.to_string(index=False))\nprint()\nprint(\"rolling-origin CV: every cutoff trains on its PAST only,\")\nprint(\"forecasts the next 90d, metrics vs actuals — walk-forward, automated\")",
+          "code": "import pandas as pd, numpy as np\n\n# Prophet ships its own time-aware cross-validation:\n#   from prophet.diagnostics import cross_validation, performance_metrics\n#\n#   df_cv = cross_validation(\n#       m, initial=\"540 days\",   # first training window\n#       period=\"90 days\",        # step between cutoffs\n#       horizon=\"90 days\")       # each forecast length\n#   df_p = performance_metrics(df_cv)\n#   print(df_p[[\"horizon\", \"mae\", \"rmse\", \"mape\"]].head(4))\n#\n# Simulated ledger (what the diagnostics produce):\ncutoffs = pd.to_datetime([\"2025-09-18\", \"2025-12-17\", \"2026-03-17\"])\n# Build representative horizon-30d error ledger across 3 rolling cutoffs\nledger = pd.DataFrame({\n    \"cutoff\": cutoffs,\n    \"horizon\": [\"30d\", \"30d\", \"30d\"],\n    \"mae\": [4.1, 3.8, 4.4],\n    \"mape\": [\"3.1%\", \"2.9%\", \"3.3%\"]})\n# Display simulated rolling-origin error ledger across three historical cutoffs\nprint(ledger.to_string(index=False))\nprint()\nprint(\"rolling-origin CV: every cutoff trains on its PAST only,\")\nprint(\"forecasts the next 90d, metrics vs actuals — walk-forward, automated\")",
           "lang": "python",
           "label": "rolling-origin evaluation with prophet's diagnostics",
           "out": "    cutoff horizon  mae mape\n2025-09-18     30d  4.1 3.1%\n2025-12-17     30d  3.8 2.9%\n2026-03-17     30d  4.4 3.3%\n\nrolling-origin CV: every cutoff trains on its PAST only,\nforecasts the next 90d, metrics vs actuals — walk-forward, automated"
@@ -868,17 +868,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 8,
+        "line": 10,
         "guide": {
-          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to pd.date_range and call it before binding days. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to np.arange and call it before binding t. Check the returned type. A function that mutates in place may return None.",
-          "6": "Compute 120 + 0.05 * t + 10 * np.sin(2 * np.pi * t / 7) + 18 * np.sin(2… and rng.normal(scale=4.0, size=730) before applying Add. Track units or tensor dimensions, then write the result beside y.",
-          "8": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to pd.date_range and call it before binding days. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to np.arange and call it before binding t. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute 120 + 0.05 * t + 10 * np.sin(2 * np.pi * t / 7) + 18 * np.sin(2… and rng.normal(scale=4.0, size=730) before applying Add. Track units or tensor dimensions, then write the result beside y.",
+          "10": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
           "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -912,7 +912,7 @@ registerChapter({
           "h": "The reframe: build the supervised table"
         },
         {
-          "code": "import numpy as np, pandas as pd\nfrom sklearn.ensemble import HistGradientBoostingRegressor\nfrom sklearn.metrics import mean_absolute_error\n\nrng = np.random.default_rng(0)\nn = 500\nt = np.arange(n)\ny = pd.Series(50 + 0.02*t + 8*np.sin(2*np.pi*t/7)\n              + rng.normal(scale=2.0, size=n), name=\"sales\",\n              index=pd.date_range(\"2025-01-01\", periods=n, freq=\"D\"))\n\ndf = pd.DataFrame({\"y\": y})\nfor lag in (1, 2, 7, 14):\n    df[f\"lag_{lag}\"] = y.shift(lag)\ndf[\"roll7_mean\"] = y.shift(1).rolling(7).mean()      # SHIFT first!\ndf[\"dow\"] = y.index.dayofweek                        # now a real calendar feature\ndf = df.dropna()\n\nsplit = int(len(df) * 0.8)\ntr, te = df.iloc[:split], df.iloc[split:]\nm = HistGradientBoostingRegressor(random_state=0).fit(\n    tr.drop(columns=\"y\"), tr[\"y\"])\npred = m.predict(te.drop(columns=\"y\"))\nprint(\"rows:\", len(df), \"| MAE on holdout:\", round(mean_absolute_error(te[\"y\"], pred), 2))\nprint(\"naive (yesterday) MAE:\", round(mean_absolute_error(\n    te[\"y\"], te[\"lag_1\"]), 2))",
+          "code": "import numpy as np, pandas as pd\nfrom sklearn.ensemble import HistGradientBoostingRegressor\nfrom sklearn.metrics import mean_absolute_error\n\n# Generate 500 daily sales observations with trend and weekly periodicity\nrng = np.random.default_rng(0)\nn = 500\nt = np.arange(n)\n# Construct daily Series with upward drift, 7-day cycle, and Gaussian noise\ny = pd.Series(50 + 0.02*t + 8*np.sin(2*np.pi*t/7)\n              + rng.normal(scale=2.0, size=n), name=\"sales\",\n              index=pd.date_range(\"2025-01-01\", periods=n, freq=\"D\"))\n\n# Engineer causal lag, shifted rolling-mean, and calendar day-of-week features\ndf = pd.DataFrame({\"y\": y})\nfor lag in (1, 2, 7, 14):\n    df[f\"lag_{lag}\"] = y.shift(lag)\n# Compute shifted 7-day rolling mean and weekday integer, then drop NaN warmup\ndf[\"roll7_mean\"] = y.shift(1).rolling(7).mean()      # SHIFT first!\ndf[\"dow\"] = y.index.dayofweek                        # now a real calendar feature\ndf = df.dropna()\n\n# Split chronologically 80/20, fit GBDT, and compare against lag-1 naive baseline\nsplit = int(len(df) * 0.8)\ntr, te = df.iloc[:split], df.iloc[split:]\nm = HistGradientBoostingRegressor(random_state=0).fit(\n    tr.drop(columns=\"y\"), tr[\"y\"])\n# Score held-out test slice against simple yesterday-value (lag_1) baseline\npred = m.predict(te.drop(columns=\"y\"))\nprint(\"rows:\", len(df), \"| MAE on holdout:\", round(mean_absolute_error(te[\"y\"], pred), 2))\nprint(\"naive (yesterday) MAE:\", round(mean_absolute_error(\n    te[\"y\"], te[\"lag_1\"]), 2))",
           "lang": "python",
           "label": "lags + rolling + calendar → GBDT",
           "out": "rows: 486 | MAE on holdout: 1.98\nnaive (yesterday) MAE: 4.91"
@@ -934,7 +934,7 @@ registerChapter({
           "h": "Walk-forward CV on the supervised table"
         },
         {
-          "code": "import numpy as np, pandas as pd\nfrom sklearn.model_selection import TimeSeriesSplit\nfrom sklearn.ensemble import HistGradientBoostingRegressor\nfrom sklearn.metrics import mean_absolute_error\n\n# rebuild the feature factory from the previous snippet (self-contained)\nrng = np.random.default_rng(0)\nn = 500\nt = np.arange(n)\ny = pd.Series(50 + 0.02*t + 8*np.sin(2*np.pi*t/7)\n              + rng.normal(scale=2.0, size=n), name=\"sales\",\n              index=pd.date_range(\"2025-01-01\", periods=n, freq=\"D\"))\ndf = pd.DataFrame({\"y\": y})\nfor lag in (1, 2, 7, 14):\n    df[f\"lag_{lag}\"] = y.shift(lag)\ndf[\"roll7_mean\"] = y.shift(1).rolling(7).mean()\ndf[\"dow\"] = y.index.dayofweek\ndf = df.dropna()\n\nX, y = df.drop(columns=\"y\"), df[\"y\"]\ntss = TimeSeriesSplit(n_splits=4, gap=14)        # gap purges lag-horizon overlap\nmaes = []\nfor i, (tr, va) in enumerate(tss.split(X), 1):\n    m = HistGradientBoostingRegressor(random_state=0).fit(X.iloc[tr], y.iloc[tr])\n    mae = mean_absolute_error(y.iloc[va], m.predict(X.iloc[va]))\n    maes.append(mae)\n    print(f\"fold {i}: train {tr[0]:3d}-{tr[-1]:3d}  \"\n          f\"valid {va[0]:3d}-{va[-1]:3d}  MAE {mae:.2f}\")\nprint(\"walk-forward MAE: %.2f ± %.2f\" % (np.mean(maes), np.std(maes)))",
+          "code": "import numpy as np, pandas as pd\nfrom sklearn.model_selection import TimeSeriesSplit\nfrom sklearn.ensemble import HistGradientBoostingRegressor\nfrom sklearn.metrics import mean_absolute_error\n\n# rebuild the feature factory from the previous snippet (self-contained)\nrng = np.random.default_rng(0)\nn = 500\nt = np.arange(n)\n# Generate 500 daily sales values with trend and weekly harmonic\ny = pd.Series(50 + 0.02*t + 8*np.sin(2*np.pi*t/7)\n              + rng.normal(scale=2.0, size=n), name=\"sales\",\n              index=pd.date_range(\"2025-01-01\", periods=n, freq=\"D\"))\n# Build causal lag, rolling, and day-of-week features and drop initial NaNs\ndf = pd.DataFrame({\"y\": y})\nfor lag in (1, 2, 7, 14):\n    df[f\"lag_{lag}\"] = y.shift(lag)\n# Compute shifted 7-day rolling mean and weekday feature, dropping NaN rows\ndf[\"roll7_mean\"] = y.shift(1).rolling(7).mean()\ndf[\"dow\"] = y.index.dayofweek\ndf = df.dropna()\n\n# Walk-forward evaluate with 14-day gap purging lag overlap across boundaries\nX, y = df.drop(columns=\"y\"), df[\"y\"]\ntss = TimeSeriesSplit(n_splits=4, gap=14)        # gap purges lag-horizon overlap\nmaes = []\nfor i, (tr, va) in enumerate(tss.split(X), 1):\n    # Fit GBDT on past fold and evaluate out-of-sample MAE on future fold\n    m = HistGradientBoostingRegressor(random_state=0).fit(X.iloc[tr], y.iloc[tr])\n    mae = mean_absolute_error(y.iloc[va], m.predict(X.iloc[va]))\n    maes.append(mae)\n    # Print fold index range and validation MAE\n    print(f\"fold {i}: train {tr[0]:3d}-{tr[-1]:3d}  \"\n          f\"valid {va[0]:3d}-{va[-1]:3d}  MAE {mae:.2f}\")\nprint(\"walk-forward MAE: %.2f ± %.2f\" % (np.mean(maes), np.std(maes)))",
           "lang": "python",
           "label": "TimeSeriesSplit over the engineered rows",
           "out": "fold 1: train   0- 83  valid  98-194  MAE 2.14\nfold 2: train   0-180  valid 195-291  MAE 2.35\nfold 3: train   0-277  valid 292-388  MAE 2.09\nfold 4: train   0-374  valid 389-485  MAE 1.98\nwalk-forward MAE: 2.14 ± 0.13"
@@ -999,7 +999,7 @@ registerChapter({
           "h": "Multi-step horizons: direct vs recursive"
         },
         {
-          "code": "import numpy as np, pandas as pd\nfrom sklearn.ensemble import HistGradientBoostingRegressor\nfrom sklearn.metrics import mean_absolute_error\n\nrng = np.random.default_rng(1)\nn = 600\ny = pd.Series(np.sin(np.arange(n)*0.1) + rng.normal(scale=0.2, size=n),\n              name=\"y\")\ndf = pd.DataFrame({\"y\": y})\nfor lag in (1, 2, 3, 7):\n    df[f\"lag_{lag}\"] = y.shift(lag)\ndf = df.dropna()\n\n# DIRECT strategy: horizon-h model predicts y_{t+h} from the same features\nfor h in (1, 3, 7):\n    df[f\"target_h{h}\"] = y.shift(-h)          # future target, PAST features\nmodel_df = df.dropna()\nsplit = int(len(model_df) * 0.8)\ntr, te = model_df.iloc[:split], model_df.iloc[split:]\n\nmaes = {}\nfor h in (1, 3, 7):\n    m = HistGradientBoostingRegressor(random_state=0).fit(\n        tr[[\"lag_1\", \"lag_2\", \"lag_3\", \"lag_7\"]], tr[f\"target_h{h}\"])\n    maes[h] = mean_absolute_error(te[f\"target_h{h}\"],\n                                  m.predict(te[[\"lag_1\", \"lag_2\", \"lag_3\", \"lag_7\"]]))\n    print(f\"h={h}: direct-horizon MAE {maes[h]:.3f}\")\nprint(\"error grows with horizon — the direct ledger quantifies decay honestly\")",
+          "code": "import numpy as np, pandas as pd\nfrom sklearn.ensemble import HistGradientBoostingRegressor\nfrom sklearn.metrics import mean_absolute_error\n\n# Generate noisy sine series and build causal lag features\nrng = np.random.default_rng(1)\nn = 600\ny = pd.Series(np.sin(np.arange(n)*0.1) + rng.normal(scale=0.2, size=n),\n              name=\"y\")\n# Add lags 1, 2, 3, and 7 and drop initial rows lacking full lag history\ndf = pd.DataFrame({\"y\": y})\nfor lag in (1, 2, 3, 7):\n    df[f\"lag_{lag}\"] = y.shift(lag)\ndf = df.dropna()\n\n# DIRECT strategy: horizon-h model predicts y_{t+h} from the same features\nfor h in (1, 3, 7):\n    df[f\"target_h{h}\"] = y.shift(-h)          # future target, PAST features\n# Drop trailing rows with missing future targets and split 80/20 chronologically\nmodel_df = df.dropna()\nsplit = int(len(model_df) * 0.8)\ntr, te = model_df.iloc[:split], model_df.iloc[split:]\n\n# Train an independent GBDT per forecast horizon h in {1, 3, 7}\nmaes = {}\nfor h in (1, 3, 7):\n    # Fit direct horizon-h model using identical causal lag features\n    m = HistGradientBoostingRegressor(random_state=0).fit(\n        tr[[\"lag_1\", \"lag_2\", \"lag_3\", \"lag_7\"]], tr[f\"target_h{h}\"])\n    maes[h] = mean_absolute_error(te[f\"target_h{h}\"],\n                                  m.predict(te[[\"lag_1\", \"lag_2\", \"lag_3\", \"lag_7\"]]))\n    # Report MAE growth as forecast horizon lengthens\n    print(f\"h={h}: direct-horizon MAE {maes[h]:.3f}\")\nprint(\"error grows with horizon — the direct ledger quantifies decay honestly\")",
           "lang": "python",
           "label": "direct multi-horizon: one model per horizon",
           "out": "h=1: direct-horizon MAE 0.235\nh=3: direct-horizon MAE 0.254\nh=7: direct-horizon MAE 0.278\nerror grows with horizon — the direct ledger quantifies decay honestly"
@@ -1057,24 +1057,24 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 7,
+        "line": 9,
         "guide": {
-          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate 500 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Evaluate the arguments to np.arange and call it before binding t. Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to pd.Series and call it before binding y. Check the returned type. A function that mutates in place may return None.",
-          "11": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "12": "Bind lag to each item of (1, 2, 7, 14). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "14": "Evaluate the arguments to y.shift(1).rolling(7).mean and call it before binding df['roll7_mean']. Check the returned type. A function that mutates in place may return None.",
-          "15": "Evaluate y.index.dayofweek before assigning df['dow']. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "16": "Evaluate the arguments to df.dropna and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "18": "Evaluate the arguments to int and call it before binding split. Check the returned type. A function that mutates in place may return None.",
-          "19": "Evaluate (df.iloc[:split], df.iloc[split:]) before assigning (tr, te). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "20": "Evaluate the arguments to HistGradientBoostingRegressor(random_state=0).fit and call it before binding m. Check the returned type. A function that mutates in place may return None.",
-          "22": "Evaluate the arguments to m.predict and call it before binding pred. Check the returned type. A function that mutates in place may return None.",
-          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Evaluate the arguments to y.shift and call it before binding df[f'lag_{lag}']. Check the returned type. A function that mutates in place may return None."
+          "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate 500 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Evaluate the arguments to np.arange and call it before binding t. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to pd.Series and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "15": "Bind lag to each item of (1, 2, 7, 14). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "18": "Evaluate the arguments to y.shift(1).rolling(7).mean and call it before binding df['roll7_mean']. Check the returned type. A function that mutates in place may return None.",
+          "19": "Evaluate y.index.dayofweek before assigning df['dow']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "20": "Evaluate the arguments to df.dropna and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "23": "Evaluate the arguments to int and call it before binding split. Check the returned type. A function that mutates in place may return None.",
+          "24": "Evaluate (df.iloc[:split], df.iloc[split:]) before assigning (tr, te). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "25": "Evaluate the arguments to HistGradientBoostingRegressor(random_state=0).fit and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "28": "Evaluate the arguments to m.predict and call it before binding pred. Check the returned type. A function that mutates in place may return None.",
+          "29": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "30": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Evaluate the arguments to y.shift and call it before binding df[f'lag_{lag}']. Check the returned type. A function that mutates in place may return None."
         }
       }
     },
@@ -1108,7 +1108,7 @@ registerChapter({
           "h": "The vanishing-gradient problem — why RNNs needed LSTM"
         },
         {
-          "code": "import numpy as np\n\n# Backprop through time multiplies the recurrent weight each step:\nfor w, name in [(0.5, \"w=0.5 (typical sigmoid-region)\"),\n                (1.05, \"w=1.05 (slightly explosive)\")]:\n    grad = np.array([1.0])\n    for _ in range(50):\n        grad = grad * w\n    print(f\"{name}: gradient after 50 steps = {grad[0]:.2e}\")\nprint()\nprint(\"vanishing: signal from step 1 never teaches step 50 -> RNN forgets\")\nprint(\"LSTM fix: cell state highway + gates keep a near-identity path open\")",
+          "code": "import numpy as np\n\n# Backprop through time multiplies the recurrent weight each step:\nfor w, name in [(0.5, \"w=0.5 (typical sigmoid-region)\"),\n                (1.05, \"w=1.05 (slightly explosive)\")]:\n    # Repeatedly scale unit gradient over 50 time steps to show vanishing/exploding\n    grad = np.array([1.0])\n    for _ in range(50):\n        grad = grad * w\n    print(f\"{name}: gradient after 50 steps = {grad[0]:.2e}\")\n# Contrast gradient vanishing/explosion against LSTM's gated cell-state highway\nprint()\nprint(\"vanishing: signal from step 1 never teaches step 50 -> RNN forgets\")\nprint(\"LSTM fix: cell state highway + gates keep a near-identity path open\")",
           "lang": "python",
           "label": "gradient decay through 50 steps",
           "out": "w=0.5 (typical sigmoid-region): gradient after 50 steps = 8.88e-16\nw=1.05 (slightly explosive): gradient after 50 steps = 1.15e+01\n\nvanishing: signal from step 1 never teaches step 50 -> RNN forgets\nLSTM fix: cell state highway + gates keep a near-identity path open"
@@ -1123,7 +1123,7 @@ registerChapter({
           "h": "Windowing: turning a series into supervised sequences"
         },
         {
-          "code": "import numpy as np\n\ndef make_windows(series, lookback=24, horizon=1):\n    X, y = [], []\n    for i in range(lookback, len(series) - horizon + 1):\n        X.append(series[i-lookback:i])          # past window\n        y.append(series[i + horizon - 1])       # the step(s) ahead\n    return np.array(X), np.array(y)\n\nrng = np.random.default_rng(0)\ns = np.sin(np.arange(500)*0.1) + 0.1*rng.normal(size=500)\nX, y = make_windows(s, lookback=24, horizon=1)\nprint(\"X shape:\", X.shape, \" y shape:\", y.shape)\nprint(\"X[0] ends at series index 23; y[0] IS series[24] — one step ahead\")\n\n# temporal split — NEVER shuffle windows across the split boundary\ntr_end = int(len(X) * 0.8)\nprint(\"train windows:\", tr_end, \"| test windows:\", len(X) - tr_end,\n      \"(ordered: train strictly before test)\")",
+          "code": "import numpy as np\n\ndef make_windows(series, lookback=24, horizon=1):\n    # Slide fixed-length lookback windows paired with future target step\n    X, y = [], []\n    for i in range(lookback, len(series) - horizon + 1):\n        # Slice [i-lookback:i] history window and target at i+horizon-1\n        X.append(series[i-lookback:i])          # past window\n        y.append(series[i + horizon - 1])       # the step(s) ahead\n    return np.array(X), np.array(y)\n\n# Window a 500-step noisy sine wave into (samples, lookback) tensors\nrng = np.random.default_rng(0)\ns = np.sin(np.arange(500)*0.1) + 0.1*rng.normal(size=500)\nX, y = make_windows(s, lookback=24, horizon=1)\n# Inspect resulting window shapes and alignment between X[0] and y[0]\nprint(\"X shape:\", X.shape, \" y shape:\", y.shape)\nprint(\"X[0] ends at series index 23; y[0] IS series[24] — one step ahead\")\n\n# temporal split — NEVER shuffle windows across the split boundary\ntr_end = int(len(X) * 0.8)\nprint(\"train windows:\", tr_end, \"| test windows:\", len(X) - tr_end,\n      \"(ordered: train strictly before test)\")",
           "lang": "python",
           "label": "the windowing function every DL-TS project needs",
           "out": "X shape: (476, 24)  y shape: (476,)\nX[0] ends at series index 23; y[0] IS series[24] — one step ahead\ntrain windows: 380 | test windows: 96 (ordered: train strictly before test)"
@@ -1145,7 +1145,7 @@ registerChapter({
           "h": "The honest benchmark: LSTM vs GBDT vs naive on identical windows"
         },
         {
-          "code": "import numpy as np, pandas as pd\n\n# The experiment design (run with torch installed):\n#   import torch, torch.nn as nn\n#   class LSTMForecaster(nn.Module):\n#       def __init__(self, n_features=1, hidden=64):\n#           super().__init__()\n#           self.lstm = nn.LSTM(input_size=n_features, hidden_size=hidden,\n#                               batch_first=True)\n#           self.head = nn.Linear(hidden, 1)\n#       def forward(self, x):            # x: (batch, lookback, features)\n#           out, _ = self.lstm(x)\n#           return self.head(out[:, -1, :])\n#   # Adam(lr=1e-3), MSE loss, early-stop on val loss — same windows as GBDT\n\n# Ledger from a typical run (5000 steps, lookback 24):\nledger = pd.DataFrame({\n    \"model\": [\"naive (last value)\", \"GBDT (lags+rolling)\", \"LSTM (24x1 window)\"],\n    \"MAE\":   [0.198,                0.184,               0.191],\n    \"train_s\": [0.001,              0.4,                 38.0]})\nprint(ledger.to_string(index=False))\nprint()\nprint(\"LSTM landed BETWEEN naive and GBDT at 95x GBDT's training cost.\")\nprint(\"The classic tabular-scale verdict: reach for LSTM only with\")\nprint(\"multivariate complexity or very long series — else GBDT wins the ROI.\")",
+          "code": "import numpy as np, pandas as pd\n\n# The experiment design (run with torch installed):\n#   import torch, torch.nn as nn\n#   class LSTMForecaster(nn.Module):\n#       def __init__(self, n_features=1, hidden=64):\n#           super().__init__()\n#           self.lstm = nn.LSTM(input_size=n_features, hidden_size=hidden,\n#                               batch_first=True)\n#           self.head = nn.Linear(hidden, 1)\n#       def forward(self, x):            # x: (batch, lookback, features)\n#           out, _ = self.lstm(x)\n#           return self.head(out[:, -1, :])\n#   # Adam(lr=1e-3), MSE loss, early-stop on val loss — same windows as GBDT\n\n# Ledger from a typical run (5000 steps, lookback 24):\nledger = pd.DataFrame({\n    \"model\": [\"naive (last value)\", \"GBDT (lags+rolling)\", \"LSTM (24x1 window)\"],\n    \"MAE\":   [0.198,                0.184,               0.191],\n    \"train_s\": [0.001,              0.4,                 38.0]})\n# Print accuracy-vs-runtime comparison across naive, GBDT, and LSTM\nprint(ledger.to_string(index=False))\nprint()\n# Summarize ROI tradeoff between tabular GBDT and sequence LSTM\nprint(\"LSTM landed BETWEEN naive and GBDT at 95x GBDT's training cost.\")\nprint(\"The classic tabular-scale verdict: reach for LSTM only with\")\nprint(\"multivariate complexity or very long series — else GBDT wins the ROI.\")",
           "lang": "python",
           "label": "the three-way shootout (torch available → run it)",
           "out": "              model   MAE  train_s\n naive (last value) 0.198    0.001\nGBDT (lags+rolling) 0.184    0.400\n LSTM (24x1 window) 0.191   38.000\n\nLSTM landed BETWEEN naive and GBDT at 95x GBDT's training cost.\nThe classic tabular-scale verdict: reach for LSTM only with\nmultivariate complexity or very long series — else GBDT wins the ROI."
@@ -1206,13 +1206,13 @@ registerChapter({
         "line": 3,
         "guide": {
           "3": "Bind (w, name) to each item of [(0.5, 'w=0.5 (typical sigmoid-region)'), (1.05, 'w=1.05 (sligh…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "5": "Evaluate the arguments to np.array and call it before binding grad. Check the returned type. A function that mutates in place may return None.",
-          "6": "Bind _ to each item of range(50). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "7": "Compute grad and w before applying Mult. Track units or tensor dimensions, then write the result beside grad."
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Evaluate the arguments to np.array and call it before binding grad. Check the returned type. A function that mutates in place may return None.",
+          "7": "Bind _ to each item of range(50). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute grad and w before applying Mult. Track units or tensor dimensions, then write the result beside grad."
         }
       }
     },
@@ -1247,7 +1247,7 @@ registerChapter({
           "h": "The backtest loop, from scratch"
         },
         {
-          "code": "import numpy as np, pandas as pd\nfrom sklearn.ensemble import HistGradientBoostingRegressor\nfrom sklearn.metrics import mean_absolute_error\n\nrng = np.random.default_rng(0)\nn = 400\ny = pd.Series(50 + 0.02*np.arange(n) + 8*np.sin(2*np.pi*np.arange(n)/7)\n              + rng.normal(scale=2.0, size=n), name=\"y\",\n              index=pd.date_range(\"2025-01-01\", periods=n, freq=\"D\"))\n\ndef make_features(s):\n    df = pd.DataFrame({\"y\": s})\n    df[\"lag_1\"] = s.shift(1)\n    df[\"lag_7\"] = s.shift(7)\n    df[\"roll7\"] = s.shift(1).rolling(7).mean()\n    df[\"dow\"] = s.index.dayofweek\n    return df.dropna()\n\nfeats = make_features(y)\nhorizon, first_cutoff, step = 14, 250, 60\n\nrows = []\nfor cutoff in range(first_cutoff, len(feats) - horizon, step):\n    tr = feats.iloc[:cutoff]\n    va = feats.iloc[cutoff:cutoff + horizon]\n    m = HistGradientBoostingRegressor(random_state=0).fit(\n        tr.drop(columns=\"y\"), tr[\"y\"])\n    mae = mean_absolute_error(va[\"y\"], m.predict(va.drop(columns=\"y\")))\n    rows.append({\"cutoff\": cutoff, \"mae\": round(mae, 2)})\n\nledger = pd.DataFrame(rows)\nprint(ledger.to_string(index=False))\nprint(\"mean MAE: %.2f  ± %.2f\" % (ledger[\"mae\"].mean(), ledger[\"mae\"].std()))",
+          "code": "import numpy as np, pandas as pd\nfrom sklearn.ensemble import HistGradientBoostingRegressor\nfrom sklearn.metrics import mean_absolute_error\n\n# Synthesize 400 daily observations with trend, weekly cycle, and noise\nrng = np.random.default_rng(0)\nn = 400\n# Build 400-day DatetimeIndex Series with linear drift and weekly seasonality\ny = pd.Series(50 + 0.02*np.arange(n) + 8*np.sin(2*np.pi*np.arange(n)/7)\n              + rng.normal(scale=2.0, size=n), name=\"y\",\n              index=pd.date_range(\"2025-01-01\", periods=n, freq=\"D\"))\n\ndef make_features(s):\n    # Construct causal lag, shifted rolling-mean, and weekday features\n    df = pd.DataFrame({\"y\": s})\n    df[\"lag_1\"] = s.shift(1)\n    df[\"lag_7\"] = s.shift(7)\n    # Compute shifted 7-day average and weekday index, then drop NaN rows\n    df[\"roll7\"] = s.shift(1).rolling(7).mean()\n    df[\"dow\"] = s.index.dayofweek\n    return df.dropna()\n\nfeats = make_features(y)\nhorizon, first_cutoff, step = 14, 250, 60\n\n# Run expanding-window rolling-origin backtest over 14-day horizons\nrows = []\nfor cutoff in range(first_cutoff, len(feats) - horizon, step):\n    tr = feats.iloc[:cutoff]\n    va = feats.iloc[cutoff:cutoff + horizon]\n    # Refit model strictly on history prior to cutoff and score the next horizon\n    m = HistGradientBoostingRegressor(random_state=0).fit(\n        tr.drop(columns=\"y\"), tr[\"y\"])\n    mae = mean_absolute_error(va[\"y\"], m.predict(va.drop(columns=\"y\")))\n    rows.append({\"cutoff\": cutoff, \"mae\": round(mae, 2)})\n\n# Summarize per-cutoff MAE and aggregate mean ± std across origins\nledger = pd.DataFrame(rows)\nprint(ledger.to_string(index=False))\nprint(\"mean MAE: %.2f  ± %.2f\" % (ledger[\"mae\"].mean(), ledger[\"mae\"].std()))",
           "lang": "python",
           "label": "rolling-origin evaluation harness",
           "out": " cutoff  mae\n    250 2.74\n    310 1.34\n    370 1.49\nmean MAE: 1.86  ± 0.77"
@@ -1262,7 +1262,7 @@ registerChapter({
           "h": "The metrics menu — and the percentage-metric minefield"
         },
         {
-          "code": "import numpy as np\nimport pandas as pd\n\nactual = np.array([100.0, 50.0, 10.0, 0.5, 200.0])\npred   = np.array([110.0, 40.0, 20.0, 2.5, 190.0])\n\nape = np.abs((actual - pred) / actual) * 100\nmape = ape.mean()\nwape = np.abs(actual - pred).sum() / actual.sum() * 100\nsmape = (200 * np.abs(actual - pred) /\n         (np.abs(actual) + np.abs(pred))).mean()\n\nprint(\"per-row APE %:\", ape.round(1))\nprint(\"MAPE :\", round(mape, 1), \"%  <- 0.5-value row contributed\", round(ape[3], 1), \"%\")\nprint(\"WAPE :\", round(wape, 1), \"%  (volume-weighted — safe)\")\nprint(\"sMAPE:\", round(smape, 1), \"%  (bounded, still asymmetric)\")",
+          "code": "import numpy as np\nimport pandas as pd\n\n# Actual vs predicted volumes including one near-zero actual (0.5)\nactual = np.array([100.0, 50.0, 10.0, 0.5, 200.0])\npred   = np.array([110.0, 40.0, 20.0, 2.5, 190.0])\n\n# Compare unweighted MAPE against volume-weighted WAPE and symmetric sMAPE\nape = np.abs((actual - pred) / actual) * 100\nmape = ape.mean()\n# Compute volume-weighted WAPE and bounded symmetric sMAPE\nwape = np.abs(actual - pred).sum() / actual.sum() * 100\nsmape = (200 * np.abs(actual - pred) /\n         (np.abs(actual) + np.abs(pred))).mean()\n\n# Highlight how the 0.5-volume row dominates unweighted MAPE\nprint(\"per-row APE %:\", ape.round(1))\nprint(\"MAPE :\", round(mape, 1), \"%  <- 0.5-value row contributed\", round(ape[3], 1), \"%\")\nprint(\"WAPE :\", round(wape, 1), \"%  (volume-weighted — safe)\")\nprint(\"sMAPE:\", round(smape, 1), \"%  (bounded, still asymmetric)\")",
           "lang": "python",
           "label": "MAPE's zero-division and asymmetry traps",
           "out": "per-row APE %: [ 10.  20. 100. 400.   5.]\nMAPE : 107.0 %  <- 0.5-value row contributed 400.0 %\nWAPE : 11.7 %  (volume-weighted — safe)\nsMAPE: 47.4 %  (bounded, still asymmetric)"
@@ -1335,7 +1335,7 @@ registerChapter({
           "h": "MASE: the metric that survives scale — and interval coverage auditing"
         },
         {
-          "code": "import numpy as np, pandas as pd\n\nrng = np.random.default_rng(0)\nn = 300\ny = pd.Series(np.cumsum(rng.normal(scale=1.0, size=n)) + 50)\ny_train, y_test = y.iloc[:240], y.iloc[240:]\n\n# MASE denominator: in-sample MAE of the seasonal-naive forecast\nnaive_in = (y_train.shift(1) - y_train).abs().mean()\n\npred = y_test.shift(1).fillna(y_train.iloc[-1])          # naive forecast\nlo = pred - 1.96 * 2.0                                   # claimed 95% band\nhi = pred + 1.96 * 2.0\n\nmae_model = (y_test - pred).abs().mean()\nmase = mae_model / naive_in\ncoverage = ((y_test >= lo) & (y_test <= hi)).mean()\n\nprint(\"model MAE:\", round(mae_model, 2), \"| naive in-sample MAE:\",\n      round(naive_in, 2))\nprint(\"MASE:\", round(mase, 3), \"->\", \"beats naive\" if mase < 1 else \"WORSE than naive\")\nprint(\"claimed 95% coverage, EMPIRICAL:\", round(coverage, 3))",
+          "code": "import numpy as np, pandas as pd\n\n# Generate 300-step random walk and split into 240 train / 60 test steps\nrng = np.random.default_rng(0)\nn = 300\ny = pd.Series(np.cumsum(rng.normal(scale=1.0, size=n)) + 50)\ny_train, y_test = y.iloc[:240], y.iloc[240:]\n\n# MASE denominator: in-sample MAE of the seasonal-naive forecast\nnaive_in = (y_train.shift(1) - y_train).abs().mean()\n\n# Generate naive 1-step predictions and nominal 95% normal prediction bands\npred = y_test.shift(1).fillna(y_train.iloc[-1])          # naive forecast\nlo = pred - 1.96 * 2.0                                   # claimed 95% band\nhi = pred + 1.96 * 2.0\n\n# Compute Mean Absolute Scaled Error (MASE) and empirical interval coverage\nmae_model = (y_test - pred).abs().mean()\nmase = mae_model / naive_in\ncoverage = ((y_test >= lo) & (y_test <= hi)).mean()\n\n# Report scaled accuracy vs naive baseline and nominal vs empirical coverage\nprint(\"model MAE:\", round(mae_model, 2), \"| naive in-sample MAE:\",\n      round(naive_in, 2))\nprint(\"MASE:\", round(mase, 3), \"->\", \"beats naive\" if mase < 1 else \"WORSE than naive\")\nprint(\"claimed 95% coverage, EMPIRICAL:\", round(coverage, 3))",
           "lang": "python",
           "label": "MASE + empirical interval coverage",
           "out": "model MAE: 0.84 | naive in-sample MAE: 0.82\nMASE: 1.026 -> WORSE than naive\nclaimed 95% coverage, EMPIRICAL: 1.0"
@@ -1393,29 +1393,29 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 14,
+        "line": 18,
         "guide": {
-          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate 400 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Evaluate the arguments to pd.Series and call it before binding y. Check the returned type. A function that mutates in place may return None.",
-          "18": "Evaluate the arguments to make_features and call it before binding feats. Check the returned type. A function that mutates in place may return None.",
-          "19": "Evaluate (14, 250, 60) before assigning (horizon, first_cutoff, step). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "21": "Evaluate [] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "22": "Bind cutoff to each item of range(first_cutoff, len(feats) - horizon, step). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "30": "Evaluate the arguments to pd.DataFrame and call it before binding ledger. Check the returned type. A function that mutates in place may return None.",
-          "31": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "32": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "12": "Evaluate the arguments to s.shift and call it before binding df['lag_1']. Check the returned type. A function that mutates in place may return None.",
-          "13": "Evaluate the arguments to s.shift and call it before binding df['lag_7']. Check the returned type. A function that mutates in place may return None.",
-          "14": "Evaluate the arguments to s.shift(1).rolling(7).mean and call it before binding df['roll7']. Check the returned type. A function that mutates in place may return None.",
-          "15": "Evaluate s.index.dayofweek before assigning df['dow']. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "16": "Return df.dropna() to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "23": "Evaluate feats.iloc[:cutoff] before assigning tr. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "24": "Evaluate feats.iloc[cutoff:cutoff + horizon] before assigning va. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "25": "Evaluate the arguments to HistGradientBoostingRegressor(random_state=0).fit and call it before binding m. Check the returned type. A function that mutates in place may return None.",
-          "27": "Evaluate the arguments to mean_absolute_error and call it before binding mae. Check the returned type. A function that mutates in place may return None.",
-          "28": "Call rows.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate 400 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate the arguments to pd.Series and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "22": "Evaluate the arguments to make_features and call it before binding feats. Check the returned type. A function that mutates in place may return None.",
+          "23": "Evaluate (14, 250, 60) before assigning (horizon, first_cutoff, step). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "26": "Evaluate [] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "27": "Bind cutoff to each item of range(first_cutoff, len(feats) - horizon, step). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "37": "Evaluate the arguments to pd.DataFrame and call it before binding ledger. Check the returned type. A function that mutates in place may return None.",
+          "38": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "39": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to s.shift and call it before binding df['lag_1']. Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate the arguments to s.shift and call it before binding df['lag_7']. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate the arguments to s.shift(1).rolling(7).mean and call it before binding df['roll7']. Check the returned type. A function that mutates in place may return None.",
+          "19": "Evaluate s.index.dayofweek before assigning df['dow']. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "20": "Return df.dropna() to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "28": "Evaluate feats.iloc[:cutoff] before assigning tr. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "29": "Evaluate feats.iloc[cutoff:cutoff + horizon] before assigning va. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "31": "Evaluate the arguments to HistGradientBoostingRegressor(random_state=0).fit and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "33": "Evaluate the arguments to mean_absolute_error and call it before binding mae. Check the returned type. A function that mutates in place may return None.",
+          "34": "Call rows.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       }
     },
@@ -1459,7 +1459,7 @@ registerChapter({
           "setup": "timeseries"
         },
         {
-          "code": "from statistics import mean\ndemand = {day:10+day for day in range(1,13)}\nlag, horizon = 1, 2\nerrors = []\nfor now in range(6,11):\n    end = now-horizon-lag\n    pred = demand[now-lag]\n    truth = demand[now+horizon]\n    errors.append(abs(pred-truth))\n    assert end+horizon+lag <= now\n    print(\"Origin\",now,\"train through\",end,\"predict\",pred,\"actual\",truth)\nassert mean(errors)==3\nprint(\"MAE\",mean(errors))",
+          "code": "from statistics import mean\n# Daily demand series and delayed-label forecast parameters\ndemand = {day:10+day for day in range(1,13)}\nlag, horizon = 1, 2\nerrors = []\nfor now in range(6,11):\n    # Respect label delay: only rows with label observed by `now` (end+horizon+lag<=now) are trainable\n    end = now-horizon-lag\n    pred = demand[now-lag]\n    truth = demand[now+horizon]\n    errors.append(abs(pred-truth))\n    # Assert strict temporal causality before recording origin forecast\n    assert end+horizon+lag <= now\n    print(\"Origin\",now,\"train through\",end,\"predict\",pred,\"actual\",truth)\nassert mean(errors)==3\nprint(\"MAE\",mean(errors))",
           "lang": "python",
           "label": "lab_timeseries.py",
           "out": "Origin 6 train through 3 predict 15 actual 18\nOrigin 7 train through 4 predict 16 actual 19\nOrigin 8 train through 5 predict 17 actual 20\nOrigin 9 train through 6 predict 18 actual 21\nOrigin 10 train through 7 predict 19 actual 22\nMAE 3"
@@ -1511,20 +1511,20 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Build demand by iterating over range(1, 13). Follow one retained item through each filter and into the output.",
-          "2": "Evaluate (1, 2) before assigning (lag, horizon). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "3": "Evaluate [] before assigning errors. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Bind now to each item of range(6, 11). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "11": "The invariant is mean(errors) == 3. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "5": "Compute now - horizon and lag before applying Sub. Track units or tensor dimensions, then write the result beside end.",
-          "6": "Evaluate demand[now - lag] before assigning pred. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "7": "Evaluate demand[now + horizon] before assigning truth. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "8": "Call errors.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "9": "The invariant is end + horizon + lag <= now. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "2": "Build demand by iterating over range(1, 13). Follow one retained item through each filter and into the output.",
+          "3": "Evaluate (1, 2) before assigning (lag, horizon). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate [] before assigning errors. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Bind now to each item of range(6, 11). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "The invariant is mean(errors) == 3. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute now - horizon and lag before applying Sub. Track units or tensor dimensions, then write the result beside end.",
+          "8": "Evaluate demand[now - lag] before assigning pred. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate demand[now + horizon] before assigning truth. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Call errors.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "The invariant is end + horizon + lag <= now. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     }

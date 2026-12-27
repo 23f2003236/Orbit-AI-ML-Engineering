@@ -44,7 +44,7 @@ registerChapter({
           "p": "Every clustering algorithm reduces to two decisions you make: (1) how to measure similarity — Euclidean after scaling? cosine for text? Gower for mixed types? (2) what pattern counts as a cluster — dense blobs, connected chains, or a hierarchy of nests. Change either and the 'same data' yields different 'truths'. That is not a flaw; it is why clustering is a tool for EXPLORATION, not a label machine."
         },
         {
-          "code": "import numpy as np\nimport pandas as pd\nfrom sklearn.preprocessing import StandardScaler\n\nrng = np.random.default_rng(0)\ndf = pd.DataFrame({\n    \"recency_days\": rng.integers(1, 180, 500),\n    \"orders\":       rng.integers(1, 40, 500),\n    \"avg_basket\":   rng.normal(60, 30, 500).clip(5).round(2),\n})\n\nX = StandardScaler().fit_transform(df)     # scales are units apart — unify them\nprint(\"scaled feature std:\", X.std(axis=0).round(3))\nprint(\"no y column exists — clustering needs none\")\nprint(\"distance matrix sample (rows 0-3):\")\nD = np.linalg.norm(X[:4, None, :] - X[None, :4, :], axis=2)\nprint(D.round(2))",
+          "code": "import numpy as np\nimport pandas as pd\nfrom sklearn.preprocessing import StandardScaler\n\n# Synthesize unlabeled customer RFM-style table across incompatible units\nrng = np.random.default_rng(0)\n# Generate 500 synthetic customer records (recency, frequency, monetary basket)\ndf = pd.DataFrame({\n    \"recency_days\": rng.integers(1, 180, 500),\n    \"orders\":       rng.integers(1, 40, 500),\n    \"avg_basket\":   rng.normal(60, 30, 500).clip(5).round(2),\n})\n\n# Standardize features to zero mean / unit variance before computing distances\nX = StandardScaler().fit_transform(df)     # scales are units apart — unify them\nprint(\"scaled feature std:\", X.std(axis=0).round(3))\nprint(\"no y column exists — clustering needs none\")\n# Compute pairwise Euclidean distance matrix over first 4 standardized rows\nprint(\"distance matrix sample (rows 0-3):\")\nD = np.linalg.norm(X[:4, None, :] - X[None, :4, :], axis=2)\nprint(D.round(2))",
           "lang": "python",
           "label": "the zero-label mindset",
           "out": "scaled feature std: [1. 1. 1.]\nno y column exists — clustering needs none\ndistance matrix sample (rows 0-3):\n[[0.   1.93 3.   2.51]\n [1.93 0.   1.07 1.27]\n [3.   1.07 0.   1.45]\n [2.51 1.27 1.45 0.  ]]"
@@ -125,7 +125,7 @@ registerChapter({
           "h": "The three questions that pick the algorithm"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.cluster import KMeans, AgglomerativeClustering, DBSCAN\nfrom sklearn.datasets import make_blobs, make_moons\n\nX_blobs, _ = make_blobs(n_samples=400, centers=3, cluster_std=0.8,\n                        random_state=0)\nX_moons, _ = make_moons(n_samples=400, noise=0.06, random_state=0)\n\nfor name, X in [(\"round blobs\", X_blobs), (\"two moons  \", X_moons)]:\n    km = KMeans(3 if \"blobs\" in name else 2, n_init=\"auto\",\n                random_state=0).fit_predict(X)\n    db = DBSCAN(eps=0.25).fit_predict(X)\n    ac = AgglomerativeClustering(\n        n_clusters=3 if \"blobs\" in name else 2).fit_predict(X)\n    noise = np.sum(db == -1)\n    print(f\"{name}: kmeans sizes {np.bincount(km)}, \"\n          f\"dbscan clusters {db.max()+1} (noise {noise}), \"\n          f\"hier sizes {np.bincount(ac)}\")",
+          "code": "import numpy as np\nfrom sklearn.cluster import KMeans, AgglomerativeClustering, DBSCAN\nfrom sklearn.datasets import make_blobs, make_moons\n\n# Generate isotropic Gaussian blobs and non-convex interlocking moons\nX_blobs, _ = make_blobs(n_samples=400, centers=3, cluster_std=0.8,\n                        random_state=0)\nX_moons, _ = make_moons(n_samples=400, noise=0.06, random_state=0)\n\n# Fit K-Means, DBSCAN, and Ward hierarchical clustering on both geometries\nfor name, X in [(\"round blobs\", X_blobs), (\"two moons  \", X_moons)]:\n    km = KMeans(3 if \"blobs\" in name else 2, n_init=\"auto\",\n                random_state=0).fit_predict(X)\n    # Run density-based DBSCAN and agglomerative clustering on the same points\n    db = DBSCAN(eps=0.25).fit_predict(X)\n    ac = AgglomerativeClustering(\n        n_clusters=3 if \"blobs\" in name else 2).fit_predict(X)\n    # Summarize cluster sizes and DBSCAN noise count (-1 label)\n    noise = np.sum(db == -1)\n    print(f\"{name}: kmeans sizes {np.bincount(km)}, \"\n          f\"dbscan clusters {db.max()+1} (noise {noise}), \"\n          f\"hier sizes {np.bincount(ac)}\")",
           "lang": "python",
           "label": "same blobs, three algorithms, three verdicts",
           "out": "round blobs: kmeans sizes [135 135 130], dbscan clusters 9 (noise 168), hier sizes [161 114 125]\ntwo moons  : kmeans sizes [193 207], dbscan clusters 2 (noise 0), hier sizes [302  98]"
@@ -183,16 +183,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 15,
+        "line": 19,
         "guide": {
-          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "11": "Evaluate the arguments to StandardScaler().fit_transform and call it before binding X. Check the returned type. A function that mutates in place may return None.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "15": "Evaluate the arguments to np.linalg.norm and call it before binding D. Check the returned type. A function that mutates in place may return None.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to StandardScaler().fit_transform and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Evaluate the arguments to np.linalg.norm and call it before binding D. Check the returned type. A function that mutates in place may return None.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -224,7 +224,7 @@ registerChapter({
           "h": "The loop, watched in public"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.cluster import KMeans\nfrom sklearn.datasets import make_blobs\n\nX, _ = make_blobs(n_samples=600, centers=[[0, 0], [4, 4]],\n                  cluster_std=0.9, random_state=0)\n\nkm = KMeans(n_clusters=2, n_init=1, max_iter=1, init=\"random\",\n            random_state=42).fit(X)          # deliberately one crude pass\nprint(\"inertia after 1 crude iteration :\", round(km.inertia_, 1))\n\nkm = KMeans(n_clusters=2, n_init=10, random_state=42).fit(X)\nprint(\"inertia fully converged         :\", round(km.inertia_, 1))\nprint(\"cluster sizes:\", np.bincount(km.labels_))\nprint(\"centroids:\\n\", km.cluster_centers_.round(2))",
+          "code": "import numpy as np\nfrom sklearn.cluster import KMeans\nfrom sklearn.datasets import make_blobs\n\n# Generate two well-separated Gaussian blobs\nX, _ = make_blobs(n_samples=600, centers=[[0, 0], [4, 4]],\n                  cluster_std=0.9, random_state=0)\n\n# Force a single random-init iteration to show high unconverged inertia\nkm = KMeans(n_clusters=2, n_init=1, max_iter=1, init=\"random\",\n            random_state=42).fit(X)          # deliberately one crude pass\nprint(\"inertia after 1 crude iteration :\", round(km.inertia_, 1))\n\n# Run 10 full k-means++ restarts until convergence and inspect centroids\nkm = KMeans(n_clusters=2, n_init=10, random_state=42).fit(X)\nprint(\"inertia fully converged         :\", round(km.inertia_, 1))\nprint(\"cluster sizes:\", np.bincount(km.labels_))\nprint(\"centroids:\\n\", km.cluster_centers_.round(2))",
           "lang": "python",
           "label": "k-means convergence from bad initialization",
           "out": "inertia after 1 crude iteration : 927.6\ninertia fully converged         : 927.1\ncluster sizes: [300 300]\ncentroids:\n [[-0.08 -0.02]\n [ 4.06  3.97]]"
@@ -246,7 +246,7 @@ registerChapter({
           "h": "Choosing k: elbow + silhouette, cross-checked"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.cluster import KMeans\nfrom sklearn.metrics import silhouette_score\nfrom sklearn.datasets import make_blobs\n\nX, _ = make_blobs(n_samples=800, centers=4, cluster_std=1.0, random_state=0)\n\nfor k in range(2, 9):\n    km = KMeans(k, n_init=\"auto\", random_state=0).fit(X)\n    sil = silhouette_score(X, km.labels_)\n    print(f\"k={k}  inertia {km.inertia_:8.1f}  silhouette {sil:.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.cluster import KMeans\nfrom sklearn.metrics import silhouette_score\nfrom sklearn.datasets import make_blobs\n\n# Generate 4 true clusters and sweep k=2..8 using inertia and silhouette score\nX, _ = make_blobs(n_samples=800, centers=4, cluster_std=1.0, random_state=0)\n\nfor k in range(2, 9):\n    km = KMeans(k, n_init=\"auto\", random_state=0).fit(X)\n    sil = silhouette_score(X, km.labels_)\n    print(f\"k={k}  inertia {km.inertia_:8.1f}  silhouette {sil:.3f}\")",
           "lang": "python",
           "label": "the two-standard k-selection ritual",
           "out": "k=2  inertia   3810.3  silhouette 0.487\nk=3  inertia   2147.2  silhouette 0.476\nk=4  inertia   1404.1  silhouette 0.492\nk=5  inertia   1250.0  silhouette 0.424\nk=6  inertia   1120.4  silhouette 0.359\nk=7  inertia    982.7  silhouette 0.344\nk=8  inertia    849.0  silhouette 0.334"
@@ -307,7 +307,7 @@ registerChapter({
           "h": "MiniBatchKMeans: clustering 2M rows while the kettle boils"
         },
         {
-          "code": "import numpy as np, time\nfrom sklearn.cluster import KMeans, MiniBatchKMeans\nfrom sklearn.datasets import make_blobs\n\nX, _ = make_blobs(n_samples=2_000_000, centers=12, cluster_std=1.2,\n                  random_state=0)\n\nt0 = time.perf_counter()\nkm = KMeans(12, n_init=\"auto\", random_state=0).fit(X)\nt_full = time.perf_counter() - t0\n\nt0 = time.perf_counter()\nmb = MiniBatchKMeans(12, batch_size=8192, n_init=\"auto\",\n                     random_state=0).fit(X)\nt_mb = time.perf_counter() - t0\n\nprint(f\"full KMeans    : {t_full:6.1f}s  inertia {km.inertia_/1e6:.1f}M\")\nprint(f\"MiniBatchKMeans: {t_mb:6.1f}s  inertia {mb.inertia_/1e6:.1f}M\")",
+          "code": "import numpy as np, time\nfrom sklearn.cluster import KMeans, MiniBatchKMeans\nfrom sklearn.datasets import make_blobs\n\n# Generate 2 million points across 12 clusters to benchmark scaling\nX, _ = make_blobs(n_samples=2_000_000, centers=12, cluster_std=1.2,\n                  random_state=0)\n\n# Time full-dataset Lloyd's K-Means\nt0 = time.perf_counter()\nkm = KMeans(12, n_init=\"auto\", random_state=0).fit(X)\nt_full = time.perf_counter() - t0\n\n# Time MiniBatchKMeans updating centroids on 8192-point batches\nt0 = time.perf_counter()\nmb = MiniBatchKMeans(12, batch_size=8192, n_init=\"auto\",\n                     random_state=0).fit(X)\nt_mb = time.perf_counter() - t0\n\nprint(f\"full KMeans    : {t_full:6.1f}s  inertia {km.inertia_/1e6:.1f}M\")\nprint(f\"MiniBatchKMeans: {t_mb:6.1f}s  inertia {mb.inertia_/1e6:.1f}M\")",
           "lang": "python",
           "label": "full vs mini-batch timings at scale",
           "out": "full KMeans    :    1.7s  inertia 4.6M\nMiniBatchKMeans:    0.4s  inertia 5.5M"
@@ -372,15 +372,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 4,
+        "line": 5,
         "guide": {
-          "4": "Evaluate the arguments to make_blobs and call it before binding (X, _). Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to KMeans(n_clusters=2, n_init=1, max_iter=1, init='random', rando… and call it before binding km. Check the returned type. A function that mutates in place may return None.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Evaluate the arguments to KMeans(n_clusters=2, n_init=10, random_state=42).fit and call it before binding km. Check the returned type. A function that mutates in place may return None.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Evaluate the arguments to make_blobs and call it before binding (X, _). Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to KMeans(n_clusters=2, n_init=1, max_iter=1, init='random', rando… and call it before binding km. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Evaluate the arguments to KMeans(n_clusters=2, n_init=10, random_state=42).fit and call it before binding km. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -431,7 +431,7 @@ registerChapter({
           "h": "Agglomerative in five lines, dendrogram in five more"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.cluster import AgglomerativeClustering\nfrom sklearn.datasets import make_blobs\n\nX, _ = make_blobs(n_samples=300, centers=4, cluster_std=0.9, random_state=0)\n\nfor k in (2, 3, 4, 6):\n    ac = AgglomerativeClustering(n_clusters=k).fit(X)\n    print(f\"k={k}: sizes {np.bincount(ac.labels_)}\")",
+          "code": "import numpy as np\nfrom sklearn.cluster import AgglomerativeClustering\nfrom sklearn.datasets import make_blobs\n\n# Cut a Ward hierarchical merge tree at k=2, 3, 4, and 6 clusters\nX, _ = make_blobs(n_samples=300, centers=4, cluster_std=0.9, random_state=0)\n\nfor k in (2, 3, 4, 6):\n    ac = AgglomerativeClustering(n_clusters=k).fit(X)\n    print(f\"k={k}: sizes {np.bincount(ac.labels_)}\")",
           "lang": "python",
           "label": "cluster sizes across cuts",
           "out": "k=2: sizes [231  69]\nk=3: sizes [162  69  69]\nk=4: sizes [111  69  69  51]\nk=6: sizes [69 42 69 51 41 28]"
@@ -496,7 +496,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\nfrom sklearn.cluster import AgglomerativeClustering\nfrom sklearn.datasets import make_blobs, make_moons\n\nXb, _ = make_blobs(n_samples=300, centers=3, cluster_std=0.8, random_state=0)\nXm, _ = make_moons(n_samples=300, noise=0.05, random_state=0)\n\nfor name, X in [(\"blobs\", Xb), (\"moons\", Xm)]:\n    for link in (\"ward\", \"complete\", \"single\"):\n        ac = AgglomerativeClustering(n_clusters=2, linkage=link).fit(X)\n        print(f\"{name} {link:9s} sizes {np.bincount(ac.labels_ + (ac.labels_.min()==-1))}\")",
+          "code": "import numpy as np\nfrom sklearn.cluster import AgglomerativeClustering\nfrom sklearn.datasets import make_blobs, make_moons\n\n# Generate both spherical blobs and non-convex moons\nXb, _ = make_blobs(n_samples=300, centers=3, cluster_std=0.8, random_state=0)\nXm, _ = make_moons(n_samples=300, noise=0.05, random_state=0)\n\n# Compare Ward, complete, and single linkage behavior on blobs vs moons\nfor name, X in [(\"blobs\", Xb), (\"moons\", Xm)]:\n    for link in (\"ward\", \"complete\", \"single\"):\n        ac = AgglomerativeClustering(n_clusters=2, linkage=link).fit(X)\n        print(f\"{name} {link:9s} sizes {np.bincount(ac.labels_ + (ac.labels_.min()==-1))}\")",
           "lang": "python",
           "label": "the same data under three linkages",
           "out": "blobs ward      sizes [202  98]\nblobs complete  sizes [203  97]\nblobs single    sizes [299   1]\nmoons ward      sizes [178 122]\nmoons complete  sizes [218  82]\nmoons single    sizes [150 150]"
@@ -511,7 +511,7 @@ registerChapter({
           "h": "The dendrogram, drawn and cut — plus the O(n²) wall"
         },
         {
-          "code": "import numpy as np\nfrom scipy.cluster.hierarchy import linkage, dendrogram, fcluster\nfrom sklearn.datasets import make_blobs\n\nX, _ = make_blobs(n_samples=60, centers=3, cluster_std=0.8, random_state=0)\n\nZ = linkage(X, method=\"ward\")            # Z: merge history matrix\nprint(\"first 3 merges (rows: c1, c2, dist, size):\")\nprint(Z[:3].round(2))\nlast4 = Z[-4:, 2]                        # last 4 merge heights\nprint(\"last merge heights:\", last4.round(1))\nprint(\"gap between last two:\", round(last4[-1] - last4[-2], 1),\n      \"-> cutting in that gap gives 3 clusters\")\n\nlabels = fcluster(Z, t=3, criterion=\"maxclust\")\nprint(\"cluster sizes:\", np.bincount(labels))",
+          "code": "import numpy as np\nfrom scipy.cluster.hierarchy import linkage, dendrogram, fcluster\nfrom sklearn.datasets import make_blobs\n\n# Generate 60 points in 3 clusters and compute SciPy Ward linkage matrix Z\nX, _ = make_blobs(n_samples=60, centers=3, cluster_std=0.8, random_state=0)\n\nZ = linkage(X, method=\"ward\")            # Z: merge history matrix\nprint(\"first 3 merges (rows: c1, c2, dist, size):\")\nprint(Z[:3].round(2))\n# Inspect largest merge-height jumps at the top of the dendrogram\nlast4 = Z[-4:, 2]                        # last 4 merge heights\nprint(\"last merge heights:\", last4.round(1))\nprint(\"gap between last two:\", round(last4[-1] - last4[-2], 1),\n      \"-> cutting in that gap gives 3 clusters\")\n\n# Cut dendrogram at t=3 clusters and inspect resulting sizes\nlabels = fcluster(Z, t=3, criterion=\"maxclust\")\nprint(\"cluster sizes:\", np.bincount(labels))",
           "lang": "python",
           "label": "scipy dendrogram with a justified cut",
           "out": "first 3 merges (rows: c1, c2, dist, size):\n[[4.8e+01 5.5e+01 3.0e-02 2.0e+00]\n [0.0e+00 2.2e+01 1.2e-01 2.0e+00]\n [1.9e+01 4.0e+01 1.3e-01 2.0e+00]]\nlast merge heights: [ 4.4  4.7 11.5 19. ]\ngap between last two: 7.5 -> cutting in that gap gives 3 clusters\ncluster sizes: [ 0 22 19 19]"
@@ -569,12 +569,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 4,
+        "line": 5,
         "guide": {
-          "4": "Evaluate the arguments to make_blobs and call it before binding (X, _). Check the returned type. A function that mutates in place may return None.",
-          "6": "Bind k to each item of (2, 3, 4, 6). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "7": "Evaluate the arguments to AgglomerativeClustering(n_clusters=k).fit and call it before binding ac. Check the returned type. A function that mutates in place may return None.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Evaluate the arguments to make_blobs and call it before binding (X, _). Check the returned type. A function that mutates in place may return None.",
+          "7": "Bind k to each item of (2, 3, 4, 6). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "8": "Evaluate the arguments to AgglomerativeClustering(n_clusters=k).fit and call it before binding ac. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -609,7 +609,7 @@ registerChapter({
           "h": "Moons, rings, and automatic noise"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.cluster import DBSCAN, KMeans\nfrom sklearn.datasets import make_moons\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n\nX, true = make_moons(n_samples=600, noise=0.05, random_state=0)\n\nkm = KMeans(2, n_init=\"auto\", random_state=0).fit_predict(X)\ndb = make_pipeline(StandardScaler(),\n                   DBSCAN(eps=0.2, min_samples=5)).fit_predict(X)\n\nprint(\"kmeans cluster sizes :\", np.bincount(km))\nprint(\"dbscan clusters found:\", db.max() + 1,\n      \"| noise points:\", int(np.sum(db == -1)))\nfrom sklearn.metrics import accuracy_score\nprint(\"dbscan matches true moons:\", round(max(\n    accuracy_score(true, db), accuracy_score(true, 1 - (db == 1).astype(int))), 3))",
+          "code": "import numpy as np\nfrom sklearn.cluster import DBSCAN, KMeans\n# Import two-moons dataset, scaler, and pipeline helper\nfrom sklearn.datasets import make_moons\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n\nX, true = make_moons(n_samples=600, noise=0.05, random_state=0)\n\n# Compare centroid-based K-Means against density-connected DBSCAN on curved moons\nkm = KMeans(2, n_init=\"auto\", random_state=0).fit_predict(X)\ndb = make_pipeline(StandardScaler(),\n                   DBSCAN(eps=0.2, min_samples=5)).fit_predict(X)\n\n# Print cluster sizes, DBSCAN noise count, and alignment with ground-truth moons\nprint(\"kmeans cluster sizes :\", np.bincount(km))\nprint(\"dbscan clusters found:\", db.max() + 1,\n      \"| noise points:\", int(np.sum(db == -1)))\n# Measure best label-permutation match against ground-truth moon assignments\nfrom sklearn.metrics import accuracy_score\nprint(\"dbscan matches true moons:\", round(max(\n    accuracy_score(true, db), accuracy_score(true, 1 - (db == 1).astype(int))), 3))",
           "lang": "python",
           "label": "DBSCAN follows shape; k-means cannot",
           "out": "kmeans cluster sizes : [303 297]\ndbscan clusters found: 2 | noise points: 0\ndbscan matches true moons: 1.0"
@@ -680,7 +680,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\nfrom sklearn.neighbors import NearestNeighbors\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.datasets import make_moons\n\nX, _ = make_moons(n_samples=600, noise=0.05, random_state=0)\nXs = StandardScaler().fit_transform(X)\n\nk = 5\nnn = NearestNeighbors(n_neighbors=k+1).fit(Xs)     # +1: includes self\ndist = nn.kneighbors(Xs)[0][:, k]                  # distance to 5th neighbour\nknee = np.percentile(dist, 95)\nprint(\"5th-NN distance  median:\", round(np.median(dist), 3))\nprint(\"5th-NN distance  p95   :\", round(knee, 3), \"  <- eps candidate\")",
+          "code": "import numpy as np\nfrom sklearn.neighbors import NearestNeighbors\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.datasets import make_moons\n\n# Standardize two-moons coordinates before measuring k-nearest-neighbor distances\nX, _ = make_moons(n_samples=600, noise=0.05, random_state=0)\nXs = StandardScaler().fit_transform(X)\n\n# Compute 5th-nearest-neighbor distance (index k because col 0 is self at dist 0)\nk = 5\nnn = NearestNeighbors(n_neighbors=k+1).fit(Xs)     # +1: includes self\ndist = nn.kneighbors(Xs)[0][:, k]                  # distance to 5th neighbour\n# Use the 95th percentile k-distance knee as a principled DBSCAN eps candidate\nknee = np.percentile(dist, 95)\nprint(\"5th-NN distance  median:\", round(np.median(dist), 3))\nprint(\"5th-NN distance  p95   :\", round(knee, 3), \"  <- eps candidate\")",
           "lang": "python",
           "label": "eps from the k-distance knee — measured, not guessed",
           "out": "5th-NN distance  median: 0.084\n5th-NN distance  p95   : 0.143   <- eps candidate"
@@ -692,7 +692,7 @@ registerChapter({
           "h": "Clusters as anomaly screening — and HDBSCAN for varying density"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.ensemble import IsolationForest\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n\nrng = np.random.default_rng(0)\nnormal = rng.normal(0, 1, (1500, 4))\nweird  = rng.uniform(-6, 6, (60, 4))\nX = np.vstack([normal, weird])\n\ndb = make_pipeline(StandardScaler(),\n                   DBSCAN(eps=1.5, min_samples=10)).fit(X)\nlabels = db[-1].labels_\niso = IsolationForest(random_state=0).fit_predict(X)\n\nprint(\"DBSCAN noise flags :\", int((labels == -1).sum()), \"of\", len(X))\nprint(\"IsolationForest    :\", int((iso == -1).sum()), \"of\", len(X))\nboth = np.sum((labels == -1) & (iso == -1))\nprint(\"flagged by both    :\", int(both))",
+          "code": "import numpy as np\nfrom sklearn.cluster import DBSCAN\n# Import IsolationForest, scaler, and pipeline\nfrom sklearn.ensemble import IsolationForest\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\n\n# Mix 1500 standard normal points with 60 uniform outliers in 4D\nrng = np.random.default_rng(0)\nnormal = rng.normal(0, 1, (1500, 4))\nweird  = rng.uniform(-6, 6, (60, 4))\nX = np.vstack([normal, weird])\n\n# Compare DBSCAN noise (-1) points against IsolationForest (-1) anomalies\ndb = make_pipeline(StandardScaler(),\n                   DBSCAN(eps=1.5, min_samples=10)).fit(X)\nlabels = db[-1].labels_\niso = IsolationForest(random_state=0).fit_predict(X)\n\n# Report overlap between density-based noise and tree-isolation anomalies\nprint(\"DBSCAN noise flags :\", int((labels == -1).sum()), \"of\", len(X))\nprint(\"IsolationForest    :\", int((iso == -1).sum()), \"of\", len(X))\nboth = np.sum((labels == -1) & (iso == -1))\nprint(\"flagged by both    :\", int(both))",
           "lang": "python",
           "label": "noise label as a free anomaly flag",
           "out": "DBSCAN noise flags : 54 of 1560\nIsolationForest    : 101 of 1560\nflagged by both    : 54"
@@ -750,14 +750,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 6,
+        "line": 7,
         "guide": {
-          "6": "Evaluate the arguments to make_moons and call it before binding (X, true). Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate the arguments to KMeans(2, n_init='auto', random_state=0).fit_predict and call it before binding km. Check the returned type. A function that mutates in place may return None.",
-          "9": "Evaluate the arguments to make_pipeline(StandardScaler(), DBSCAN(eps=0.2, min_samples=5))… and call it before binding db. Check the returned type. A function that mutates in place may return None.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "7": "Evaluate the arguments to make_moons and call it before binding (X, true). Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to KMeans(2, n_init='auto', random_state=0).fit_predict and call it before binding km. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to make_pipeline(StandardScaler(), DBSCAN(eps=0.2, min_samples=5))… and call it before binding db. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -789,7 +789,7 @@ registerChapter({
           "h": "Fit it, read the variance budget"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.decomposition import PCA\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.datasets import load_breast_cancer\n\nX, _ = load_breast_cancer(return_X_y=True)\nXs = StandardScaler().fit_transform(X)      # PCA cares about scale\n\npca = PCA().fit(Xs)\nevr = pca.explained_variance_ratio_\nprint(\"components to reach 90% variance:\", int(np.searchsorted(\n      np.cumsum(evr), 0.90) + 1))\nprint(\"first 5 ratios:\", evr[:5].round(3))\nprint(\"30 dims -> 7 dims keeps 90% of the spread\")",
+          "code": "import numpy as np\nfrom sklearn.decomposition import PCA\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.datasets import load_breast_cancer\n\n# Standardize 30 breast cancer features so large-variance columns do not dominate PCA\nX, _ = load_breast_cancer(return_X_y=True)\nXs = StandardScaler().fit_transform(X)      # PCA cares about scale\n\n# Fit full PCA and inspect cumulative explained variance ratios\npca = PCA().fit(Xs)\nevr = pca.explained_variance_ratio_\n# Find minimum components capturing >=90% of total standardized variance\nprint(\"components to reach 90% variance:\", int(np.searchsorted(\n      np.cumsum(evr), 0.90) + 1))\nprint(\"first 5 ratios:\", evr[:5].round(3))\nprint(\"30 dims -> 7 dims keeps 90% of the spread\")",
           "lang": "python",
           "label": "how much information lives in each direction",
           "out": "components to reach 90% variance: 7\nfirst 5 ratios: [0.443 0.19  0.094 0.066 0.055]\n30 dims -> 7 dims keeps 90% of the spread"
@@ -811,7 +811,7 @@ registerChapter({
           "h": "PCA inside a pipeline: faster, denoised, sometimes better"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.decomposition import PCA\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.datasets import make_classification\n\nX, y = make_classification(n_samples=1500, n_features=60, n_informative=10,\n                           random_state=0)\n\nplain = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))\npcaed = make_pipeline(StandardScaler(), PCA(n_components=15),\n                      LogisticRegression(max_iter=2000))\n\nfor name, m in [(\"raw 60 dims      \", plain), (\"PCA 15 components\", pcaed)]:\n    s = cross_val_score(m, X, y, cv=5)\n    print(f\"{name}  CV acc {s.mean():.3f} ± {s.std():.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.decomposition import PCA\n# Import scaler, pipeline, classifier, CV scorer, and synthetic dataset\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.linear_model import LogisticRegression\n# Import cross-validation scorer and synthetic classification dataset generator\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.datasets import make_classification\n\n# Generate 60-feature dataset with 10 informative dimensions\nX, y = make_classification(n_samples=1500, n_features=60, n_informative=10,\n                           random_state=0)\n\n# Compare full 60D LogisticRegression vs 15-component PCA-compressed pipeline\nplain = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))\npcaed = make_pipeline(StandardScaler(), PCA(n_components=15),\n                      LogisticRegression(max_iter=2000))\n\nfor name, m in [(\"raw 60 dims      \", plain), (\"PCA 15 components\", pcaed)]:\n    s = cross_val_score(m, X, y, cv=5)\n    print(f\"{name}  CV acc {s.mean():.3f} ± {s.std():.3f}\")",
           "lang": "python",
           "label": "does 10-dim PCA help or hurt a classifier?",
           "out": "raw 60 dims        CV acc 0.689 ± 0.015\nPCA 15 components  CV acc 0.602 ± 0.020"
@@ -866,7 +866,7 @@ registerChapter({
           "h": "The SVD connection — and PCA for 100k-wide text"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.decomposition import PCA, TruncatedSVD\nfrom sklearn.datasets import fetch_20newsgroups_vectorized\nfrom sklearn.preprocessing import StandardScaler\n\nX_num = np.random.default_rng(0).normal(size=(500, 40))\npca = PCA(n_components=5).fit(StandardScaler().fit_transform(X_num))\nU, S, Vt = np.linalg.svd(StandardScaler().fit_transform(X_num),\n                         full_matrices=False)\nprint(\"PCA singular values match SVD:\",\n      np.allclose(np.sort(pca.singular_values_), np.sort(S[:5]), atol=1e-8))",
+          "code": "import numpy as np\nfrom sklearn.decomposition import PCA, TruncatedSVD\nfrom sklearn.datasets import fetch_20newsgroups_vectorized\nfrom sklearn.preprocessing import StandardScaler\n\n# Fit 5-component PCA and raw numpy SVD on identical standardized data\nX_num = np.random.default_rng(0).normal(size=(500, 40))\npca = PCA(n_components=5).fit(StandardScaler().fit_transform(X_num))\nU, S, Vt = np.linalg.svd(StandardScaler().fit_transform(X_num),\n                         full_matrices=False)\n# Verify sklearn PCA singular values match direct matrix SVD\nprint(\"PCA singular values match SVD:\",\n      np.allclose(np.sort(pca.singular_values_), np.sort(S[:5]), atol=1e-8))",
           "lang": "python",
           "label": "PCA IS truncated SVD on centered data",
           "out": "PCA singular values match SVD: True"
@@ -931,15 +931,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 5,
+        "line": 6,
         "guide": {
-          "5": "Evaluate the arguments to load_breast_cancer and call it before binding (X, _). Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to StandardScaler().fit_transform and call it before binding Xs. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate the arguments to PCA().fit and call it before binding pca. Check the returned type. A function that mutates in place may return None.",
-          "9": "Evaluate pca.explained_variance_ratio_ before assigning evr. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "6": "Evaluate the arguments to load_breast_cancer and call it before binding (X, _). Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to StandardScaler().fit_transform and call it before binding Xs. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to PCA().fit and call it before binding pca. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate pca.explained_variance_ratio_ before assigning evr. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -991,7 +991,7 @@ registerChapter({
           "h": "The same data through two lenses"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.decomposition import PCA\nfrom sklearn.manifold import TSNE\nfrom sklearn.datasets import load_digits\nfrom sklearn.preprocessing import StandardScaler\n\nX, y = load_digits(return_X_y=True)          # 1797 images, 64 pixels, 10 classes\nXs = StandardScaler().fit_transform(X)\n\np2 = PCA(n_components=2).fit_transform(Xs)\nt2 = TSNE(n_components=2, perplexity=30, random_state=0,\n          init=\"pca\").fit_transform(Xs)\n\nprint(\"PCA  2D spread (std):\", p2.std(axis=0).round(2))\nprint(\"t-SNE 2D spread (std):\", t2.std(axis=0).round(2))\nprint(\"digits are NOT linearly separable — PCA blurs 10 classes into a smear;\")\nprint(\"t-SNE will show ~10 islands (check the plot)\")",
+          "code": "import numpy as np\nfrom sklearn.decomposition import PCA\n# Import t-SNE, handwritten digits dataset, and StandardScaler\nfrom sklearn.manifold import TSNE\nfrom sklearn.datasets import load_digits\nfrom sklearn.preprocessing import StandardScaler\n\n# Standardize 64-pixel digit images before projecting to 2D\nX, y = load_digits(return_X_y=True)          # 1797 images, 64 pixels, 10 classes\nXs = StandardScaler().fit_transform(X)\n\n# Project into 2D via linear PCA vs nonlinear neighbor-preserving t-SNE\np2 = PCA(n_components=2).fit_transform(Xs)\nt2 = TSNE(n_components=2, perplexity=30, random_state=0,\n          init=\"pca\").fit_transform(Xs)\n\n# Compare 2D coordinate spreads and linear vs manifold separation\nprint(\"PCA  2D spread (std):\", p2.std(axis=0).round(2))\nprint(\"t-SNE 2D spread (std):\", t2.std(axis=0).round(2))\nprint(\"digits are NOT linearly separable — PCA blurs 10 classes into a smear;\")\nprint(\"t-SNE will show ~10 islands (check the plot)\")",
           "lang": "python",
           "label": "PCA vs t-SNE on digits: what each one reveals",
           "out": "PCA  2D spread (std): [2.71 2.42]\nt-SNE 2D spread (std): [24.83 24.73]\ndigits are NOT linearly separable — PCA blurs 10 classes into a smear;\nt-SNE will show ~10 islands (check the plot)"
@@ -1013,7 +1013,7 @@ registerChapter({
           "h": "Perplexity changes the STORY, not just the picture"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.manifold import TSNE\nfrom sklearn.datasets import load_digits\n\nX, _ = load_digits(return_X_y=True)\n\nfor perp in (5, 30, 100):\n    ts = TSNE(n_components=2, perplexity=perp, random_state=0,\n              init=\"pca\").fit_transform(X)\n    # crude structure stat: mean distance between cluster centers (k-means 10)\n    from sklearn.cluster import KMeans\n    km = KMeans(10, n_init=\"auto\", random_state=0).fit(ts)\n    cen = km.cluster_centers_\n    inter = np.linalg.norm(cen[:, None, :] - cen[None, :, :], axis=2)\n    print(f\"perplexity {perp:3d}: mean inter-center dist \"\n          f\"{inter[inter > 0].mean():.1f}\")",
+          "code": "import numpy as np\nfrom sklearn.manifold import TSNE\nfrom sklearn.datasets import load_digits\n\nX, _ = load_digits(return_X_y=True)\n\n# Sweep t-SNE perplexity (effective neighborhood size) across 5, 30, and 100\nfor perp in (5, 30, 100):\n    ts = TSNE(n_components=2, perplexity=perp, random_state=0,\n              init=\"pca\").fit_transform(X)\n    # crude structure stat: mean distance between cluster centers (k-means 10)\n    from sklearn.cluster import KMeans\n    km = KMeans(10, n_init=\"auto\", random_state=0).fit(ts)\n    cen = km.cluster_centers_\n    # Measure average pairwise distance between 10 K-Means centroids in 2D\n    inter = np.linalg.norm(cen[:, None, :] - cen[None, :, :], axis=2)\n    print(f\"perplexity {perp:3d}: mean inter-center dist \"\n          f\"{inter[inter > 0].mean():.1f}\")",
           "lang": "python",
           "label": "one dataset, three perplexities",
           "out": "perplexity   5: mean inter-center dist 83.0\nperplexity  30: mean inter-center dist 50.8\nperplexity 100: mean inter-center dist 25.9"
@@ -1073,7 +1073,7 @@ registerChapter({
           "h": "UMAP as a pipeline citizen — transform new points"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.datasets import load_digits\n\n# pip install umap-learn, then the transformable workflow is three lines:\n#\n#   import umap\n#   emb = umap.UMAP(n_components=2, n_neighbors=30, random_state=0).fit(X_tr)\n#   t2_tr = emb.embedding_                 # train points in the 2D map\n#   t2_te = emb.transform(X_te)            # NEW points projected into the SAME map\n#\n# (output on the digits split: train embedding (1347, 2) |\n#  test transformed (450, 2) — exact shapes depend on the split)\nprint(\"fit on train -> transform(test): the key capability t-SNE lacks\")\nprint(\"embedding shapes follow the data: (1347, 2) train | (450, 2) test\")",
+          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.datasets import load_digits\n\n# pip install umap-learn, then the transformable workflow is three lines:\n#\n#   import umap\n#   emb = umap.UMAP(n_components=2, n_neighbors=30, random_state=0).fit(X_tr)\n#   t2_tr = emb.embedding_                 # train points in the 2D map\n#   t2_te = emb.transform(X_te)            # NEW points projected into the SAME map\n#\n# (output on the digits split: train embedding (1347, 2) |\n#  test transformed (450, 2) — exact shapes depend on the split)\n# Summarize UMAP's parametric out-of-sample transform() vs non-parametric t-SNE\nprint(\"fit on train -> transform(test): the key capability t-SNE lacks\")\nprint(\"embedding shapes follow the data: (1347, 2) train | (450, 2) test\")",
           "lang": "python",
           "label": "fit on train, transform the test set — t-SNE cannot do this"
         },
@@ -1130,16 +1130,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 6,
+        "line": 8,
         "guide": {
-          "6": "Evaluate the arguments to load_digits and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to StandardScaler().fit_transform and call it before binding Xs. Check the returned type. A function that mutates in place may return None.",
-          "9": "Evaluate the arguments to PCA(n_components=2).fit_transform and call it before binding p2. Check the returned type. A function that mutates in place may return None.",
-          "10": "Evaluate the arguments to TSNE(n_components=2, perplexity=30, random_state=0, init='pca')… and call it before binding t2. Check the returned type. A function that mutates in place may return None.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Evaluate the arguments to load_digits and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to StandardScaler().fit_transform and call it before binding Xs. Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to PCA(n_components=2).fit_transform and call it before binding p2. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to TSNE(n_components=2, perplexity=30, random_state=0, init='pca')… and call it before binding t2. Check the returned type. A function that mutates in place may return None.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1190,7 +1190,7 @@ registerChapter({
           "h": "IsolationForest: weird is easy to isolate"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.ensemble import IsolationForest\n\nrng = np.random.default_rng(0)\nX = rng.normal(0, 1, (1000, 2))\nX = np.vstack([X, [[8, 8], [-9, 7], [9, -8]]])      # 3 planted anomalies\n\niso = IsolationForest(contamination=0.005, random_state=0).fit(X)\nscore = iso.score_samples(X)                         # higher = more normal\nflag = iso.predict(X)                                # -1 = anomaly\n\nprint(\"flagged:\", int((flag == -1).sum()), \"rows\")\nprint(\"planted anomalies flagged:\", int((flag[[1000,1001,1002]] == -1).sum()), \"of 3\")\nprint(\"score of a planted anomaly:\", round(score[1000], 3),\n      \"| normal median:\", round(np.median(score[:1000]), 3))",
+          "code": "import numpy as np\nfrom sklearn.ensemble import IsolationForest\n\n# Generate 1000 normal 2D points plus 3 extreme planted outliers\nrng = np.random.default_rng(0)\nX = rng.normal(0, 1, (1000, 2))\nX = np.vstack([X, [[8, 8], [-9, 7], [9, -8]]])      # 3 planted anomalies\n\n# Fit IsolationForest and extract continuous anomaly scores + binary -1/+1 flags\niso = IsolationForest(contamination=0.005, random_state=0).fit(X)\nscore = iso.score_samples(X)                         # higher = more normal\nflag = iso.predict(X)                                # -1 = anomaly\n\n# Verify planted anomalies receive lower scores and -1 flags\nprint(\"flagged:\", int((flag == -1).sum()), \"rows\")\nprint(\"planted anomalies flagged:\", int((flag[[1000,1001,1002]] == -1).sum()), \"of 3\")\nprint(\"score of a planted anomaly:\", round(score[1000], 3),\n      \"| normal median:\", round(np.median(score[:1000]), 3))",
           "lang": "python",
           "label": "plant the forest, read the scores",
           "out": "flagged: 6 rows\nplanted anomalies flagged: 3 of 3\nscore of a planted anomaly: -0.778 | normal median: -0.43"
@@ -1212,7 +1212,7 @@ registerChapter({
           "h": "Local vs global outliers — where LOF earns its keep"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.ensemble import IsolationForest\nfrom sklearn.neighbors import LocalOutlierFactor\n\nrng = np.random.default_rng(1)\ndense  = rng.normal(0, 0.4, (500, 2))          # tight cluster\nsparse = rng.normal(0, 3.0, (500, 2))          # loose cloud\nX = np.vstack([dense, sparse])\nlocal_outlier = np.array([[1.0, 1.0]])          # normal for sparse, far for dense\nX = np.vstack([X, local_outlier])\n\niso_flag = IsolationForest(contamination=0.02, random_state=0).fit_predict(X)\nlof_flag = LocalOutlierFactor(n_neighbors=20).fit_predict(X)\n\nprint(\"IsolationForest flags the planted point:\", iso_flag[-1] == -1)\nprint(\"LOF flags the planted point:            \", lof_flag[-1] == -1)",
+          "code": "import numpy as np\nfrom sklearn.ensemble import IsolationForest\nfrom sklearn.neighbors import LocalOutlierFactor\n\n# Construct two clusters of vastly different densities plus one local outlier\nrng = np.random.default_rng(1)\ndense  = rng.normal(0, 0.4, (500, 2))          # tight cluster\nsparse = rng.normal(0, 3.0, (500, 2))          # loose cloud\n# Append a point at (1,1) that sits outside the tight cluster yet inside sparse\nX = np.vstack([dense, sparse])\nlocal_outlier = np.array([[1.0, 1.0]])          # normal for sparse, far for dense\nX = np.vstack([X, local_outlier])\n\n# Compare global IsolationForest vs density-relative LocalOutlierFactor\niso_flag = IsolationForest(contamination=0.02, random_state=0).fit_predict(X)\nlof_flag = LocalOutlierFactor(n_neighbors=20).fit_predict(X)\n\nprint(\"IsolationForest flags the planted point:\", iso_flag[-1] == -1)\nprint(\"LOF flags the planted point:            \", lof_flag[-1] == -1)",
           "lang": "python",
           "label": "two-density data: global methods miss the local one",
           "out": "IsolationForest flags the planted point: False\nLOF flags the planted point:             True"
@@ -1272,7 +1272,7 @@ registerChapter({
           "h": "The production loop: score, threshold by policy, explain"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.ensemble import IsolationForest\nfrom sklearn.model_selection import train_test_split\n\nrng = np.random.default_rng(0)\nclean = rng.normal(0, 1, (8000, 5))                 # reference: normal ops\nmixed = rng.normal(0, 1, (2000, 5))\nmixed[:40] = rng.normal(0, 6, (40, 5))              # 2% real incidents\nX_ref, X_live = clean, mixed\n\niso = IsolationForest(contamination=0.02, random_state=0).fit(X_ref)\nscores = iso.score_samples(X_live)\n\norder = np.argsort(scores)                          # most anomalous first\ntop = order[:int(0.02 * len(X_live))]\nprint(\"true incidents caught in top 2%: \",\n      int(np.sum(order[:40] < 40)), \"of\", 40)       # incidents are rows 0-39\nprint(\"worst score in top-2% :\", round(scores[top].min(), 3))\nprint(\"median normal score   :\", round(np.median(scores[40:]), 3))",
+          "code": "import numpy as np\nfrom sklearn.ensemble import IsolationForest\nfrom sklearn.model_selection import train_test_split\n\n# Generate clean reference baseline and mixed live stream with 2% variance anomalies\nrng = np.random.default_rng(0)\nclean = rng.normal(0, 1, (8000, 5))                 # reference: normal ops\nmixed = rng.normal(0, 1, (2000, 5))\n# Overwrite first 40 live rows with high-variance incident spikes\nmixed[:40] = rng.normal(0, 6, (40, 5))              # 2% real incidents\nX_ref, X_live = clean, mixed\n\n# Fit novelty detector on clean reference data and rank live traffic by score\niso = IsolationForest(contamination=0.02, random_state=0).fit(X_ref)\nscores = iso.score_samples(X_live)\n\n# Inspect top-2% lowest-scoring (most anomalous) observations for incident recall\norder = np.argsort(scores)                          # most anomalous first\ntop = order[:int(0.02 * len(X_live))]\n# Compare top-2% boundary score against median score of normal live rows\nprint(\"true incidents caught in top 2%: \",\n      int(np.sum(order[:40] < 40)), \"of\", 40)       # incidents are rows 0-39\nprint(\"worst score in top-2% :\", round(scores[top].min(), 3))\nprint(\"median normal score   :\", round(np.median(scores[40:]), 3))",
           "lang": "python",
           "label": "novelty mode + score-based ranking",
           "out": "true incidents caught in top 2%:  38 of 40\nworst score in top-2% : -0.763\nmedian normal score   : -0.44"
@@ -1330,17 +1330,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 5,
+        "line": 6,
         "guide": {
-          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to np.vstack and call it before binding X. Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to IsolationForest(contamination=0.005, random_state=0).fit and call it before binding iso. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate the arguments to iso.score_samples and call it before binding score. Check the returned type. A function that mutates in place may return None.",
-          "9": "Evaluate the arguments to iso.predict and call it before binding flag. Check the returned type. A function that mutates in place may return None.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to np.vstack and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to IsolationForest(contamination=0.005, random_state=0).fit and call it before binding iso. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to iso.score_samples and call it before binding score. Check the returned type. A function that mutates in place may return None.",
+          "11": "Evaluate the arguments to iso.predict and call it before binding flag. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1371,7 +1371,7 @@ registerChapter({
           "h": "The three-evidence ritual on one dataset"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.cluster import KMeans\nfrom sklearn.metrics import silhouette_score\nfrom sklearn.datasets import make_blobs\n\nX, _ = make_blobs(n_samples=900, centers=5, cluster_std=1.0, random_state=0)\n\ninertias, sils = [], []\nfor k in range(2, 11):\n    km = KMeans(k, n_init=\"auto\", random_state=0).fit(X)\n    inertias.append(km.inertia_)\n    sils.append(silhouette_score(X, km.labels_))\n\ninertias = np.array(inertias)\ndrops = -np.diff(inertias) / inertias[:-1]        # relative inertia drop\nfor i, k in enumerate(range(2, 11)):\n    print(f\"k={k:2d}  inertia {inertias[i]:8.1f}  drop {drops[i] if i < len(drops) else 0:5.1%}\"\n          f\"  silhouette {sils[i]:.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.cluster import KMeans\n# Import silhouette metric and synthetic blob generator\nfrom sklearn.metrics import silhouette_score\nfrom sklearn.datasets import make_blobs\n\nX, _ = make_blobs(n_samples=900, centers=5, cluster_std=1.0, random_state=0)\n\n# Sweep k=2..10 recording both within-cluster inertia and silhouette width\ninertias, sils = [], []\nfor k in range(2, 11):\n    # Fit K-Means for k clusters and append inertia + silhouette score\n    km = KMeans(k, n_init=\"auto\", random_state=0).fit(X)\n    inertias.append(km.inertia_)\n    sils.append(silhouette_score(X, km.labels_))\n\n# Compute relative inertia drops to identify the elbow alongside peak silhouette\ninertias = np.array(inertias)\ndrops = -np.diff(inertias) / inertias[:-1]        # relative inertia drop\n# Print inertia, step-over-step drop, and silhouette width for each k\nfor i, k in enumerate(range(2, 11)):\n    print(f\"k={k:2d}  inertia {inertias[i]:8.1f}  drop {drops[i] if i < len(drops) else 0:5.1%}\"\n          f\"  silhouette {sils[i]:.3f}\")",
           "lang": "python",
           "label": "elbow + silhouette in one sweep",
           "out": "k= 2  inertia   7894.7  drop 52.1%  silhouette 0.662\nk= 3  inertia   3779.3  drop 38.8%  silhouette 0.534\nk= 4  inertia   2314.2  drop 29.9%  silhouette 0.529\nk= 5  inertia   1622.1  drop  9.2%  silhouette 0.547\nk= 6  inertia   1472.7  drop  8.0%  silhouette 0.495\nk= 7  inertia   1355.0  drop  8.6%  silhouette 0.476\nk= 8  inertia   1237.9  drop  9.9%  silhouette 0.366\nk= 9  inertia   1114.9  drop 10.5%  silhouette 0.328\nk=10  inertia    998.3  drop  0.0%  silhouette 0.337"
@@ -1393,7 +1393,7 @@ registerChapter({
           "h": "Stability: does this k survive resampling?"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.cluster import KMeans\nfrom sklearn.metrics import adjusted_rand_score\nfrom sklearn.datasets import make_blobs\n\nX, _ = make_blobs(n_samples=800, centers=4, cluster_std=1.1, random_state=0)\nrng = np.random.default_rng(0)\n\ndef stability(k, n_boot=15):\n    scores = []\n    for b in range(n_boot):\n        idx = rng.integers(0, len(X), len(X))       # bootstrap rows\n        km = KMeans(k, n_init=\"auto\", random_state=b).fit(X[idx])\n        # predict cluster of the ORIGINAL rows via nearest centroid\n        lab = np.argmin(np.linalg.norm(\n            X[:, None, :] - km.cluster_centers_[None, :, :], axis=2), axis=1)\n        scores.append(lab)\n    ari = [adjusted_rand_score(scores[0], s) for s in scores[1:]]\n    return np.mean(ari)\n\nfor k in (2, 3, 4, 5, 6, 7):\n    print(f\"k={k}  mean ARI vs first bootstrap: {stability(k):.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.cluster import KMeans\n# Import Adjusted Rand Index and synthetic blob generator\nfrom sklearn.metrics import adjusted_rand_score\nfrom sklearn.datasets import make_blobs\n\nX, _ = make_blobs(n_samples=800, centers=4, cluster_std=1.1, random_state=0)\nrng = np.random.default_rng(0)\n\ndef stability(k, n_boot=15):\n    # Fit K-Means on bootstrap resamples and assign original rows to nearest centroids\n    scores = []\n    for b in range(n_boot):\n        idx = rng.integers(0, len(X), len(X))       # bootstrap rows\n        km = KMeans(k, n_init=\"auto\", random_state=b).fit(X[idx])\n        # predict cluster of the ORIGINAL rows via nearest centroid\n        lab = np.argmin(np.linalg.norm(\n            X[:, None, :] - km.cluster_centers_[None, :, :], axis=2), axis=1)\n        scores.append(lab)\n    # Measure partition agreement across bootstrap runs via Adjusted Rand Index\n    ari = [adjusted_rand_score(scores[0], s) for s in scores[1:]]\n    return np.mean(ari)\n\n# Print mean bootstrap stability across candidate cluster counts k=2..7\nfor k in (2, 3, 4, 5, 6, 7):\n    print(f\"k={k}  mean ARI vs first bootstrap: {stability(k):.3f}\")",
           "lang": "python",
           "label": "bootstrap the clustering, measure agreement",
           "out": "k=2  mean ARI vs first bootstrap: 0.912\nk=3  mean ARI vs first bootstrap: 0.953\nk=4  mean ARI vs first bootstrap: 0.910\nk=5  mean ARI vs first bootstrap: 0.697\nk=6  mean ARI vs first bootstrap: 0.611\nk=7  mean ARI vs first bootstrap: 0.587"
@@ -1453,7 +1453,7 @@ registerChapter({
           "h": "Gap statistic — the formal test, implemented"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.cluster import KMeans\nfrom sklearn.datasets import make_blobs\n\nX, _ = make_blobs(n_samples=600, centers=3, cluster_std=0.9, random_state=0)\nrng = np.random.default_rng(0)\nB = 10\n\ndef inertia(k, data):\n    return KMeans(k, n_init=\"auto\", random_state=0).fit(data).inertia_\n\nlogW = np.array([np.log(inertia(k, X)) for k in range(1, 9)])\nrefs = []\nfor b in range(B):\n    Xr = rng.uniform(X.min(axis=0), X.max(axis=0), size=X.shape)\n    refs.append([np.log(inertia(k, Xr)) for k in range(1, 9)])\nrefs = np.array(refs)\ngap = refs.mean(axis=0) - logW\nsk = np.sqrt(((refs - refs.mean(axis=0))**2).mean(axis=0)) * np.sqrt(1 + 1/B)\n\n# Tibshirani criterion on k = 1..7 (needs gap[k+1], so stop at 7)\nbest = max(range(1, 7), key=lambda i: gap[i] - gap[i+1] + sk[i+1])\nprint(\"log inertia (k=1..8):\", logW.round(2))\nprint(\"gap statistic        :\", gap.round(3))\nprint(\"chosen k by gap      :\", best)",
+          "code": "import numpy as np\nfrom sklearn.cluster import KMeans\nfrom sklearn.datasets import make_blobs\n\n# Generate 3 Gaussian clusters and configure B=10 uniform null references\nX, _ = make_blobs(n_samples=600, centers=3, cluster_std=0.9, random_state=0)\nrng = np.random.default_rng(0)\nB = 10\n\ndef inertia(k, data):\n    return KMeans(k, n_init=\"auto\", random_state=0).fit(data).inertia_\n\n# Compute log inertia curve on real data and B uniform bounding-box null draws\nlogW = np.array([np.log(inertia(k, X)) for k in range(1, 9)])\nrefs = []\nfor b in range(B):\n    # Sample uniform random points inside X's feature bounding box\n    Xr = rng.uniform(X.min(axis=0), X.max(axis=0), size=X.shape)\n    refs.append([np.log(inertia(k, Xr)) for k in range(1, 9)])\n# Compute Gap(k) = E[log W_ref] - log W_data and simulation standard error s_k\nrefs = np.array(refs)\ngap = refs.mean(axis=0) - logW\nsk = np.sqrt(((refs - refs.mean(axis=0))**2).mean(axis=0)) * np.sqrt(1 + 1/B)\n\n# Tibshirani criterion on k = 1..7 (needs gap[k+1], so stop at 7)\nbest = max(range(1, 7), key=lambda i: gap[i] - gap[i+1] + sk[i+1])\nprint(\"log inertia (k=1..8):\", logW.round(2))\nprint(\"gap statistic        :\", gap.round(3))\nprint(\"chosen k by gap      :\", best)",
           "lang": "python",
           "label": "compare inertia against a uniform null reference",
           "out": "log inertia (k=1..8): [8.12 7.39 6.77 6.63 6.47 6.29 6.18 6.01]\ngap statistic        : [0.704 0.959 1.109 0.801 0.792 0.805 0.732 0.736]\nchosen k by gap      : 2"
@@ -1511,18 +1511,18 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 5,
+        "line": 6,
         "guide": {
-          "5": "Evaluate the arguments to make_blobs and call it before binding (X, _). Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate ([], []) before assigning (inertias, sils). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "8": "Bind k to each item of range(2, 11). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "13": "Evaluate the arguments to np.array and call it before binding inertias. Check the returned type. A function that mutates in place may return None.",
-          "14": "Compute -np.diff(inertias) and inertias[:-1] before applying Div. Track units or tensor dimensions, then write the result beside drops.",
-          "15": "Bind (i, k) to each item of enumerate(range(2, 11)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "9": "Evaluate the arguments to KMeans(k, n_init='auto', random_state=0).fit and call it before binding km. Check the returned type. A function that mutates in place may return None.",
-          "10": "Call inertias.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "11": "Call sils.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "6": "Evaluate the arguments to make_blobs and call it before binding (X, _). Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate ([], []) before assigning (inertias, sils). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Bind k to each item of range(2, 11). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "17": "Evaluate the arguments to np.array and call it before binding inertias. Check the returned type. A function that mutates in place may return None.",
+          "18": "Compute -np.diff(inertias) and inertias[:-1] before applying Div. Track units or tensor dimensions, then write the result beside drops.",
+          "20": "Bind (i, k) to each item of enumerate(range(2, 11)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "12": "Evaluate the arguments to KMeans(k, n_init='auto', random_state=0).fit and call it before binding km. Check the returned type. A function that mutates in place may return None.",
+          "13": "Call inertias.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "Call sils.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1566,7 +1566,7 @@ registerChapter({
           "setup": "unsupervised"
         },
         {
-          "code": "from itertools import combinations\ndef pairs(labels):\n    return {(i,j) for i,j in combinations(range(len(labels)),2)\n            if labels[i] == labels[j]}\ndef stability(a,b):\n    assert len(a)==len(b)\n    x,y = pairs(a),pairs(b)\n    return len(x & y)/len(x | y) if x | y else 1.\na = [0,0,1,1]\nassert stability(a,[8,8,7,7]) == 1\nassert stability(a,[3,3,3,4]) == .25\nprint(\"Renamed\",stability(a,[8,8,7,7]),\"merged\",stability(a,[3,3,3,4]))",
+          "code": "from itertools import combinations\ndef pairs(labels):\n    # Return set of index pairs assigned to the same cluster (label-permutation invariant)\n    return {(i,j) for i,j in combinations(range(len(labels)),2)\n            if labels[i] == labels[j]}\ndef stability(a,b):\n    # Compute Jaccard similarity between co-clustered point pairs of two partitions\n    assert len(a)==len(b)\n    x,y = pairs(a),pairs(b)\n    return len(x & y)/len(x | y) if x | y else 1.\n# Verify stability is 1.0 under label relabeling and 0.25 when clusters merge\na = [0,0,1,1]\nassert stability(a,[8,8,7,7]) == 1\nassert stability(a,[3,3,3,4]) == .25\nprint(\"Renamed\",stability(a,[8,8,7,7]),\"merged\",stability(a,[3,3,3,4]))",
           "lang": "python",
           "label": "lab_unsupervised.py",
           "out": "Renamed 1.0 merged 0.25"
@@ -1618,16 +1618,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "8": "Evaluate [0, 0, 1, 1] before assigning a. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "9": "The invariant is stability(a, [8, 8, 7, 7]) == 1. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "10": "The invariant is stability(a, [3, 3, 3, 4]) == 0.25. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "2": "Return {(i, j) for i, j in combinations(range(len(labels)), 2) if labe… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "5": "The invariant is len(a) == len(b). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "6": "Evaluate (pairs(a), pairs(b)) before assigning (x, y). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "7": "Return len(x & y) / len(x | y) if x | y else 1.0 to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "11": "Evaluate [0, 0, 1, 1] before assigning a. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "The invariant is stability(a, [8, 8, 7, 7]) == 1. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "13": "The invariant is stability(a, [3, 3, 3, 4]) == 0.25. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Return {(i, j) for i, j in combinations(range(len(labels)), 2) if labe… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "7": "The invariant is len(a) == len(b). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "8": "Evaluate (pairs(a), pairs(b)) before assigning (x, y). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Return len(x & y) / len(x | y) if x | y else 1.0 to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     }

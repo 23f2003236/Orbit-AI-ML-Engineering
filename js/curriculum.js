@@ -1,14 +1,18 @@
 "use strict";
+// Map chapter IDs to human-readable display names (expanding compact IDs like vscode).
 const niceName=c=>c.id==='vscode'?'VS Code & Environments':c.name;
+// Integer percentage helper and per-chapter / per-level lesson key utilities.
 const pct=(n,d)=>Math.round(n*100/d);
 const keysOf=c=>c.topics.map((_,i)=>c.id+':'+i);
 const listOf=i=>DATA.chapters.filter(c=>c.level==='L'+i);
 const completed=ks=>ks.filter(k=>state.done[k]).length;
+// Sum total reading minutes for a chapter and format hours/minutes labels.
 const duration=c=>c.topics.reduce((m,t,i)=>m+CONTENT[c.id+':'+i].mins,0);
 const timeLabel=m=>(m>=60?Math.floor(m/60)+'h ':'')+(m%60?m%60+'m':'');
 const levelIndex=c=>+c.level.slice(1);
 const levelLink=c=>'#/level/'+c.level.slice(1);
 function mins(c,i){return CONTENT[c.id+':'+i].mins+' min'}
+// Generate a deterministic decorative SVG contour mesh based on the chapter's global index.
 function mesh(idx){
  let curves='';
  const type=idx%5;
@@ -24,6 +28,7 @@ function mesh(idx){
  }
  return '<svg class="contour" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".8">'+curves+'</svg>';
 }
+// Build a home-page chapter card link with emblem, blurb, duration, lab badge, and progress bar.
 function chapterCard(c){
  const lv=lvOf(c),idx=DATA.chapters.indexOf(c),done=completed(keysOf(c));
  return '<a class="ccard" data-ch="'+c.id+'" href="#/ch/'+c.id+'" style="'+theme(c)+'">'+mesh(idx)
@@ -32,6 +37,7 @@ function chapterCard(c){
  +'<div class="cardFoot"><span>'+ico('book')+c.topics.length+' lessons</span><span>'+ico('clock')+timeLabel(duration(c))+'</span><span class="smallLab">'+ico('beaker')+'Lab</span></div>'
  +'<div class="bar chapterbar" data-trackbar="'+c.id+'"><i style="width:'+pct(done,c.topics.length)+'%"></i></div></a>';
 }
+// Track the active level tab and populate all level sections + quick-jump strip on startup.
 let activeLevel=0;
 function buildHome(){
  $('#leveljump').innerHTML=titles.map((t,i)=>'<button data-level="'+i+'"><span>'+pad2(i)+'</span>'+t+'</button>').join('');
@@ -45,10 +51,12 @@ function buildHome(){
  setLayout(state.layout||'grid');
  switchLevel(0,false);
 }
+// Toggle home chapter cards between grid and compact list layouts.
 function setLayout(layout){
  $('#levels').classList.toggle('asList',layout==='list');
  $$('[data-layout]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.layout===layout)));
 }
+// Activate level `i` section, sync level tab buttons, update footer navigation, and center the active pill.
 function switchLevel(i,scroll){
  if(i<0||i>=DATA.levels.length||!Number.isInteger(i))i=0;
  activeLevel=i;
@@ -62,15 +70,18 @@ function switchLevel(i,scroll){
   if(scroll)$('#curriculum').scrollIntoView({block:'start'});
  }
 }
+// Switch active top-level view ('home', 'chapter', or 'topic') and apply focus reading class when active.
 function showView(name){
  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='view-'+name));
  document.body.dataset.view=name;
  $('#upTop').classList.remove('visible');
  document.documentElement.classList.toggle('focusRead',name==='topic'&&!!state.focus);
 }
+// Build breadcrumb navigation links back to the parent level and chapter.
 function breadcrumb(c,topic){
  return '<nav class="bread" aria-label="Breadcrumb"><a href="'+levelLink(c)+'">'+ico('back')+esc(lvOf(c).name)+'</a>'+(topic?ico('chevron')+'<a href="#/ch/'+c.id+'">'+esc(c.name)+'</a>':'')+'</nav>';
 }
+// Render topic links for either the chapter syllabus page or the compact sidebar rail.
 function itemRows(c,active=-1,side=false){
  return c.topics.map((t,i)=>{
   const key=c.id+':'+i,isLab=i===c.topics.length-1;
@@ -78,10 +89,12 @@ function itemRows(c,active=-1,side=false){
   +(side?'':(brandsByTopic[key]?mark(c,i):'')+(isLab?'<small>Lab</small>':'')+'<span class="mins">'+mins(c,i)+'</span>'+ico('chevron'))+'</a>';
  }).join('');
 }
+// Render chapter completion counter and horizontal progress meter.
 function fraction(c){
  const n=completed(keysOf(c)),p=pct(n,c.topics.length);
  return '<div class="fraction" data-countfor="'+c.id+'"><div><span>'+n+' of '+c.topics.length+' complete</span><b>'+p+'%</b></div><div class="bar"><i style="width:'+p+'%"></i></div></div>';
 }
+// Populate the chapter overview view (summary sidebar, lesson syllabus, optional project CTA, prev/next links).
 function renderChapter(id){
  const c=byId(id);if(!c)return false;
  const next=DATA.chapters[DATA.chapters.indexOf(c)+1],prev=DATA.chapters[DATA.chapters.indexOf(c)-1];
@@ -95,11 +108,13 @@ function renderChapter(id){
  document.title=c.name+' · Orbit';
  return true;
 }
+// Render a topic tag pill with a matching brand icon when mapped in `tagIcons`.
 function topicTag(tag){
  const key=tag.toLowerCase().replace(/\s+v?[0-9].*$/,'').replace(/[- ]/g,'');
  const f=Object.hasOwn(tagIcons,key)?tagIcons[key]:null;
  return '<span class="tag">'+(f?'<i aria-hidden="true" class="logomark" data-brand="'+f+'"></i>':'')+esc(tag)+'</span>';
 }
+// Populate the full lesson reading view with left chapter rail, lesson content, KaTeX math, and next/prev footer.
 function renderTopic(chId,ti){
  const c=byId(chId),k=chId+':'+ti,lesson=CONTENT[k];
  if(!c||!lesson)return false;
@@ -120,6 +135,7 @@ function renderTopic(chId,ti){
  return true;
 }
 
+// Chapter completeness helpers used for diagnostics and navigation guards.
 function hasLesson(cid, ti){ return !!CONTENT[cid+':'+ti]; }
 function lessonsIn(cid){ var n=0; for(var k in CONTENT){ if(k.indexOf(cid+':')===0) n++; } return n; }
 function chapterFull(cid){ var c=byId(cid); return !!c && lessonsIn(cid)===c.topics.length; }

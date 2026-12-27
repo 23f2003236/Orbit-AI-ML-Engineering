@@ -38,7 +38,7 @@ registerChapter({
           "h": "Safe state initialization and st.form batching"
         },
         {
-          "code": "# Simulated Streamlit rerun lifecycle (same pattern as real st.session_state)\nclass SessionState(dict):\n    pass\n\ndef render_turn(state: SessionState, new_msg: str | None):\n    if \"messages\" not in state:\n        state[\"messages\"] = []\n    if new_msg:\n        state[\"messages\"].append({\"role\": \"user\", \"content\": new_msg})\n        state[\"messages\"].append({\"role\": \"assistant\", \"content\": f\"Echo: {new_msg}\"})\n    return len(state[\"messages\"])\n\ntab_state = SessionState()\nprint(\"turn 1 msgs:\", render_turn(tab_state, \"hello\"))\nprint(\"turn 2 msgs:\", render_turn(tab_state, \"status?\"))",
+          "code": "# Simulated Streamlit rerun lifecycle (same pattern as real st.session_state)\n# Minimal dict subclass simulating Streamlit st.session_state\nclass SessionState(dict):\n    pass\n\n# Execute one UI rerun, initializing message history once per session\ndef render_turn(state: SessionState, new_msg: str | None):\n    if \"messages\" not in state:\n        state[\"messages\"] = []\n    # Append user and assistant turns when a new message is submitted\n    if new_msg:\n        state[\"messages\"].append({\"role\": \"user\", \"content\": new_msg})\n        state[\"messages\"].append({\"role\": \"assistant\", \"content\": f\"Echo: {new_msg}\"})\n    # Return total message count across turns\n    return len(state[\"messages\"])\n\n# Simulate two consecutive reruns sharing the same tab session\ntab_state = SessionState()\nprint(\"turn 1 msgs:\", render_turn(tab_state, \"hello\"))\nprint(\"turn 2 msgs:\", render_turn(tab_state, \"status?\"))",
           "lang": "python",
           "label": "idempotent session_state initialization across reruns",
           "out": "turn 1 msgs: 2\nturn 2 msgs: 4",
@@ -93,10 +93,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 5,
+        "line": 7,
         "guide": {
-          "5": "Initialize session state keys lazily only if absent so reruns do not wipe history.",
-          "7": "Guard side-effecting message appends on an explicit non-empty new_msg input."
+          "7": "Initialize session state keys lazily only if absent so reruns do not wipe history.",
+          "10": "Guard side-effecting message appends on an explicit non-empty new_msg input."
         }
       },
       "appliedQuiz": true
@@ -146,7 +146,7 @@ registerChapter({
           "h": "Streaming LLM tokens with st.write_stream"
         },
         {
-          "code": "# Run with: streamlit run chat_app.py\n# import streamlit as st\ndef stream_tokens(prompt: str):\n    for word in [\"Verified \", \"policy: \", \"returns \", \"within \", \"30 days.\"]:\n        yield word\n\n# In Streamlit:\n# with st.chat_message(\"assistant\"):\n#     full_reply = st.write_stream(stream_tokens(user_prompt))\n# st.session_state.messages.append({\"role\": \"assistant\", \"content\": full_reply})\ncollected = \"\".join(stream_tokens(\"return policy\"))\nprint(\"final streamed reply:\", collected)",
+          "code": "# Run with: streamlit run chat_app.py\n# import streamlit as st\n# Yield response chunks incrementally for st.write_stream\ndef stream_tokens(prompt: str):\n    for word in [\"Verified \", \"policy: \", \"returns \", \"within \", \"30 days.\"]:\n        yield word\n\n# In Streamlit:\n# with st.chat_message(\"assistant\"):\n#     full_reply = st.write_stream(stream_tokens(user_prompt))\n# st.session_state.messages.append({\"role\": \"assistant\", \"content\": full_reply})\n# Consume the generator locally to verify the assembled reply\ncollected = \"\".join(stream_tokens(\"return policy\"))\nprint(\"final streamed reply:\", collected)",
           "lang": "python",
           "label": "generator pattern for st.write_stream returning final text",
           "out": "final streamed reply: Verified policy: returns within 30 days.",
@@ -201,10 +201,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 3,
+        "line": 4,
         "guide": {
-          "3": "Yield incremental string chunks from a generator so st.write_stream can render live output.",
-          "10": "Collect the full concatenated string to persist in chat history."
+          "4": "Yield incremental string chunks from a generator so st.write_stream can render live output.",
+          "12": "Collect the full concatenated string to persist in chat history."
         }
       }
     },
@@ -235,7 +235,7 @@ registerChapter({
           "h": "Streaming callbacks, gr.State and .queue() concurrency"
         },
         {
-          "code": "# Run with: python gradio_app.py (pip install gradio)\ndef reply_stream(message: str, history: list, session_budget: int):\n    if session_budget <= 0:\n        yield \"Session budget exhausted.\", session_budget\n        return\n    partial = \"\"\n    for word in [\"Checked\", \"your\", \"request:\", message]:\n        partial = (partial + \" \" + word).strip()\n        yield partial, session_budget - 1\n\nfor text, rem in reply_stream(\"refund\", [], 5):\n    pass\nprint(\"final:\", text, \"remaining budget:\", rem)",
+          "code": "# Run with: python gradio_app.py (pip install gradio)\n# Stream incremental text while decrementing per-session gr.State budget\ndef reply_stream(message: str, history: list, session_budget: int):\n    if session_budget <= 0:\n        # Short-circuit stream when per-session budget is depleted\n        yield \"Session budget exhausted.\", session_budget\n        return\n    # Accumulate words and yield partial text alongside updated budget\n    partial = \"\"\n    for word in [\"Checked\", \"your\", \"request:\", message]:\n        partial = (partial + \" \" + word).strip()\n        # Stream updated response and decremented session budget\n        yield partial, session_budget - 1\n\n# Exhaust the generator and inspect final reply and remaining budget\nfor text, rem in reply_stream(\"refund\", [], 5):\n    pass\nprint(\"final:\", text, \"remaining budget:\", rem)",
           "lang": "python",
           "label": "Gradio streaming generator + per-session gr.State tuple",
           "out": "final: Checked your request: refund remaining budget: 4",
@@ -290,10 +290,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Check the per-session budget guard before starting token generation.",
-          "7": "Yield progressive output alongside updated gr.State values."
+          "3": "Check the per-session budget guard before starting token generation.",
+          "10": "Yield progressive output alongside updated gr.State values."
         }
       }
     },
@@ -347,7 +347,7 @@ registerChapter({
           "h": "Secrets handling and upload memory protection"
         },
         {
-          "code": "MAX_BYTES = 2 * 1024 * 1024  # 2 MiB upload cap\n\ndef check_upload(filename: str, payload: bytes):\n    if not filename.lower().endswith((\".pdf\", \".txt\", \".md\")):\n        raise ValueError(\"unsupported file extension\")\n    if len(payload) > MAX_BYTES:\n        raise ValueError(\"file exceeds 2 MiB limit\")\n    return len(payload)\n\nprint(\"ok size:\", check_upload(\"policy.pdf\", b\"%PDF-1.4\"))",
+          "code": "MAX_BYTES = 2 * 1024 * 1024  # 2 MiB upload cap\n\n# Enforce extension allowlist and byte cap before parsing uploads in memory\ndef check_upload(filename: str, payload: bytes):\n    if not filename.lower().endswith((\".pdf\", \".txt\", \".md\")):\n        raise ValueError(\"unsupported file extension\")\n    # Reject payloads larger than the 2 MiB ceiling\n    if len(payload) > MAX_BYTES:\n        raise ValueError(\"file exceeds 2 MiB limit\")\n    return len(payload)\n\n# Verify a small PDF header passes upload validation\nprint(\"ok size:\", check_upload(\"policy.pdf\", b\"%PDF-1.4\"))",
           "lang": "python",
           "label": "bounding uploaded demo files before parsing in memory",
           "out": "ok size: 8",
@@ -398,10 +398,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 5,
+        "line": 7,
         "guide": {
-          "3": "Allowlist safe file extensions before invoking heavy document parsers.",
-          "5": "Reject oversized uploads before reading or parsing into memory."
+          "4": "Allowlist safe file extensions before invoking heavy document parsers.",
+          "7": "Reject oversized uploads before reading or parsing into memory."
         }
       }
     },
@@ -433,7 +433,7 @@ registerChapter({
           "h": "Unbuffered Nginx config + Locust load-test anatomy"
         },
         {
-          "code": "# nginx.conf snippet for LLM SSE streaming\n# location /events {\n#     proxy_pass http://127.0.0.1:8000;\n#     proxy_http_version 1.1;\n#     proxy_set_header Connection \"\";\n#     proxy_buffering off;\n#     proxy_cache off;\n#     proxy_read_timeout 120s;\n# }\n\n# Simulated Locust user calculating TTFT and total latency\nimport statistics\nttft_ms = [180, 210, 195, 420, 190, 980]\nsorted_t = sorted(ttft_ms)\np95 = sorted_t[int(0.95 * len(sorted_t))]\nprint(\"median TTFT:\", statistics.median(ttft_ms), \"p95 TTFT:\", p95)",
+          "code": "# nginx.conf snippet for LLM SSE streaming\n# location /events {\n#     proxy_pass http://127.0.0.1:8000;\n#     proxy_http_version 1.1;\n#     proxy_set_header Connection \"\";\n#     proxy_buffering off;\n#     proxy_cache off;\n#     proxy_read_timeout 120s;\n# }\n\n# Simulated Locust user calculating TTFT and total latency\n# Compute median and p95 time-to-first-token (TTFT) from samples\nimport statistics\nttft_ms = [180, 210, 195, 420, 190, 980]\nsorted_t = sorted(ttft_ms)\n# Select the 95th percentile latency from sorted TTFT measurements\np95 = sorted_t[int(0.95 * len(sorted_t))]\nprint(\"median TTFT:\", statistics.median(ttft_ms), \"p95 TTFT:\", p95)",
           "lang": "python",
           "label": "SSE proxy settings + TTFT p95 measurement",
           "out": "median TTFT: 202.5 p95 TTFT: 980",
@@ -484,10 +484,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 14,
+        "line": 16,
         "guide": {
-          "13": "Sort latency samples ascending before indexing tail quantiles.",
-          "14": "Inspect p95 TTFT separately from median so tail stalls cannot hide behind averages."
+          "14": "Sort latency samples ascending before indexing tail quantiles.",
+          "16": "Inspect p95 TTFT separately from median so tail stalls cannot hide behind averages."
         }
       }
     },
@@ -529,7 +529,7 @@ registerChapter({
           "setup": "apps"
         },
         {
-          "code": "def app_turn(sessions: dict, user_id: str, revision: str, cache: dict, text: str):\n    if revision not in cache:\n        cache[revision] = f\"model@{revision}\"\n    history = sessions.setdefault(user_id, [])\n    history.append((\"user\", text))\n    reply = f\"[{cache[revision]}] {text}\"\n    history.append((\"assistant\", reply))\n    headers = {\"Cache-Control\": \"no-cache\", \"X-Accel-Buffering\": \"no\"}\n    return reply, headers\n\nsessions, cache = {}, {}\nprint(app_turn(sessions, \"alice\", \"v1\", cache, \"hi\"))\nprint(app_turn(sessions, \"bob\", \"v2\", cache, \"status\"))\nassert len(sessions[\"alice\"]) == 2 and len(sessions[\"bob\"]) == 2",
+          "code": "# Handle one turn with isolated user history and revision-keyed cache\ndef app_turn(sessions: dict, user_id: str, revision: str, cache: dict, text: str):\n    if revision not in cache:\n        cache[revision] = f\"model@{revision}\"\n    # Initialize per-user history list without sharing across sessions\n    history = sessions.setdefault(user_id, [])\n    # Record user/assistant turns without sharing state across users\n    history.append((\"user\", text))\n    reply = f\"[{cache[revision]}] {text}\"\n    history.append((\"assistant\", reply))\n    # Disable proxy and browser buffering for Server-Sent Events (SSE)\n    headers = {\"Cache-Control\": \"no-cache\", \"X-Accel-Buffering\": \"no\"}\n    return reply, headers\n\n# Verify Alice and Bob keep separate histories and cache entries\nsessions, cache = {}, {}\nprint(app_turn(sessions, \"alice\", \"v1\", cache, \"hi\"))\n# Verify second user gets an isolated history and v2 cache entry\nprint(app_turn(sessions, \"bob\", \"v2\", cache, \"status\"))\nassert len(sessions[\"alice\"]) == 2 and len(sessions[\"bob\"]) == 2",
           "lang": "python",
           "label": "Reference lab · isolated session state + revision-keyed cache + SSE headers",
           "out": "('[model@v1] hi', {'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no'})\n('[model@v2] status', {'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no'})",
@@ -572,11 +572,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 7,
+        "line": 11,
         "guide": {
-          "2": "Key shared cached resources on immutable revision IDs so updates invalidate cleanly.",
-          "3": "Isolate mutable conversation history per user/session ID.",
-          "7": "Attach unbuffered SSE headers on streaming responses."
+          "3": "Key shared cached resources on immutable revision IDs so updates invalidate cleanly.",
+          "5": "Isolate mutable conversation history per user/session ID.",
+          "11": "Attach unbuffered SSE headers on streaming responses."
         }
       }
     }

@@ -93,7 +93,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "roles = [(\"app\",\"rule\"),(\"document\",\"text\"),(\"tool\",\"result\")]\nprint([kind for origin,kind in roles if origin==\"app\"])",
+          "code": "# Filter records by trusted app origin before treating text as rules\nroles = [(\"app\",\"rule\"),(\"document\",\"text\"),(\"tool\",\"result\")]\nprint([kind for origin,kind in roles if origin==\"app\"])",
           "out": "['rule']"
         },
         {
@@ -188,10 +188,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 0,
+        "line": 1,
         "guide": {
-          "0": "Evaluate [('app', 'rule'), ('document', 'text'), ('tool', 'result')] before assigning roles. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate [('app', 'rule'), ('document', 'text'), ('tool', 'result')] before assigning roles. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -276,7 +276,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "record = {\"version\":\"v3\",\"ms\":240,\"email\":\"test@example.invalid\"}\nprint({k:record[k] for k in (\"version\",\"ms\")})",
+          "code": "# Strip PII fields like email before writing operational telemetry\nrecord = {\"version\":\"v3\",\"ms\":240,\"email\":\"test@example.invalid\"}\nprint({k:record[k] for k in (\"version\",\"ms\")})",
           "out": "{'version': 'v3', 'ms': 240}"
         },
         {
@@ -347,10 +347,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 0,
+        "line": 1,
         "guide": {
-          "0": "Evaluate {'version': 'v3', 'ms': 240, 'email': 'test@example.invalid'} before assigning record. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate {'version': 'v3', 'ms': 240, 'email': 'test@example.invalid'} before assigning record. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -435,7 +435,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "user = {\"read\",\"invite\"}\ntool = {\"read\",\"export\"}\nprint(sorted(user & tool))",
+          "code": "# Intersect user permissions with tool capabilities for least privilege\nuser = {\"read\",\"invite\"}\ntool = {\"read\",\"export\"}\nprint(sorted(user & tool))",
           "out": "['read']"
         },
         {
@@ -506,11 +506,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate {'read', 'invite'} before assigning user. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Evaluate {'read', 'export'} before assigning tool. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate {'read', 'invite'} before assigning user. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate {'read', 'export'} before assigning tool. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -595,7 +595,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "docs = [(\"old\",True,False),(\"draft\",False,True),(\"live\",True,True)]\nprint([k for k,approved,allowed in docs if approved and allowed])",
+          "code": "# Serve only documents that are both approved and currently permitted\ndocs = [(\"old\",True,False),(\"draft\",False,True),(\"live\",True,True)]\nprint([k for k,approved,allowed in docs if approved and allowed])",
           "out": "['live']"
         },
         {
@@ -669,10 +669,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 0,
+        "line": 1,
         "guide": {
-          "0": "Evaluate [('old', True, False), ('draft', False, True), ('live', True, T… before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate [('old', True, False), ('draft', False, True), ('live', True, T… before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -757,7 +757,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "events = [\"permit\",\"permit\",\"hold\"]\nprint({\"accepted\":events.count(\"permit\"),\"restricted\":events.count(\"hold\")})",
+          "code": "# Tally permitted vs held actions from a controlled safety review\nevents = [\"permit\",\"permit\",\"hold\"]\nprint({\"accepted\":events.count(\"permit\"),\"restricted\":events.count(\"hold\")})",
           "out": "{'accepted': 2, 'restricted': 1}"
         },
         {
@@ -828,10 +828,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 0,
+        "line": 1,
         "guide": {
-          "0": "Evaluate ['permit', 'permit', 'hold'] before assigning events. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate ['permit', 'permit', 'hold'] before assigning events. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -881,7 +881,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Reference solution · synthetic inputs",
-          "code": "grants = {\"a\":{\"p\",\"q\"}, \"b\":{\"p\"}}\ndef eligible(user, ids):\n    allowed = grants.get(user,set())\n    return [key for key in ids if key in allowed]\ninitial = eligible(\"a\",[\"p\",\"q\",\"r\"])\ngrants[\"a\"].remove(\"q\")\nnow = eligible(\"a\",initial)\nassert now == [\"p\"] and eligible(\"unknown\",initial) == []\nassert eligible(\"b\",initial)==[\"p\"]\nprint(\"before\",initial,\"now\",now)\nprint(\"discard dependent answer\",now != initial)",
+          "code": "# Track per-user document ACLs and re-check access after revocation\ngrants = {\"a\":{\"p\",\"q\"}, \"b\":{\"p\"}}\ndef eligible(user, ids):\n    allowed = grants.get(user,set())\n    # Return only document IDs currently present in user's grant set\n    return [key for key in ids if key in allowed]\n# Snapshot initial access, revoke \"q\", and re-check eligibility\ninitial = eligible(\"a\",[\"p\",\"q\",\"r\"])\ngrants[\"a\"].remove(\"q\")\nnow = eligible(\"a\",initial)\n# Confirm revoked source \"q\" is removed and dependent answers discarded\nassert now == [\"p\"] and eligible(\"unknown\",initial) == []\nassert eligible(\"b\",initial)==[\"p\"]\n# Verify revoked document changes output and invalidates answer\nprint(\"before\",initial,\"now\",now)\nprint(\"discard dependent answer\",now != initial)",
           "out": "before ['p', 'q'] now ['p']\ndiscard dependent answer True"
         },
         {
@@ -937,18 +937,18 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "0": "Evaluate {'a': {'p', 'q'}, 'b': {'p'}} before assigning grants. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Evaluate the arguments to eligible and call it before binding initial. Check the returned type. A function that mutates in place may return None.",
-          "5": "Call grants['a'].remove and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "6": "Evaluate the arguments to eligible and call it before binding now. Check the returned type. A function that mutates in place may return None.",
-          "7": "The invariant is now == ['p'] and eligible('unknown', initial) == []. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "8": "The invariant is eligible('b', initial) == ['p']. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "2": "Evaluate the arguments to grants.get and call it before binding allowed. Check the returned type. A function that mutates in place may return None.",
-          "3": "Return [key for key in ids if key in allowed] to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "1": "Evaluate {'a': {'p', 'q'}, 'b': {'p'}} before assigning grants. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Evaluate the arguments to eligible and call it before binding initial. Check the returned type. A function that mutates in place may return None.",
+          "8": "Call grants['a'].remove and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Evaluate the arguments to eligible and call it before binding now. Check the returned type. A function that mutates in place may return None.",
+          "11": "The invariant is now == ['p'] and eligible('unknown', initial) == []. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "12": "The invariant is eligible('b', initial) == ['p']. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to grants.get and call it before binding allowed. Check the returned type. A function that mutates in place may return None.",
+          "5": "Return [key for key in ids if key in allowed] to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     }

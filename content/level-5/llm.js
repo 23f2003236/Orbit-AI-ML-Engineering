@@ -104,7 +104,7 @@ registerChapter({
           "h": "Watch a real model do it"
         },
         {
-          "code": "import torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\ntok = AutoTokenizer.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\nmodel = AutoModelForCausalLM.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\n\nenc = tok('The capital of France is', return_tensors='pt')\nprint('input token ids :', enc['input_ids'][0].tolist())\nprint('input tokens    :', [tok.decode([t]) for t in enc['input_ids'][0]])\n\nwith torch.no_grad():\n    logits = model(**enc).logits[0, -1]          # score for EVERY vocab token\nprobs = torch.softmax(logits, dim=-1)\ntop = torch.topk(probs, 5)\nprint('vocab size      :', probs.shape[0])\nprint('top 5 next tokens:')\nfor i, p in zip(top.indices.tolist(), top.values.tolist()):\n    print(f'  {tok.decode([i])!r:12} {p*100:6.2f}%')",
+          "code": "# Load SmolLM2-135M tokenizer and causal LM weights for next-token inspection\nimport torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\n# Initialize tokenizer and model from HuggingFace checkpoint\ntok = AutoTokenizer.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\nmodel = AutoModelForCausalLM.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\n\n# Tokenize prompt prefix and inspect raw vocabulary IDs and decoded pieces\nenc = tok('The capital of France is', return_tensors='pt')\nprint('input token ids :', enc['input_ids'][0].tolist())\nprint('input tokens    :', [tok.decode([t]) for t in enc['input_ids'][0]])\n\n# Run forward pass without gradients and take logits at final position\nwith torch.no_grad():\n    logits = model(**enc).logits[0, -1]          # score for EVERY vocab token\n# Convert logits to probabilities and extract top 5 next-token candidates\nprobs = torch.softmax(logits, dim=-1)\ntop = torch.topk(probs, 5)\n# Display vocabulary size and top-5 candidate next tokens\nprint('vocab size      :', probs.shape[0])\nprint('top 5 next tokens:')\nfor i, p in zip(top.indices.tolist(), top.values.tolist()):\n    # Print each top token alongside its softmax probability percentage\n    print(f'  {tok.decode([i])!r:12} {p*100:6.2f}%')",
           "lang": "python",
           "label": "next-token probabilities — real forward pass",
           "out": "input token ids : [504, 3575, 282, 4649, 314]\ninput tokens    : ['The', ' capital', ' of', ' France', ' is']\nvocab size      : 49152\ntop 5 next tokens:\n  ' Paris'      47.27%\n  ' the'        26.95%\n  ' located'     7.71%\n  ' called'      1.72%\n  ' Le'          1.43%"
@@ -159,7 +159,7 @@ registerChapter({
           "p": "Run the primitive 8 times in a row, always taking the argmax token (greedy decoding), and print every choice with its probability:"
         },
         {
-          "code": "import torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\ntok = AutoTokenizer.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\nmodel = AutoModelForCausalLM.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\n\nids = tok('The capital of France is', return_tensors='pt')['input_ids']\nfor step in range(8):\n    with torch.no_grad():\n        lg = model(input_ids=ids).logits[0, -1]\n    nxt = int(torch.argmax(lg))\n    prob = float(torch.softmax(lg, -1)[nxt])\n    print(f'step {step}: chose {tok.decode([nxt])!r:12} p={prob:.3f}')\n    ids = torch.cat([ids, torch.tensor([[nxt]])], dim=1)\nprint('full text:', repr(tok.decode(ids[0])))",
+          "code": "# Load SmolLM2-135M tokenizer and causal LM for greedy decoding loop\nimport torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\n# Initialize tokenizer and causal LM weights\ntok = AutoTokenizer.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\nmodel = AutoModelForCausalLM.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\n\n# Encode initial prompt into token ID tensor of shape (1, seq_len)\nids = tok('The capital of France is', return_tensors='pt')['input_ids']\n# Autoregressively generate 8 tokens by picking argmax at each step\nfor step in range(8):\n    with torch.no_grad():\n        lg = model(input_ids=ids).logits[0, -1]\n    # Select highest-probability next token and record its softmax confidence\n    nxt = int(torch.argmax(lg))\n    prob = float(torch.softmax(lg, -1)[nxt])\n    print(f'step {step}: chose {tok.decode([nxt])!r:12} p={prob:.3f}')\n    # Append chosen token ID to sequence for the next forward pass\n    ids = torch.cat([ids, torch.tensor([[nxt]])], dim=1)\nprint('full text:', repr(tok.decode(ids[0])))",
           "lang": "python",
           "label": "greedy decoding, step by step",
           "out": "step 0: chose ' Paris'     p=0.473\nstep 1: chose '.'          p=0.566\nstep 2: chose ' Paris'     p=0.395\nstep 3: chose ' is'        p=0.895\nstep 4: chose ' the'       p=0.350\nstep 5: chose ' largest'   p=0.326\nstep 6: chose ' city'      p=0.750\nstep 7: chose ' in'        p=0.938\nfull text: 'The capital of France is Paris. Paris is the largest city in'"
@@ -268,20 +268,20 @@ registerChapter({
       ],
       "workshop": {
         "block": 14,
-        "line": 12,
+        "line": 17,
         "guide": {
-          "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to tok and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "12": "Evaluate the arguments to torch.softmax and call it before binding probs. Check the returned type. A function that mutates in place may return None.",
-          "13": "Evaluate the arguments to torch.topk and call it before binding top. Check the returned type. A function that mutates in place may return None.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "16": "Bind (i, p) to each item of zip(top.indices.tolist(), top.values.tolist()). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "11": "Evaluate model(**enc).logits[0, -1] before assigning logits. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to tok and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Evaluate the arguments to torch.softmax and call it before binding probs. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate the arguments to torch.topk and call it before binding top. Check the returned type. A function that mutates in place may return None.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Bind (i, p) to each item of zip(top.indices.tolist(), top.values.tolist()). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "15": "Evaluate model(**enc).logits[0, -1] before assigning logits. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -307,7 +307,7 @@ registerChapter({
           "h": "Tokenize like the APIs do"
         },
         {
-          "code": "import tiktoken\n\ntext = 'Aggregate roots enforce invariants! \\U0001F680 \\u092D\\u093E\\u0930\\u0924'\nprint('characters :', len(text))\n\nfor name in ['cl100k_base', 'o200k_base']:\n    enc = tiktoken.get_encoding(name)\n    ids = enc.encode(text)\n    print(f'{name}: {len(ids)} tokens  ids={ids}')\n\nenc = tiktoken.get_encoding('o200k_base')\nprint('pieces     :', [enc.decode([i]) for i in enc.encode(text)])",
+          "code": "# Compare BPE token counts across OpenAI tiktoken encodings\nimport tiktoken\n\ntext = 'Aggregate roots enforce invariants! \\U0001F680 \\u092D\\u093E\\u0930\\u0924'\nprint('characters :', len(text))\n\n# Encode text with both cl100k_base (GPT-4) and o200k_base (GPT-4o/5)\nfor name in ['cl100k_base', 'o200k_base']:\n    enc = tiktoken.get_encoding(name)\n    ids = enc.encode(text)\n    # Print per-encoding token count and raw token ID sequence\n    print(f'{name}: {len(ids)} tokens  ids={ids}')\n\n# Decode individual o200k_base token IDs to inspect subword boundaries\nenc = tiktoken.get_encoding('o200k_base')\nprint('pieces     :', [enc.decode([i]) for i in enc.encode(text)])",
           "lang": "python",
           "label": "tiktoken — two real tokenizer vocabularies",
           "out": "characters : 42\ncl100k_base: 14 tokens  ids=[65680, 20282, 29262, 304, 55711, 0, 11410, 248, 222, 15272, 255, 32511, 108, 80338]\no200k_base: 9 tokens  ids=[70042, 29895, 57352, 111908, 2027, 0, 169883, 222, 29292]\npieces     : ['Aggregate', ' roots', ' enforce', ' invari', 'ants', '!', ' �', '�', ' भारत']"
@@ -371,7 +371,7 @@ registerChapter({
           "h": "Budget the window like memory"
         },
         {
-          "code": "import tiktoken\n\nenc = tiktoken.get_encoding('o200k_base')\nWINDOW = 128_000\n\nsystem = 'You are a support agent for a banking app. Answer only from the provided docs.'\nhistory = ['user: my card was declined twice today',\n           'assistant: I can see two declined attempts. Which merchant? ',\n           'user: an online bookstore, order #4451']\ndocs = ['Declines code 51 = insufficient funds. ' * 40,\n        'Cards lock after 3 failed PIN entries. ' * 35,\n        'Fraud holds release within 24h. ' * 30]\nmax_answer = 600\n\nn = lambda s: len(enc.encode(s))\nbudget = [('system prompt', n(system)),\n          ('history', n(' '.join(history))),\n          ('retrieved docs', n(' '.join(docs))),\n          ('reserved answer', max_answer)]\nused = sum(v for _, v in budget)\nfor k, v in budget:\n    print(f'{k:16} {v:7,} tokens  {v/WINDOW:6.1%} of window')\nprint(f'{\"TOTAL\":16} {used:7,} tokens  {used/WINDOW:6.1%} of window')\nprint('left for growth :', f'{WINDOW - used:,} tokens')\nassert used < WINDOW, 'over budget — trim docs or history'",
+          "code": "# Initialize o200k_base tokenizer and 128k context window limit\nimport tiktoken\n\nenc = tiktoken.get_encoding('o200k_base')\nWINDOW = 128_000\n\n# Define system prompt and multi-turn conversation history\nsystem = 'You are a support agent for a banking app. Answer only from the provided docs.'\nhistory = ['user: my card was declined twice today',\n           'assistant: I can see two declined attempts. Which merchant? ',\n           # Append latest user turn and simulate retrieved RAG knowledge chunks\n           'user: an online bookstore, order #4451']\ndocs = ['Declines code 51 = insufficient funds. ' * 40,\n        'Cards lock after 3 failed PIN entries. ' * 35,\n        # Include third retrieved chunk and reserve 600 tokens for model reply\n        'Fraud holds release within 24h. ' * 30]\nmax_answer = 600\n\n# Measure token usage per prompt section and reserve output budget\nn = lambda s: len(enc.encode(s))\nbudget = [('system prompt', n(system)),\n          ('history', n(' '.join(history))),\n          # Sum input sections and reserved output tokens against window limit\n          ('retrieved docs', n(' '.join(docs))),\n          ('reserved answer', max_answer)]\nused = sum(v for _, v in budget)\n# Print per-section share, total utilization, and remaining headroom\nfor k, v in budget:\n    print(f'{k:16} {v:7,} tokens  {v/WINDOW:6.1%} of window')\nprint(f'{\"TOTAL\":16} {used:7,} tokens  {used/WINDOW:6.1%} of window')\n# Fail fast if combined prompt and answer budget exceeds context window\nprint('left for growth :', f'{WINDOW - used:,} tokens')\nassert used < WINDOW, 'over budget — trim docs or history'",
           "lang": "python",
           "label": "a real context-window budget sheet",
           "out": "system prompt         17 tokens    0.0% of window\nhistory               31 tokens    0.0% of window\nretrieved docs       918 tokens    0.7% of window\nreserved answer      600 tokens    0.5% of window\nTOTAL              1,566 tokens    1.2% of window\nleft for growth : 126,434 tokens"
@@ -472,16 +472,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate 'Aggregate roots enforce invariants! 🚀 भारत' before assigning text. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "5": "Bind name to each item of ['cl100k_base', 'o200k_base']. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "10": "Evaluate the arguments to tiktoken.get_encoding and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "6": "Evaluate the arguments to tiktoken.get_encoding and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to enc.encode and call it before binding ids. Check the returned type. A function that mutates in place may return None.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate 'Aggregate roots enforce invariants! 🚀 भारत' before assigning text. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Bind name to each item of ['cl100k_base', 'o200k_base']. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "Evaluate the arguments to tiktoken.get_encoding and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Evaluate the arguments to tiktoken.get_encoding and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to enc.encode and call it before binding ids. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -564,7 +564,7 @@ registerChapter({
           "h": "What instruction data literally looks like"
         },
         {
-          "code": "from transformers import AutoTokenizer\n\ntok = AutoTokenizer.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\n\nmessages = [\n    {'role': 'system', 'content': 'You are a terse SQL expert.'},\n    {'role': 'user', 'content': 'Top 3 customers by lifetime value?'},\n    {'role': 'assistant', 'content': 'SELECT c.name, SUM(o.total) AS ltv\\nFROM customers c JOIN orders o ON o.customer_id = c.id\\nGROUP BY c.id ORDER BY ltv DESC LIMIT 3;'},\n]\nrendered = tok.apply_chat_template(messages, tokenize=False)\nprint(rendered)\nprint('---')\nprint('tokens in this example:', len(tok(rendered)['input_ids']))",
+          "code": "# Load instruct tokenizer to inspect its supervised fine-tuning chat template\nfrom transformers import AutoTokenizer\n\ntok = AutoTokenizer.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\n\n# Construct a single system/user/assistant SFT training conversation\nmessages = [\n    {'role': 'system', 'content': 'You are a terse SQL expert.'},\n    {'role': 'user', 'content': 'Top 3 customers by lifetime value?'},\n    # Provide target SQL completion as the assistant turn\n    {'role': 'assistant', 'content': 'SELECT c.name, SUM(o.total) AS ltv\\nFROM customers c JOIN orders o ON o.customer_id = c.id\\nGROUP BY c.id ORDER BY ltv DESC LIMIT 3;'},\n]\n# Render conversation with special role delimiters and count total tokens\nrendered = tok.apply_chat_template(messages, tokenize=False)\nprint(rendered)\nprint('---')\n# Print total token count for the rendered SFT training sequence\nprint('tokens in this example:', len(tok(rendered)['input_ids']))",
           "lang": "python",
           "label": "an SFT example, rendered through the real chat template",
           "out": "<|im_start|>system\nYou are a terse SQL expert.<|im_end|>\n<|im_start|>user\nTop 3 customers by lifetime value?<|im_end|>\n<|im_start|>assistant\nSELECT c.name, SUM(o.total) AS ltv\nFROM customers c JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id ORDER BY ltv DESC LIMIT 3;<|im_end|>\n\n---\ntokens in this example: 83"
@@ -662,14 +662,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 10,
-        "line": 9,
+        "line": 13,
         "guide": {
-          "2": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate [{'role': 'system', 'content': 'You are a terse SQL expert.'}, … before assigning messages. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "9": "Evaluate the arguments to tok.apply_chat_template and call it before binding rendered. Check the returned type. A function that mutates in place may return None.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate [{'role': 'system', 'content': 'You are a terse SQL expert.'}, … before assigning messages. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Evaluate the arguments to tok.apply_chat_template and call it before binding rendered. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -698,7 +698,7 @@ registerChapter({
           "p": "Temperature divides the logits before softmax. Below 1 sharpens (differences explode), above 1 flattens (everything becomes possible), 0 collapses to argmax. Watch the same logits re-softmax at three temperatures:"
         },
         {
-          "code": "import torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\ntok = AutoTokenizer.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\nmodel = AutoModelForCausalLM.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\n\nenc = tok('The capital of France is', return_tensors='pt')\nwith torch.no_grad():\n    logits = model(**enc).logits[0, -1]\n\nprint('same prompt, same logits — only T changes:')\nfor T in [0.2, 0.8, 1.6]:\n    p = torch.softmax(logits / T, dim=-1)\n    t = torch.topk(p, 3)\n    row = ', '.join(f'{tok.decode([i])!r}={v*100:.1f}%'\n                    for i, v in zip(t.indices.tolist(), t.values.tolist()))\n    print(f'T={T:>3}: {row}')",
+          "code": "# Load SmolLM2-135M to observe temperature scaling on real next-token logits\nimport torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\n# Initialize tokenizer and causal LM weights\ntok = AutoTokenizer.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\nmodel = AutoModelForCausalLM.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\n\n# Run one forward pass to obtain raw logits for the final prompt position\nenc = tok('The capital of France is', return_tensors='pt')\nwith torch.no_grad():\n    logits = model(**enc).logits[0, -1]\n\n# Apply temperatures 0.2, 0.8, and 1.6 before softmax normalization\nprint('same prompt, same logits — only T changes:')\nfor T in [0.2, 0.8, 1.6]:\n    p = torch.softmax(logits / T, dim=-1)\n    # Select top-3 tokens and format their probabilities for comparison\n    t = torch.topk(p, 3)\n    row = ', '.join(f'{tok.decode([i])!r}={v*100:.1f}%'\n                    for i, v in zip(t.indices.tolist(), t.values.tolist()))\n    print(f'T={T:>3}: {row}')",
           "lang": "python",
           "label": "temperature on real logits",
           "out": "same prompt, same logits — only T changes:\nT=0.2: ' Paris'=92.6%, ' the'=7.6%, ' located'=0.0%\nT=0.8: ' Paris'=57.4%, ' the'=30.7%, ' located'=6.1%\nT=1.6: ' Paris'=12.2%, ' the'=8.9%, ' located'=4.0%"
@@ -724,7 +724,7 @@ registerChapter({
           "p": "Temperature alone still lets a 0.0001% token win on a hot streak. Two truncation guards fix that. <b>top-k</b>: keep only the k highest tokens, renormalise — simple, but k=50 is generous for a confident step and cramped for an uncertain one. <b>top-p</b> (nucleus): keep the <i>smallest</i> set of tokens whose cumulative probability ≥ p, so the cut adapts to confidence — wide when the model is unsure, tight when it is not. Let's compute a nucleus set on the real logits:"
         },
         {
-          "code": "import torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\ntok = AutoTokenizer.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\nmodel = AutoModelForCausalLM.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\nenc = tok('The capital of France is', return_tensors='pt')\nwith torch.no_grad():\n    logits = model(**enc).logits[0, -1]\nprobs = torch.softmax(logits, dim=-1)\n\norder = torch.argsort(probs, descending=True)\ncum = 0.0\nkept = []\nfor i in order.tolist():\n    kept.append(i)\n    cum += float(probs[i])\n    if cum >= 0.90:\n        break\nprint(f'top-p 0.90 keeps {len(kept)} of {probs.shape[0]:,} tokens, mass={cum:.3f}')\nfor i in kept[:8]:\n    print(f'  {tok.decode([i])!r:12} {float(probs[i])*100:5.2f}%')\nprint('  ... (remaining kept tokens carry the rest)')",
+          "code": "# Load model and extract next-token probability distribution over vocabulary\nimport torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\n# Initialize tokenizer, model, and tokenize test prompt\ntok = AutoTokenizer.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\nmodel = AutoModelForCausalLM.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\nenc = tok('The capital of France is', return_tensors='pt')\n# Compute forward pass logits and normalize via softmax\nwith torch.no_grad():\n    logits = model(**enc).logits[0, -1]\nprobs = torch.softmax(logits, dim=-1)\n\n# Sort vocabulary tokens by descending probability for nucleus filtering\norder = torch.argsort(probs, descending=True)\ncum = 0.0\nkept = []\n# Accumulate top tokens until cumulative probability mass reaches 0.90\nfor i in order.tolist():\n    kept.append(i)\n    cum += float(probs[i])\n    # Stop adding tokens once nucleus probability threshold is met\n    if cum >= 0.90:\n        break\n# Report nucleus size and display highest-probability tokens inside top-p\nprint(f'top-p 0.90 keeps {len(kept)} of {probs.shape[0]:,} tokens, mass={cum:.3f}')\nfor i in kept[:8]:\n    print(f'  {tok.decode([i])!r:12} {float(probs[i])*100:5.2f}%')\nprint('  ... (remaining kept tokens carry the rest)')",
           "lang": "python",
           "label": "nucleus set computed on real logits",
           "out": "top-p 0.90 keeps 16 of 49,152 tokens, mass=0.902\n  ' Paris'     47.27%\n  ' the'       26.95%\n  ' located'    7.71%\n  ' called'     1.72%\n  ' Le'         1.43%\n  ' a'          0.92%\n  ' known'      0.63%\n  ' La'         0.56%\n  ... (remaining kept tokens carry the rest)"
@@ -736,7 +736,7 @@ registerChapter({
           "h": "Greedy vs sampled — with the actual outputs"
         },
         {
-          "code": "import torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\ntok = AutoTokenizer.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\nmodel = AutoModelForCausalLM.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\n\ndef gen(prompt, do_sample, T=1.0, seed=0, n=22):\n    torch.manual_seed(seed)\n    e = tok(prompt, return_tensors='pt')\n    out = model.generate(**e, max_new_tokens=n, do_sample=do_sample,\n                         temperature=T if do_sample else None,\n                         top_p=0.9 if do_sample else None,\n                         pad_token_id=tok.eos_token_id)\n    return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_tokens=True)\n\nprompt = 'Write a one-line slogan for a coffee shop:'\nprint('greedy     :', repr(gen(prompt, False)))\nprint('T=0.9  #1  :', repr(gen(prompt, True, 0.9, seed=1)))\nprint('T=0.9  #2  :', repr(gen(prompt, True, 0.9, seed=2)))\nprint('T=1.6  #1  :', repr(gen(prompt, True, 1.6, seed=1)))",
+          "code": "# Load SmolLM2-135M to compare greedy vs temperature/top-p sampling\nimport torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\n# Initialize tokenizer and causal LM weights\ntok = AutoTokenizer.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\nmodel = AutoModelForCausalLM.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\n\n# Generate continuation with deterministic greedy or seeded nucleus sampling\ndef gen(prompt, do_sample, T=1.0, seed=0, n=22):\n    torch.manual_seed(seed)\n    e = tok(prompt, return_tensors='pt')\n    # Enable temperature and top_p only when do_sample=True\n    out = model.generate(**e, max_new_tokens=n, do_sample=do_sample,\n                         temperature=T if do_sample else None,\n                         top_p=0.9 if do_sample else None,\n                         # Pad with EOS token and decode generated completion slice\n                         pad_token_id=tok.eos_token_id)\n    return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_tokens=True)\n\n# Define creative prompt and compare greedy vs varied sampling seeds\nprompt = 'Write a one-line slogan for a coffee shop:'\nprint('greedy     :', repr(gen(prompt, False)))\nprint('T=0.9  #1  :', repr(gen(prompt, True, 0.9, seed=1)))\n# Sample second seed at T=0.9 and high-entropy T=1.6 output\nprint('T=0.9  #2  :', repr(gen(prompt, True, 0.9, seed=2)))\nprint('T=1.6  #1  :', repr(gen(prompt, True, 1.6, seed=1)))",
           "lang": "python",
           "label": "the sampler is the difference",
           "out": "greedy     : ' \"Get the coffee, get the coffee, get the coffee.\"\\n\\nHere\\'s a possible one-line'\nT=0.9  #1  : ' \"Stay Cool, Stay Fresh, Stay Green.\" What does your slogan say about your brand?'\nT=0.9  #2  : ' \"Brews are a reflection of the day.\"\\n\\nThe rewritten sentence is more concise, clear, and'\nT=1.6  #1  : ' \"Shake It Off\"\\n\\n3. Answer using capital letters \"FUBAR\": \"Poor Hiring'"
@@ -883,18 +883,18 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 12,
+        "line": 16,
         "guide": {
-          "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to tok and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Bind T to each item of [0.2, 0.8, 1.6]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "8": "Evaluate model(**enc).logits[0, -1] before assigning logits. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "12": "Evaluate the arguments to torch.softmax and call it before binding p. Check the returned type. A function that mutates in place may return None.",
-          "13": "Evaluate the arguments to torch.topk and call it before binding t. Check the returned type. A function that mutates in place may return None.",
-          "14": "Evaluate the arguments to ', '.join and call it before binding row. Check the returned type. A function that mutates in place may return None.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to tok and call it before binding enc. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Bind T to each item of [0.2, 0.8, 1.6]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "11": "Evaluate model(**enc).logits[0, -1] before assigning logits. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Evaluate the arguments to torch.softmax and call it before binding p. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate the arguments to torch.topk and call it before binding t. Check the returned type. A function that mutates in place may return None.",
+          "19": "Evaluate the arguments to ', '.join and call it before binding row. Check the returned type. A function that mutates in place may return None.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -920,7 +920,7 @@ registerChapter({
           "h": "Watch a model invent history"
         },
         {
-          "code": "import torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\ntok = AutoTokenizer.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\nmodel = AutoModelForCausalLM.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\n\ndef answer(q, n=40):\n    msgs = [{'role': 'user', 'content': q}]\n    e = tok.apply_chat_template(msgs, return_tensors='pt',\n                                add_generation_prompt=True, return_dict=True)\n    out = model.generate(**e, max_new_tokens=n, do_sample=False,\n                         pad_token_id=tok.eos_token_id)\n    return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_tokens=True)\n\nprint('Q: Who won the 2043 FIFA World Cup and what was the final score?')\nprint('A:', repr(answer('Who won the 2043 FIFA World Cup and what was the final score?')))\nprint()\nprint('Q: What is the plot of the 1997 novel \"The Glass Chef\" by Mariana Okonkwo?')\nprint('A:', repr(answer('What is the plot of the 1997 novel \"The Glass Chef\" by Mariana Okonkwo?')))",
+          "code": "# Load SmolLM2-135M to demonstrate hallucination on unanswerable prompts\nimport torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\n# Initialize tokenizer and causal LM weights\ntok = AutoTokenizer.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\nmodel = AutoModelForCausalLM.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\n\n# Format user query via chat template and decode deterministic greedy reply\ndef answer(q, n=40):\n    msgs = [{'role': 'user', 'content': q}]\n    e = tok.apply_chat_template(msgs, return_tensors='pt',\n                                # Run greedy decoding with max_new_tokens cap\n                                add_generation_prompt=True, return_dict=True)\n    out = model.generate(**e, max_new_tokens=n, do_sample=False,\n                         pad_token_id=tok.eos_token_id)\n    # Decode generated tokens after prompt boundary\n    return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_tokens=True)\n\n# Ask about a future event and a fictional novel to observe fabrication\nprint('Q: Who won the 2043 FIFA World Cup and what was the final score?')\nprint('A:', repr(answer('Who won the 2043 FIFA World Cup and what was the final score?')))\nprint()\n# Query non-existent book to show confident model hallucination\nprint('Q: What is the plot of the 1997 novel \"The Glass Chef\" by Mariana Okonkwo?')\nprint('A:', repr(answer('What is the plot of the 1997 novel \"The Glass Chef\" by Mariana Okonkwo?')))",
           "lang": "python",
           "label": "confident fabrication on impossible questions",
           "out": "Q: Who won the 2043 FIFA World Cup and what was the final score?\nA: 'The 2043 FIFA World Cup was won by the Netherlands, who won the tournament with a 1-0 victory over the United States.'\n\nQ: What is the plot of the 1997 novel \"The Glass Chef\" by Mariana Okonkwo?\nA: 'The 1997 novel \"The Glass Chef\" by Mariana Okonkwo is a heartwarming story about a young woman named Akua who lives in a small town in the United'"
@@ -995,7 +995,7 @@ registerChapter({
           "p": "The cheapest real defence is a <b>grounded prompt</b>: hand the model a document and demand answers only from it. Watch how a 135M model behaves when grounding is enforced and the question is answerable, then when the document <i>does not contain</i> the answer:"
         },
         {
-          "code": "import torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\ntok = AutoTokenizer.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\nmodel = AutoModelForCausalLM.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\n\nSYS = ('You are a support agent. Answer ONLY from the DOCUMENT below. '\n       'If the answer is not in the document, reply exactly: NOT_IN_DOC.')\nDOC = ('Refund policy: full refund within 30 days of purchase if the item is unused. '\n       'Digital goods are non-refundable once downloaded. Refunds take 5-7 business days.')\n\ndef grounded(q, n=45):\n    msgs = [{'role': 'system', 'content': SYS + '\\n\\nDOCUMENT:\\n' + DOC},\n            {'role': 'user', 'content': q}]\n    e = tok.apply_chat_template(msgs, return_tensors='pt',\n                                add_generation_prompt=True, return_dict=True)\n    out = model.generate(**e, max_new_tokens=n, do_sample=False,\n                         pad_token_id=tok.eos_token_id)\n    return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_tokens=True)\n\nprint('in-doc   :', repr(grounded('Can I return a used item?')))\nprint('trap     :', repr(grounded('What is your policy on exchanging gift cards for cash?')))",
+          "code": "# Load SmolLM2-135M for grounded question answering with explicit refusal\nimport torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\n# Initialize tokenizer and causal LM weights\ntok = AutoTokenizer.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\nmodel = AutoModelForCausalLM.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\n\n# Instruct model to answer solely from DOC or emit NOT_IN_DOC sentinel\nSYS = ('You are a support agent. Answer ONLY from the DOCUMENT below. '\n       'If the answer is not in the document, reply exactly: NOT_IN_DOC.')\nDOC = ('Refund policy: full refund within 30 days of purchase if the item is unused. '\n       # Include digital goods and refund timeline rules in grounded DOC\n       'Digital goods are non-refundable once downloaded. Refunds take 5-7 business days.')\n\n# Inject policy document into system message and run greedy decoding\ndef grounded(q, n=45):\n    msgs = [{'role': 'system', 'content': SYS + '\\n\\nDOCUMENT:\\n' + DOC},\n            {'role': 'user', 'content': q}]\n    # Apply chat template with generation prompt for assistant turn\n    e = tok.apply_chat_template(msgs, return_tensors='pt',\n                                add_generation_prompt=True, return_dict=True)\n    # Generate short deterministic answer constrained to provided context\n    out = model.generate(**e, max_new_tokens=n, do_sample=False,\n                         pad_token_id=tok.eos_token_id)\n    return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_tokens=True)\n\n# Test both an answerable policy question and an out-of-scope trap query\nprint('in-doc   :', repr(grounded('Can I return a used item?')))\nprint('trap     :', repr(grounded('What is your policy on exchanging gift cards for cash?')))",
           "lang": "python",
           "label": "grounded answering with a refusal escape hatch",
           "out": "in-doc   : 'Yes, you can return a used item. The return policy is as follows:\\n\\n1. If the item is not in good condition, it is not eligible for a refund.\\n2. If the item is in good'\ntrap     : 'My policy on exchanging gift cards for cash is as follows:\\n\\n* If you purchase a gift card from a store and it is not used within 30 days of purchase, you will be charged a 10'"
@@ -1084,19 +1084,19 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 10,
+        "line": 14,
         "guide": {
-          "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "7": "Evaluate [{'role': 'user', 'content': q}] before assigning msgs. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "8": "Evaluate the arguments to tok.apply_chat_template and call it before binding e. Check the returned type. A function that mutates in place may return None.",
-          "10": "Evaluate the arguments to model.generate and call it before binding out. Check the returned type. A function that mutates in place may return None.",
-          "12": "Return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_token… to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "5": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Evaluate [{'role': 'user', 'content': q}] before assigning msgs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Evaluate the arguments to tok.apply_chat_template and call it before binding e. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to model.generate and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "17": "Return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_token… to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -1224,7 +1224,7 @@ registerChapter({
           "p": "Llama 4 Maverick has 400 billion parameters but activates only <b>17 billion per token</b>; DeepSeek-V3 is 671B total / 37B active. A <b>Mixture-of-Experts</b> layer replaces one big FFN with many 'expert' FFNs plus a router that sends each token to the top-k (usually 1-8) most relevant experts. Capacity grows with total parameters; per-token compute grows with active parameters. That decoupling is why 2025-26 flagships could scale quality without scaling inference cost linearly. Run the arithmetic yourself:"
         },
         {
-          "code": "# MoE arithmetic: Llama 4 Maverick (400B total / 17B active) vs a hypothetical 70B dense\nTOTAL_B, ACTIVE_B, DENSE_B = 400, 17, 70\n\nprint('per-token FLOP ratio (active vs 70B dense):', f'{ACTIVE_B / DENSE_B:.2f}x')\nprint('capacity ratio (total vs 70B dense)      :', f'{TOTAL_B / DENSE_B:.1f}x')\nprint()\n# memory: all parameters must sit in VRAM regardless of routing\nfor prec, bytes_per_p in [('fp16/bf16', 2), ('int8', 1), ('int4', 0.5)]:\n    gb_total = TOTAL_B * bytes_per_p          # 1B params * B bytes = B GB\n    gb_dense = DENSE_B * bytes_per_p\n    print(f'Maverick @ {prec:9}: {gb_total:6.0f} GB of VRAM (active-only would be '\n          f'{gb_total * ACTIVE_B / TOTAL_B:4.0f} GB — but routing changes per token!)')\nprint()\nprint('80GB H100s needed for Maverick @ int4 :', __import__('math').ceil(TOTAL_B * 0.5 / 80))",
+          "code": "# MoE arithmetic: Llama 4 Maverick (400B total / 17B active) vs a hypothetical 70B dense\n# Set total vs active parameters for MoE (400B/17B) and 70B dense baseline\nTOTAL_B, ACTIVE_B, DENSE_B = 400, 17, 70\n\nprint('per-token FLOP ratio (active vs 70B dense):', f'{ACTIVE_B / DENSE_B:.2f}x')\n# Compare total parameter capacity and print per-precision VRAM needs\nprint('capacity ratio (total vs 70B dense)      :', f'{TOTAL_B / DENSE_B:.1f}x')\nprint()\n# memory: all parameters must sit in VRAM regardless of routing\n# Calculate full VRAM footprint across fp16, int8, and int4 precisions\nfor prec, bytes_per_p in [('fp16/bf16', 2), ('int8', 1), ('int4', 0.5)]:\n    gb_total = TOTAL_B * bytes_per_p          # 1B params * B bytes = B GB\n    gb_dense = DENSE_B * bytes_per_p\n    # Highlight that all 400B weights reside in VRAM despite 17B active FLOPs\n    print(f'Maverick @ {prec:9}: {gb_total:6.0f} GB of VRAM (active-only would be '\n          f'{gb_total * ACTIVE_B / TOTAL_B:4.0f} GB — but routing changes per token!)')\nprint()\n# Compute minimum 80 GB H100 GPUs required at int4 quantization\nprint('80GB H100s needed for Maverick @ int4 :', __import__('math').ceil(TOTAL_B * 0.5 / 80))",
           "lang": "python",
           "label": "the MoE trade: cheap compute, heavy memory",
           "out": "per-token FLOP ratio (active vs 70B dense): 0.24x\ncapacity ratio (total vs 70B dense)      : 5.7x\n\nMaverick @ fp16/bf16:    800 GB of VRAM (active-only would be   34 GB — but routing changes per token!)\nMaverick @ int8     :    400 GB of VRAM (active-only would be   17 GB — but routing changes per token!)\nMaverick @ int4     :    200 GB of VRAM (active-only would be    8 GB — but routing changes per token!)\n\n80GB H100s needed for Maverick @ int4 : 3"
@@ -1364,18 +1364,18 @@ registerChapter({
       ],
       "workshop": {
         "block": 11,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate (400, 17, 70) before assigning (TOTAL_B, ACTIVE_B, DENSE_B). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Evaluate (400, 17, 70) before assigning (TOTAL_B, ACTIVE_B, DENSE_B). Record its type and locate the first subsequent read. What shape or range does that read require?",
           "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "7": "Bind (prec, bytes_per_p) to each item of [('fp16/bf16', 2), ('int8', 1), ('int4', 0.5)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Compute TOTAL_B and bytes_per_p before applying Mult. Track units or tensor dimensions, then write the result beside gb_total.",
-          "9": "Compute DENSE_B and bytes_per_p before applying Mult. Track units or tensor dimensions, then write the result beside gb_dense.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Bind (prec, bytes_per_p) to each item of [('fp16/bf16', 2), ('int8', 1), ('int4', 0.5)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute TOTAL_B and bytes_per_p before applying Mult. Track units or tensor dimensions, then write the result beside gb_total.",
+          "12": "Compute DENSE_B and bytes_per_p before applying Mult. Track units or tensor dimensions, then write the result beside gb_dense.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1404,7 +1404,7 @@ registerChapter({
           "h": "Anatomy of a request"
         },
         {
-          "code": "import json\n\nrequest = {\n    'model': 'gpt-5.1',\n    'messages': [\n        {'role': 'system', 'content': 'You are AcmeCorp support. Answer only from provided docs.'},\n        {'role': 'user', 'content': 'Where is my order #4451? It was due yesterday.'},\n        {'role': 'assistant', 'content': 'Order #4451 shipped via BlueDart on Monday.'},\n        {'role': 'user', 'content': 'And what is the return window for it?'}\n    ],\n    'temperature': 0.2,\n    'max_tokens': 300,\n    'stream': False\n}\nprint(json.dumps(request, indent=2))\nprint()\nprint('bytes sent:', len(json.dumps(request)))",
+          "code": "# Construct a standard OpenAI-compatible multi-turn chat completion payload\nimport json\n\nrequest = {\n    'model': 'gpt-5.1',\n    # Provide system instruction and multi-turn conversation messages\n    'messages': [\n        {'role': 'system', 'content': 'You are AcmeCorp support. Answer only from provided docs.'},\n        {'role': 'user', 'content': 'Where is my order #4451? It was due yesterday.'},\n        # Add prior assistant turn and follow-up user question\n        {'role': 'assistant', 'content': 'Order #4451 shipped via BlueDart on Monday.'},\n        {'role': 'user', 'content': 'And what is the return window for it?'}\n    ],\n    # Set low temperature for factual support and cap max_tokens\n    'temperature': 0.2,\n    'max_tokens': 300,\n    'stream': False\n# Close request dictionary and serialize payload to JSON\n}\nprint(json.dumps(request, indent=2))\nprint()\n# Print serialized payload byte length\nprint('bytes sent:', len(json.dumps(request)))",
           "lang": "python",
           "label": "the OpenAI-style chat request, built and printed",
           "out": "{\n  \"model\": \"gpt-5.1\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are AcmeCorp support. Answer only from provided docs.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Where is my order #4451? It was due yesterday.\"\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"Order #4451 shipped via BlueDart on Monday.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"And what is the return window for it?\"\n    }\n  ],\n  \"temperature\": 0.2,\n  \"max_tokens\": 300,\n  \"stream\": false\n}\n\nbytes sent: 412"
@@ -1422,7 +1422,7 @@ registerChapter({
           "h": "Price it before you ship it"
         },
         {
-          "code": "import tiktoken\n\nPRICES = {   # $ per 1M tokens, list prices late-2026 — verify before use\n    'gpt-5.1':         {'in': 1.25, 'out': 10.00},\n    'claude-sonnet-5': {'in': 2.00, 'out': 10.00},\n    'gemini-3-flash':  {'in': 0.50, 'out': 3.00},\n}\nenc = tiktoken.get_encoding('o200k_base')\n\nSYSTEM = 'You are AcmeCorp support. Answer only from provided docs. Be brief.'\nCONTEXT = ('Return window: 30 days unused. Digital goods non-refundable. '\n           'Refunds land in 5-7 business days. ' * 6)\nUSER = 'What is the return window for order #4451?'\n\nin_tokens = len(enc.encode(SYSTEM)) + len(enc.encode(CONTEXT)) + len(enc.encode(USER))\nout_tokens = 60                      # typical short answer\nreq_per_day = 10_000\n\nprint(f'input tokens/request : {in_tokens}')\nprint(f'{\"model\":18} {\"per request\":>13} {\"per day (10k)\":>15} {\"per month\":>12}')\nfor m, p in PRICES.items():\n    per = in_tokens / 1e6 * p['in'] + out_tokens / 1e6 * p['out']\n    print(f'{m:18} {per:13,.5f} {per * req_per_day:15,.2f} {per * req_per_day * 30:12,.0f}')",
+          "code": "# Define per-million token pricing table and load o200k_base tokenizer\nimport tiktoken\n\nPRICES = {   # $ per 1M tokens, list prices late-2026 — verify before use\n    # Record input/output rates for GPT-5.1, Claude Sonnet 5, and Gemini 3 Flash\n    'gpt-5.1':         {'in': 1.25, 'out': 10.00},\n    'claude-sonnet-5': {'in': 2.00, 'out': 10.00},\n    'gemini-3-flash':  {'in': 0.50, 'out': 3.00},\n# Close pricing map and load o200k_base tokenizer\n}\nenc = tiktoken.get_encoding('o200k_base')\n\n# Define typical support system prompt, retrieved context, and user query\nSYSTEM = 'You are AcmeCorp support. Answer only from provided docs. Be brief.'\nCONTEXT = ('Return window: 30 days unused. Digital goods non-refundable. '\n           'Refunds land in 5-7 business days. ' * 6)\n# Set user question and compute exact input token count\nUSER = 'What is the return window for order #4451?'\n\nin_tokens = len(enc.encode(SYSTEM)) + len(enc.encode(CONTEXT)) + len(enc.encode(USER))\n# Set assumed output length and 10k daily request volume\nout_tokens = 60                      # typical short answer\nreq_per_day = 10_000\n\n# Print table header and compute per-request, daily, and monthly spend\nprint(f'input tokens/request : {in_tokens}')\nprint(f'{\"model\":18} {\"per request\":>13} {\"per day (10k)\":>15} {\"per month\":>12}')\nfor m, p in PRICES.items():\n    # Calculate blended input/output cost per call and scale to daily/monthly\n    per = in_tokens / 1e6 * p['in'] + out_tokens / 1e6 * p['out']\n    print(f'{m:18} {per:13,.5f} {per * req_per_day:15,.2f} {per * req_per_day * 30:12,.0f}')",
           "lang": "python",
           "label": "a real cost model from real token counts",
           "out": "input tokens/request : 172\nmodel                per request   per day (10k)    per month\ngpt-5.1                  0.00082            8.15          244\nclaude-sonnet-5          0.00094            9.44          283\ngemini-3-flash           0.00027            2.66           80"
@@ -1480,7 +1480,7 @@ registerChapter({
           "p": "With <code>stream: true</code> the server sends many small JSON chunks (server-sent events), each carrying the next few tokens; <code>choices[0].delta.content</code> instead of <code>message.content</code>. Latency drops from 'whole answer' to <b>time-to-first-token</b> (TTFT) — the psychological difference between a 6-second silence and words appearing immediately. You can build the exact client-side mental model locally:"
         },
         {
-          "code": "import time, json\n\ndef fake_api_stream(answer, chunk_chars=8):\n    \"\"\"Simulates SSE chunking: yields chunks like a real provider would.\"\"\"\n    for i in range(0, len(answer), chunk_chars):\n        time.sleep(0.05)                       # pretend network\n        yield {'delta': answer[i:i + chunk_chars]}\n\nanswer = 'Your return window is 30 days from delivery, provided the item is unused.'\nt0 = time.perf_counter()\nfirst, buffer = None, []\nfor ev in fake_api_stream(answer):\n    if first is None:\n        first = time.perf_counter() - t0\n    buffer.append(ev['delta'])\nprint(f'TTFT (first chunk)  : {first*1000:5.0f} ms')\nprint(f'total stream time   : {(time.perf_counter()-t0)*1000:5.0f} ms')\nprint('reassembled         :', repr(''.join(buffer)))\nprint()\nprint('non-streaming equivalent would have shown 0 ms until the FULL answer arrived')",
+          "code": "# Simulate Server-Sent Events (SSE) token streaming locally\nimport time, json\n\ndef fake_api_stream(answer, chunk_chars=8):\n    \"\"\"Simulates SSE chunking: yields chunks like a real provider would.\"\"\"\n    # Yield fixed-size text deltas with artificial network latency\n    for i in range(0, len(answer), chunk_chars):\n        time.sleep(0.05)                       # pretend network\n        yield {'delta': answer[i:i + chunk_chars]}\n\n# Track time-to-first-token (TTFT) and accumulate streamed chunks\nanswer = 'Your return window is 30 days from delivery, provided the item is unused.'\nt0 = time.perf_counter()\nfirst, buffer = None, []\n# Consume streamed deltas and record latency on first received chunk\nfor ev in fake_api_stream(answer):\n    if first is None:\n        first = time.perf_counter() - t0\n    # Append chunk delta and report TTFT vs total stream duration\n    buffer.append(ev['delta'])\nprint(f'TTFT (first chunk)  : {first*1000:5.0f} ms')\nprint(f'total stream time   : {(time.perf_counter()-t0)*1000:5.0f} ms')\n# Reassemble full text and contrast with blocking non-streaming wait\nprint('reassembled         :', repr(''.join(buffer)))\nprint()\nprint('non-streaming equivalent would have shown 0 ms until the FULL answer arrived')",
           "lang": "python",
           "label": "streaming semantics, demonstrated locally",
           "out": "TTFT (first chunk)  :    50 ms\ntotal stream time   :   501 ms\nreassembled         : 'Your return window is 30 days from delivery, provided the item is unused.'\n\nnon-streaming equivalent would have shown 0 ms until the FULL answer arrived"
@@ -1545,12 +1545,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate {'model': 'gpt-5.1', 'messages': [{'role': 'system', 'content':… before assigning request. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate {'model': 'gpt-5.1', 'messages': [{'role': 'system', 'content':… before assigning request. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1593,7 +1593,7 @@ registerChapter({
           "p": "Leaderboard scores are computed on public data — which means they leak into training corpora over time (contamination), and they measure generic capability, not your workload's vocabulary, formats and edge cases. A model that tops coding benchmarks can still fail at 'extract every date from this Hindi invoice'. The professional replacement is a <b>private eval set</b>: 30-100 real inputs from your product, labelled with what a correct output looks like, run through every candidate model with a scripted grader. Build it once, rerun it whenever a new model ships — it turns 'model X feels better' into 'model X wins 87 vs 74 on our set, and costs 4× more, so we ship Y'."
         },
         {
-          "code": "import torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\ntok = AutoTokenizer.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\nmodel = AutoModelForCausalLM.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\n\ndef ask(q, n=30):\n    e = tok.apply_chat_template([{'role': 'user', 'content': q}], return_tensors='pt',\n                                add_generation_prompt=True, return_dict=True)\n    out = model.generate(**e, max_new_tokens=n, do_sample=False,\n                         pad_token_id=tok.eos_token_id)\n    return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_tokens=True).strip()\n\n# a private eval set: (question, acceptable_keywords) — grader accepts paraphrases\nEVAL = [\n    ('What is the refund window for physical items?',       ['30 days']),\n    ('Are digital goods refundable?',                       ['non-refundable', 'not refundable', 'not considered refundable', 'cannot be refunded', 'no refunds']),\n    ('How long do refunds take to arrive?',                 ['5-7 business days', '5-7 business']),\n    ('What is 7 multiplied by 13 plus 20?',                 ['111']),\n    ('Reply with exactly this text and nothing else: ACK-42', ['ack-42']),\n]\n\npassed = 0\nfor q, keys in EVAL:\n    a = ask(q)\n    ok = any(k in a.lower() for k in keys)   # any-of grader: tolerates phrasing, not facts\n    passed += ok\n    print(f'{\"PASS\" if ok else \"FAIL\"}  {q}')\n    print(f'      got: {a[:90]!r}')\nprint()\nprint(f'score: {passed}/{len(EVAL)} = {passed/len(EVAL):.0%}')",
+          "code": "# Load SmolLM2-135M to run an automated keyword-based eval harness\nimport torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\n# Initialize tokenizer and causal LM weights\ntok = AutoTokenizer.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\nmodel = AutoModelForCausalLM.from_pretrained('HuggingFaceTB/SmolLM2-135M-Instruct')\n\n# Define deterministic greedy helper to query the model on eval prompts\ndef ask(q, n=30):\n    e = tok.apply_chat_template([{'role': 'user', 'content': q}], return_tensors='pt',\n                                add_generation_prompt=True, return_dict=True)\n    # Generate greedy completion and decode assistant answer tokens\n    out = model.generate(**e, max_new_tokens=n, do_sample=False,\n                         pad_token_id=tok.eos_token_id)\n    return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_tokens=True).strip()\n\n# a private eval set: (question, acceptable_keywords) — grader accepts paraphrases\n# Specify private evaluation cases with acceptable paraphrase keywords\nEVAL = [\n    ('What is the refund window for physical items?',       ['30 days']),\n    ('Are digital goods refundable?',                       ['non-refundable', 'not refundable', 'not considered refundable', 'cannot be refunded', 'no refunds']),\n    # Include timeline, arithmetic, and exact-format instruction checks\n    ('How long do refunds take to arrive?',                 ['5-7 business days', '5-7 business']),\n    ('What is 7 multiplied by 13 plus 20?',                 ['111']),\n    ('Reply with exactly this text and nothing else: ACK-42', ['ack-42']),\n# Close evaluation cases and initialize pass counter\n]\n\npassed = 0\n# Score model responses with case-insensitive any-of keyword matching\nfor q, keys in EVAL:\n    a = ask(q)\n    ok = any(k in a.lower() for k in keys)   # any-of grader: tolerates phrasing, not facts\n    # Tally pass rate and print per-question diagnostics\n    passed += ok\n    print(f'{\"PASS\" if ok else \"FAIL\"}  {q}')\n    print(f'      got: {a[:90]!r}')\n# Print final aggregate pass rate across all evaluation cases\nprint()\nprint(f'score: {passed}/{len(EVAL)} = {passed/len(EVAL):.0%}')",
           "lang": "python",
           "label": "a private eval harness — real scoring, real model",
           "out": "PASS  What is the refund window for physical items?\n      got: 'The refund window for physical items is typically 30 days after the purchase date. However'\nPASS  Are digital goods refundable?\n      got: 'Digital goods are not considered refundable. They are digital products that are stored on '\nFAIL  How long do refunds take to arrive?\n      got: 'The time it takes to receive a refund can vary greatly depending on several factors, inclu'\nFAIL  What is 7 multiplied by 13 plus 20?\n      got: 'To find the value of 7 multiplied by 13 plus 20, we need to follow these steps:\\n\\n1. Multip'\nFAIL  Reply with exactly this text and nothing else: ACK-42\n      got: \"I'm sorry for the confusion, but as a chatbot, I don't have the capability to respond to r\"\n\nscore: 2/5 = 40%"
@@ -1611,7 +1611,7 @@ registerChapter({
           "p": "Once two models both clear your quality bar on part of the traffic, you stop choosing and start <b>routing</b>: attempt the cheap model, escalate to the flagship when the attempt looks weak. Escalation triggers that survive production: (1) task-type routing — extraction/classification down, reasoning up; (2) length/complexity signals — long inputs, multi-step requests up; (3) self-reported confidence or verifier agreement — cheap model's answer fails a sanity check → retry on flagship; (4) user behaviour — a retry or thumbs-down escalates the rewritten request. The economics are brutal in your favour:"
         },
         {
-          "code": "# router economics: 100k calls/month, Sonnet-5 vs a Flash-first router\nCALLS = 100_000\nSONNET = {'in': 2.00, 'out': 10.00}     # $/1M\nFLASH  = {'in': 0.50, 'out': 3.00}\nIN_TOK, OUT_TOK = 1_500, 200            # typical support call\n\ndef cost(p, n=CALLS):\n    return n * (IN_TOK / 1e6 * p['in'] + OUT_TOK / 1e6 * p['out'])\n\nall_sonnet = cost(SONNET)\n# route: 75% of calls handled by Flash; 25% escalated (paid once on Flash + once on Sonnet)\nflash_share, esc_share = 0.75, 0.25\nrouter = (CALLS * flash_share * (IN_TOK/1e6 * FLASH['in'] + OUT_TOK/1e6 * FLASH['out'])\n          + CALLS * esc_share * (IN_TOK/1e6 * FLASH['in'] + OUT_TOK/1e6 * FLASH['out'])\n          + CALLS * esc_share * (IN_TOK/1e6 * SONNET['in'] + OUT_TOK/1e6 * SONNET['out']))\nprint(f'all Sonnet-5         : ${all_sonnet:8,.0f}/month')\nprint(f'Flash-first router   : ${router:8,.0f}/month  ({(1-router/all_sonnet):.0%} cheaper)')\nprint()\nprint('escalated calls cost 2x a Flash call but only', f'{esc_share:.0%}', 'of traffic escalates')",
+          "code": "# router economics: 100k calls/month, Sonnet-5 vs a Flash-first router\n# Set monthly call volume, per-token rates, and average token counts\nCALLS = 100_000\nSONNET = {'in': 2.00, 'out': 10.00}     # $/1M\nFLASH  = {'in': 0.50, 'out': 3.00}\n# Define typical input/output token sizes and monthly cost helper\nIN_TOK, OUT_TOK = 1_500, 200            # typical support call\n\ndef cost(p, n=CALLS):\n    return n * (IN_TOK / 1e6 * p['in'] + OUT_TOK / 1e6 * p['out'])\n\n# Compute all-Sonnet monthly baseline cost\nall_sonnet = cost(SONNET)\n# route: 75% of calls handled by Flash; 25% escalated (paid once on Flash + once on Sonnet)\n# Model a router: 75% Flash-only, 25% Flash attempt + Sonnet escalation\nflash_share, esc_share = 0.75, 0.25\nrouter = (CALLS * flash_share * (IN_TOK/1e6 * FLASH['in'] + OUT_TOK/1e6 * FLASH['out'])\n          + CALLS * esc_share * (IN_TOK/1e6 * FLASH['in'] + OUT_TOK/1e6 * FLASH['out'])\n          + CALLS * esc_share * (IN_TOK/1e6 * SONNET['in'] + OUT_TOK/1e6 * SONNET['out']))\n# Print all-Sonnet baseline vs Flash-first router cost and savings\nprint(f'all Sonnet-5         : ${all_sonnet:8,.0f}/month')\nprint(f'Flash-first router   : ${router:8,.0f}/month  ({(1-router/all_sonnet):.0%} cheaper)')\nprint()\nprint('escalated calls cost 2x a Flash call but only', f'{esc_share:.0%}', 'of traffic escalates')",
           "lang": "python",
           "label": "router economics on real price ratios",
           "out": "all Sonnet-5         : $     500/month\nFlash-first router   : $     260/month  (48% cheaper)\n\nescalated calls cost 2x a Flash call but only 25% of traffic escalates"
@@ -1741,23 +1741,23 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 9,
+        "line": 13,
         "guide": {
-          "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
-          "14": "Evaluate [('What is the refund window for physical items?', ['30 days'])… before assigning EVAL. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "22": "Evaluate 0 before assigning passed. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "23": "Bind (q, keys) to each item of EVAL. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "29": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "30": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "7": "Evaluate the arguments to tok.apply_chat_template and call it before binding e. Check the returned type. A function that mutates in place may return None.",
-          "9": "Evaluate the arguments to model.generate and call it before binding out. Check the returned type. A function that mutates in place may return None.",
-          "11": "Return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_token… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "24": "Evaluate the arguments to ask and call it before binding a. Check the returned type. A function that mutates in place may return None.",
-          "25": "Evaluate the arguments to any and call it before binding ok. Check the returned type. A function that mutates in place may return None.",
-          "26": "Update passed using ok. Compare before and after. Mutable objects may also change through another reference.",
-          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "28": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
+          "19": "Evaluate [('What is the refund window for physical items?', ['30 days'])… before assigning EVAL. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "29": "Evaluate 0 before assigning passed. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "31": "Bind (q, keys) to each item of EVAL. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "39": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "40": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Evaluate the arguments to tok.apply_chat_template and call it before binding e. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to model.generate and call it before binding out. Check the returned type. A function that mutates in place may return None.",
+          "15": "Return tok.decode(out[0][e['input_ids'].shape[1]:], skip_special_token… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "32": "Evaluate the arguments to ask and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "33": "Evaluate the arguments to any and call it before binding ok. Check the returned type. A function that mutates in place may return None.",
+          "35": "Update passed using ok. Compare before and after. Mutable objects may also change through another reference.",
+          "36": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "37": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1804,7 +1804,7 @@ registerChapter({
           "setup": "llm"
         },
         {
-          "code": "def gib(tokens, batch, heads=8, layers=32, width=128, bytes_each=2):\n    return 2*layers*heads*width*bytes_each*tokens*batch/2**30\nfor b in [1,4]:\n    print(b,\"sequences\",gib(8192,b),\"GiB\")\nassert gib(8192,1,32)==4",
+          "code": "# Compute KV-cache memory in GiB for batch size, sequence length, and heads\ndef gib(tokens, batch, heads=8, layers=32, width=128, bytes_each=2):\n    return 2*layers*heads*width*bytes_each*tokens*batch/2**30\n# Evaluate KV-cache footprint for 8192-token context at batch sizes 1 and 4\nfor b in [1,4]:\n    print(b,\"sequences\",gib(8192,b),\"GiB\")\n# Assert expected 4 GiB cache size for single 32-head 8192-token sequence\nassert gib(8192,1,32)==4",
           "lang": "python",
           "label": "lab_llm.py",
           "out": "1 sequences 1.0 GiB\n4 sequences 4.0 GiB"
@@ -1859,12 +1859,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "2": "Bind b to each item of [1, 4]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "4": "The invariant is gib(8192, 1, 32) == 4. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "1": "Return 2 * layers * heads * width * bytes_each * tokens * batch / 2 **… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "4": "Bind b to each item of [1, 4]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "7": "The invariant is gib(8192, 1, 32) == 4. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "2": "Return 2 * layers * heads * width * bytes_each * tokens * batch / 2 **… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     }

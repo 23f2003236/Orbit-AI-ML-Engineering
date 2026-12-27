@@ -53,7 +53,7 @@ registerChapter({
           "mcap": "η is the learning rate; (y − ŷ) is +1 when we under-predicted, −1 when we over-predicted"
         },
         {
-          "code": "import numpy as np\n\n# learn the AND gate from 4 examples\nX = np.array([[0,0],[0,1],[1,0],[1,1]], dtype=float)\ny = np.array([0, 0, 0, 1])\n\nw = np.zeros(2); b = 0.0; lr = 0.1\nfor epoch in range(20):\n    errors = 0\n    for xi, yi in zip(X, y):\n        yhat = 1.0 if w @ xi + b > 0 else 0.0\n        if yhat != yi:                       # only wrong answers teach\n            w += lr * (yi - yhat) * xi\n            b += lr * (yi - yhat)\n            errors += 1\n    if errors == 0:\n        print(f\"converged at epoch {epoch}\")\n        break\n\nprint(\"weights:\", w, \"bias:\", round(b, 2))\nprint(\"predictions:\", [(1.0 if w @ xi + b > 0 else 0.0) for xi in X])\nprint(\"truth      :\", y)",
+          "code": "import numpy as np\n\n# learn the AND gate from 4 examples\nX = np.array([[0,0],[0,1],[1,0],[1,1]], dtype=float)\ny = np.array([0, 0, 0, 1])\n\n# Initialize zero weights, bias, and learning rate for perceptron updates\nw = np.zeros(2); b = 0.0; lr = 0.1\nfor epoch in range(20):\n    errors = 0\n    # Evaluate linear score z = w·x + b and threshold at zero\n    for xi, yi in zip(X, y):\n        yhat = 1.0 if w @ xi + b > 0 else 0.0\n        if yhat != yi:                       # only wrong answers teach\n            # Nudge weights and bias toward target label on misclassified samples\n            w += lr * (yi - yhat) * xi\n            b += lr * (yi - yhat)\n            errors += 1\n    # Stop early once a full pass over the dataset produces zero errors\n    if errors == 0:\n        print(f\"converged at epoch {epoch}\")\n        break\n\n# Inspect learned decision boundary parameters and gate predictions\nprint(\"weights:\", w, \"bias:\", round(b, 2))\nprint(\"predictions:\", [(1.0 if w @ xi + b > 0 else 0.0) for xi in X])\nprint(\"truth      :\", y)",
           "lang": "python",
           "label": "perceptron learns AND in a few epochs",
           "out": "converged at epoch 5\nweights: [0.2 0.1] bias: -0.2\npredictions: [0.0, 0.0, 0.0, 1.0]\ntruth      : [0 0 0 1]"
@@ -68,7 +68,7 @@ registerChapter({
           "p": "AND and OR are <b>linearly separable</b> — one straight line can split the classes. XOR is not: you need two lines (or a curve). Minsky and Papert proved in 1969 that a single perceptron can never learn XOR, and this one-page proof froze neural-net research for a decade. The fix is not a better rule — it is <b>stacking neurons in layers</b>, so the first layer can bend space before the last one cuts it."
         },
         {
-          "code": "import numpy as np\nrng = np.random.default_rng(0)\n\nX = np.array([[0,0],[0,1],[1,0],[1,1]], dtype=float)\ny = np.array([0, 1, 1, 0])                # XOR\n\nw = rng.normal(0, 0.5, 2); b = 0.0; lr = 0.1\nbest_acc = 0\nfor epoch in range(100):\n    for xi, yi in zip(X, y):\n        yhat = 1.0 if w @ xi + b > 0 else 0.0\n        if yhat != yi:\n            w += lr * (yi - yhat) * xi\n            b += lr * (yi - yhat)\n    acc = np.mean([(1.0 if w @ xi + b > 0 else 0.0) == yi for xi, yi in zip(X, y)])\n    best_acc = max(best_acc, acc)\n\npreds = [(1.0 if w @ xi + b > 0 else 0.0) for xi in X]\nprint(\"truth XOR :\", y)\nprint(\"learned   :\", preds)\nprint(f\"best accuracy in 100 epochs: {best_acc:.0%}  <- cannot solve it\")\nprint(\"decision boundary is one line; XOR needs two\")",
+          "code": "import numpy as np\nrng = np.random.default_rng(0)\n\n# Define the 4 binary input pairs and non-linearly separable XOR targets\nX = np.array([[0,0],[0,1],[1,0],[1,1]], dtype=float)\ny = np.array([0, 1, 1, 0])                # XOR\n\n# Start from random Gaussian weights and track peak training accuracy\nw = rng.normal(0, 0.5, 2); b = 0.0; lr = 0.1\nbest_acc = 0\nfor epoch in range(100):\n    # Run standard perceptron updates over each (x, y) pair\n    for xi, yi in zip(X, y):\n        yhat = 1.0 if w @ xi + b > 0 else 0.0\n        if yhat != yi:\n            # Update weights and bias whenever the thresholded output misses target\n            w += lr * (yi - yhat) * xi\n            b += lr * (yi - yhat)\n    # Evaluate accuracy across all 4 XOR points after each epoch\n    acc = np.mean([(1.0 if w @ xi + b > 0 else 0.0) == yi for xi, yi in zip(X, y)])\n    best_acc = max(best_acc, acc)\n\n# Materialize final thresholded predictions for all 4 inputs\npreds = [(1.0 if w @ xi + b > 0 else 0.0) for xi in X]\nprint(\"truth XOR :\", y)\nprint(\"learned   :\", preds)\n# Report best accuracy and why a single hyperplane fails on XOR\nprint(f\"best accuracy in 100 epochs: {best_acc:.0%}  <- cannot solve it\")\nprint(\"decision boundary is one line; XOR needs two\")",
           "lang": "python",
           "label": "a single perceptron vs XOR",
           "out": "truth XOR : [0 1 1 0]\nlearned   : [1.0, 1.0, 0.0, 0.0]\nbest accuracy in 100 epochs: 50%  <- cannot solve it\ndecision boundary is one line; XOR needs two"
@@ -243,7 +243,7 @@ registerChapter({
           }
         },
         {
-          "code": "import torch, torch.nn.functional as F\n\nz = torch.tensor([-2.0, -0.5, 0.0, 0.5, 2.0])\nprint(\"sigmoid :\", F.sigmoid(z).numpy().round(3))\nprint(\"tanh    :\", torch.tanh(z).numpy().round(3))\nprint(\"relu    :\", F.relu(z).numpy().round(3))\nprint(\"gelu    :\", F.gelu(z).numpy().round(3))\nprint(\"leaky.1 :\", F.leaky_relu(z, 0.1).numpy().round(3))\n\n# gradients via autograd — watch sigmoid's tail collapse\nfor name, fn in [(\"sigmoid\", F.sigmoid), (\"relu\", F.relu), (\"gelu\", F.gelu)]:\n    x = torch.tensor(-3.0, requires_grad=True)\n    fn(x).backward()\n    print(f\"g' {name}(-3) = {x.grad.item():.4f}\")",
+          "code": "import torch, torch.nn.functional as F\n\n# Sample negative, zero, and positive pre-activations to compare curves\nz = torch.tensor([-2.0, -0.5, 0.0, 0.5, 2.0])\nprint(\"sigmoid :\", F.sigmoid(z).numpy().round(3))\nprint(\"tanh    :\", torch.tanh(z).numpy().round(3))\n# Compare unbounded ReLU, smooth GELU, and small-slope LeakyReLU\nprint(\"relu    :\", F.relu(z).numpy().round(3))\nprint(\"gelu    :\", F.gelu(z).numpy().round(3))\nprint(\"leaky.1 :\", F.leaky_relu(z, 0.1).numpy().round(3))\n\n# gradients via autograd — watch sigmoid's tail collapse\nfor name, fn in [(\"sigmoid\", F.sigmoid), (\"relu\", F.relu), (\"gelu\", F.gelu)]:\n    # Differentiate each activation at z=-3 to expose saturated vs active gradients\n    x = torch.tensor(-3.0, requires_grad=True)\n    fn(x).backward()\n    print(f\"g' {name}(-3) = {x.grad.item():.4f}\")",
           "lang": "python",
           "label": "activations and their gradients",
           "out": "sigmoid : [0.119 0.378 0.5   0.622 0.881]\ntanh    : [-0.964 -0.462  0.     0.462  0.964]\nrelu    : [0.  0.  0.  0.5 2. ]\ngelu    : [-0.046 -0.154  0.     0.346  1.954]\nleaky.1 : [-0.2  -0.05  0.    0.5   2.  ]\ng' sigmoid(-3) = 0.0452\ng' relu(-3) = 0.0000\ng' gelu(-3) = -0.0119"
@@ -258,7 +258,7 @@ registerChapter({
           "p": "ReLU made deep nets practical — but it has one nasty failure mode: a neuron whose weights drift so all its inputs are negative outputs <b>0 forever</b>, gradient 0 forever. It is dead: untrainable, invisible in the loss, just wasted capacity. High learning rates and bad initialization are the usual killers."
         },
         {
-          "code": "import torch, torch.nn as nn\n\ndef train(lr):\n    torch.manual_seed(0)\n    X = (torch.linspace(-3, 3, 256) / 3).unsqueeze(1)      # normalized input\n    y = torch.sin(X * 3) * 2 + torch.sin(9 * X)\n    net = nn.Sequential(nn.Linear(1, 128), nn.ReLU(), nn.Linear(128, 1))\n    opt = torch.optim.SGD(net.parameters(), lr=lr)\n    loss_fn = nn.MSELoss()\n    for step in range(300):\n        opt.zero_grad()\n        loss = loss_fn(net(X), y)\n        loss.backward(); opt.step()\n    with torch.no_grad():\n        h1 = net[1](net[0](X))                             # hidden activations\n        dead = (h1.max(dim=0).values <= 0).float().mean().item()\n    return loss.item(), dead\n\nfor lr in [0.05, 0.5]:\n    loss, dead = train(lr)\n    print(f\"lr={lr}: final loss {loss:.2f} | dead units {dead:.0%}\")\nprint(\"dead = neuron never fires on ANY input -> gradient 0 forever\")",
+          "code": "import torch, torch.nn as nn\n\ndef train(lr):\n    # Seed RNG and build a 1D multi-frequency sine regression dataset\n    torch.manual_seed(0)\n    X = (torch.linspace(-3, 3, 256) / 3).unsqueeze(1)      # normalized input\n    y = torch.sin(X * 3) * 2 + torch.sin(9 * X)\n    # Construct a single-hidden-layer ReLU MLP trained with vanilla SGD\n    net = nn.Sequential(nn.Linear(1, 128), nn.ReLU(), nn.Linear(128, 1))\n    opt = torch.optim.SGD(net.parameters(), lr=lr)\n    loss_fn = nn.MSELoss()\n    # Iterate 300 full-batch optimization steps\n    for step in range(300):\n        opt.zero_grad()\n        loss = loss_fn(net(X), y)\n        # Backpropagate MSE gradients and step SGD weights\n        loss.backward(); opt.step()\n    with torch.no_grad():\n        h1 = net[1](net[0](X))                             # hidden activations\n        # Measure the share of hidden ReLU units whose max activation never exceeds zero\n        dead = (h1.max(dim=0).values <= 0).float().mean().item()\n    return loss.item(), dead\n\n# Compare moderate vs large learning rates to measure dead ReLU fraction\nfor lr in [0.05, 0.5]:\n    loss, dead = train(lr)\n    print(f\"lr={lr}: final loss {loss:.2f} | dead units {dead:.0%}\")\n# Explain why zero-gradient dead ReLU units never recover\nprint(\"dead = neuron never fires on ANY input -> gradient 0 forever\")",
           "lang": "python",
           "label": "dying ReLU: a 10x learning rate kills the layer",
           "out": "lr=0.05: final loss 0.26 | dead units 27%\nlr=0.5: final loss 2.60 | dead units 100%\ndead = neuron never fires on ANY input -> gradient 0 forever"
@@ -401,18 +401,18 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to torch.tensor and call it before binding z. Check the returned type. A function that mutates in place may return None.",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to torch.tensor and call it before binding z. Check the returned type. A function that mutates in place may return None.",
           "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "10": "Bind (name, fn) to each item of [('sigmoid', F.sigmoid), ('relu', F.relu), ('gelu', F.gelu)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "11": "Evaluate the arguments to torch.tensor and call it before binding x. Check the returned type. A function that mutates in place may return None.",
-          "12": "Call fn(x).backward and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Bind (name, fn) to each item of [('sigmoid', F.sigmoid), ('relu', F.relu), ('gelu', F.gelu)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "Evaluate the arguments to torch.tensor and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "15": "Call fn(x).backward and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -442,7 +442,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\n\ndef layer(A, W, b, g):\n    Z = A @ W + b\n    return np.tanh(Z) if g == \"tanh\" else Z          # tanh for hidden, linear for logits\n\nX = np.array([[0.5, -1.2, 2.0, 0.3],\n              [1.5,  0.4, -0.7, 1.1]])               # batch of n=2, d=4\nW1 = np.array([[ 0.2, -0.4,  0.9,  0.1, -0.3,  0.5,  0.0,  0.7],\n               [-0.6,  0.3,  0.2, -0.8,  0.4,  0.1,  0.5, -0.2],\n               [ 0.8,  0.1, -0.5,  0.3,  0.6, -0.4,  0.2,  0.0],\n               [ 0.1,  0.7,  0.3, -0.2, -0.9,  0.4, -0.6,  0.5]])\nb1 = np.zeros(8)\nW2 = np.random.default_rng(0).normal(0, 0.3, (8, 3))\nb2 = np.zeros(3)\n\nH  = layer(X, W1, b1, \"tanh\")\nlogits = layer(H, W2, b2, \"linear\")\nprint(\"X:\", X.shape, \"-> H:\", H.shape, \"-> logits:\", logits.shape)\nprint(\"logits row 0:\", logits[0].round(3))",
+          "code": "import numpy as np\n\n# Compute pre-activation Z = A @ W + b and apply the requested nonlinearity\ndef layer(A, W, b, g):\n    Z = A @ W + b\n    return np.tanh(Z) if g == \"tanh\" else Z          # tanh for hidden, linear for logits\n\nX = np.array([[0.5, -1.2, 2.0, 0.3],\n              [1.5,  0.4, -0.7, 1.1]])               # batch of n=2, d=4\n# Define 4x8 hidden weight matrix W1 (four input features to eight hidden units)\nW1 = np.array([[ 0.2, -0.4,  0.9,  0.1, -0.3,  0.5,  0.0,  0.7],\n               [-0.6,  0.3,  0.2, -0.8,  0.4,  0.1,  0.5, -0.2],\n               [ 0.8,  0.1, -0.5,  0.3,  0.6, -0.4,  0.2,  0.0],\n               # Final row of W1 and zero-initialized 8-dim hidden bias vector\n               [ 0.1,  0.7,  0.3, -0.2, -0.9,  0.4, -0.6,  0.5]])\nb1 = np.zeros(8)\n# Initialize 8x3 output weights W2 from N(0, 0.3) and zero biases\nW2 = np.random.default_rng(0).normal(0, 0.3, (8, 3))\nb2 = np.zeros(3)\n\n# Propagate batch through hidden tanh layer then linear logit head\nH  = layer(X, W1, b1, \"tanh\")\nlogits = layer(H, W2, b2, \"linear\")\n# Verify tensor shapes across layers and print sample output logits\nprint(\"X:\", X.shape, \"-> H:\", H.shape, \"-> logits:\", logits.shape)\nprint(\"logits row 0:\", logits[0].round(3))",
           "lang": "python",
           "label": "forward pass: shapes are the contract",
           "out": "X: (2, 4) -> H: (2, 8) -> logits: (2, 3)\nlogits row 0: [-0.431 -0.534  0.331]"
@@ -478,7 +478,7 @@ registerChapter({
           }
         },
         {
-          "code": "def count_params(dims):\n    total = 0\n    for din, dout in zip(dims[:-1], dims[1:]):\n        total += din * dout + dout\n    return total\n\nprint(\"MLP 784-128-64-10 (MNIST-sized):\")\nprint(\"  784->128:\", 784*128+128, \"| 128->64:\", 128*64+64, \"| 64->10:\", 64*10+10)\nprint(\"  total:\", f\"{count_params([784,128,64,10]):,}\", \"parameters\")\n\nprint()\nprint(\"width vs depth, ~same budget:\")\nprint(\"  wide  784-512-10  :\", f\"{count_params([784,512,10]):,}\")\nprint(\"  deep  784-64-64-10:\", f\"{count_params([784,64,64,10]):,}\")\nprint(\"  deep  784-96-96-10:\", f\"{count_params([784,96,96,10]):,}\")",
+          "code": "def count_params(dims):\n    # Sum weight matrix entries (din * dout) plus bias entries (dout) per layer\n    total = 0\n    for din, dout in zip(dims[:-1], dims[1:]):\n        total += din * dout + dout\n    # Return cumulative parameter count across all dense layers\n    return total\n\n# Break down parameter counts per layer for a 784-128-64-10 classifier\nprint(\"MLP 784-128-64-10 (MNIST-sized):\")\nprint(\"  784->128:\", 784*128+128, \"| 128->64:\", 128*64+64, \"| 64->10:\", 64*10+10)\nprint(\"  total:\", f\"{count_params([784,128,64,10]):,}\", \"parameters\")\n\nprint()\n# Compare wide shallow vs deep narrow architectures under similar parameter budgets\nprint(\"width vs depth, ~same budget:\")\nprint(\"  wide  784-512-10  :\", f\"{count_params([784,512,10]):,}\")\n# Contrast 64-unit vs 96-unit two-hidden-layer parameter totals\nprint(\"  deep  784-64-64-10:\", f\"{count_params([784,64,64,10]):,}\")\nprint(\"  deep  784-96-96-10:\", f\"{count_params([784,96,96,10]):,}\")",
           "lang": "python",
           "label": "parameter accounting is a 5-line function",
           "out": "MLP 784-128-64-10 (MNIST-sized):\n  784->128: 100480 | 128->64: 8256 | 64->10: 650\n  total: 109,386 parameters\n\nwidth vs depth, ~same budget:\n  wide  784-512-10  : 407,050\n  deep  784-64-64-10: 55,050\n  deep  784-96-96-10: 85,642"
@@ -580,19 +580,19 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 3,
+        "line": 4,
         "guide": {
-          "6": "Evaluate the arguments to np.array and call it before binding X. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate the arguments to np.array and call it before binding W1. Check the returned type. A function that mutates in place may return None.",
-          "12": "Evaluate the arguments to np.zeros and call it before binding b1. Check the returned type. A function that mutates in place may return None.",
-          "13": "Evaluate the arguments to np.random.default_rng(0).normal and call it before binding W2. Check the returned type. A function that mutates in place may return None.",
-          "14": "Evaluate the arguments to np.zeros and call it before binding b2. Check the returned type. A function that mutates in place may return None.",
-          "16": "Evaluate the arguments to layer and call it before binding H. Check the returned type. A function that mutates in place may return None.",
-          "17": "Evaluate the arguments to layer and call it before binding logits. Check the returned type. A function that mutates in place may return None.",
-          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Compute A @ W and b before applying Add. Track units or tensor dimensions, then write the result beside Z.",
-          "4": "Return np.tanh(Z) if g == 'tanh' else Z to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "7": "Evaluate the arguments to np.array and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to np.array and call it before binding W1. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate the arguments to np.zeros and call it before binding b1. Check the returned type. A function that mutates in place may return None.",
+          "17": "Evaluate the arguments to np.random.default_rng(0).normal and call it before binding W2. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate the arguments to np.zeros and call it before binding b2. Check the returned type. A function that mutates in place may return None.",
+          "21": "Evaluate the arguments to layer and call it before binding H. Check the returned type. A function that mutates in place may return None.",
+          "22": "Evaluate the arguments to layer and call it before binding logits. Check the returned type. A function that mutates in place may return None.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Compute A @ W and b before applying Add. Track units or tensor dimensions, then write the result beside Z.",
+          "5": "Return np.tanh(Z) if g == 'tanh' else Z to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -677,7 +677,7 @@ registerChapter({
           "mcap": "MSE squares errors → one house priced 10× wrong bends the whole model; MAE treats it linearly; Huber switches from quadratic to linear past δ"
         },
         {
-          "code": "import torch, torch.nn.functional as F\n\npred  = torch.tensor([2.5, 1.0, 4.0, 3.2])\ntrue  = torch.tensor([2.0, 1.0, 3.5, 8.0])        # last target is an outlier\nprint(\"errors :\", (true - pred).tolist())\nprint(f\"MSE  : {F.mse_loss(pred, true):.3f}   <- outlier dominates\")\nprint(f\"MAE  : {F.l1_loss(pred, true):.3f}\")\nprint(f\"Huber: {F.huber_loss(pred, true, delta=1.0):.3f}\")\n\npred2 = torch.tensor([2.5, 1.0, 4.0, 3.3])        # tiny overall improvement\nprint(f\"\\nMSE after fixing outlier only: {F.mse_loss(pred2, true):.3f}  (was {F.mse_loss(pred, true):.3f})\")",
+          "code": "import torch, torch.nn.functional as F\n\npred  = torch.tensor([2.5, 1.0, 4.0, 3.2])\ntrue  = torch.tensor([2.0, 1.0, 3.5, 8.0])        # last target is an outlier\n# Print raw residuals to contrast how each loss reacts to the 8.0 outlier\nprint(\"errors :\", (true - pred).tolist())\nprint(f\"MSE  : {F.mse_loss(pred, true):.3f}   <- outlier dominates\")\nprint(f\"MAE  : {F.l1_loss(pred, true):.3f}\")\n# Evaluate Huber loss, which switches from quadratic to linear past delta=1.0\nprint(f\"Huber: {F.huber_loss(pred, true, delta=1.0):.3f}\")\n\n# Measure MSE sensitivity when only the outlier prediction shifts slightly\npred2 = torch.tensor([2.5, 1.0, 4.0, 3.3])        # tiny overall improvement\nprint(f\"\\nMSE after fixing outlier only: {F.mse_loss(pred2, true):.3f}  (was {F.mse_loss(pred, true):.3f})\")",
           "lang": "python",
           "label": "one outlier changes which loss you should pick",
           "out": "errors : [-0.5, 0.0, -0.5, 4.800000190734863]\nMSE  : 5.885   <- outlier dominates\nMAE  : 1.450\nHuber: 1.138\n\nMSE after fixing outlier only: 5.647  (was 5.885)"
@@ -696,7 +696,7 @@ registerChapter({
           "mcap": "the cleanest gradient in deep learning"
         },
         {
-          "code": "import torch, torch.nn.functional as F\n\nlogits = torch.tensor([[ 2.0, -1.0, 0.5],\n                       [ 0.3,  1.2, -0.8]])\ntargets = torch.tensor([0, 2])\n\n# the long way, so the machinery is visible\np = F.softmax(logits, dim=1)\nlogp = torch.log(p)\nmanual = -logp[torch.arange(2), targets].mean()\n\nbuiltin = F.cross_entropy(logits, targets)         # does log-softmax internally\nprint(\"softmax probs:\", p.numpy().round(3).tolist())\nprint(f\"manual  -log(p_true): {manual.item():.4f}\")\nprint(f\"F.cross_entropy     : {builtin.item():.4f}\")\nprint(\"gradient of CE wrt logits = p - onehot:\")\nonehot = F.one_hot(targets, 3).float()\nprint((p - onehot).numpy().round(3))",
+          "code": "import torch, torch.nn.functional as F\n\n# Create 2x3 raw logits and integer ground-truth class indices\nlogits = torch.tensor([[ 2.0, -1.0, 0.5],\n                       [ 0.3,  1.2, -0.8]])\ntargets = torch.tensor([0, 2])\n\n# the long way, so the machinery is visible\np = F.softmax(logits, dim=1)\nlogp = torch.log(p)\n# Gather log-probabilities at the true class indices and average the NLL\nmanual = -logp[torch.arange(2), targets].mean()\n\nbuiltin = F.cross_entropy(logits, targets)         # does log-softmax internally\n# Verify manual softmax + NLL matches PyTorch's numerically stable cross_entropy\nprint(\"softmax probs:\", p.numpy().round(3).tolist())\nprint(f\"manual  -log(p_true): {manual.item():.4f}\")\nprint(f\"F.cross_entropy     : {builtin.item():.4f}\")\n# Show dL/dlogits = (p - y_onehot) using one-hot encoded class targets\nprint(\"gradient of CE wrt logits = p - onehot:\")\nonehot = F.one_hot(targets, 3).float()\nprint((p - onehot).numpy().round(3))",
           "lang": "python",
           "label": "cross-entropy from scratch == built-in",
           "out": "softmax probs: [[0.7860000133514404, 0.039000000804662704, 0.17499999701976776], [0.2639999985694885, 0.6489999890327454, 0.08799999952316284]]\nmanual  -log(p_true): 1.3372\nF.cross_entropy     : 1.3372\ngradient of CE wrt logits = p - onehot:\n[[-0.214  0.039  0.175]\n [ 0.264  0.649 -0.912]]"
@@ -711,7 +711,7 @@ registerChapter({
           "p": "Real datasets lie: fraud is 0.1%, cancer is 1%. Plain CE is happy to predict the majority class everywhere and score 99.9%. The fixes, in order of how often you will use them: <b>class weights</b> (<code>weight=</code> in CrossEntropyLoss — rare classes count more), <b>focal loss</b> (multiplies by (1−p)<sup>γ</sup>, so easy 99%-confident examples stop dominating the gradient), and <b>label smoothing</b> (targets 0.9/0.1 instead of 1/0 — stops the net from pushing logits to infinity, and is standard in training transformers)."
         },
         {
-          "code": "import torch, torch.nn as nn, torch.nn.functional as F\n\n# focal loss, 10 lines — the imbalance workhorse of detection papers\ndef focal_loss(logits, targets, gamma=2.0, alpha=0.25):\n    bce = F.binary_cross_entropy_with_logits(logits, targets, reduction=\"none\")\n    p = torch.sigmoid(logits)\n    pt = p * targets + (1 - p) * (1 - targets)      # prob of the TRUE class\n    w = alpha * (1 - pt) ** gamma                    # easy examples -> tiny weight\n    return (w * bce).mean()\n\nlogits = torch.tensor([-1.0, 2.0, 0.2, 3.0])\nlabels = torch.tensor([0., 1., 0., 1.])\nbce = F.binary_cross_entropy_with_logits(logits, labels)\nfl  = focal_loss(logits, labels)\nprint(f\"BCE  : {bce:.4f}\")\nprint(f\"focal: {fl:.4f}  <- down-weights the already-easy examples\")\n\n# label smoothing in one flag\nce_hard = nn.CrossEntropyLoss(label_smoothing=0.0)\nce_soft = nn.CrossEntropyLoss(label_smoothing=0.1)\nprint(f\"CE hard targets    : {ce_hard(logits.unsqueeze(0).expand(2,4), torch.tensor([1,3])):.4f}\")\nprint(f\"CE smoothed (0.1)  : {ce_soft(logits.unsqueeze(0).expand(2,4), torch.tensor([1,3])):.4f}\")",
+          "code": "import torch, torch.nn as nn, torch.nn.functional as F\n\n# focal loss, 10 lines — the imbalance workhorse of detection papers\n# Compute per-sample binary cross-entropy before applying focal modulation\ndef focal_loss(logits, targets, gamma=2.0, alpha=0.25):\n    bce = F.binary_cross_entropy_with_logits(logits, targets, reduction=\"none\")\n    p = torch.sigmoid(logits)\n    # Extract true-class probability pt and down-weight well-classified examples\n    pt = p * targets + (1 - p) * (1 - targets)      # prob of the TRUE class\n    w = alpha * (1 - pt) ** gamma                    # easy examples -> tiny weight\n    return (w * bce).mean()\n\n# Define sample logits/labels and compare standard BCE against focal loss\nlogits = torch.tensor([-1.0, 2.0, 0.2, 3.0])\nlabels = torch.tensor([0., 1., 0., 1.])\nbce = F.binary_cross_entropy_with_logits(logits, labels)\n# Evaluate focal loss and inspect how it down-weights confident predictions\nfl  = focal_loss(logits, labels)\nprint(f\"BCE  : {bce:.4f}\")\nprint(f\"focal: {fl:.4f}  <- down-weights the already-easy examples\")\n\n# label smoothing in one flag\n# Compare hard targets against 0.1 label smoothing in CrossEntropyLoss\nce_hard = nn.CrossEntropyLoss(label_smoothing=0.0)\nce_soft = nn.CrossEntropyLoss(label_smoothing=0.1)\n# Evaluate smoothed vs unsmoothed cross-entropy on sample class targets\nprint(f\"CE hard targets    : {ce_hard(logits.unsqueeze(0).expand(2,4), torch.tensor([1,3])):.4f}\")\nprint(f\"CE smoothed (0.1)  : {ce_soft(logits.unsqueeze(0).expand(2,4), torch.tensor([1,3])):.4f}\")",
           "lang": "python",
           "label": "focal loss + label smoothing, production-ready",
           "out": "BCE  : 0.3217\nfocal: 0.0166  <- down-weights the already-easy examples\nCE hard targets    : 0.8695\nCE smoothed (0.1)  : 1.0145"
@@ -778,12 +778,12 @@ registerChapter({
         "guide": {
           "2": "Evaluate the arguments to torch.tensor and call it before binding pred. Check the returned type. A function that mutates in place may return None.",
           "3": "Evaluate the arguments to torch.tensor and call it before binding true. Check the returned type. A function that mutates in place may return None.",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Evaluate the arguments to torch.tensor and call it before binding pred2. Check the returned type. A function that mutates in place may return None.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Evaluate the arguments to torch.tensor and call it before binding pred2. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -829,7 +829,7 @@ registerChapter({
           "h": "Do it by hand once — then let autograd check you"
         },
         {
-          "code": "import numpy as np, torch\n\n# --- tiny net: x(2) -> tanh layer(3) -> linear out(1) -> MSE ---\nx = np.array([1.0, -0.5])\nW1 = np.array([[ 0.4, -0.6, 0.2],\n               [ 0.9,  0.3, -0.8]])\nb1 = np.array([0.1, 0.0, -0.1])\nW2 = np.array([0.5, -0.2, 0.7])\nb2 = 0.05\ny_true = 1.0\n\n# forward\nz1 = W1.T @ x + b1\na1 = np.tanh(z1)\nyhat = W2 @ a1 + b2\nloss = (yhat - y_true) ** 2\n\n# backward — chain rule, one node at a time\ndL_dyhat  = 2 * (yhat - y_true)          # d (yhat-y)^2 / d yhat\ndL_dW2    = dL_dyhat * a1                # yhat = W2 @ a1\ndL_db2    = dL_dyhat\ndL_da1    = dL_dyhat * W2\ndL_dz1    = dL_da1 * (1 - a1 ** 2)       # tanh'\ndL_dW1    = np.outer(x, dL_dz1)          # z1 = W1.T @ x\ndL_db1    = dL_dz1\n\n# --- autograd verifies every number ---\ntx  = torch.tensor(x, requires_grad=False)\ntW1 = torch.tensor(W1, requires_grad=True)\ntb1 = torch.tensor(b1, requires_grad=True)\ntW2 = torch.tensor(W2, requires_grad=True)\ntb2 = torch.tensor(b2, requires_grad=True)\ntz1 = tx @ tW1 + tb1\nta1 = torch.tanh(tz1)\nty  = ta1 @ tW2 + tb2\ntl  = (ty - y_true) ** 2\ntl.backward()\n\nprint(\"max |dL/dW1 manual - autograd| :\", np.abs(dL_dW1 - tW1.grad.numpy()).max())\nprint(\"max |dL/db1 manual - autograd| :\", np.abs(dL_db1 - tb1.grad.numpy()).max())\nprint(\"max |dL/dW2 manual - autograd| :\", np.abs(dL_dW2 - tW2.grad.numpy()).max())\nprint(\"loss:\", round(float(loss), 6), \"| autograd loss:\", round(tl.item(), 6))",
+          "code": "import numpy as np, torch\n\n# --- tiny net: x(2) -> tanh layer(3) -> linear out(1) -> MSE ---\n# Define fixed inputs and 2->3 hidden layer weight matrix W1\nx = np.array([1.0, -0.5])\nW1 = np.array([[ 0.4, -0.6, 0.2],\n               [ 0.9,  0.3, -0.8]])\n# Set hidden bias b1, 3->1 output weights W2, scalar bias b2, and target\nb1 = np.array([0.1, 0.0, -0.1])\nW2 = np.array([0.5, -0.2, 0.7])\nb2 = 0.05\n# Set scalar target y_true = 1.0 for MSE computation\ny_true = 1.0\n\n# forward\n# Forward pass: hidden linear + tanh activation\nz1 = W1.T @ x + b1\na1 = np.tanh(z1)\n# Compute linear output prediction yhat and squared-error loss\nyhat = W2 @ a1 + b2\nloss = (yhat - y_true) ** 2\n\n# backward — chain rule, one node at a time\n# Differentiate squared error with respect to yhat, W2, and b2\ndL_dyhat  = 2 * (yhat - y_true)          # d (yhat-y)^2 / d yhat\ndL_dW2    = dL_dyhat * a1                # yhat = W2 @ a1\ndL_db2    = dL_dyhat\n# Backpropagate through W2 and tanh derivative (1 - a1^2) to get hidden grads\ndL_da1    = dL_dyhat * W2\ndL_dz1    = dL_da1 * (1 - a1 ** 2)       # tanh'\ndL_dW1    = np.outer(x, dL_dz1)          # z1 = W1.T @ x\ndL_db1    = dL_dz1\n\n# --- autograd verifies every number ---\n# Mirror input and layer parameters as PyTorch tensors with requires_grad=True\ntx  = torch.tensor(x, requires_grad=False)\ntW1 = torch.tensor(W1, requires_grad=True)\ntb1 = torch.tensor(b1, requires_grad=True)\n# Track gradients on output-layer parameters tW2 and tb2 as well\ntW2 = torch.tensor(W2, requires_grad=True)\ntb2 = torch.tensor(b2, requires_grad=True)\ntz1 = tx @ tW1 + tb1\n# Run the identical tanh + linear forward graph in PyTorch\nta1 = torch.tanh(tz1)\nty  = ta1 @ tW2 + tb2\ntl  = (ty - y_true) ** 2\n# Call backward() to populate .grad on all leaf parameter tensors\ntl.backward()\n\n# Check max absolute difference between manual chain-rule grads and autograd\nprint(\"max |dL/dW1 manual - autograd| :\", np.abs(dL_dW1 - tW1.grad.numpy()).max())\nprint(\"max |dL/db1 manual - autograd| :\", np.abs(dL_db1 - tb1.grad.numpy()).max())\nprint(\"max |dL/dW2 manual - autograd| :\", np.abs(dL_dW2 - tW2.grad.numpy()).max())\n# Confirm manual scalar loss matches autograd loss\nprint(\"loss:\", round(float(loss), 6), \"| autograd loss:\", round(tl.item(), 6))",
           "lang": "python",
           "label": "manual backprop verified against autograd",
           "out": "max |dL/dW1 manual - autograd| : 8.203290269293007e-10\nmax |dL/db1 manual - autograd| : 8.203290269293007e-10\nmax |dL/dW2 manual - autograd| : 9.464458106123175e-10\nloss: 0.225159 | autograd loss: 0.225159"
@@ -898,7 +898,7 @@ registerChapter({
           "p": "For binary cross-entropy with logits the output derivative simplifies to sigmoid(z) minus the target. Evaluating log(sigmoid(z)) separately can lose the signal at extreme inputs. Compare the stable fused loss gradient to the analytic answer and remember that a mean loss divides by batch size."
         },
         {
-          "code": "import torch\nz = torch.tensor([-1000.,0.,1000.],requires_grad=True)\ny = torch.tensor([1.,0.,0.])\nloss = torch.nn.functional.binary_cross_entropy_with_logits(z,y)\nloss.backward()\ntorch.testing.assert_close(z.grad,(z.detach().sigmoid()-y)/len(y))\nprint(torch.isfinite(z.grad).all().item(),z.grad.sign().tolist())",
+          "code": "# Test numerical stability of BCE with logits under extreme +/-1000 saturation\nimport torch\nz = torch.tensor([-1000.,0.,1000.],requires_grad=True)\ny = torch.tensor([1.,0.,0.])\n# Compute stable log-sum-exp BCE loss and backpropagate gradients to z\nloss = torch.nn.functional.binary_cross_entropy_with_logits(z,y)\nloss.backward()\n# Verify autograd matches analytical (sigmoid(z) - y) / N without NaN or Inf\ntorch.testing.assert_close(z.grad,(z.detach().sigmoid()-y)/len(y))\nprint(torch.isfinite(z.grad).all().item(),z.grad.sign().tolist())",
           "label": "Check backpropagation under saturation",
           "lang": "python",
           "verify": "run",
@@ -927,39 +927,39 @@ registerChapter({
       ],
       "workshop": {
         "block": 8,
-        "line": 3,
+        "line": 4,
         "guide": {
-          "3": "Evaluate the arguments to np.array and call it before binding x. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to np.array and call it before binding W1. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to np.array and call it before binding b1. Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to np.array and call it before binding W2. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate 0.05 before assigning b2. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "9": "Evaluate 1.0 before assigning y_true. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "12": "Compute W1.T @ x and b1 before applying Add. Track units or tensor dimensions, then write the result beside z1.",
-          "13": "Evaluate the arguments to np.tanh and call it before binding a1. Check the returned type. A function that mutates in place may return None.",
-          "14": "Compute W2 @ a1 and b2 before applying Add. Track units or tensor dimensions, then write the result beside yhat.",
-          "15": "Compute yhat - y_true and 2 before applying Pow. Track units or tensor dimensions, then write the result beside loss.",
-          "18": "Compute 2 and yhat - y_true before applying Mult. Track units or tensor dimensions, then write the result beside dL_dyhat.",
-          "19": "Compute dL_dyhat and a1 before applying Mult. Track units or tensor dimensions, then write the result beside dL_dW2.",
-          "20": "Bind dL_db2 to the same object as dL_dyhat. Rebinding one name and changing a shared object have different effects.",
-          "21": "Compute dL_dyhat and W2 before applying Mult. Track units or tensor dimensions, then write the result beside dL_da1.",
-          "22": "Compute dL_da1 and 1 - a1 ** 2 before applying Mult. Track units or tensor dimensions, then write the result beside dL_dz1.",
-          "23": "Evaluate the arguments to np.outer and call it before binding dL_dW1. Check the returned type. A function that mutates in place may return None.",
-          "24": "Bind dL_db1 to the same object as dL_dz1. Rebinding one name and changing a shared object have different effects.",
-          "27": "Evaluate the arguments to torch.tensor and call it before binding tx. Check the returned type. A function that mutates in place may return None.",
-          "28": "Evaluate the arguments to torch.tensor and call it before binding tW1. Check the returned type. A function that mutates in place may return None.",
-          "29": "Evaluate the arguments to torch.tensor and call it before binding tb1. Check the returned type. A function that mutates in place may return None.",
-          "30": "Evaluate the arguments to torch.tensor and call it before binding tW2. Check the returned type. A function that mutates in place may return None.",
-          "31": "Evaluate the arguments to torch.tensor and call it before binding tb2. Check the returned type. A function that mutates in place may return None.",
-          "32": "Compute tx @ tW1 and tb1 before applying Add. Track units or tensor dimensions, then write the result beside tz1.",
-          "33": "Evaluate the arguments to torch.tanh and call it before binding ta1. Check the returned type. A function that mutates in place may return None.",
-          "34": "Compute ta1 @ tW2 and tb2 before applying Add. Track units or tensor dimensions, then write the result beside ty.",
-          "35": "Compute ty - y_true and 2 before applying Pow. Track units or tensor dimensions, then write the result beside tl.",
-          "36": "Call tl.backward and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "38": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "39": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "40": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "41": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "4": "Evaluate the arguments to np.array and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to np.array and call it before binding W1. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to np.array and call it before binding b1. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to np.array and call it before binding W2. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate 0.05 before assigning b2. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Evaluate 1.0 before assigning y_true. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Compute W1.T @ x and b1 before applying Add. Track units or tensor dimensions, then write the result beside z1.",
+          "17": "Evaluate the arguments to np.tanh and call it before binding a1. Check the returned type. A function that mutates in place may return None.",
+          "19": "Compute W2 @ a1 and b2 before applying Add. Track units or tensor dimensions, then write the result beside yhat.",
+          "20": "Compute yhat - y_true and 2 before applying Pow. Track units or tensor dimensions, then write the result beside loss.",
+          "24": "Compute 2 and yhat - y_true before applying Mult. Track units or tensor dimensions, then write the result beside dL_dyhat.",
+          "25": "Compute dL_dyhat and a1 before applying Mult. Track units or tensor dimensions, then write the result beside dL_dW2.",
+          "26": "Bind dL_db2 to the same object as dL_dyhat. Rebinding one name and changing a shared object have different effects.",
+          "28": "Compute dL_dyhat and W2 before applying Mult. Track units or tensor dimensions, then write the result beside dL_da1.",
+          "29": "Compute dL_da1 and 1 - a1 ** 2 before applying Mult. Track units or tensor dimensions, then write the result beside dL_dz1.",
+          "30": "Evaluate the arguments to np.outer and call it before binding dL_dW1. Check the returned type. A function that mutates in place may return None.",
+          "31": "Bind dL_db1 to the same object as dL_dz1. Rebinding one name and changing a shared object have different effects.",
+          "35": "Evaluate the arguments to torch.tensor and call it before binding tx. Check the returned type. A function that mutates in place may return None.",
+          "36": "Evaluate the arguments to torch.tensor and call it before binding tW1. Check the returned type. A function that mutates in place may return None.",
+          "37": "Evaluate the arguments to torch.tensor and call it before binding tb1. Check the returned type. A function that mutates in place may return None.",
+          "39": "Evaluate the arguments to torch.tensor and call it before binding tW2. Check the returned type. A function that mutates in place may return None.",
+          "40": "Evaluate the arguments to torch.tensor and call it before binding tb2. Check the returned type. A function that mutates in place may return None.",
+          "41": "Compute tx @ tW1 and tb1 before applying Add. Track units or tensor dimensions, then write the result beside tz1.",
+          "43": "Evaluate the arguments to torch.tanh and call it before binding ta1. Check the returned type. A function that mutates in place may return None.",
+          "44": "Compute ta1 @ tW2 and tb2 before applying Add. Track units or tensor dimensions, then write the result beside ty.",
+          "45": "Compute ty - y_true and 2 before applying Pow. Track units or tensor dimensions, then write the result beside tl.",
+          "47": "Call tl.backward and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "50": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "51": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "52": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "54": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       },
       "appliedQuiz": true
@@ -1001,7 +1001,7 @@ registerChapter({
           "p": "Before touching optimizer choice, tune the learning rate — no optimizer rescues a bad one. Too small: the loss crawls for hours. Too large: the loss oscillates, plateaus or explodes to NaN. The principled first move is an <b>LR sweep</b>: train a few hundred steps at exponentially spaced rates on YOUR data and keep the largest one that converges smoothly. For Adam-family on typical supervised problems, 3e-4 → 1e-3 is the classic starting window."
         },
         {
-          "code": "import torch, torch.nn as nn\n\ntorch.manual_seed(0)\nX = torch.randn(512, 2)\ny = (X[:, 0] * X[:, 1] > 0).float().unsqueeze(1)      # XOR-ish, non-linear\nnet = nn.Sequential(nn.Linear(2, 32), nn.ReLU(), nn.Linear(32, 1))\nloss_fn = nn.BCEWithLogitsLoss()\n\nfor lr in [1e-1, 1e-2, 1e-3, 1e-4]:\n    torch.manual_seed(0)                              # same init every run\n    net = nn.Sequential(nn.Linear(2, 32), nn.ReLU(), nn.Linear(32, 1))\n    opt = torch.optim.Adam(net.parameters(), lr=lr)\n    losses = []\n    for step in range(300):\n        opt.zero_grad()\n        loss = loss_fn(net(X), y)\n        loss.backward(); opt.step()\n        losses.append(loss.item())\n    acc = ((net(X) > 0).float() == y).float().mean().item()\n    print(f\"lr={lr:.0e}: loss {losses[0]:.3f} -> {losses[-1]:.3f} | acc {acc:.0%}\")",
+          "code": "import torch, torch.nn as nn\n\n# Generate 512 2D points labeled by quadrant sign agreement (XOR-like boundary)\ntorch.manual_seed(0)\nX = torch.randn(512, 2)\ny = (X[:, 0] * X[:, 1] > 0).float().unsqueeze(1)      # XOR-ish, non-linear\n# Build a 2-layer ReLU network and binary cross-entropy logit loss\nnet = nn.Sequential(nn.Linear(2, 32), nn.ReLU(), nn.Linear(32, 1))\nloss_fn = nn.BCEWithLogitsLoss()\n\nfor lr in [1e-1, 1e-2, 1e-3, 1e-4]:\n    torch.manual_seed(0)                              # same init every run\n    # Re-initialize fresh weights and Adam optimizer for each candidate learning rate\n    net = nn.Sequential(nn.Linear(2, 32), nn.ReLU(), nn.Linear(32, 1))\n    opt = torch.optim.Adam(net.parameters(), lr=lr)\n    losses = []\n    # Run 300 full-batch optimization steps and record loss trajectory\n    for step in range(300):\n        opt.zero_grad()\n        loss = loss_fn(net(X), y)\n        # Backpropagate gradients, step Adam, and log scalar loss\n        loss.backward(); opt.step()\n        losses.append(loss.item())\n    # Threshold logits at 0 to compute final classification accuracy per lr\n    acc = ((net(X) > 0).float() == y).float().mean().item()\n    print(f\"lr={lr:.0e}: loss {losses[0]:.3f} -> {losses[-1]:.3f} | acc {acc:.0%}\")",
           "lang": "python",
           "label": "one sweep beats a week of guessing",
           "out": "lr=1e-01: loss 0.708 -> 0.007 | acc 100%\nlr=1e-02: loss 0.708 -> 0.042 | acc 99%\nlr=1e-03: loss 0.708 -> 0.338 | acc 96%\nlr=1e-04: loss 0.708 -> 0.675 | acc 61%"
@@ -1023,7 +1023,7 @@ registerChapter({
           "mcap": "Adam: first moment (direction) over square root of second moment (scale) — per-parameter adaptive steps"
         },
         {
-          "code": "import torch\n\ntorch.manual_seed(0)\ndef bowl(x):                                   # ill-conditioned quadratic\n    return (x[0] - 1.0) ** 2 + 20.0 * x[1] ** 2\n\nnames = [\"SGD\", \"SGD+momentum\", \"Adam\"]\nprint(f\"{'optimizer':<14} final point            loss\")\nfor name in names:\n    x = torch.tensor([-3.0, 2.0], requires_grad=True)\n    if name == \"SGD\":       opt = torch.optim.SGD([x], lr=0.05)\n    if name == \"SGD+momentum\": opt = torch.optim.SGD([x], lr=0.05, momentum=0.9)\n    if name == \"Adam\":      opt = torch.optim.Adam([x], lr=0.05)\n    for _ in range(80):\n        opt.zero_grad()\n        loss = bowl(x)\n        loss.backward(); opt.step()\n    print(f\"{name:<14} ({x[0].item():+.4f}, {x[1].item():+.4f})    {bowl(x).item():.5f}\")\nprint(\"truth: (1, 0) — plain SGD never escapes the stretched axis\")",
+          "code": "import torch\n\ntorch.manual_seed(0)\ndef bowl(x):                                   # ill-conditioned quadratic\n    return (x[0] - 1.0) ** 2 + 20.0 * x[1] ** 2\n\n# Compare plain SGD, momentum SGD, and Adam from the same starting point\nnames = [\"SGD\", \"SGD+momentum\", \"Adam\"]\nprint(f\"{'optimizer':<14} final point            loss\")\nfor name in names:\n    # Reset parameter vector to (-3, 2) and instantiate the selected optimizer\n    x = torch.tensor([-3.0, 2.0], requires_grad=True)\n    if name == \"SGD\":       opt = torch.optim.SGD([x], lr=0.05)\n    if name == \"SGD+momentum\": opt = torch.optim.SGD([x], lr=0.05, momentum=0.9)\n    # Select Adam for adaptive per-coordinate scaling, then run 80 steps\n    if name == \"Adam\":      opt = torch.optim.Adam([x], lr=0.05)\n    for _ in range(80):\n        opt.zero_grad()\n        # Evaluate quadratic bowl loss, backpropagate, and step optimizer\n        loss = bowl(x)\n        loss.backward(); opt.step()\n    # Print final coordinates and residual loss for each optimizer\n    print(f\"{name:<14} ({x[0].item():+.4f}, {x[1].item():+.4f})    {bowl(x).item():.5f}\")\nprint(\"truth: (1, 0) — plain SGD never escapes the stretched axis\")",
           "lang": "python",
           "label": "optimizer race on an ill-conditioned bowl",
           "out": "optimizer      final point            loss\nSGD            (+0.9991, +2.0000)    80.00000\nSGD+momentum   (+0.9514, +0.0121)    0.00528\nAdam           (+0.1498, -0.0442)    0.76189\ntruth: (1, 0) — plain SGD never escapes the stretched axis"
@@ -1147,25 +1147,25 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 3,
+        "line": 4,
         "guide": {
-          "2": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "3": "Evaluate the arguments to torch.randn and call it before binding X. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to (X[:, 0] * X[:, 1] > 0).float().unsqueeze and call it before binding y. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to nn.Sequential and call it before binding net. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to nn.BCEWithLogitsLoss and call it before binding loss_fn. Check the returned type. A function that mutates in place may return None.",
-          "8": "Bind lr to each item of [0.1, 0.01, 0.001, 0.0001]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "9": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "10": "Evaluate the arguments to nn.Sequential and call it before binding net. Check the returned type. A function that mutates in place may return None.",
-          "11": "Evaluate the arguments to torch.optim.Adam and call it before binding opt. Check the returned type. A function that mutates in place may return None.",
-          "12": "Evaluate [] before assigning losses. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "13": "Bind step to each item of range(300). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "18": "Evaluate the arguments to ((net(X) > 0).float() == y).float().mean().item and call it before binding acc. Check the returned type. A function that mutates in place may return None.",
-          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "14": "Call opt.zero_grad and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "15": "Evaluate the arguments to loss_fn and call it before binding loss. Check the returned type. A function that mutates in place may return None.",
-          "16": "Call opt.step and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "17": "Call losses.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "3": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Evaluate the arguments to torch.randn and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to (X[:, 0] * X[:, 1] > 0).float().unsqueeze and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to nn.Sequential and call it before binding net. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to nn.BCEWithLogitsLoss and call it before binding loss_fn. Check the returned type. A function that mutates in place may return None.",
+          "10": "Bind lr to each item of [0.1, 0.01, 0.001, 0.0001]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "11": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Evaluate the arguments to nn.Sequential and call it before binding net. Check the returned type. A function that mutates in place may return None.",
+          "14": "Evaluate the arguments to torch.optim.Adam and call it before binding opt. Check the returned type. A function that mutates in place may return None.",
+          "15": "Evaluate [] before assigning losses. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "17": "Bind step to each item of range(300). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "24": "Evaluate the arguments to ((net(X) > 0).float() == y).float().mean().item and call it before binding acc. Check the returned type. A function that mutates in place may return None.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "18": "Call opt.zero_grad and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Evaluate the arguments to loss_fn and call it before binding loss. Check the returned type. A function that mutates in place may return None.",
+          "21": "Call opt.step and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "22": "Call losses.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       }
     },
@@ -1198,7 +1198,7 @@ registerChapter({
           "h": "The gap is the smoking gun"
         },
         {
-          "code": "import torch, torch.nn as nn\nfrom sklearn.datasets import make_moons\nfrom sklearn.model_selection import train_test_split\n\nX, y = make_moons(400, noise=0.30, random_state=0)\nXtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.35, random_state=0)\nXtr, Xte = torch.tensor(Xtr).float(), torch.tensor(Xte).float()\nytr, yte = torch.tensor(ytr), torch.tensor(yte)\n\ndef build(p, wd):\n    return nn.Sequential(nn.Linear(2, 256), nn.ReLU(), nn.Dropout(p),\n                         nn.Linear(256, 256), nn.ReLU(), nn.Dropout(p),\n                         nn.Linear(256, 2))\n\nfor name, p, wd in [(\"no reg \", 0.0, 0.0), (\"dropout\", 0.4, 0.0),\n                    (\"wd     \", 0.0, 1e-2), (\"both   \", 0.4, 1e-2)]:\n    torch.manual_seed(0)\n    net = build(p, wd)\n    opt = torch.optim.AdamW(net.parameters(), lr=3e-3, weight_decay=wd)\n    loss_fn = nn.CrossEntropyLoss()\n    for step in range(600):\n        opt.zero_grad()\n        loss_fn(net(Xtr), ytr).backward(); opt.step()\n    net.eval()\n    with torch.no_grad():\n        tr_acc = (net(Xtr).argmax(1) == ytr).float().mean().item()\n        te_acc = (net(Xte).argmax(1) == yte).float().mean().item()\n    print(f\"{name}: train {tr_acc:.0%} | test {te_acc:.0%} | gap {tr_acc-te_acc:+.0%}\")",
+          "code": "import torch, torch.nn as nn\nfrom sklearn.datasets import make_moons\nfrom sklearn.model_selection import train_test_split\n\n# Generate noisy two-moons data and split 65/35 into train and test tensors\nX, y = make_moons(400, noise=0.30, random_state=0)\nXtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.35, random_state=0)\nXtr, Xte = torch.tensor(Xtr).float(), torch.tensor(Xte).float()\n# Convert target label arrays to integer class tensors\nytr, yte = torch.tensor(ytr), torch.tensor(yte)\n\n# Build an overparameterized 256-unit MLP with configurable dropout probability\ndef build(p, wd):\n    return nn.Sequential(nn.Linear(2, 256), nn.ReLU(), nn.Dropout(p),\n                         nn.Linear(256, 256), nn.ReLU(), nn.Dropout(p),\n                         # Terminate Sequential with a 2-class linear output head\n                         nn.Linear(256, 2))\n\n# Sweep four regularization regimes: none, dropout, weight decay, and both\nfor name, p, wd in [(\"no reg \", 0.0, 0.0), (\"dropout\", 0.4, 0.0),\n                    (\"wd     \", 0.0, 1e-2), (\"both   \", 0.4, 1e-2)]:\n    torch.manual_seed(0)\n    # Reset seed, build model, and attach AdamW with decoupled weight decay\n    net = build(p, wd)\n    opt = torch.optim.AdamW(net.parameters(), lr=3e-3, weight_decay=wd)\n    loss_fn = nn.CrossEntropyLoss()\n    # Optimize cross-entropy for 600 full-batch training steps\n    for step in range(600):\n        opt.zero_grad()\n        loss_fn(net(Xtr), ytr).backward(); opt.step()\n    # Switch to eval mode so dropout is disabled when measuring train/test gap\n    net.eval()\n    with torch.no_grad():\n        tr_acc = (net(Xtr).argmax(1) == ytr).float().mean().item()\n        # Evaluate test accuracy and print the generalization gap\n        te_acc = (net(Xte).argmax(1) == yte).float().mean().item()\n    print(f\"{name}: train {tr_acc:.0%} | test {te_acc:.0%} | gap {tr_acc-te_acc:+.0%}\")",
           "lang": "python",
           "label": "watch the gap, not the train score",
           "out": "no reg : train 98% | test 90% | gap +8%\ndropout: train 92% | test 91% | gap +1%\nwd     : train 99% | test 91% | gap +8%\nboth   : train 92% | test 91% | gap +1%"
@@ -1338,25 +1338,25 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 4,
+        "line": 5,
         "guide": {
-          "4": "Evaluate the arguments to make_moons and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to train_test_split and call it before binding (Xtr, Xte, ytr, yte). Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate (torch.tensor(Xtr).float(), torch.tensor(Xte).float()) before assigning (Xtr, Xte). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "7": "Evaluate (torch.tensor(ytr), torch.tensor(yte)) before assigning (ytr, yte). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "14": "Bind (name, p, wd) to each item of [('no reg ', 0.0, 0.0), ('dropout', 0.4, 0.0), ('wd     ', 0.0,…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "10": "Return nn.Sequential(nn.Linear(2, 256), nn.ReLU(), nn.Dropout(p), nn.L… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "16": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "17": "Evaluate the arguments to build and call it before binding net. Check the returned type. A function that mutates in place may return None.",
-          "18": "Evaluate the arguments to torch.optim.AdamW and call it before binding opt. Check the returned type. A function that mutates in place may return None.",
-          "19": "Evaluate the arguments to nn.CrossEntropyLoss and call it before binding loss_fn. Check the returned type. A function that mutates in place may return None.",
-          "20": "Bind step to each item of range(600). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "23": "Call net.eval and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "21": "Call opt.zero_grad and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "22": "Call opt.step and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "25": "Evaluate the arguments to (net(Xtr).argmax(1) == ytr).float().mean().item and call it before binding tr_acc. Check the returned type. A function that mutates in place may return None.",
-          "26": "Evaluate the arguments to (net(Xte).argmax(1) == yte).float().mean().item and call it before binding te_acc. Check the returned type. A function that mutates in place may return None."
+          "5": "Evaluate the arguments to make_moons and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to train_test_split and call it before binding (Xtr, Xte, ytr, yte). Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate (torch.tensor(Xtr).float(), torch.tensor(Xte).float()) before assigning (Xtr, Xte). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate (torch.tensor(ytr), torch.tensor(yte)) before assigning (ytr, yte). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "19": "Bind (name, p, wd) to each item of [('no reg ', 0.0, 0.0), ('dropout', 0.4, 0.0), ('wd     ', 0.0,…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "13": "Return nn.Sequential(nn.Linear(2, 256), nn.ReLU(), nn.Dropout(p), nn.L… to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "21": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "23": "Evaluate the arguments to build and call it before binding net. Check the returned type. A function that mutates in place may return None.",
+          "24": "Evaluate the arguments to torch.optim.AdamW and call it before binding opt. Check the returned type. A function that mutates in place may return None.",
+          "25": "Evaluate the arguments to nn.CrossEntropyLoss and call it before binding loss_fn. Check the returned type. A function that mutates in place may return None.",
+          "27": "Bind step to each item of range(600). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "31": "Call net.eval and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "36": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "28": "Call opt.zero_grad and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "29": "Call opt.step and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "33": "Evaluate the arguments to (net(Xtr).argmax(1) == ytr).float().mean().item and call it before binding tr_acc. Check the returned type. A function that mutates in place may return None.",
+          "35": "Evaluate the arguments to (net(Xte).argmax(1) == yte).float().mean().item and call it before binding te_acc. Check the returned type. A function that mutates in place may return None."
         }
       }
     },
@@ -1562,7 +1562,7 @@ registerChapter({
           "h": "The full program"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.datasets import make_moons\nfrom sklearn.model_selection import train_test_split\n\nrng = np.random.default_rng(0)\nX, y = make_moons(300, noise=0.2, random_state=0)\nXtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=0)\nYtr = np.eye(2)[ytr]                                  # one-hot\n\ndims = [2, 16, 16, 2]\nW = [rng.uniform(-1/np.sqrt(din), 1/np.sqrt(din), (din, dout))   # torch-default init\n     for din, dout in zip(dims[:-1], dims[1:])]\nb = [rng.uniform(-1/np.sqrt(din), 1/np.sqrt(din), dout)\n     for din, dout in zip(dims[:-1], dims[1:])]\n\ndef forward(X):\n    a1 = np.tanh(X @ W[0] + b[0])\n    a2 = np.tanh(a1 @ W[1] + b[1])\n    z3 = a2 @ W[2] + b[2]                             # logits\n    e = np.exp(z3 - z3.max(1, keepdims=True))         # stable softmax\n    p = e / e.sum(1, keepdims=True)\n    return p, (X, a1, a2, p)\n\ndef backward(Y, cache):\n    X, a1, a2, p = cache\n    n = len(X)\n    dz3 = (p - Y) / n                                 # dCE/dlogits = (p - y)/n\n    g3 = (a2.T @ dz3, dz3.sum(0))\n    dz2 = (dz3 @ W[2].T) * (1 - a2**2)                # tanh'\n    g2 = (a1.T @ dz2, dz2.sum(0))\n    dz1 = (dz2 @ W[1].T) * (1 - a1**2)\n    g1 = (X.T @ dz1, dz1.sum(0))\n    return [g1, g2, g3]\n\nlr = 0.5\nfor epoch in range(1, 501):\n    p, cache = forward(Xtr)\n    loss = -np.log(p[np.arange(len(Ytr)), ytr]).mean()\n    if epoch % 100 == 0 or epoch == 1:\n        acc = (p.argmax(1) == ytr).mean()\n        print(f\"epoch {epoch:>3}  loss {loss:.4f}  train-acc {acc:.0%}\")\n    for (Wi, bi), (gWi, gbi) in zip(zip(W, b), backward(Ytr, cache)):\n        Wi -= lr * gWi                                # SGD\n        bi -= lr * gbi\n\npte, _ = forward(Xte)\nprint(\"TEST accuracy:\", f\"{(pte.argmax(1) == yte).mean():.1%}\")",
+          "code": "import numpy as np\nfrom sklearn.datasets import make_moons\nfrom sklearn.model_selection import train_test_split\n\n# Generate 300 noisy moon points, split 70/30, and one-hot encode train labels\nrng = np.random.default_rng(0)\nX, y = make_moons(300, noise=0.2, random_state=0)\nXtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=0)\nYtr = np.eye(2)[ytr]                                  # one-hot\n\n# Initialize 2->16->16->2 weights uniformly in [-1/sqrt(d_in), 1/sqrt(d_in)]\ndims = [2, 16, 16, 2]\nW = [rng.uniform(-1/np.sqrt(din), 1/np.sqrt(din), (din, dout))   # torch-default init\n     for din, dout in zip(dims[:-1], dims[1:])]\n# Initialize layer biases with the same fan-in uniform scale\nb = [rng.uniform(-1/np.sqrt(din), 1/np.sqrt(din), dout)\n     for din, dout in zip(dims[:-1], dims[1:])]\n\n# Compute two tanh hidden layers followed by linear logits\ndef forward(X):\n    a1 = np.tanh(X @ W[0] + b[0])\n    a2 = np.tanh(a1 @ W[1] + b[1])\n    z3 = a2 @ W[2] + b[2]                             # logits\n    # Shift logits by row max before exponentiating for numerically stable softmax\n    e = np.exp(z3 - z3.max(1, keepdims=True))         # stable softmax\n    p = e / e.sum(1, keepdims=True)\n    return p, (X, a1, a2, p)\n\n# Compute analytical gradients via cross-entropy and tanh chain rule\ndef backward(Y, cache):\n    X, a1, a2, p = cache\n    n = len(X)\n    dz3 = (p - Y) / n                                 # dCE/dlogits = (p - y)/n\n    # Accumulate output-layer weight/bias grads and backprop into hidden layer 2\n    g3 = (a2.T @ dz3, dz3.sum(0))\n    dz2 = (dz3 @ W[2].T) * (1 - a2**2)                # tanh'\n    g2 = (a1.T @ dz2, dz2.sum(0))\n    # Backprop through tanh' into layer 1 weights and return all layer grads\n    dz1 = (dz2 @ W[1].T) * (1 - a1**2)\n    g1 = (X.T @ dz1, dz1.sum(0))\n    return [g1, g2, g3]\n\n# Run 500 full-batch SGD epochs and compute cross-entropy loss\nlr = 0.5\nfor epoch in range(1, 501):\n    p, cache = forward(Xtr)\n    # Evaluate mean negative log-likelihood on training probabilities\n    loss = -np.log(p[np.arange(len(Ytr)), ytr]).mean()\n    if epoch % 100 == 0 or epoch == 1:\n        # Compute training accuracy and print epoch metrics every 100 epochs\n        acc = (p.argmax(1) == ytr).mean()\n        print(f\"epoch {epoch:>3}  loss {loss:.4f}  train-acc {acc:.0%}\")\n    # Apply in-place SGD weight and bias updates from backward() gradients\n    for (Wi, bi), (gWi, gbi) in zip(zip(W, b), backward(Ytr, cache)):\n        Wi -= lr * gWi                                # SGD\n        bi -= lr * gbi\n\n# Run forward pass on held-out test inputs and report test accuracy\npte, _ = forward(Xte)\nprint(\"TEST accuracy:\", f\"{(pte.argmax(1) == yte).mean():.1%}\")",
           "lang": "python",
           "label": "a complete neural network in 50 lines of numpy",
           "out": "epoch   1  loss 0.7020  train-acc 54%\nepoch 100  loss 0.2134  train-acc 91%\nepoch 200  loss 0.1083  train-acc 97%\nepoch 300  loss 0.0918  train-acc 96%\nepoch 400  loss 0.0883  train-acc 97%\nepoch 500  loss 0.0943  train-acc 97%\nTEST accuracy: 98.9%"
@@ -1574,7 +1574,7 @@ registerChapter({
           "h": "Port it to PyTorch — same net, same numbers"
         },
         {
-          "code": "import torch, torch.nn as nn\nfrom sklearn.datasets import make_moons\nfrom sklearn.model_selection import train_test_split\n\nX, y = make_moons(300, noise=0.2, random_state=0)\nXtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=0)\n\ntorch.manual_seed(0)\nnet = nn.Sequential(nn.Linear(2, 16), nn.Tanh(),\n                    nn.Linear(16, 16), nn.Tanh(),\n                    nn.Linear(16, 2))\nopt = torch.optim.SGD(net.parameters(), lr=0.5)       # same optimizer as our numpy loop\nXtr_t, ytr_t = torch.tensor(Xtr).float(), torch.tensor(ytr)\nXte_t, yte_t = torch.tensor(Xte).float(), torch.tensor(yte)\n\nfor epoch in range(1, 501):\n    opt.zero_grad()\n    loss = nn.functional.cross_entropy(net(Xtr_t), ytr_t)\n    loss.backward(); opt.step()\n    if epoch % 100 == 0 or epoch == 1:\n        acc = (net(Xtr_t).argmax(1) == ytr_t).float().mean()\n        print(f\"epoch {epoch:>3}  loss {loss.item():.4f}  train-acc {acc:.0%}\")\n\nwith torch.no_grad():\n    te_acc = (net(Xte_t).argmax(1) == yte_t).float().mean()\nprint(\"TEST accuracy:\", f\"{te_acc.item():.1%}\")",
+          "code": "import torch, torch.nn as nn\nfrom sklearn.datasets import make_moons\nfrom sklearn.model_selection import train_test_split\n\n# Load the identical two-moons split and convert arrays to PyTorch tensors\nX, y = make_moons(300, noise=0.2, random_state=0)\nXtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=0)\n\n# Build the matching 2->16->16->2 tanh MLP and SGD(lr=0.5) optimizer\ntorch.manual_seed(0)\nnet = nn.Sequential(nn.Linear(2, 16), nn.Tanh(),\n                    nn.Linear(16, 16), nn.Tanh(),\n                    # Finish 16->2 output layer and attach SGD(lr=0.5)\n                    nn.Linear(16, 2))\nopt = torch.optim.SGD(net.parameters(), lr=0.5)       # same optimizer as our numpy loop\nXtr_t, ytr_t = torch.tensor(Xtr).float(), torch.tensor(ytr)\n# Cast test feature and label arrays to tensors\nXte_t, yte_t = torch.tensor(Xte).float(), torch.tensor(yte)\n\n# Train for 500 epochs with cross_entropy, matching the manual numpy loop\nfor epoch in range(1, 501):\n    opt.zero_grad()\n    loss = nn.functional.cross_entropy(net(Xtr_t), ytr_t)\n    # Backpropagate loss, step SGD, and periodically log training accuracy\n    loss.backward(); opt.step()\n    if epoch % 100 == 0 or epoch == 1:\n        acc = (net(Xtr_t).argmax(1) == ytr_t).float().mean()\n        # Print epoch loss and training accuracy\n        print(f\"epoch {epoch:>3}  loss {loss.item():.4f}  train-acc {acc:.0%}\")\n\n# Evaluate test accuracy with autograd disabled\nwith torch.no_grad():\n    te_acc = (net(Xte_t).argmax(1) == yte_t).float().mean()\nprint(\"TEST accuracy:\", f\"{te_acc.item():.1%}\")",
           "lang": "python",
           "label": "the same network in PyTorch",
           "out": "epoch   1  loss 0.6781  train-acc 75%\nepoch 100  loss 0.2809  train-acc 87%\nepoch 200  loss 0.1122  train-acc 97%\nepoch 300  loss 0.0918  train-acc 96%\nepoch 400  loss 0.0908  train-acc 97%\nepoch 500  loss 0.0870  train-acc 97%\nTEST accuracy: 100.0%"
@@ -1688,42 +1688,42 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 37,
+        "line": 47,
         "guide": {
-          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to make_moons and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to train_test_split and call it before binding (Xtr, Xte, ytr, yte). Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate np.eye(2)[ytr] before assigning Ytr. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "9": "Evaluate [2, 16, 16, 2] before assigning dims. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "10": "Build W by iterating over zip(dims[:-1], dims[1:]). Follow one retained item through each filter and into the output.",
-          "12": "Build b by iterating over zip(dims[:-1], dims[1:]). Follow one retained item through each filter and into the output.",
-          "34": "Evaluate 0.5 before assigning lr. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "35": "Bind epoch to each item of range(1, 501). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "45": "Evaluate the arguments to forward and call it before binding (pte, _). Check the returned type. A function that mutates in place may return None.",
-          "46": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "16": "Evaluate the arguments to np.tanh and call it before binding a1. Check the returned type. A function that mutates in place may return None.",
-          "17": "Evaluate the arguments to np.tanh and call it before binding a2. Check the returned type. A function that mutates in place may return None.",
-          "18": "Compute a2 @ W[2] and b[2] before applying Add. Track units or tensor dimensions, then write the result beside z3.",
-          "19": "Evaluate the arguments to np.exp and call it before binding e. Check the returned type. A function that mutates in place may return None.",
-          "20": "Compute e and e.sum(1, keepdims=True) before applying Div. Track units or tensor dimensions, then write the result beside p.",
-          "21": "Return (p, (X, a1, a2, p)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "24": "Bind (X, a1, a2, p) to the same object as cache. Rebinding one name and changing a shared object have different effects.",
-          "25": "Evaluate the arguments to len and call it before binding n. Check the returned type. A function that mutates in place may return None.",
-          "26": "Compute p - Y and n before applying Div. Track units or tensor dimensions, then write the result beside dz3.",
-          "27": "Evaluate (a2.T @ dz3, dz3.sum(0)) before assigning g3. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "28": "Compute dz3 @ W[2].T and 1 - a2 ** 2 before applying Mult. Track units or tensor dimensions, then write the result beside dz2.",
-          "29": "Evaluate (a1.T @ dz2, dz2.sum(0)) before assigning g2. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "30": "Compute dz2 @ W[1].T and 1 - a1 ** 2 before applying Mult. Track units or tensor dimensions, then write the result beside dz1.",
-          "31": "Evaluate (X.T @ dz1, dz1.sum(0)) before assigning g1. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "32": "Return [g1, g2, g3] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "36": "Evaluate the arguments to forward and call it before binding (p, cache). Check the returned type. A function that mutates in place may return None.",
-          "37": "Evaluate -np.log(p[np.arange(len(Ytr)), ytr]).mean() before assigning loss. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "38": "Enter this branch only if epoch % 100 == 0 or epoch == 1 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "41": "Bind ((Wi, bi), (gWi, gbi)) to each item of zip(zip(W, b), backward(Ytr, cache)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "39": "Evaluate the arguments to (p.argmax(1) == ytr).mean and call it before binding acc. Check the returned type. A function that mutates in place may return None.",
-          "40": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "42": "Update Wi using lr * gWi. Compare before and after. Mutable objects may also change through another reference.",
-          "43": "Update bi using lr * gbi. Compare before and after. Mutable objects may also change through another reference."
+          "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to make_moons and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to train_test_split and call it before binding (Xtr, Xte, ytr, yte). Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate np.eye(2)[ytr] before assigning Ytr. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Evaluate [2, 16, 16, 2] before assigning dims. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Build W by iterating over zip(dims[:-1], dims[1:]). Follow one retained item through each filter and into the output.",
+          "15": "Build b by iterating over zip(dims[:-1], dims[1:]). Follow one retained item through each filter and into the output.",
+          "43": "Evaluate 0.5 before assigning lr. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "44": "Bind epoch to each item of range(1, 501). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "58": "Evaluate the arguments to forward and call it before binding (pte, _). Check the returned type. A function that mutates in place may return None.",
+          "59": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Evaluate the arguments to np.tanh and call it before binding a1. Check the returned type. A function that mutates in place may return None.",
+          "21": "Evaluate the arguments to np.tanh and call it before binding a2. Check the returned type. A function that mutates in place may return None.",
+          "22": "Compute a2 @ W[2] and b[2] before applying Add. Track units or tensor dimensions, then write the result beside z3.",
+          "24": "Evaluate the arguments to np.exp and call it before binding e. Check the returned type. A function that mutates in place may return None.",
+          "25": "Compute e and e.sum(1, keepdims=True) before applying Div. Track units or tensor dimensions, then write the result beside p.",
+          "26": "Return (p, (X, a1, a2, p)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "30": "Bind (X, a1, a2, p) to the same object as cache. Rebinding one name and changing a shared object have different effects.",
+          "31": "Evaluate the arguments to len and call it before binding n. Check the returned type. A function that mutates in place may return None.",
+          "32": "Compute p - Y and n before applying Div. Track units or tensor dimensions, then write the result beside dz3.",
+          "34": "Evaluate (a2.T @ dz3, dz3.sum(0)) before assigning g3. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "35": "Compute dz3 @ W[2].T and 1 - a2 ** 2 before applying Mult. Track units or tensor dimensions, then write the result beside dz2.",
+          "36": "Evaluate (a1.T @ dz2, dz2.sum(0)) before assigning g2. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "38": "Compute dz2 @ W[1].T and 1 - a1 ** 2 before applying Mult. Track units or tensor dimensions, then write the result beside dz1.",
+          "39": "Evaluate (X.T @ dz1, dz1.sum(0)) before assigning g1. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "40": "Return [g1, g2, g3] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "45": "Evaluate the arguments to forward and call it before binding (p, cache). Check the returned type. A function that mutates in place may return None.",
+          "47": "Evaluate -np.log(p[np.arange(len(Ytr)), ytr]).mean() before assigning loss. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "48": "Enter this branch only if epoch % 100 == 0 or epoch == 1 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "53": "Bind ((Wi, bi), (gWi, gbi)) to each item of zip(zip(W, b), backward(Ytr, cache)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "50": "Evaluate the arguments to (p.argmax(1) == ytr).mean and call it before binding acc. Check the returned type. A function that mutates in place may return None.",
+          "51": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "54": "Update Wi using lr * gWi. Compare before and after. Mutable objects may also change through another reference.",
+          "55": "Update bi using lr * gbi. Compare before and after. Mutable objects may also change through another reference."
         }
       }
     },
@@ -1767,7 +1767,7 @@ registerChapter({
           "setup": "nn"
         },
         {
-          "code": "from math import exp, log, isclose\ndef cross_entropy(z, target):\n    peak = max(z)\n    shifted = [x-peak for x in z]\n    denom = sum(exp(x) for x in shifted)\n    grad = [exp(x)/denom - (i==target) for i,x in enumerate(shifted)]\n    assert abs(sum(grad)) < 1e-12\n    return log(denom) - shifted[target]\n\nloss = cross_entropy([1000,999,998],1)\nassert isclose(loss,cross_entropy([0,-1,-2],1))\nprint(round(loss,4), cross_entropy([1000,-1000],1))",
+          "code": "# Implement log-sum-exp stabilized cross-entropy and verify gradient sum is zero\nfrom math import exp, log, isclose\ndef cross_entropy(z, target):\n    peak = max(z)\n    # Shift logits by their maximum so exp(x) never overflows to inf\n    shifted = [x-peak for x in z]\n    denom = sum(exp(x) for x in shifted)\n    grad = [exp(x)/denom - (i==target) for i,x in enumerate(shifted)]\n    # Confirm softmax probabilities minus one-hot target sum to zero (conservation)\n    assert abs(sum(grad)) < 1e-12\n    return log(denom) - shifted[target]\n\n# Verify shift-invariance between extreme [1000, 999, 998] and [0, -1, -2] logits\nloss = cross_entropy([1000,999,998],1)\nassert isclose(loss,cross_entropy([0,-1,-2],1))\nprint(round(loss,4), cross_entropy([1000,-1000],1))",
           "lang": "python",
           "label": "lab_nn.py",
           "out": "1.4076 2000.0"
@@ -1819,17 +1819,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "9": "Evaluate the arguments to cross_entropy and call it before binding loss. Check the returned type. A function that mutates in place may return None.",
-          "10": "The invariant is isclose(loss, cross_entropy([0, -1, -2], 1)). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "2": "Evaluate the arguments to max and call it before binding peak. Check the returned type. A function that mutates in place may return None.",
-          "3": "Build shifted by iterating over z. Follow one retained item through each filter and into the output.",
-          "4": "Evaluate the arguments to sum and call it before binding denom. Check the returned type. A function that mutates in place may return None.",
-          "5": "Build grad by iterating over enumerate(shifted). Follow one retained item through each filter and into the output.",
-          "6": "The invariant is abs(sum(grad)) < 1e-12. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "7": "Return log(denom) - shifted[target] to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "13": "Evaluate the arguments to cross_entropy and call it before binding loss. Check the returned type. A function that mutates in place may return None.",
+          "14": "The invariant is isclose(loss, cross_entropy([0, -1, -2], 1)). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to max and call it before binding peak. Check the returned type. A function that mutates in place may return None.",
+          "5": "Build shifted by iterating over z. Follow one retained item through each filter and into the output.",
+          "6": "Evaluate the arguments to sum and call it before binding denom. Check the returned type. A function that mutates in place may return None.",
+          "7": "Build grad by iterating over enumerate(shifted). Follow one retained item through each filter and into the output.",
+          "9": "The invariant is abs(sum(grad)) < 1e-12. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "10": "Return log(denom) - shifted[target] to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     }

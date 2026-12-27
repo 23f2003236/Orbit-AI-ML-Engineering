@@ -93,7 +93,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "for size in [1000,3000,6000]:\n    print(size,min(60,90000//size))",
+          "code": "# Compute max requests within a 90k TPM quota, capped at 60 RPM\nfor size in [1000,3000,6000]:\n    print(size,min(60,90000//size))",
           "out": "1000 60\n3000 30\n6000 15"
         },
         {
@@ -164,10 +164,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 0,
+        "line": 1,
         "guide": {
-          "0": "Bind size to each item of [1000, 3000, 6000]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Bind size to each item of [1000, 3000, 6000]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -252,7 +252,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "cache = {(\"north\",\"v2\",\"returns\"):7}\nfor t in [\"north\",\"south\"]:\n    print(cache.get((t,\"v2\",\"returns\"),\"miss\"))",
+          "code": "# Key cached answers by (tenant, revision, topic) to isolate tenants\ncache = {(\"north\",\"v2\",\"returns\"):7}\nfor t in [\"north\",\"south\"]:\n    print(cache.get((t,\"v2\",\"returns\"),\"miss\"))",
           "out": "7\nmiss"
         },
         {
@@ -323,11 +323,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate {('north', 'v2', 'returns'): 7} before assigning cache. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Bind t to each item of ['north', 'south']. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate {('north', 'v2', 'returns'): 7} before assigning cache. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind t to each item of ['north', 'south']. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -412,7 +412,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "first = sum([120,80,300,50])\nprint(first,first+19*25)",
+          "code": "# Sum TTFT stages and add 19 streaming inter-token intervals (25ms each)\nfirst = sum([120,80,300,50])\nprint(first,first+19*25)",
           "out": "550 1025"
         },
         {
@@ -483,10 +483,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 0,
+        "line": 1,
         "guide": {
-          "0": "Evaluate the arguments to sum and call it before binding first. Check the returned type. A function that mutates in place may return None.",
-          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate the arguments to sum and call it before binding first. Check the returned type. A function that mutates in place may return None.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -571,7 +571,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "from math import ceil\ncompleted = {0,1,2}\nprint([b for b in range(ceil(105/20)) if b not in completed])",
+          "code": "# List remaining batch indices not yet recorded in completed set\nfrom math import ceil\ncompleted = {0,1,2}\nprint([b for b in range(ceil(105/20)) if b not in completed])",
           "out": "[3, 4, 5]"
         },
         {
@@ -642,10 +642,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate {0, 1, 2} before assigning completed. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "2": "Evaluate {0, 1, 2} before assigning completed. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -730,7 +730,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "for price,solved in [(.03,50),(.05,90)]:\n    print(round(100*price/solved,4))",
+          "code": "# Compare model tiers by cost per 100 successfully solved requests\nfor price,solved in [(.03,50),(.05,90)]:\n    print(round(100*price/solved,4))",
           "out": "0.06\n0.0556"
         },
         {
@@ -804,10 +804,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 0,
+        "line": 1,
         "guide": {
-          "0": "Bind (price, solved) to each item of [(0.03, 50), (0.05, 90)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Bind (price, solved) to each item of [(0.03, 50), (0.05, 90)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -857,7 +857,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Reference solution · synthetic inputs",
-          "code": "# confidence, small correct, large correct\ncases = [(.96,1,1),(.93,0,1),(.65,0,1),(.52,0,0)]\ndef compare(t):\n    cost = wins = 0\n    for confidence,small,big in cases:\n        escalate = confidence < t\n        cost += 1 + 5*escalate\n        wins += big if escalate else small\n    return wins,cost\nfor threshold in (0,.8,.95,1):\n    print(threshold, compare(threshold))\nprint(\"direct\",sum(row[2] for row in cases),5*len(cases))\nassert compare(.95)==(3,19)",
+          "code": "# confidence, small correct, large correct\ncases = [(.96,1,1),(.93,0,1),(.65,0,1),(.52,0,0)]\n# Evaluate confidence-threshold cascade routing from small to large model\ndef compare(t):\n    cost = wins = 0\n    # Escalate low-confidence queries at 5x extra cost and tally wins\n    for confidence,small,big in cases:\n        escalate = confidence < t\n        cost += 1 + 5*escalate\n        # Credit cascade accuracy from large model on escalations, else small\n        wins += big if escalate else small\n    return wins,cost\n# Sweep confidence thresholds and compare against direct large-model cost\nfor threshold in (0,.8,.95,1):\n    print(threshold, compare(threshold))\n# Print direct large-model accuracy and cost baseline\nprint(\"direct\",sum(row[2] for row in cases),5*len(cases))\nassert compare(.95)==(3,19)",
           "out": "0 (1, 4)\n0.8 (2, 14)\n0.95 (3, 19)\n1 (3, 24)\ndirect 3 20"
         },
         {
@@ -916,16 +916,16 @@ registerChapter({
         "line": 1,
         "guide": {
           "1": "Evaluate [(0.96, 1, 1), (0.93, 0, 1), (0.65, 0, 1), (0.52, 0, 0)] before assigning cases. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "9": "Bind threshold to each item of (0, 0.8, 0.95, 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "12": "The invariant is compare(0.95) == (3, 19). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "3": "Evaluate 0 before assigning cost. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Bind (confidence, small, big) to each item of cases. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "8": "Return (wins, cost) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "5": "Evaluate confidence < t before assigning escalate. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Update cost using 1 + 5 * escalate. Compare before and after. Mutable objects may also change through another reference.",
-          "7": "Update wins using big if escalate else small. Compare before and after. Mutable objects may also change through another reference."
+          "13": "Bind threshold to each item of (0, 0.8, 0.95, 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "The invariant is compare(0.95) == (3, 19). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "4": "Evaluate 0 before assigning cost. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Bind (confidence, small, big) to each item of cases. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "11": "Return (wins, cost) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Evaluate confidence < t before assigning escalate. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Update cost using 1 + 5 * escalate. Compare before and after. Mutable objects may also change through another reference.",
+          "10": "Update wins using big if escalate else small. Compare before and after. Mutable objects may also change through another reference."
         }
       }
     }

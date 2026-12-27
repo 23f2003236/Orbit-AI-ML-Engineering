@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright
 
 
+# Resolve repository root and pair each challenge key with a minimal passing Python reference solution.
 root = Path(__file__).resolve().parents[1]
 examples = {
     "python:3": "def parse(value):\n    return int(value) if isinstance(value,str) and value.isascii() and value.isdecimal() else None",
@@ -49,17 +50,20 @@ examples = {
 
 
 def validate_files(page, folder):
+    """Ensure every UI codingTask has a reference solution and executes cleanly when exported via taskFile()."""
     assert set(page.evaluate("Object.keys(codingTasks)")) == set(examples)
     for name, solution in examples.items():
         script = folder / (name.replace(":", "-") + ".py")
         script.write_text(page.evaluate("([k,s])=>taskFile(k,s)", [name, solution]), encoding="utf8")
         subprocess.run([sys.executable, "-B", script], check=True, capture_output=True)
         assert json.loads(script.with_suffix(".json").read_text())["task"] == name
+    # Verify a knowingly incorrect solution fails with AssertionError inside the generated test harness.
     wrong = page.evaluate("""taskFile('evaluation:1','def precision(tp,fp): return 1')""")
     result = subprocess.run([sys.executable, "-B", "-c", wrong], capture_output=True)
     assert result.returncode and b"AssertionError" in result.stderr
 
 
+# Exercise role paths, challenge export/import, builds, readiness screens, and responsive overflow in headless Edge.
 with sync_playwright() as pw, TemporaryDirectory() as tmp:
     browser = pw.chromium.launch(channel="msedge", headless=True)
     for width in (375,1366):
@@ -70,11 +74,14 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
         page.set_default_timeout(6000)
         url = (root / "index.html").as_uri()
         page.goto(url)
+        # Validate all downloadable coding task test scripts once on the first viewport pass.
         if width == 375:
             validate_files(page, Path(tmp))
+        # Switch to ML Engineer path and verify all 9 milestones appear in the dialog.
         page.evaluate("roadmap()")
         page.locator("#reader [data-rolepath=ml]").click()
         assert page.locator("#reader .milestone").count() == 9
+        # Download, execute locally, and import back a passing coding challenge report.
         page.locator("#reader [data-coding]").click()
         page.locator('#reader [data-challenge="evaluation:1"]').click()
         page.fill("#taskAnswer",examples["evaluation:1"])
@@ -86,6 +93,7 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
         page.locator("#reader [data-coding]").click()
         page.locator("[data-results]").set_input_files(script.with_suffix(".json"))
         page.wait_for_function("state.solved['evaluation:1']")
+        # Check off portfolio build + interview screen items and assert localStorage survives reload.
         page.evaluate("library('projects')")
         page.click('[data-build="vision"]')
         page.check("[data-built]")
@@ -93,6 +101,7 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
         page.check('[data-screen="0"]')
         page.reload()
         assert page.evaluate("state.role==='ml' && state.solved['evaluation:1'] && state.built.vision && state.screens[0]")
+        # Inspect ML pathway lessons for zero horizontal overflow, milestone pills, and project buttons.
         for key in ["dataquality:7","diagnosis:7","sklearn:5","evaluation:1","cnn:5"]:
             page.goto(url+"#/t/"+key.replace(":","/"))
             page.wait_for_selector('#view-topic.on [data-check="'+key+'"]')
@@ -100,6 +109,7 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
             assert page.locator("#planStep button").count() == 2
             if key in ("dataquality:7","diagnosis:7"):
                 assert page.locator("#view-topic [data-project]").count() >= 1
+        # Verify answering Round 1 stores the quiz score and switching back to AI path updates planStep.
         correct = page.evaluate("QUIZ['cnn:5'][2]")
         page.click(f'#view-topic [data-pick="{correct}"]')
         assert page.evaluate("state.scores['cnn:5'][0]===1")

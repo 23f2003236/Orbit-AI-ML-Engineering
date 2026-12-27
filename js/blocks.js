@@ -1,9 +1,11 @@
 "use strict";
+// Badge styles for lesson progression stage dividers inside chapters.
 var STAGES = {
   'BEGINNER':     {icon:'🟢', label:'Beginner',     color:'#22c55e'},
   'INTERMEDIATE': {icon:'🟡', label:'Intermediate', color:'#eab308'},
   'ADVANCED':     {icon:'🔴', label:'Advanced',     color:'#fb7185'}
 };
+// Styling classes and icons for editorial callout boxes.
 var NOTE_META = {
   tip:    {icon:'💡', css:'t-tip'},
   info:   {icon:'ℹ️', css:'t-info'},
@@ -12,6 +14,7 @@ var NOTE_META = {
   win:    {icon:'🪟', css:'t-win'}
 };
 
+// Render a horizontal stage transition divider banner.
 function stageDivider(name){
   var st = STAGES[name] || {icon:'▸', label:name, color:'#9a9a9a'};
   return '<div class="stage" style="--sc:'+st.color+'"><span class="sbadge">'+st.label+'</span></div>';
@@ -19,6 +22,7 @@ function stageDivider(name){
 function inlineCode(s){ return String(s).replace(/`([^`]+)`/g, '<code>$1</code>'); }
 
 /* --- tiny syntax highlighter: strings → comments → numbers → keywords --- */
+// Per-language comment prefixes, string delimiters, and keyword sets for client-side tokenization.
 var HL = {
   python: {c:['#'], q:['"',"'"], kw:'False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda match case nonlocal not or pass raise return try while with yield print len range enumerate zip sorted sum min max abs open isinstance super str int float list dict set tuple type self'.split(' ')},
   powershell: {c:['#'], q:['"',"'"], kw:'function param if else elseif switch foreach for while do return try catch finally throw begin process end in break continue where select measure'.split(' '), vars:true, cmdlet:true},
@@ -32,6 +36,7 @@ var HL = {
   text: {c:[], q:['"'], kw:[]}
 };
 
+// Single-pass lexical highlighter returning escaped HTML wrapped in `.tok-*` spans.
 function hl(code, lang){
   var cfg = HL[lang] || HL.text;
   var kw = {};
@@ -41,6 +46,7 @@ function hl(code, lang){
   var wordStart = /[A-Za-z_$]/, wordChars = /[A-Za-z0-9_$-]/;
   while(i < n){
     var ch = code.charAt(i);
+    // Match single-line comments to end of line before scanning strings or numbers.
     var wasComment = false;
     for(var ci = 0; ci < cfg.c.length; ci++){
       var cs = cfg.c[ci];
@@ -51,6 +57,7 @@ function hl(code, lang){
       }
     }
     if(wasComment) continue;
+    // Match quoted strings (including Python triple quotes) while honoring backslash escapes.
     if(cfg.q.indexOf(ch) >= 0){
       var q = ch, j = i + 1;
       if(lang === 'python' && code.substr(i, 3) === q+q+q){ q = q+q+q; j = i + 3; }
@@ -63,12 +70,14 @@ function hl(code, lang){
       out += '<span class="tok-s">' + esc(code.slice(i, j)) + '</span>';
       i = j; continue;
     }
+    // Highlight numeric literals (ints, decimals, hex/octal suffixes).
     if(/[0-9]/.test(ch)){
       var j2 = i;
       while(j2 < n && /[0-9a-fA-FoO_.]/.test(code.charAt(j2))) j2++;
       out += '<span class="tok-n">' + esc(code.slice(i, j2)) + '</span>';
       i = j2; continue;
     }
+    // Match identifiers and classify language keywords, PowerShell `$vars`, or `Verb-Noun` cmdlets.
     if(wordStart.test(ch)){
       var j3 = i;
       while(j3 < n && wordChars.test(code.charAt(j3))) j3++;
@@ -85,6 +94,7 @@ function hl(code, lang){
 }
 
 /* --- block renderers --- */
+// Render a macOS-framed code block with copy button, syntax highlighting, and optional stdout block.
 function codeBlock(b){
   var lang = b.lang || 'text';
   var code = (b.code || '').replace(/^\n/, '').replace(/\s+$/, '');
@@ -97,6 +107,7 @@ function codeBlock(b){
     + (b.out ? '<div class="cbout"><div class="cbo-h">OUTPUT</div><pre>'+esc(b.out.replace(/^\n/, '').replace(/\s+$/, ''))+'</pre></div>' : '')
     + '</figure>';
 }
+// Render a responsive scrollable comparison table with optional footer caption.
 function tableBlock(tb){
   return '<div class="tblwrap"><table class="tbl"><thead><tr>'
     + tb.head.map(function(hd){ return '<th>'+hd+'</th>'; }).join('')
@@ -106,12 +117,14 @@ function tableBlock(tb){
     + (tb.cap ? '<div class="tblcap">'+esc(tb.cap)+'</div>' : '')
     + '</div>';
 }
+// Render a styled editorial tip/info/warn/danger/Windows callout block.
 function noteBlock(n){
   var m = NOTE_META[n.t] || NOTE_META.info;
   return '<div class="callout '+m.css+'"><div class="cicon">'+ico(n.t==='warn'||n.t==='danger'?'alert':n.t==='tip'?'sparkle':'info')+'</div><div class="cbody2">'
     + '<div class="ct">'+(n.t==='win' ? '<span class="wbadge">WINDOWS</span>' : '')+n.title+'</div>'
     + '<div class="cx">'+n.text+'</div></div></div>';
 }
+// Dispatch each heterogeneous lesson block object to its specialized HTML renderer.
 function renderBlocks(blocks){
   var out = '';
   blocks.forEach(function(b){
@@ -165,6 +178,7 @@ function renderBlocks(blocks){
 }
 
 /* ================= MATH ENGINE (KaTeX · Data & Math for ML) ================= */
+// Typeset `$$...$$` and `\(...\)` TeX expressions inside `root` while ignoring code/pre elements.
 function renderMathIn(root){
   if(!root) return;
   if(typeof katex === 'undefined' || typeof renderMathInElement !== 'function') return;
@@ -179,6 +193,7 @@ function renderMathIn(root){
     });
   } catch(e) { /* keep raw TeX visible rather than breaking the lesson */ }
 }
+// Render a sequential step-by-step worked pipeline flow card.
 function stepFlow(data){
   return '<figure class="flow"><figcaption class="kicker">Worked example · follow the data</figcaption><ol>'+data.map((d,i)=>'<li><small>'+pad2(i+1)+'</small><strong>'+esc(d[0])+'</strong><span>'+esc(d[1])+'</span></li>').join('')+'</ol></figure>';
 }

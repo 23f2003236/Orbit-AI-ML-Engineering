@@ -1,4 +1,5 @@
 "use strict";
+// Canonical metadata for all 9 Orbit curriculum levels (IDs L0..L8, display order, theme colors).
 const levels = [
   {
     "id": "L0",
@@ -82,6 +83,7 @@ const levels = [
     "bg": "rgba(56,189,248,0.09)"
   }
 ];
+// Global chapter load and display sequence; keep chapter IDs stable for saved progress keys.
 const chapterOrder = [
   "start",
   "machine",
@@ -162,10 +164,12 @@ const chapterOrder = [
   "relay",
   "ship"
 ];
+// Registry populated by each chapter script via registerChapter({...}).
 const chapterFiles = new Map();
 function registerChapter(chapter) {
   if (chapterFiles.has(chapter.id)) throw new Error("Duplicate chapter " + chapter.id);
   chapterFiles.set(chapter.id, chapter);
 }
+// Short navigation strip labels and plain-English descriptions indexed by level number (0..8).
 const titles=['Start here','Foundations','Data & Math','ML Core','Deep Learning','GenAI','Deploy','Applied AI','Studio'];
 const levelDesc=['Read your first program and build a small classifier.','Write, run and debug the code behind AI systems.','Explore data and understand the mathematics behind learning.','Train, evaluate and improve predictive models.','Build neural networks for vision, language and audio.','Design, evaluate and adapt generative AI applications.','Package a service, plan a release and present your work.','Design, evaluate and operate a complete AI application.','Integrate and test real components in the field kit.'];

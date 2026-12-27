@@ -44,7 +44,7 @@ registerChapter({
           "p": "pyplot (<code>plt</code>) keeps a hidden 'current figure' and mutates it — fine for 5-line scripts. The <b>object-oriented API</b> holds explicit <code>fig</code> and <code>ax</code> handles — the only sane way to write multi-panel figures, functions and reusable chart code. Every professional codebase and this book use the OO API."
         },
         {
-          "code": "import matplotlib.pyplot as plt\n\nfig, ax = plt.subplots(figsize=(7, 4))     # one Figure, one Axes\n\nax.plot([1, 2, 3, 4], [10, 24, 18, 35],\n        marker=\"o\", label=\"revenue\")\nax.set_title(\"Quarterly revenue\")\nax.set_xlabel(\"Quarter\")\nax.set_ylabel(\"₹ lakh\")\nax.legend()\nax.grid(alpha=0.3)\n\nfig.savefig(\"revenue.png\", dpi=150)        # 7×4 inches × 150 dpi = 1050×600 px\nprint(\"saved:\", fig.get_size_inches(), \"inches\")\nprint(\"axes on fig:\", len(fig.axes))",
+          "code": "import matplotlib.pyplot as plt\n\nfig, ax = plt.subplots(figsize=(7, 4))     # one Figure, one Axes\n\n# Plot quarterly revenue line with circular markers and legend label\nax.plot([1, 2, 3, 4], [10, 24, 18, 35],\n        marker=\"o\", label=\"revenue\")\n# Add descriptive title, axis labels, legend, and faint gridlines\nax.set_title(\"Quarterly revenue\")\nax.set_xlabel(\"Quarter\")\nax.set_ylabel(\"₹ lakh\")\nax.legend()\nax.grid(alpha=0.3)\n\nfig.savefig(\"revenue.png\", dpi=150)        # 7×4 inches × 150 dpi = 1050×600 px\n# Inspect saved canvas dimensions and Axes count on the Figure\nprint(\"saved:\", fig.get_size_inches(), \"inches\")\nprint(\"axes on fig:\", len(fig.axes))",
           "lang": "python",
           "label": "the OO pattern you will use forever",
           "out": "saved: [7. 4.] inches\naxes on fig: 1"
@@ -109,7 +109,7 @@ registerChapter({
           "mcap": "A 7×4 inch figure at 150 dpi exports as 1050×600 pixels. For reports use 150–200 dpi; for slides 200+; for retina screens 2× the display size. figsize controls SHAPE, dpi controls sharpness — confusing them is why charts look squashed."
         },
         {
-          "code": "import matplotlib.pyplot as plt\n\nfig, ax = plt.subplots(figsize=(6, 3))\nax.plot([1, 2, 3], [3, 7, 5])\n\nfig.savefig(\"chart.png\", dpi=200)      # 1200×600 px raster\nfig.savefig(\"chart.svg\")               # vector — infinite zoom\nfig.savefig(\"chart.pdf\")               # print-ready vector\nprint(\"png px:\", int(6*200), \"x\", int(3*200))",
+          "code": "import matplotlib.pyplot as plt\n\n# Create a 6x3-inch figure and plot a simple three-point series\nfig, ax = plt.subplots(figsize=(6, 3))\nax.plot([1, 2, 3], [3, 7, 5])\n\nfig.savefig(\"chart.png\", dpi=200)      # 1200×600 px raster\nfig.savefig(\"chart.svg\")               # vector — infinite zoom\nfig.savefig(\"chart.pdf\")               # print-ready vector\nprint(\"png px:\", int(6*200), \"x\", int(3*200))",
           "lang": "python",
           "label": "size, dpi and formats",
           "out": "png px: 1200 x 600"
@@ -128,7 +128,7 @@ registerChapter({
           "h": "Anatomy surgery — spines, ticks and grid"
         },
         {
-          "code": "import matplotlib.pyplot as plt\n\nfig, ax = plt.subplots(figsize=(6, 3.5))\nax.plot([2023, 2024, 2025, 2026], [42, 55, 48, 71], marker=\"o\")\n\nax.spines[\"top\"].set_visible(False)      # kill the box border\nax.spines[\"right\"].set_visible(False)\nax.spines[\"left\"].set_color(\"#888\")\nax.spines[\"bottom\"].set_color(\"#888\")\n\nax.set_yticks([40, 60, 80])\nax.tick_params(colors=\"#999\", labelsize=10)\nax.grid(axis=\"y\", alpha=0.25)\n\nax.set_title(\"Adoption %\", loc=\"left\", fontsize=13, fontweight=\"bold\")\nfig.savefig(\"minimal.png\", dpi=150)\nprint(\"spines visible:\",\n      [k for k, v in ax.spines.items() if v.get_visible()])",
+          "code": "import matplotlib.pyplot as plt\n\n# Create figure and plot annual adoption percentages\nfig, ax = plt.subplots(figsize=(6, 3.5))\nax.plot([2023, 2024, 2025, 2026], [42, 55, 48, 71], marker=\"o\")\n\nax.spines[\"top\"].set_visible(False)      # kill the box border\nax.spines[\"right\"].set_visible(False)\n# Mute remaining left and bottom spines to keep focus on the line\nax.spines[\"left\"].set_color(\"#888\")\nax.spines[\"bottom\"].set_color(\"#888\")\n\n# Simplify y-ticks, mute tick labels, and add subtle horizontal gridlines\nax.set_yticks([40, 60, 80])\nax.tick_params(colors=\"#999\", labelsize=10)\nax.grid(axis=\"y\", alpha=0.25)\n\n# Left-align bold title, export PNG, and confirm only two spines remain visible\nax.set_title(\"Adoption %\", loc=\"left\", fontsize=13, fontweight=\"bold\")\nfig.savefig(\"minimal.png\", dpi=150)\nprint(\"spines visible:\",\n      [k for k, v in ax.spines.items() if v.get_visible()])",
           "lang": "python",
           "label": "strip the chart down like a designer",
           "out": "spines visible: ['left', 'bottom']"
@@ -188,15 +188,15 @@ registerChapter({
         "line": 2,
         "guide": {
           "2": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
-          "4": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "6": "Call ax.set_title and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "7": "Call ax.set_xlabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "8": "Call ax.set_ylabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "9": "Call ax.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "10": "Call ax.grid and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "12": "Call fig.savefig and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "Call ax.set_title and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Call ax.set_xlabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Call ax.set_ylabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Call ax.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Call ax.grid and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "Call fig.savefig and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -223,7 +223,7 @@ registerChapter({
           "h": "The plot call and its style controls"
         },
         {
-          "code": "import matplotlib.pyplot as plt\n\nfig, ax = plt.subplots(figsize=(7, 4))\nx = [1, 2, 3, 4, 5, 6]\ny = [12, 19, 15, 26, 31, 28]\n\nax.plot(x, y,\n        color=\"#38bdf8\",        # hex, name, or 'C0'..'C9'\n        linestyle=\"--\",         # '-' '--' '-.' ':'\n        linewidth=2.5,\n        marker=\"o\",             # 'o' 's' '^' 'D' '.'\n        markersize=7,\n        label=\"sessions (k)\")\n\nax.set_xlabel(\"week\"); ax.set_ylabel(\"sessions\")\nax.legend(); ax.grid(alpha=0.3)\nplt.show()",
+          "code": "import matplotlib.pyplot as plt\n\n# Initialize figure and weekly sessions series\nfig, ax = plt.subplots(figsize=(7, 4))\nx = [1, 2, 3, 4, 5, 6]\ny = [12, 19, 15, 26, 31, 28]\n\n# Plot dashed sky-blue line with circular markers\nax.plot(x, y,\n        color=\"#38bdf8\",        # hex, name, or 'C0'..'C9'\n        linestyle=\"--\",         # '-' '--' '-.' ':'\n        linewidth=2.5,\n        marker=\"o\",             # 'o' 's' '^' 'D' '.'\n        markersize=7,\n        label=\"sessions (k)\")\n\n# Label axes, enable legend and light grid, and render figure\nax.set_xlabel(\"week\"); ax.set_ylabel(\"sessions\")\nax.legend(); ax.grid(alpha=0.3)\nplt.show()",
           "lang": "python",
           "label": "one line, styled on purpose"
         },
@@ -280,7 +280,7 @@ registerChapter({
           "h": "Multiple lines — compare without lying"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nrng = np.random.default_rng(1)\nepoch = np.arange(1, 11)\ntrain = 1.0 / (epoch + 1) + rng.normal(0, 0.02, 10)\nval = 1.2 / (epoch + 1) + rng.normal(0, 0.03, 10)\n\nfig, ax = plt.subplots(figsize=(7, 4))\nax.plot(epoch, train, marker=\"o\", label=\"train loss\")\nax.plot(epoch, val, marker=\"s\", linestyle=\"--\", label=\"val loss\")\n\nax.set_xlabel(\"epoch\"); ax.set_ylabel(\"loss\")\nax.set_ylim(0, 1.4)                      # same scale = fair compare\nax.legend(frameon=False)\nplt.show()\n\nprint(\"min train %.2f | min val %.2f\" % (train.min(), val.min()))",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\n# Simulate decaying training and validation loss curves over 10 epochs\nrng = np.random.default_rng(1)\nepoch = np.arange(1, 11)\ntrain = 1.0 / (epoch + 1) + rng.normal(0, 0.02, 10)\nval = 1.2 / (epoch + 1) + rng.normal(0, 0.03, 10)\n\n# Plot both loss curves on the same Axes with distinct markers and linestyles\nfig, ax = plt.subplots(figsize=(7, 4))\nax.plot(epoch, train, marker=\"o\", label=\"train loss\")\nax.plot(epoch, val, marker=\"s\", linestyle=\"--\", label=\"val loss\")\n\n# Label axes, pin y-axis to 0..1.4, and display frameless legend\nax.set_xlabel(\"epoch\"); ax.set_ylabel(\"loss\")\nax.set_ylim(0, 1.4)                      # same scale = fair compare\nax.legend(frameon=False)\nplt.show()\n\n# Report minimum observed loss for train and validation curves\nprint(\"min train %.2f | min val %.2f\" % (train.min(), val.min()))",
           "lang": "python",
           "label": "two series, one frame, shared axes",
           "out": "min train 0.10 | min val 0.10"
@@ -299,7 +299,7 @@ registerChapter({
           "h": "Dates on the x-axis"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport pandas as pd\nimport numpy as np\n\nrng = np.random.default_rng(5)\ndays = pd.date_range(\"2026-01-01\", periods=60, freq=\"D\")\ntemp = pd.Series(rng.normal(18, 4, 60).cumsum() * 0.2 + 18, index=days)\n\nfig, ax = plt.subplots(figsize=(7, 3.6))\nax.plot(temp.index, temp.values, linewidth=1.8, color=\"#22c55e\")\nax.axhline(temp.mean(), color=\"#eab308\", linestyle=\":\", linewidth=1.5)\nax.set_title(\"60-day temperature\", loc=\"left\")\n\nprint(\"mean %.1f\" % temp.mean())\nfig.savefig(\"temp.png\", dpi=150)",
+          "code": "import matplotlib.pyplot as plt\nimport pandas as pd\nimport numpy as np\n\n# Generate a 60-day random-walk temperature series with DatetimeIndex\nrng = np.random.default_rng(5)\ndays = pd.date_range(\"2026-01-01\", periods=60, freq=\"D\")\ntemp = pd.Series(rng.normal(18, 4, 60).cumsum() * 0.2 + 18, index=days)\n\n# Plot daily temperature against calendar dates\nfig, ax = plt.subplots(figsize=(7, 3.6))\nax.plot(temp.index, temp.values, linewidth=1.8, color=\"#22c55e\")\n# Overlay dotted reference line at the 60-day mean temperature\nax.axhline(temp.mean(), color=\"#eab308\", linestyle=\":\", linewidth=1.5)\nax.set_title(\"60-day temperature\", loc=\"left\")\n\n# Print period mean and save figure to disk\nprint(\"mean %.1f\" % temp.mean())\nfig.savefig(\"temp.png\", dpi=150)",
           "lang": "python",
           "label": "pandas DatetimeIndex plots beautifully by default",
           "out": "mean 121.5"
@@ -321,7 +321,7 @@ registerChapter({
           "h": "Fill between and the gap chart"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nrng = np.random.default_rng(9)\nx = np.linspace(0, 10, 60)\ny = np.sin(x) * np.exp(-x / 6)\nband = 0.12 * np.exp(-x / 9)\n\nfig, ax = plt.subplots(figsize=(7, 3.8))\nax.plot(x, y, color=\"#38bdf8\", linewidth=2.2, label=\"signal\")\nax.fill_between(x, y - band, y + band,\n                color=\"#38bdf8\", alpha=0.18, label=\"±noise\")\nax.legend(frameon=False)\nplt.show()\nprint(\"max band %.2f\" % band.max())",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\n# Compute damped sinusoidal signal and exponentially decaying uncertainty band\nrng = np.random.default_rng(9)\nx = np.linspace(0, 10, 60)\ny = np.sin(x) * np.exp(-x / 6)\nband = 0.12 * np.exp(-x / 9)\n\n# Plot central signal curve\nfig, ax = plt.subplots(figsize=(7, 3.8))\nax.plot(x, y, color=\"#38bdf8\", linewidth=2.2, label=\"signal\")\n# Shade symmetric +/- band around the signal with low alpha transparency\nax.fill_between(x, y - band, y + band,\n                color=\"#38bdf8\", alpha=0.18, label=\"±noise\")\n# Show legend and print peak uncertainty half-width\nax.legend(frameon=False)\nplt.show()\nprint(\"max band %.2f\" % band.max())",
           "lang": "python",
           "label": "confidence bands around a line",
           "out": "max band 0.12"
@@ -378,20 +378,20 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 9,
+        "line": 11,
         "guide": {
-          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to np.arange and call it before binding epoch. Check the returned type. A function that mutates in place may return None.",
-          "5": "Compute 1.0 / (epoch + 1) and rng.normal(0, 0.02, 10) before applying Add. Track units or tensor dimensions, then write the result beside train.",
-          "6": "Compute 1.2 / (epoch + 1) and rng.normal(0, 0.03, 10) before applying Add. Track units or tensor dimensions, then write the result beside val.",
-          "8": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
-          "9": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "10": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "12": "Call ax.set_ylabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "13": "Call ax.set_ylim and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "14": "Call ax.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "15": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to np.arange and call it before binding epoch. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute 1.0 / (epoch + 1) and rng.normal(0, 0.02, 10) before applying Add. Track units or tensor dimensions, then write the result beside train.",
+          "7": "Compute 1.2 / (epoch + 1) and rng.normal(0, 0.03, 10) before applying Add. Track units or tensor dimensions, then write the result beside val.",
+          "10": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "11": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Call ax.set_ylabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Call ax.set_ylim and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Call ax.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -418,7 +418,7 @@ registerChapter({
           "h": "scatter — the 2-D relationship test"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nrng = np.random.default_rng(2)\nhours = rng.uniform(0, 10, 60)\nscore = 35 + 6.2 * hours + rng.normal(0, 8, 60)\n\nfig, ax = plt.subplots(figsize=(6.5, 4))\nax.scatter(hours, score, s=42, alpha=0.75,\n           color=\"#38bdf8\", edgecolors=\"white\", linewidths=0.6)\n\nax.set_xlabel(\"hours studied\")\nax.set_ylabel(\"score\")\nplt.show()\nprint(\"corr %.2f\" % np.corrcoef(hours, score)[0, 1])",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\n# Simulate 60 students' study hours and noisy linear exam scores\nrng = np.random.default_rng(2)\nhours = rng.uniform(0, 10, 60)\nscore = 35 + 6.2 * hours + rng.normal(0, 8, 60)\n\n# Plot semi-transparent scatter points with crisp white edges\nfig, ax = plt.subplots(figsize=(6.5, 4))\nax.scatter(hours, score, s=42, alpha=0.75,\n           color=\"#38bdf8\", edgecolors=\"white\", linewidths=0.6)\n\n# Label axes, render plot, and print sample Pearson correlation\nax.set_xlabel(\"hours studied\")\nax.set_ylabel(\"score\")\nplt.show()\nprint(\"corr %.2f\" % np.corrcoef(hours, score)[0, 1])",
           "lang": "python",
           "label": "hours studied vs score",
           "out": "corr 0.90"
@@ -434,7 +434,7 @@ registerChapter({
           "h": "Bubble — two more dimensions for free"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nrng = np.random.default_rng(6)\nn = 40\nx = rng.uniform(10, 90, n)              # ad spend\ny = 20 + 0.8 * x + rng.normal(0, 12, n) # conversions\nsize = rng.uniform(80, 900, n)          # revenue → bubble size\nregion = rng.integers(0, 3, n)          # 0/1/2 → colour\n\nfig, ax = plt.subplots(figsize=(7, 4.4))\nsc = ax.scatter(x, y, s=size, c=region, cmap=\"viridis\",\n                alpha=0.65, edgecolors=\"white\", linewidths=0.5)\nfig.colorbar(sc, ax=ax, label=\"region\", ticks=[0, 1, 2])\n\nax.set_xlabel(\"ad spend (k)\")\nax.set_ylabel(\"conversions\")\nplt.show()\nprint(\"bubble sizes range: %d–%d pt²\" % (size.min().round(), size.max().round()))",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nrng = np.random.default_rng(6)\nn = 40\nx = rng.uniform(10, 90, n)              # ad spend\ny = 20 + 0.8 * x + rng.normal(0, 12, n) # conversions\nsize = rng.uniform(80, 900, n)          # revenue → bubble size\nregion = rng.integers(0, 3, n)          # 0/1/2 → colour\n\n# Map revenue to marker area (s) and region code to viridis colormap (c)\nfig, ax = plt.subplots(figsize=(7, 4.4))\nsc = ax.scatter(x, y, s=size, c=region, cmap=\"viridis\",\n                alpha=0.65, edgecolors=\"white\", linewidths=0.5)\nfig.colorbar(sc, ax=ax, label=\"region\", ticks=[0, 1, 2])\n\n# Label axes, display plot, and print bubble area bounds\nax.set_xlabel(\"ad spend (k)\")\nax.set_ylabel(\"conversions\")\nplt.show()\nprint(\"bubble sizes range: %d–%d pt²\" % (size.min().round(), size.max().round()))",
           "lang": "python",
           "label": "size = revenue, colour = region code",
           "out": "bubble sizes range: 129–897 pt²"
@@ -485,7 +485,7 @@ registerChapter({
           }
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nrng = np.random.default_rng(12)\nx = rng.normal(0, 1, 300)\ny = 0.7 * x + rng.normal(0, 1, 300)\ndensity_score = np.abs(x) + np.abs(y)     # 'distance from origin'\n\nfig, ax = plt.subplots(figsize=(6.5, 4.2))\nsc = ax.scatter(x, y, c=density_score, cmap=\"magma\", s=26, alpha=0.85)\nfig.colorbar(sc, ax=ax, label=\"|x| + |y|\")\n\nax.set_xlabel(\"feature 1\"); ax.set_ylabel(\"feature 2\")\nplt.show()\nprint(\"cmap:\", sc.get_cmap().name)",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\n# Generate correlated 2D Gaussian points and compute L1 distance from origin\nrng = np.random.default_rng(12)\nx = rng.normal(0, 1, 300)\ny = 0.7 * x + rng.normal(0, 1, 300)\ndensity_score = np.abs(x) + np.abs(y)     # 'distance from origin'\n\n# Color scatter markers by |x| + |y| using the magma colormap\nfig, ax = plt.subplots(figsize=(6.5, 4.2))\nsc = ax.scatter(x, y, c=density_score, cmap=\"magma\", s=26, alpha=0.85)\nfig.colorbar(sc, ax=ax, label=\"|x| + |y|\")\n\n# Label axes, render figure, and verify active colormap name\nax.set_xlabel(\"feature 1\"); ax.set_ylabel(\"feature 2\")\nplt.show()\nprint(\"cmap:\", sc.get_cmap().name)",
           "lang": "python",
           "label": "colour = a third numeric variable",
           "out": "cmap: magma"
@@ -497,7 +497,7 @@ registerChapter({
           "h": "Overplotting — the fixes in order of preference"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nrng = np.random.default_rng(21)\nx = np.r_[rng.normal(0, 1, 28_000), rng.normal(4, 0.6, 2_000)]\ny = x * 0.5 + rng.normal(0, 0.8, 30_000)\n\nfig, ax = plt.subplots(figsize=(6.5, 4))\nax.scatter(x, y, s=8, alpha=0.08, rasterized=True)   # ink control\n\n# second fix: hexbin when even alpha is not enough\nfig2, ax2 = plt.subplots(figsize=(6.5, 4))\nhb = ax2.hexbin(x, y, gridsize=40, cmap=\"Blues\", mincnt=1)\nfig2.colorbar(hb, ax=ax2, label=\"count\")\nplt.show()\nprint(\"points drawn:\", len(x), \"| hexbin cells: 40×40 grid\")",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\n# Generate 30,000 points from two overlapping Gaussian clusters\nrng = np.random.default_rng(21)\nx = np.r_[rng.normal(0, 1, 28_000), rng.normal(4, 0.6, 2_000)]\ny = x * 0.5 + rng.normal(0, 0.8, 30_000)\n\n# First fix: tiny markers with low alpha and rasterization for overplotting\nfig, ax = plt.subplots(figsize=(6.5, 4))\nax.scatter(x, y, s=8, alpha=0.08, rasterized=True)   # ink control\n\n# second fix: hexbin when even alpha is not enough\nfig2, ax2 = plt.subplots(figsize=(6.5, 4))\nhb = ax2.hexbin(x, y, gridsize=40, cmap=\"Blues\", mincnt=1)\n# Attach density colorbar and render both figures\nfig2.colorbar(hb, ax=ax2, label=\"count\")\nplt.show()\nprint(\"points drawn:\", len(x), \"| hexbin cells: 40×40 grid\")",
           "lang": "python",
           "label": "30k points: alpha, size, then decimate",
           "out": "points drawn: 30000 | hexbin cells: 40×40 grid"
@@ -554,17 +554,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 12,
+        "line": 15,
         "guide": {
-          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to rng.uniform and call it before binding hours. Check the returned type. A function that mutates in place may return None.",
-          "5": "Compute 35 + 6.2 * hours and rng.normal(0, 8, 60) before applying Add. Track units or tensor dimensions, then write the result beside score.",
-          "7": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
-          "8": "Call ax.scatter and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "11": "Call ax.set_xlabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "12": "Call ax.set_ylabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "13": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to rng.uniform and call it before binding hours. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute 35 + 6.2 * hours and rng.normal(0, 8, 60) before applying Add. Track units or tensor dimensions, then write the result beside score.",
+          "9": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "10": "Call ax.scatter and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "Call ax.set_xlabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Call ax.set_ylabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -591,7 +591,7 @@ registerChapter({
           "h": "Bar charts — the comparison machine"
         },
         {
-          "code": "import matplotlib.pyplot as plt\n\ncities = [\"Delhi\", \"Mumbai\", \"Chennai\", \"Kolkata\"]\nsales = [430, 355, 210, 178]\n\nfig, ax = plt.subplots(figsize=(7, 4))\nbars = ax.bar(cities, sales,\n              color=[\"#38bdf8\", \"#22c55e\", \"#eab308\", \"#fb7185\"],\n              width=0.62, edgecolor=\"none\")\n\nax.bar_label(bars, fmt=\"%.0f\", padding=3, fontsize=10)   # values on top\nax.set_ylabel(\"sales (k)\")\nax.set_ylim(0, 480)                       # bars start at 0 — no lying\nplt.show()",
+          "code": "import matplotlib.pyplot as plt\n\n# Define categorical city labels and sales figures\ncities = [\"Delhi\", \"Mumbai\", \"Chennai\", \"Kolkata\"]\nsales = [430, 355, 210, 178]\n\n# Draw vertical bar chart with custom per-bar colors\nfig, ax = plt.subplots(figsize=(7, 4))\nbars = ax.bar(cities, sales,\n              color=[\"#38bdf8\", \"#22c55e\", \"#eab308\", \"#fb7185\"],\n              width=0.62, edgecolor=\"none\")\n\nax.bar_label(bars, fmt=\"%.0f\", padding=3, fontsize=10)   # values on top\nax.set_ylabel(\"sales (k)\")\nax.set_ylim(0, 480)                       # bars start at 0 — no lying\nplt.show()",
           "lang": "python",
           "label": "one line of bars, styled"
         },
@@ -606,7 +606,7 @@ registerChapter({
           "h": "Grouped and stacked — the two multi-series patterns"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\ncities = [\"Delhi\", \"Mumbai\", \"Chennai\"]\nonline = np.array([260, 210, 140])\nretail = np.array([170, 145, 70])\n\n# GROUPED — compare components across categories\nx = np.arange(len(cities))\nw = 0.36\nfig, ax = plt.subplots(figsize=(7, 4))\nax.bar(x - w/2, online, w, label=\"online\", color=\"#38bdf8\")\nax.bar(x + w/2, retail, w, label=\"retail\", color=\"#fb923c\")\nax.set_xticks(x, cities); ax.legend(frameon=False)\n\n# STACKED — compare totals, read components\nfig2, ax2 = plt.subplots(figsize=(7, 4))\nax2.bar(cities, online, label=\"online\", color=\"#38bdf8\")\nax2.bar(cities, retail, bottom=online, label=\"retail\", color=\"#fb923c\")\nfor i, tot in enumerate(online + retail):\n    ax2.text(i, tot + 8, str(tot), ha=\"center\", fontsize=10)\nax2.legend(frameon=False)\nplt.show()\nprint(\"totals:\", (online + retail).tolist())",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\n# Define online and retail channel sales across three cities\ncities = [\"Delhi\", \"Mumbai\", \"Chennai\"]\nonline = np.array([260, 210, 140])\nretail = np.array([170, 145, 70])\n\n# GROUPED — compare components across categories\nx = np.arange(len(cities))\nw = 0.36\n# Offset bar x-positions by -w/2 and +w/2 for side-by-side placement\nfig, ax = plt.subplots(figsize=(7, 4))\nax.bar(x - w/2, online, w, label=\"online\", color=\"#38bdf8\")\nax.bar(x + w/2, retail, w, label=\"retail\", color=\"#fb923c\")\nax.set_xticks(x, cities); ax.legend(frameon=False)\n\n# STACKED — compare totals, read components\nfig2, ax2 = plt.subplots(figsize=(7, 4))\nax2.bar(cities, online, label=\"online\", color=\"#38bdf8\")\nax2.bar(cities, retail, bottom=online, label=\"retail\", color=\"#fb923c\")\n# Annotate each stacked bar with its combined total\nfor i, tot in enumerate(online + retail):\n    ax2.text(i, tot + 8, str(tot), ha=\"center\", fontsize=10)\nax2.legend(frameon=False)\nplt.show()\nprint(\"totals:\", (online + retail).tolist())",
           "lang": "python",
           "label": "side-by-side vs one-on-top-of-another",
           "out": "totals: [430, 355, 210]"
@@ -625,7 +625,7 @@ registerChapter({
           "h": "barh + sorted = the readable bar chart"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport pandas as pd\n\ndf = pd.DataFrame({\n    \"lang\": [\"Python\", \"SQL\", \"PyTorch\", \"Spark\", \"Java\"],\n    \"demand\": [92, 84, 71, 58, 44],\n}).sort_values(\"demand\")\n\nfig, ax = plt.subplots(figsize=(7, 3.8))\nax.barh(df[\"lang\"], df[\"demand\"], color=\"#22c55e\", height=0.6)\nax.bar_label(ax.containers[0], padding=3, fontsize=10)\nax.set_xlim(0, 100)\nax.set_title(\"Skill demand index\", loc=\"left\")\nplt.show()",
+          "code": "import matplotlib.pyplot as plt\nimport pandas as pd\n\n# Sort skills ascending so barh places the highest demand at the top\ndf = pd.DataFrame({\n    \"lang\": [\"Python\", \"SQL\", \"PyTorch\", \"Spark\", \"Java\"],\n    \"demand\": [92, 84, 71, 58, 44],\n}).sort_values(\"demand\")\n\n# Render horizontal bars with direct value labels\nfig, ax = plt.subplots(figsize=(7, 3.8))\nax.barh(df[\"lang\"], df[\"demand\"], color=\"#22c55e\", height=0.6)\nax.bar_label(ax.containers[0], padding=3, fontsize=10)\n# Pad x-axis to 100 so bar labels fit cleanly inside the frame\nax.set_xlim(0, 100)\nax.set_title(\"Skill demand index\", loc=\"left\")\nplt.show()",
           "lang": "python",
           "label": "horizontal bars, biggest on top"
         },
@@ -636,7 +636,7 @@ registerChapter({
           "h": "Pie — and its honest cousin, the donut"
         },
         {
-          "code": "import matplotlib.pyplot as plt\n\nlabels = [\"Python\", \"SQL\", \"C++\", \"Other\"]\nshare = [52, 24, 15, 9]\ncolors = [\"#38bdf8\", \"#22c55e\", \"#eab308\", \"#6b7280\"]\n\nfig, ax = plt.subplots(figsize=(5.2, 4.2))\nax.pie(share, labels=labels, colors=colors,\n       autopct=\"%.0f%%\", startangle=90,\n       wedgeprops={\"width\": 0.42, \"edgecolor\": \"#0a0a0a\"})\nax.text(0, 0, \"2026\\nskills\", ha=\"center\", va=\"center\",\n        fontsize=13, fontweight=\"bold\")\nplt.show()\nprint(\"sum:\", sum(share))",
+          "code": "import matplotlib.pyplot as plt\n\n# Define category shares summing to 100% and their colors\nlabels = [\"Python\", \"SQL\", \"C++\", \"Other\"]\nshare = [52, 24, 15, 9]\ncolors = [\"#38bdf8\", \"#22c55e\", \"#eab308\", \"#6b7280\"]\n\n# Draw a donut chart by hollowing wedges with wedgeprops['width']\nfig, ax = plt.subplots(figsize=(5.2, 4.2))\nax.pie(share, labels=labels, colors=colors,\n       autopct=\"%.0f%%\", startangle=90,\n       wedgeprops={\"width\": 0.42, \"edgecolor\": \"#0a0a0a\"})\n# Place centered summary text inside the donut ring\nax.text(0, 0, \"2026\\nskills\", ha=\"center\", va=\"center\",\n        fontsize=13, fontweight=\"bold\")\nplt.show()\nprint(\"sum:\", sum(share))",
           "lang": "python",
           "label": "pie with autopct, and the donut variant",
           "out": "sum: 100"
@@ -655,7 +655,7 @@ registerChapter({
           "h": "Beyond the basics — error bars and Pareto"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\ncats = [\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"]\nmean = np.array([42, 31, 24, 15, 9, 5])\nerr = np.array([3.1, 2.8, 2.2, 1.9, 1.2, 0.8])\ncum = 100 * mean.cumsum() / mean.sum()\n\nfig, ax = plt.subplots(figsize=(7.5, 4.2))\nax.bar(cats, mean, yerr=err, capsize=4, color=\"#38bdf8\",\n       error_kw={\"ecolor\": \"#ffffff66\"})\nax2 = ax.twinx()                       # secondary y-axis\nax2.plot(cats, cum, color=\"#eab308\", marker=\"o\")\nax2.set_ylim(0, 105); ax2.set_ylabel(\"cumulative %\", color=\"#eab308\")\n\nax.set_ylabel(\"count\")\nax.set_title(\"Pareto: 80% of impact from 3 of 6 causes\", loc=\"left\")\nplt.show()\nprint(\"top3 cumulative: %.0f%%\" % cum[2])",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\n# Sorted category means, standard errors, and cumulative percentage share\ncats = [\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"]\nmean = np.array([42, 31, 24, 15, 9, 5])\nerr = np.array([3.1, 2.8, 2.2, 1.9, 1.2, 0.8])\ncum = 100 * mean.cumsum() / mean.sum()\n\n# Plot bars with error caps on the primary left y-axis\nfig, ax = plt.subplots(figsize=(7.5, 4.2))\nax.bar(cats, mean, yerr=err, capsize=4, color=\"#38bdf8\",\n       error_kw={\"ecolor\": \"#ffffff66\"})\nax2 = ax.twinx()                       # secondary y-axis\nax2.plot(cats, cum, color=\"#eab308\", marker=\"o\")\nax2.set_ylim(0, 105); ax2.set_ylabel(\"cumulative %\", color=\"#eab308\")\n\n# Label primary axis, set Pareto title, and print top-3 cumulative share\nax.set_ylabel(\"count\")\nax.set_title(\"Pareto: 80% of impact from 3 of 6 causes\", loc=\"left\")\nplt.show()\nprint(\"top3 cumulative: %.0f%%\" % cum[2])",
           "lang": "python",
           "label": "bars with error bars, sorted descending, cumulative line",
           "out": "top3 cumulative: 77%"
@@ -712,25 +712,25 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 3,
+        "line": 4,
         "guide": {
-          "3": "Evaluate ['Delhi', 'Mumbai', 'Chennai'] before assigning cities. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Evaluate the arguments to np.array and call it before binding online. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to np.array and call it before binding retail. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate the arguments to np.arange and call it before binding x. Check the returned type. A function that mutates in place may return None.",
-          "9": "Evaluate 0.36 before assigning w. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "10": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
-          "11": "Call ax.bar and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "12": "Call ax.bar and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "13": "Call ax.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "16": "Evaluate the arguments to plt.subplots and call it before binding (fig2, ax2). Check the returned type. A function that mutates in place may return None.",
-          "17": "Call ax2.bar and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "18": "Call ax2.bar and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "19": "Bind (i, tot) to each item of enumerate(online + retail). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "21": "Call ax2.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "22": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "20": "Call ax2.text and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "4": "Evaluate ['Delhi', 'Mumbai', 'Chennai'] before assigning cities. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate the arguments to np.array and call it before binding online. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to np.array and call it before binding retail. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to np.arange and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate 0.36 before assigning w. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "13": "Call ax.bar and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "Call ax.bar and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Call ax.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Evaluate the arguments to plt.subplots and call it before binding (fig2, ax2). Check the returned type. A function that mutates in place may return None.",
+          "19": "Call ax2.bar and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "20": "Call ax2.bar and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "22": "Bind (i, tot) to each item of enumerate(online + retail). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "24": "Call ax2.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "25": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "23": "Call ax2.text and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       }
     },
@@ -757,7 +757,7 @@ registerChapter({
           "h": "hist — counts per bin"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nrng = np.random.default_rng(4)\ndata = rng.normal(170, 9, 1000)          # heights in cm\n\nfig, ax = plt.subplots(figsize=(7, 4))\nn, edges, patches = ax.hist(data, bins=20,\n                            color=\"#38bdf8\", edgecolor=\"#0a0a0a\")\n\nax.set_xlabel(\"height (cm)\"); ax.set_ylabel(\"count\")\nax.set_title(\"n=%d bins | total=%d\" % (len(edges) - 1, n.sum().astype(int)),\n             loc=\"left\")\nplt.show()\nprint(\"bin edges: %.1f → %.1f, width %.2f\" % (edges[0], edges[-1], edges[1] - edges[0]))",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nrng = np.random.default_rng(4)\ndata = rng.normal(170, 9, 1000)          # heights in cm\n\n# Plot 20-bin histogram and capture bin counts, edges, and bar patches\nfig, ax = plt.subplots(figsize=(7, 4))\nn, edges, patches = ax.hist(data, bins=20,\n                            color=\"#38bdf8\", edgecolor=\"#0a0a0a\")\n\n# Label axes, verify total bin count equals 1000, and inspect bin width\nax.set_xlabel(\"height (cm)\"); ax.set_ylabel(\"count\")\nax.set_title(\"n=%d bins | total=%d\" % (len(edges) - 1, n.sum().astype(int)),\n             loc=\"left\")\nplt.show()\nprint(\"bin edges: %.1f → %.1f, width %.2f\" % (edges[0], edges[-1], edges[1] - edges[0]))",
           "lang": "python",
           "label": "the default vs a deliberate choice",
           "out": "bin edges: 140.6 → 195.2, width 2.73"
@@ -773,7 +773,7 @@ registerChapter({
           "h": "Bins are a decision, not a default"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nrng = np.random.default_rng(4)\ndata = rng.normal(170, 9, 1000)\n\nfig, axs = plt.subplots(1, 3, figsize=(11, 3.2), sharey=True)\nfor ax, bins in zip(axs, [5, 20, 100]):\n    ax.hist(data, bins=bins, color=\"#22c55e\", edgecolor=\"#0a0a0a\")\n    ax.set_title(\"bins=%d\" % bins, fontsize=11)\nplt.show()\nprint(\"auto (FD):\", int(np.histogram_bin_edges(data, bins=\"fd\").size) - 1)",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\n# Draw 1,000 normal height samples to test bin-count sensitivity\nrng = np.random.default_rng(4)\ndata = rng.normal(170, 9, 1000)\n\n# Render 5, 20, and 100 bins side by side with shared y-axis\nfig, axs = plt.subplots(1, 3, figsize=(11, 3.2), sharey=True)\nfor ax, bins in zip(axs, [5, 20, 100]):\n    ax.hist(data, bins=bins, color=\"#22c55e\", edgecolor=\"#0a0a0a\")\n    ax.set_title(\"bins=%d\" % bins, fontsize=11)\nplt.show()\n# Compute Freedman-Diaconis automatic bin count for comparison\nprint(\"auto (FD):\", int(np.histogram_bin_edges(data, bins=\"fd\").size) - 1)",
           "lang": "python",
           "label": "same data, three stories",
           "out": "auto (FD): 22"
@@ -828,7 +828,7 @@ registerChapter({
           "mcap": "With density=True the y-axis is count / (n × bin-width), so the TOTAL AREA is exactly 1 — the histogram becomes an empirical probability density and can be compared with curves (KDE, normal pdf) and across datasets with different n or bin widths."
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nrng = np.random.default_rng(4)\ndata = rng.normal(170, 9, 1000)\n\nfig, axs = plt.subplots(1, 2, figsize=(10, 3.4))\naxs[0].hist(data, bins=20, color=\"#38bdf8\", edgecolor=\"#0a0a0a\")\naxs[0].set_title(\"counts\", loc=\"left\")\naxs[1].hist(data, bins=20, density=True, color=\"#a78bfa\",\n            edgecolor=\"#0a0a0a\")\naxs[1].set_title(\"density (area = 1)\", loc=\"left\")\nplt.show()\n\nn, edges = np.histogram(data, bins=20, density=True)\narea = float((n * np.diff(edges)).sum())\nprint(\"total area under density hist: %.4f\" % area)",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\n# Sample 1,000 normal heights\nrng = np.random.default_rng(4)\ndata = rng.normal(170, 9, 1000)\n\n# Compare raw frequency counts (left) with normalized probability density (right)\nfig, axs = plt.subplots(1, 2, figsize=(10, 3.4))\naxs[0].hist(data, bins=20, color=\"#38bdf8\", edgecolor=\"#0a0a0a\")\naxs[0].set_title(\"counts\", loc=\"left\")\n# density=True scales bar heights so total histogram area integrates to 1\naxs[1].hist(data, bins=20, density=True, color=\"#a78bfa\",\n            edgecolor=\"#0a0a0a\")\naxs[1].set_title(\"density (area = 1)\", loc=\"left\")\nplt.show()\n\n# Verify numerically that sum(height * bin_width) equals 1.0\nn, edges = np.histogram(data, bins=20, density=True)\narea = float((n * np.diff(edges)).sum())\nprint(\"total area under density hist: %.4f\" % area)",
           "lang": "python",
           "label": "counts vs density on the same data",
           "out": "total area under density hist: 1.0000"
@@ -847,7 +847,7 @@ registerChapter({
           "h": "Overlapping histograms and the step trick"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nrng = np.random.default_rng(8)\nctrl = rng.normal(64, 10, 400)           # control response ms\ntreat = rng.normal(58, 7, 400)           # treatment response ms\n\nedges = np.histogram_bin_edges(np.r_[ctrl, treat], bins=25)\n\nfig, ax = plt.subplots(figsize=(7.2, 4))\nax.hist(ctrl, bins=edges, alpha=0.55, label=\"control\",\n        color=\"#64748b\", edgecolor=\"#0a0a0a\")\nax.hist(treat, bins=edges, alpha=0.55, label=\"treatment\",\n        color=\"#22c55e\", edgecolor=\"#0a0a0a\")\nax.axvline(np.median(ctrl), color=\"#94a3b8\", ls=\":\", lw=1.5)\nax.axvline(np.median(treat), color=\"#4ade80\", ls=\":\", lw=1.5)\nax.legend(frameon=False)\nax.set_xlabel(\"response time (ms)\")\nplt.show()\nprint(\"median shift: %.1f ms\" % (np.median(ctrl) - np.median(treat)))",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nrng = np.random.default_rng(8)\nctrl = rng.normal(64, 10, 400)           # control response ms\ntreat = rng.normal(58, 7, 400)           # treatment response ms\n\n# Compute shared bin edges across pooled data for an apples-to-apples overlay\nedges = np.histogram_bin_edges(np.r_[ctrl, treat], bins=25)\n\n# Overlay semi-transparent histograms for control and treatment\nfig, ax = plt.subplots(figsize=(7.2, 4))\nax.hist(ctrl, bins=edges, alpha=0.55, label=\"control\",\n        color=\"#64748b\", edgecolor=\"#0a0a0a\")\nax.hist(treat, bins=edges, alpha=0.55, label=\"treatment\",\n        color=\"#22c55e\", edgecolor=\"#0a0a0a\")\n# Mark group medians with dotted vertical reference lines\nax.axvline(np.median(ctrl), color=\"#94a3b8\", ls=\":\", lw=1.5)\nax.axvline(np.median(treat), color=\"#4ade80\", ls=\":\", lw=1.5)\n# Display legend, axis label, and median improvement\nax.legend(frameon=False)\nax.set_xlabel(\"response time (ms)\")\nplt.show()\nprint(\"median shift: %.1f ms\" % (np.median(ctrl) - np.median(treat)))",
           "lang": "python",
           "label": "two groups, one frame, no lies",
           "out": "median shift: 5.1 ms"
@@ -904,16 +904,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 11,
+        "line": 13,
         "guide": {
           "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate the arguments to rng.normal and call it before binding data. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to ax.hist and call it before binding (n, edges, patches). Check the returned type. A function that mutates in place may return None.",
-          "10": "Call ax.set_ylabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "11": "Call ax.set_title and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "13": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "7": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to ax.hist and call it before binding (n, edges, patches). Check the returned type. A function that mutates in place may return None.",
+          "12": "Call ax.set_ylabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Call ax.set_title and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -939,7 +939,7 @@ registerChapter({
           "h": "plt.subplots — the grid in one call"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nrng = np.random.default_rng(10)\ncols = {\"height\": rng.normal(170, 9, 500),\n        \"weight\": rng.normal(68, 12, 500),\n        \"bmi\":    rng.normal(23, 3.4, 500),\n        \"score\":  rng.normal(62, 14, 500)}\n\nfig, axs = plt.subplots(2, 2, figsize=(9, 6),\n                        sharex=False, sharey=False)\nfor ax, (name, data) in zip(axs.flat, cols.items()):\n    ax.hist(data, bins=25, color=\"#38bdf8\", edgecolor=\"#0a0a0a\")\n    ax.set_title(name, fontsize=11, loc=\"left\")\n\nfig.suptitle(\"Feature distributions\", fontsize=14, fontweight=\"bold\")\nfig.tight_layout()\nplt.show()\nprint(\"grid shape:\", axs.shape)",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\n# Simulate four feature arrays with distinct means and scales\nrng = np.random.default_rng(10)\ncols = {\"height\": rng.normal(170, 9, 500),\n        \"weight\": rng.normal(68, 12, 500),\n        \"bmi\":    rng.normal(23, 3.4, 500),\n        \"score\":  rng.normal(62, 14, 500)}\n\n# Create a 2x2 subplot grid with independent axis scales\nfig, axs = plt.subplots(2, 2, figsize=(9, 6),\n                        sharex=False, sharey=False)\n# Iterate over flattened Axes array to plot each feature's histogram\nfor ax, (name, data) in zip(axs.flat, cols.items()):\n    ax.hist(data, bins=25, color=\"#38bdf8\", edgecolor=\"#0a0a0a\")\n    ax.set_title(name, fontsize=11, loc=\"left\")\n\n# Add figure-level title, prevent label overlap, and render\nfig.suptitle(\"Feature distributions\", fontsize=14, fontweight=\"bold\")\nfig.tight_layout()\nplt.show()\nprint(\"grid shape:\", axs.shape)",
           "lang": "python",
           "label": "2×2, shared scales, loop over axs.flat",
           "out": "grid shape: (2, 2)"
@@ -1005,7 +1005,7 @@ registerChapter({
           "h": "GridSpec — when the grid must break"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport matplotlib.gridspec as gridspec\nimport numpy as np\n\nrng = np.random.default_rng(15)\nx = rng.normal(0, 1, 600)\ny = 0.6 * x + rng.normal(0, 1, 600)\n\nfig = plt.figure(figsize=(8.5, 6.5), constrained_layout=True)\ngs = gridspec.GridSpec(2, 2, figure=fig, width_ratios=[2, 1],\n                       height_ratios=[1, 2])\n\nax_hist = fig.add_subplot(gs[0, 0])\nax_box  = fig.add_subplot(gs[0, 1])\nax_sc   = fig.add_subplot(gs[1, :])\n\nax_hist.hist(x, bins=30, color=\"#38bdf8\", edgecolor=\"#0a0a0a\")\nax_box.boxplot(y, vert=True, tick_labels=[\"y\"])\nax_sc.scatter(x, y, s=14, alpha=0.55, color=\"#eab308\")\nax_sc.set_xlabel(\"x\"); ax_sc.set_ylabel(\"y\")\n\nfig.suptitle(\"joint view: marginal + scatter\", fontweight=\"bold\")\nplt.show()\nprint(\"panels on figure:\", len(fig.axes))",
+          "code": "import matplotlib.pyplot as plt\nimport matplotlib.gridspec as gridspec\nimport numpy as np\n\n# Generate correlated 2D synthetic features\nrng = np.random.default_rng(15)\nx = rng.normal(0, 1, 600)\ny = 0.6 * x + rng.normal(0, 1, 600)\n\n# Configure asymmetric 2x2 GridSpec with width ratios [2, 1] and height ratios [1, 2]\nfig = plt.figure(figsize=(8.5, 6.5), constrained_layout=True)\ngs = gridspec.GridSpec(2, 2, figure=fig, width_ratios=[2, 1],\n                       height_ratios=[1, 2])\n\n# Place histogram, boxplot, and full-width scatter across GridSpec cells\nax_hist = fig.add_subplot(gs[0, 0])\nax_box  = fig.add_subplot(gs[0, 1])\nax_sc   = fig.add_subplot(gs[1, :])\n\n# Populate each panel with its corresponding plot type\nax_hist.hist(x, bins=30, color=\"#38bdf8\", edgecolor=\"#0a0a0a\")\nax_box.boxplot(y, vert=True, tick_labels=[\"y\"])\nax_sc.scatter(x, y, s=14, alpha=0.55, color=\"#eab308\")\nax_sc.set_xlabel(\"x\"); ax_sc.set_ylabel(\"y\")\n\n# Add figure title and inspect total Axes count\nfig.suptitle(\"joint view: marginal + scatter\", fontweight=\"bold\")\nplt.show()\nprint(\"panels on figure:\", len(fig.axes))",
           "lang": "python",
           "label": "wide histogram + narrow box + full-width scatter",
           "out": "panels on figure: 3"
@@ -1020,7 +1020,7 @@ registerChapter({
           "h": "Inset axes and per-panel styling at scale"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nrng = np.random.default_rng(19)\nt = np.linspace(0, 10, 800)\nsig = np.sin(3 * t) * np.exp(-t / 5)\n\nfig, ax = plt.subplots(figsize=(7.5, 4), constrained_layout=True)\nax.plot(t, sig, color=\"#38bdf8\")\nax.set_title(\"signal with zoom inset\", loc=\"left\")\n\naxins = ax.inset_axes([0.62, 0.55, 0.34, 0.4])   # x, y, w, h (axes coords)\naxins.plot(t, sig, color=\"#fb7185\")\naxins.set_xlim(4, 6); axins.set_ylim(-0.5, 0.5)\naxins.tick_params(labelsize=7)\nax.indicate_inset_zoom(axins, edgecolor=\"#fb7185\")\nplt.show()\nprint(\"inset zooms to t=%.0f..%.0f\" % tuple(axins.get_xlim()))",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\n# Construct an exponentially damped sine wave over t in [0, 10]\nrng = np.random.default_rng(19)\nt = np.linspace(0, 10, 800)\nsig = np.sin(3 * t) * np.exp(-t / 5)\n\n# Plot full-range signal on the primary Axes\nfig, ax = plt.subplots(figsize=(7.5, 4), constrained_layout=True)\nax.plot(t, sig, color=\"#38bdf8\")\nax.set_title(\"signal with zoom inset\", loc=\"left\")\n\naxins = ax.inset_axes([0.62, 0.55, 0.34, 0.4])   # x, y, w, h (axes coords)\naxins.plot(t, sig, color=\"#fb7185\")\n# Restrict inset limits to t in [4, 6] and draw zoom connector lines\naxins.set_xlim(4, 6); axins.set_ylim(-0.5, 0.5)\naxins.tick_params(labelsize=7)\nax.indicate_inset_zoom(axins, edgecolor=\"#fb7185\")\nplt.show()\nprint(\"inset zooms to t=%.0f..%.0f\" % tuple(axins.get_xlim()))",
           "lang": "python",
           "label": "zoom inset + a styling helper for every panel",
           "out": "inset zooms to t=4..6"
@@ -1077,18 +1077,18 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 4,
+        "line": 5,
         "guide": {
-          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate {'height': rng.normal(170, 9, 500), 'weight': rng.normal(68, 12… before assigning cols. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "9": "Evaluate the arguments to plt.subplots and call it before binding (fig, axs). Check the returned type. A function that mutates in place may return None.",
-          "11": "Bind (ax, (name, data)) to each item of zip(axs.flat, cols.items()). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "15": "Call fig.suptitle and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "16": "Call fig.tight_layout and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "17": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "12": "Call ax.hist and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "13": "Call ax.set_title and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate {'height': rng.normal(170, 9, 500), 'weight': rng.normal(68, 12… before assigning cols. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Evaluate the arguments to plt.subplots and call it before binding (fig, axs). Check the returned type. A function that mutates in place may return None.",
+          "14": "Bind (ax, (name, data)) to each item of zip(axs.flat, cols.items()). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "19": "Call fig.suptitle and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "20": "Call fig.tight_layout and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Call ax.hist and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Call ax.set_title and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       }
     },
@@ -1115,7 +1115,7 @@ registerChapter({
           "h": "plt.style — one line, whole theme"
         },
         {
-          "code": "import matplotlib.pyplot as plt\n\nprint([s for s in plt.style.available\n       if s in (\"ggplot\", \"seaborn-v0_8-whitegrid\",\n                \"dark_background\", \"bmh\", \"fivethirtyeight\")])\n\nplt.style.use(\"ggplot\")            # set ONCE at the top of the script\nfig, ax = plt.subplots(figsize=(6.5, 3.8))\nax.plot([1, 2, 3, 4], [10, 24, 18, 35], marker=\"o\")\nax.set_title(\"same data, ggplot theme\", loc=\"left\")\nplt.show()\n\nplt.style.use(\"default\")           # restore\nprint(\"style reset\")",
+          "code": "import matplotlib.pyplot as plt\n\n# List selected built-in matplotlib style sheets available locally\nprint([s for s in plt.style.available\n       if s in (\"ggplot\", \"seaborn-v0_8-whitegrid\",\n                \"dark_background\", \"bmh\", \"fivethirtyeight\")])\n\nplt.style.use(\"ggplot\")            # set ONCE at the top of the script\n# Draw a quick line plot under the active ggplot theme\nfig, ax = plt.subplots(figsize=(6.5, 3.8))\nax.plot([1, 2, 3, 4], [10, 24, 18, 35], marker=\"o\")\nax.set_title(\"same data, ggplot theme\", loc=\"left\")\nplt.show()\n\nplt.style.use(\"default\")           # restore\nprint(\"style reset\")",
           "lang": "python",
           "label": "theme before data",
           "out": "['bmh', 'dark_background', 'fivethirtyeight', 'ggplot', 'seaborn-v0_8-whitegrid']\nstyle reset"
@@ -1168,7 +1168,7 @@ registerChapter({
           "h": "rcParams — the fine knobs"
         },
         {
-          "code": "import matplotlib.pyplot as plt\n\nplt.rcParams.update({\n    \"figure.facecolor\": \"#0a0a0a\",     # this book's black\n    \"axes.facecolor\":   \"#0a0a0a\",\n    \"axes.edgecolor\":   \"#555555\",\n    \"axes.labelcolor\":  \"#e8e8e8\",\n    \"text.color\":       \"#e8e8e8\",\n    \"xtick.color\":      \"#999999\",\n    \"ytick.color\":      \"#999999\",\n    \"grid.color\":       \"#222222\",\n    \"font.size\":        11.5,\n    \"axes.titlesize\":   13,\n})\nfig, ax = plt.subplots(figsize=(6.5, 3.6))\nax.plot([1, 2, 3, 4], [12, 28, 22, 40], marker=\"o\", color=\"#38bdf8\")\nax.set_title(\"dark-theme chart\", loc=\"left\")\nax.grid(alpha=0.6)\nplt.show()\nplt.rcParams.update(plt.rcParamsDefault)   # hand back the defaults\nprint(\"rcParams restored\")",
+          "code": "import matplotlib.pyplot as plt\n\n# Override global rcParams for a consistent dark-mode chart baseline\nplt.rcParams.update({\n    \"figure.facecolor\": \"#0a0a0a\",     # this book's black\n    \"axes.facecolor\":   \"#0a0a0a\",\n    \"axes.edgecolor\":   \"#555555\",\n    \"axes.labelcolor\":  \"#e8e8e8\",\n    \"text.color\":       \"#e8e8e8\",\n    \"xtick.color\":      \"#999999\",\n    \"ytick.color\":      \"#999999\",\n    \"grid.color\":       \"#222222\",\n    \"font.size\":        11.5,\n    \"axes.titlesize\":   13,\n})\n# Plot sample series using the updated dark rcParams\nfig, ax = plt.subplots(figsize=(6.5, 3.6))\nax.plot([1, 2, 3, 4], [12, 28, 22, 40], marker=\"o\", color=\"#38bdf8\")\n# Title, show grid, render, and restore default rcParams afterward\nax.set_title(\"dark-theme chart\", loc=\"left\")\nax.grid(alpha=0.6)\nplt.show()\nplt.rcParams.update(plt.rcParamsDefault)   # hand back the defaults\nprint(\"rcParams restored\")",
           "lang": "python",
           "label": "a project's font/size/colour baseline",
           "out": "rcParams restored"
@@ -1187,7 +1187,7 @@ registerChapter({
           }
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nfor name in (\"viridis\", \"coolwarm\", \"tab10\"):\n    cm = plt.get_cmap(name)\n    r, g, b = cm(0.5)[:3]\n    print(\"%-9s colours: %d | 0.5 → (%.2f, %.2f, %.2f)\" %\n          (name, cm.N, r, g, b))\n\nprint(\"viridis is 'perceptual':\", \"yes\")",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\n# Inspect sequential, diverging, and qualitative colormaps at midpoint 0.5\nfor name in (\"viridis\", \"coolwarm\", \"tab10\"):\n    cm = plt.get_cmap(name)\n    r, g, b = cm(0.5)[:3]\n    print(\"%-9s colours: %d | 0.5 → (%.2f, %.2f, %.2f)\" %\n          (name, cm.N, r, g, b))\n\n# Note that viridis is perceptually uniform across luminance\nprint(\"viridis is 'perceptual':\", \"yes\")",
           "lang": "python",
           "label": "get_cmap sanity checks",
           "out": "viridis   colours: 256 | 0.5 → (0.13, 0.57, 0.55)\ncoolwarm  colours: 256 | 0.5 → (0.87, 0.86, 0.86)\ntab10     colours: 10 | 0.5 → (0.55, 0.34, 0.29)\nviridis is 'perceptual': yes"
@@ -1199,7 +1199,7 @@ registerChapter({
           "h": "Despining, direct labelling and the accessibility pass"
         },
         {
-          "code": "import matplotlib.pyplot as plt\n\nfig, ax = plt.subplots(figsize=(6.8, 3.8))\nx = [\"Q1\", \"Q2\", \"Q3\", \"Q4\"]\nfor yv, c, lbl in ([22, \"#38bdf8\", \"2025\"], [31, \"#22c55e\", \"2026\"]):\n    ax.plot(x, [yv, yv + 6, yv + 4, yv + 10], marker=\"o\",\n            color=c, label=lbl)\n\nax.spines[[\"top\", \"right\"]].set_visible(False)   # multi-key spine select\nax.grid(axis=\"y\", alpha=0.25)\nax.annotate(\"2026 ends at 41\", xy=(3, 41), xytext=(1.7, 44),\n            arrowprops={\"arrowstyle\": \"->\", \"color\": \"#999999\"})\nax.legend(frameon=False, loc=\"upper left\")\nplt.show()\nprint(\"visible spines:\", [k for k, v in ax.spines.items() if v.get_visible()])",
+          "code": "import matplotlib.pyplot as plt\n\n# Plot two annual quarterly trajectories with shared markers\nfig, ax = plt.subplots(figsize=(6.8, 3.8))\nx = [\"Q1\", \"Q2\", \"Q3\", \"Q4\"]\nfor yv, c, lbl in ([22, \"#38bdf8\", \"2025\"], [31, \"#22c55e\", \"2026\"]):\n    ax.plot(x, [yv, yv + 6, yv + 4, yv + 10], marker=\"o\",\n            color=c, label=lbl)\n\nax.spines[[\"top\", \"right\"]].set_visible(False)   # multi-key spine select\nax.grid(axis=\"y\", alpha=0.25)\n# Annotate the final 2026 data point and place frameless legend\nax.annotate(\"2026 ends at 41\", xy=(3, 41), xytext=(1.7, 44),\n            arrowprops={\"arrowstyle\": \"->\", \"color\": \"#999999\"})\nax.legend(frameon=False, loc=\"upper left\")\nplt.show()\nprint(\"visible spines:\", [k for k, v in ax.spines.items() if v.get_visible()])",
           "lang": "python",
           "label": "the senior polish, in eight lines",
           "out": "visible spines: ['left', 'bottom']"
@@ -1256,16 +1256,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 7,
+        "line": 9,
         "guide": {
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "6": "Call plt.style.use and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "7": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
-          "8": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "9": "Call ax.set_title and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "10": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "12": "Call plt.style.use and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Call plt.style.use and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "10": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Call ax.set_title and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "Call plt.style.use and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1291,7 +1291,7 @@ registerChapter({
           "h": "legend — placement is a decision"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nx = np.arange(1, 7)\nfig, ax = plt.subplots(figsize=(7, 4))\nax.plot(x, [12, 19, 15, 26, 31, 28], marker=\"o\", label=\"sessions\")\nax.plot(x, [8, 11, 9, 17, 22, 19], marker=\"s\", label=\"signups\")\n\nax.legend(loc=\"upper left\", ncols=1, frameon=False)\nax.legend(loc=\"upper left\", frameon=False)   # final call wins\nax.set_xlabel(\"week\")\n\n# outside the axes (right side):\nax.legend(loc=\"center left\", bbox_to_anchor=(1.02, 0.5),\n          frameon=False)\nplt.show()\nprint(\"labels:\", [t.get_text() for t in ax.get_legend().get_texts()])",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\n# Plot weekly sessions and signups on a single Axes\nx = np.arange(1, 7)\nfig, ax = plt.subplots(figsize=(7, 4))\nax.plot(x, [12, 19, 15, 26, 31, 28], marker=\"o\", label=\"sessions\")\nax.plot(x, [8, 11, 9, 17, 22, 19], marker=\"s\", label=\"signups\")\n\n# Demonstrate updating legend placement (each call replaces the previous)\nax.legend(loc=\"upper left\", ncols=1, frameon=False)\nax.legend(loc=\"upper left\", frameon=False)   # final call wins\nax.set_xlabel(\"week\")\n\n# outside the axes (right side):\nax.legend(loc=\"center left\", bbox_to_anchor=(1.02, 0.5),\n          frameon=False)\n# Render plot and read back active legend entry labels\nplt.show()\nprint(\"labels:\", [t.get_text() for t in ax.get_legend().get_texts()])",
           "lang": "python",
           "label": "loc, ncols, frameon and the outside slot",
           "out": "labels: ['sessions', 'signups']"
@@ -1307,7 +1307,7 @@ registerChapter({
           "h": "annotate — the arrow that explains"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nx = np.linspace(0, 10, 200)\ny = np.exp(-x / 3) * np.sin(3 * x)\n\nfig, ax = plt.subplots(figsize=(7.4, 4))\nax.plot(x, y, color=\"#38bdf8\", lw=2)\n\npeak_i = int(np.argmax(y))\nax.annotate(\"peak %.2f at t=%.1f\" % (y[peak_i], x[peak_i]),\n            xy=(x[peak_i], y[peak_i]),          # the data point\n            xytext=(x[peak_i] + 1.6, y[peak_i] + 0.18),  # the text\n            arrowprops={\"arrowstyle\": \"->\", \"color\": \"#999999\",\n                        \"connectionstyle\": \"arc3,rad=.25\"},\n            fontsize=10.5)\n\nax.axhline(0, color=\"#888888\", lw=0.8)\nax.set_title(\"damped oscillation\", loc=\"left\")\nplt.show()\nprint(\"peak value %.3f\" % y[peak_i])",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\n# Evaluate damped oscillation y = exp(-x/3) * sin(3x)\nx = np.linspace(0, 10, 200)\ny = np.exp(-x / 3) * np.sin(3 * x)\n\nfig, ax = plt.subplots(figsize=(7.4, 4))\nax.plot(x, y, color=\"#38bdf8\", lw=2)\n\n# Locate global peak index and annotate it with a curved arrow\npeak_i = int(np.argmax(y))\nax.annotate(\"peak %.2f at t=%.1f\" % (y[peak_i], x[peak_i]),\n            xy=(x[peak_i], y[peak_i]),          # the data point\n            xytext=(x[peak_i] + 1.6, y[peak_i] + 0.18),  # the text\n            arrowprops={\"arrowstyle\": \"->\", \"color\": \"#999999\",\n                        \"connectionstyle\": \"arc3,rad=.25\"},\n            fontsize=10.5)\n\n# Add zero baseline, left-aligned title, and print peak amplitude\nax.axhline(0, color=\"#888888\", lw=0.8)\nax.set_title(\"damped oscillation\", loc=\"left\")\nplt.show()\nprint(\"peak value %.3f\" % y[peak_i])",
           "lang": "python",
           "label": "point, text, arrow — one call",
           "out": "peak value 0.844"
@@ -1326,7 +1326,7 @@ registerChapter({
           "h": "Reference lines and shaded regions"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nrng = np.random.default_rng(23)\nt = np.arange(60)\nmetric = 44 + 0.45 * t + rng.normal(0, 3, 60)\n\nfig, ax = plt.subplots(figsize=(7.6, 4))\nax.plot(t, metric, color=\"#38bdf8\", lw=1.8)\n\nax.axhline(70, color=\"#eab308\", ls=\"--\", lw=1.4)     # SLO target\nax.axhspan(70, 90, color=\"#eab308\", alpha=0.08)      # 'above SLO' band\nax.axvline(30, color=\"#fb7185\", ls=\":\", lw=1.4)      # deploy day\nax.text(30.5, 42, \"deploy v2\", color=\"#fb7185\", fontsize=10)\nax.text(2, 71.5, \"SLO = 70\", color=\"#eab308\", fontsize=10)\n\nax.set_xlabel(\"days\"); ax.set_ylabel(\"latency p95 (ms)\")\nplt.show()\nprint(\"breach days:\", int((metric > 70).sum()))",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\n# Simulate 60 days of drifting p95 latency\nrng = np.random.default_rng(23)\nt = np.arange(60)\nmetric = 44 + 0.45 * t + rng.normal(0, 3, 60)\n\n# Plot latency time series\nfig, ax = plt.subplots(figsize=(7.6, 4))\nax.plot(t, metric, color=\"#38bdf8\", lw=1.8)\n\nax.axhline(70, color=\"#eab308\", ls=\"--\", lw=1.4)     # SLO target\nax.axhspan(70, 90, color=\"#eab308\", alpha=0.08)      # 'above SLO' band\nax.axvline(30, color=\"#fb7185\", ls=\":\", lw=1.4)      # deploy day\n# Place direct text labels near the deploy line and SLO threshold\nax.text(30.5, 42, \"deploy v2\", color=\"#fb7185\", fontsize=10)\nax.text(2, 71.5, \"SLO = 70\", color=\"#eab308\", fontsize=10)\n\nax.set_xlabel(\"days\"); ax.set_ylabel(\"latency p95 (ms)\")\nplt.show()\nprint(\"breach days:\", int((metric > 70).sum()))",
           "lang": "python",
           "label": "axvline / axhline / axhspan — the analyst's markup",
           "out": "breach days: 3"
@@ -1341,7 +1341,7 @@ registerChapter({
           "h": "Direct labelling — kill the legend when you can"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nx = np.arange(10)\nrng = np.random.default_rng(27)\na = 20 + 3.2 * x + rng.normal(0, 1.5, 10)\nb = 20 + 1.4 * x + rng.normal(0, 1.5, 10)\n\nfig, ax = plt.subplots(figsize=(7.4, 4))\nfor series, c, name in ((a, \"#38bdf8\", \"campaign A\"),\n                        (b, \"#fb923c\", \"campaign B\")):\n    ax.plot(x, series, color=c, lw=2)\n    ax.text(x[-1] + 0.15, series[-1], name, color=c,\n            va=\"center\", fontsize=11, fontweight=\"bold\")\n\nax.set_xlim(0, 12.5)                       # room for the end labels\nax.set_xlabel(\"week\"); ax.set_ylabel(\"installs (k)\")\nax.set_title(\"direct labels > legends\", loc=\"left\")\nplt.show()\nprint(\"final gap: %.1f k\" % (a[-1] - b[-1]))",
+          "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\n# Simulate two 10-week campaign growth trajectories\nx = np.arange(10)\nrng = np.random.default_rng(27)\na = 20 + 3.2 * x + rng.normal(0, 1.5, 10)\nb = 20 + 1.4 * x + rng.normal(0, 1.5, 10)\n\n# Plot each campaign and attach a direct label at the final point\nfig, ax = plt.subplots(figsize=(7.4, 4))\nfor series, c, name in ((a, \"#38bdf8\", \"campaign A\"),\n                        (b, \"#fb923c\", \"campaign B\")):\n    ax.plot(x, series, color=c, lw=2)\n    ax.text(x[-1] + 0.15, series[-1], name, color=c,\n            va=\"center\", fontsize=11, fontweight=\"bold\")\n\nax.set_xlim(0, 12.5)                       # room for the end labels\n# Label axes, title the figure, and report the final-week gap\nax.set_xlabel(\"week\"); ax.set_ylabel(\"installs (k)\")\nax.set_title(\"direct labels > legends\", loc=\"left\")\nplt.show()\nprint(\"final gap: %.1f k\" % (a[-1] - b[-1]))",
           "lang": "python",
           "label": "label at line end + smart annotations",
           "out": "final gap: 16.2 k"
@@ -1402,18 +1402,18 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 3,
+        "line": 4,
         "guide": {
-          "3": "Evaluate the arguments to np.arange and call it before binding x. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
-          "5": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Evaluate the arguments to np.arange and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
           "6": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "8": "Call ax.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "9": "Call ax.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "10": "Call ax.set_xlabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "13": "Call ax.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "15": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "7": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Call ax.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Call ax.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Call ax.set_xlabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Call ax.legend and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1460,7 +1460,7 @@ registerChapter({
           "setup": "matplotlib"
         },
         {
-          "code": "import matplotlib\nmatplotlib.use(\"Agg\")\nimport matplotlib.pyplot as plt\nfrom statistics import mean\nactual = [8,9,10,11,12]\nresid = [y - 10 for y in actual]\nfig, ax = plt.subplots(figsize=(6, 3))\nax.axhline(0, color=\"gray\", linestyle=\"--\")\nax.plot(range(1,6), resid, \"o-\", color=\"#087873\")\nax.set(xlabel=\"Day\", ylabel=\"Actual − forecast (units)\",\n       title=\"Demand residuals cross zero\")\nfig.tight_layout()\nfig.savefig(\"residuals.png\", dpi=150)\nplt.close(fig)\nassert mean(resid) == 0\nprint(\"MAE\", mean(map(abs, resid)), \"units\")",
+          "code": "import matplotlib\n# Select non-interactive Agg backend so PNG export works headlessly\nmatplotlib.use(\"Agg\")\nimport matplotlib.pyplot as plt\nfrom statistics import mean\n# Compute residuals (actual - constant forecast of 10) across 5 days\nactual = [8,9,10,11,12]\nresid = [y - 10 for y in actual]\n# Plot residuals with a dashed zero-error reference line\nfig, ax = plt.subplots(figsize=(6, 3))\nax.axhline(0, color=\"gray\", linestyle=\"--\")\nax.plot(range(1,6), resid, \"o-\", color=\"#087873\")\n# Label axes, adjust layout, save PNG, and close figure handle\nax.set(xlabel=\"Day\", ylabel=\"Actual − forecast (units)\",\n       title=\"Demand residuals cross zero\")\nfig.tight_layout()\nfig.savefig(\"residuals.png\", dpi=150)\nplt.close(fig)\n# Verify zero mean bias despite linear drift and report MAE\nassert mean(resid) == 0\nprint(\"MAE\", mean(map(abs, resid)), \"units\")",
           "lang": "python",
           "label": "lab_matplotlib.py",
           "out": "MAE 1.2 units"
@@ -1512,20 +1512,20 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 4,
+        "line": 6,
         "guide": {
-          "1": "Call matplotlib.use and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "4": "Evaluate [8, 9, 10, 11, 12] before assigning actual. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "5": "Build resid by iterating over actual. Follow one retained item through each filter and into the output.",
-          "6": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
-          "7": "Call ax.axhline and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "8": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "9": "Call ax.set and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "11": "Call fig.tight_layout and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "12": "Call fig.savefig and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "13": "Call plt.close and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "14": "The invariant is mean(resid) == 0. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "2": "Call matplotlib.use and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Evaluate [8, 9, 10, 11, 12] before assigning actual. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Build resid by iterating over actual. Follow one retained item through each filter and into the output.",
+          "9": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "10": "Call ax.axhline and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Call ax.set and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Call fig.tight_layout and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Call fig.savefig and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Call plt.close and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "The invariant is mean(resid) == 0. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     }

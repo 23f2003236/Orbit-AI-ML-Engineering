@@ -21,7 +21,7 @@ registerChapter({
     ],
     "give": "Submit a CLI accepting a CSV path, a clean SQLite database, a rejection CSV with line numbers and a test for replay. Include a README showing one command and the expected queue totals.",
     "review": "During review, explain why copying the previous summary and adding the new export would overcount. For a harder case, handle a corrected duration using revision timestamps and a deterministic tie rule.",
-    "code": "import csv, io, sqlite3\nsource = \"\"\"id,queue,minutes\n001,billing,10\n002,tech,15\n001,billing,10\n003,tech,-1\n004,billing,7\n002,tech,20\n005,tech,unknown\n\"\"\"\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE tickets(id TEXT PRIMARY KEY, queue TEXT, mins INTEGER)\")\ndef ingest(text):\n    added = duplicates = 0\n    rejects = []\n    with db:\n        for i,r in enumerate(csv.DictReader(io.StringIO(text)),2):\n            key,q = r[\"id\"].strip(),r[\"queue\"]\n            try:\n                minutes = int(r[\"minutes\"])\n                if not key or q not in {\"billing\",\"tech\"} or minutes<0:\n                    raise ValueError()\n            except ValueError:\n                rejects.append((i,\"invalid\"))\n                continue\n            prior = db.execute(\"SELECT queue,mins FROM tickets WHERE id=?\", (key,)).fetchone()\n            if prior is None:\n                db.execute(\"INSERT INTO tickets VALUES (?,?,?)\",(key,q,minutes))\n                added += 1\n            elif prior==(q,minutes):\n                duplicates += 1\n            else:\n                rejects.append((i,\"conflict\"))\n    return added,duplicates,rejects\n\ndef totals():\n    return db.execute(\"SELECT queue,count(*),sum(mins) FROM tickets GROUP BY queue ORDER BY queue\").fetchall()\n\nfirst = ingest(source)\nbefore = totals()\nsecond = ingest(source)\nassert first[:2]==(3,1) and len(first[2])==3\nassert second[:2]==(0,4) and totals()==before\nassert before==[(\"billing\",2,17),(\"tech\",1,15)]\nprint(first)\nprint(before)",
+    "code": "# Import CSV, StringIO, and sqlite3 to ingest and validate ticket batches\nimport csv, io, sqlite3\n# Sample CSV stream with duplicates, negative duration, conflicting duplicate, and bad integer\nsource = \"\"\"id,queue,minutes\n001,billing,10\n002,tech,15\n001,billing,10\n003,tech,-1\n004,billing,7\n002,tech,20\n005,tech,unknown\n\"\"\"\n# Initialize an in-memory SQLite table keyed by ticket id\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE tickets(id TEXT PRIMARY KEY, queue TEXT, mins INTEGER)\")\n# Parse CSV lines transactionally, separating inserts, exact duplicates, and conflicts\ndef ingest(text):\n    added = duplicates = 0\n    rejects = []\n    with db:\n        for i,r in enumerate(csv.DictReader(io.StringIO(text)),2):\n            key,q = r[\"id\"].strip(),r[\"queue\"]\n            # Validate integer minutes, non-empty id, allowed queue, and non-negative duration\n            try:\n                minutes = int(r[\"minutes\"])\n                if not key or q not in {\"billing\",\"tech\"} or minutes<0:\n                    raise ValueError()\n            except ValueError:\n                rejects.append((i,\"invalid\"))\n                continue\n            # Check whether this ticket id already exists to enforce idempotent ingestion\n            prior = db.execute(\"SELECT queue,mins FROM tickets WHERE id=?\", (key,)).fetchone()\n            if prior is None:\n                db.execute(\"INSERT INTO tickets VALUES (?,?,?)\",(key,q,minutes))\n                added += 1\n            elif prior==(q,minutes):\n                duplicates += 1\n            else:\n                rejects.append((i,\"conflict\"))\n    return added,duplicates,rejects\n\n# Aggregate accepted ticket count and total minutes per queue\ndef totals():\n    return db.execute(\"SELECT queue,count(*),sum(mins) FROM tickets GROUP BY queue ORDER BY queue\").fetchall()\n\n# Verify first ingest results, idempotency on replay, and queue summary totals\nfirst = ingest(source)\nbefore = totals()\nsecond = ingest(source)\nassert first[:2]==(3,1) and len(first[2])==3\nassert second[:2]==(0,4) and totals()==before\nassert before==[(\"billing\",2,17),(\"tech\",1,15)]\nprint(first)\nprint(before)",
     "out": "(3, 1, [(5, 'invalid'), (7, 'conflict'), (8, 'invalid')])\n[('billing', 2, 17), ('tech', 1, 15)]"
   },
   "lessons": [
@@ -46,17 +46,17 @@ registerChapter({
           "h": "Setup on Windows — two minutes"
         },
         {
-          "code": "\nwinget install -e --id SQLite.SQLite\nwinget install -e --id DBBrowserForSQLite.DBBrowserForSQLite\nsqlite3 --version\n",
+          "code": "\n# Install the SQLite CLI and DB Browser GUI via winget\nwinget install -e --id SQLite.SQLite\nwinget install -e --id DBBrowserForSQLite.DBBrowserForSQLite\n# Verify sqlite3 is available on PATH\nsqlite3 --version\n",
           "lang": "powershell",
           "label": "install the CLI + a GUI browser"
         },
         {
-          "code": "-- schema.sql — the mini-company we use across this chapter\nCREATE TABLE employees (\n    id          INTEGER PRIMARY KEY,\n    name        TEXT NOT NULL,\n    dept_id     INTEGER,\n    salary      REAL,\n    hired_on    DATE\n);\nCREATE TABLE departments (\n    id      INTEGER PRIMARY KEY,\n    name    TEXT NOT NULL,\n    city    TEXT\n);\nCREATE TABLE projects (\n    id         INTEGER PRIMARY KEY,\n    emp_id     INTEGER,        -- who owns it (FK → employees)\n    title      TEXT,\n    budget     REAL\n);\n-- demo data (run once)\nINSERT INTO departments VALUES (1,'AI','Bengaluru'),(2,'Data','Pune'),(3,'Sales','Delhi');\nINSERT INTO employees VALUES\n (1,'Aarav',1,95000,'2024-03-01'),\n (2,'Diya', 1,72000,'2025-06-15'),\n (3,'Kabir',2,65000,'2023-11-20'),\n (4,'Meera',NULL,58000,'2026-01-05');\nINSERT INTO projects VALUES\n (101,1,'RAG bot',150000),\n (102,1,'Vision QC',90000),\n (103,3,'CRM cleanup',40000);",
+          "code": "-- schema.sql — the mini-company we use across this chapter\n-- Define the employees table with primary key, department FK, salary, and hire date\nCREATE TABLE employees (\n    id          INTEGER PRIMARY KEY,\n    name        TEXT NOT NULL,\n    dept_id     INTEGER,\n    salary      REAL,\n    hired_on    DATE\n);\n-- Define the lookup table of departments and office cities\nCREATE TABLE departments (\n    id      INTEGER PRIMARY KEY,\n    name    TEXT NOT NULL,\n    city    TEXT\n);\n-- Define projects linked back to employee owners via emp_id\nCREATE TABLE projects (\n    id         INTEGER PRIMARY KEY,\n    emp_id     INTEGER,        -- who owns it (FK → employees)\n    title      TEXT,\n    budget     REAL\n);\n-- demo data (run once)\n-- Seed three departments and four employees (including Meera with NULL dept_id)\nINSERT INTO departments VALUES (1,'AI','Bengaluru'),(2,'Data','Pune'),(3,'Sales','Delhi');\nINSERT INTO employees VALUES\n (1,'Aarav',1,95000,'2024-03-01'),\n (2,'Diya', 1,72000,'2025-06-15'),\n (3,'Kabir',2,65000,'2023-11-20'),\n (4,'Meera',NULL,58000,'2026-01-05');\n-- Seed three sample projects owned by Aarav and Kabir\nINSERT INTO projects VALUES\n (101,1,'RAG bot',150000),\n (102,1,'Vision QC',90000),\n (103,3,'CRM cleanup',40000);",
           "lang": "sql",
           "label": "create the practice database"
         },
         {
-          "code": "\nsqlite3 company.db \".read schema.sql\"\nsqlite3 company.db\n",
+          "code": "\n# Execute schema.sql into a new company.db database, then open the interactive shell\nsqlite3 company.db \".read schema.sql\"\nsqlite3 company.db\n",
           "lang": "powershell",
           "label": "load it and open the shell"
         },
@@ -71,7 +71,7 @@ registerChapter({
           "h": "Your first queries"
         },
         {
-          "code": "-- everything from a table\nSELECT * FROM employees;\n\n-- specific columns (never SELECT * in real apps)\nSELECT name, salary FROM employees;\n\n-- rename a column with AS (alias)\nSELECT name AS employee_name, salary * 12 AS annual_ctc\nFROM employees;\n\n-- unique values only\nSELECT DISTINCT dept_id FROM employees;\n\n-- limit rows\nSELECT * FROM employees LIMIT 2 OFFSET 1;   -- rows 2-3 (pagination primitive)\n",
+          "code": "-- everything from a table\nSELECT * FROM employees;\n\n-- specific columns (never SELECT * in real apps)\nSELECT name, salary FROM employees;\n\n-- rename a column with AS (alias)\n-- Compute annualized compensation using a column expression alias\nSELECT name AS employee_name, salary * 12 AS annual_ctc\nFROM employees;\n\n-- unique values only\nSELECT DISTINCT dept_id FROM employees;\n\n-- limit rows\n-- Skip the first row and return the next two rows for pagination\nSELECT * FROM employees LIMIT 2 OFFSET 1;   -- rows 2-3 (pagination primitive)\n",
           "lang": "sql",
           "label": "SELECT — read rows"
         },
@@ -154,7 +154,7 @@ registerChapter({
           "h": "WHERE — the filter clauses"
         },
         {
-          "code": "-- comparison\nSELECT * FROM employees WHERE salary > 60000;\n\n-- AND / OR / NOT — parentheses when mixing!\nSELECT * FROM employees\nWHERE dept_id = 1 AND (salary > 70000 OR hired_on > '2025-01-01');\n\n-- IN = membership, cleaner than chained ORs\nSELECT * FROM employees WHERE dept_id IN (1, 2);\n\n-- BETWEEN = inclusive range\nSELECT * FROM employees WHERE salary BETWEEN 60000 AND 90000;\n\n-- LIKE = pattern match (% = any run, _ = one char)\nSELECT * FROM employees WHERE name LIKE 'A%';      -- starts with A\nSELECT * FROM employees WHERE name LIKE '_a%';     -- second letter a\n",
+          "code": "-- comparison\nSELECT * FROM employees WHERE salary > 60000;\n\n-- AND / OR / NOT — parentheses when mixing!\n-- Combine AND with parenthesized OR so precedence stays explicit\nSELECT * FROM employees\nWHERE dept_id = 1 AND (salary > 70000 OR hired_on > '2025-01-01');\n\n-- IN = membership, cleaner than chained ORs\nSELECT * FROM employees WHERE dept_id IN (1, 2);\n\n-- BETWEEN = inclusive range\nSELECT * FROM employees WHERE salary BETWEEN 60000 AND 90000;\n\n-- LIKE = pattern match (% = any run, _ = one char)\n-- Match names starting with 'A' or having 'a' as the second character\nSELECT * FROM employees WHERE name LIKE 'A%';      -- starts with A\nSELECT * FROM employees WHERE name LIKE '_a%';     -- second letter a\n",
           "lang": "sql",
           "label": "the operator toolbox"
         },
@@ -162,7 +162,7 @@ registerChapter({
           "h": "NULL — the special nothing"
         },
         {
-          "code": "-- WRONG: returns NO rows (NULL never equals anything, even NULL)\nSELECT * FROM employees WHERE dept_id = NULL;\n\n-- RIGHT: IS NULL / IS NOT NULL\nSELECT * FROM employees WHERE dept_id IS NULL;        -- Meera\nSELECT * FROM employees WHERE dept_id IS NOT NULL;\n\n-- NULL in logic: comparisons with NULL yield UNKNOWN (treated as false)\nSELECT name, dept_id, salary\nFROM employees\nWHERE dept_id IS NULL OR salary < 60000;\n",
+          "code": "-- WRONG: returns NO rows (NULL never equals anything, even NULL)\nSELECT * FROM employees WHERE dept_id = NULL;\n\n-- RIGHT: IS NULL / IS NOT NULL\n-- Use IS NULL / IS NOT NULL predicates to test for missing values\nSELECT * FROM employees WHERE dept_id IS NULL;        -- Meera\nSELECT * FROM employees WHERE dept_id IS NOT NULL;\n\n-- NULL in logic: comparisons with NULL yield UNKNOWN (treated as false)\n-- Explicitly include dept_id IS NULL so unassigned employees are not dropped\nSELECT name, dept_id, salary\nFROM employees\nWHERE dept_id IS NULL OR salary < 60000;\n",
           "lang": "sql",
           "label": "NULL is not a value — it's the absence of one"
         },
@@ -177,7 +177,7 @@ registerChapter({
           "h": "ORDER BY — sorting"
         },
         {
-          "code": "SELECT name, dept_id, salary\nFROM employees\nORDER BY dept_id ASC, salary DESC;      -- dept up, salary down inside each dept\n\nORDER BY salary DESC NULLS LAST;        -- Postgres/Oracle form (SQLite: NULLs sort first on DESC? check engine)\n\nSELECT name, salary * 0.9 AS after_tax\nFROM employees\nORDER BY after_tax DESC\nLIMIT 3;                                -- TOP-3 pattern you will reuse forever\n",
+          "code": "-- Sort ascending by department, then descending by salary within each department\nSELECT name, dept_id, salary\nFROM employees\nORDER BY dept_id ASC, salary DESC;      -- dept up, salary down inside each dept\n\n-- Push NULL salaries to the end in engines supporting NULLS LAST\nORDER BY salary DESC NULLS LAST;        -- Postgres/Oracle form (SQLite: NULLs sort first on DESC? check engine)\n\n-- Compute a derived after_tax column, sort descending, and keep the top 3 rows\nSELECT name, salary * 0.9 AS after_tax\nFROM employees\nORDER BY after_tax DESC\nLIMIT 3;                                -- TOP-3 pattern you will reuse forever\n",
           "lang": "sql",
           "label": "multi-column, direction, expression"
         },
@@ -281,7 +281,7 @@ registerChapter({
           "h": "INNER JOIN — the intersection"
         },
         {
-          "code": "SELECT e.name, d.name AS dept, e.salary\nFROM employees e\nINNER JOIN departments d ON e.dept_id = d.id;\n\n-- result: Aarav AI 95000 · Diya AI 72000 · Kabir Data 65000\n-- NOTE: Meera is GONE — no matching department. Understand this by heart.\n",
+          "code": "-- Join employees with departments, keeping only rows with a matching dept_id\nSELECT e.name, d.name AS dept, e.salary\nFROM employees e\nINNER JOIN departments d ON e.dept_id = d.id;\n\n-- result: Aarav AI 95000 · Diya AI 72000 · Kabir Data 65000\n-- NOTE: Meera is GONE — no matching department. Understand this by heart.\n",
           "lang": "sql",
           "label": "match rows through keys"
         },
@@ -296,7 +296,7 @@ registerChapter({
           "h": "LEFT JOIN — keep the left side"
         },
         {
-          "code": "SELECT e.name, d.name AS dept\nFROM employees e\nLEFT JOIN departments d ON e.dept_id = d.id;\n\n-- Aarav AI · Diya AI · Kabir Data · Meera NULL  ← Meera survives!\n-- The killer pattern: find employees with NO department\nSELECT e.name\nFROM employees e\nLEFT JOIN departments d ON e.dept_id = d.id\nWHERE d.id IS NULL;\n",
+          "code": "-- Preserve every employee row even when dept_id is NULL or unmatched\nSELECT e.name, d.name AS dept\nFROM employees e\nLEFT JOIN departments d ON e.dept_id = d.id;\n\n-- Aarav AI · Diya AI · Kabir Data · Meera NULL  ← Meera survives!\n-- The killer pattern: find employees with NO department\n-- Anti-join: filter for NULL on the right-hand primary key to isolate orphans\nSELECT e.name\nFROM employees e\nLEFT JOIN departments d ON e.dept_id = d.id\nWHERE d.id IS NULL;\n",
           "lang": "sql",
           "label": "all employees, even dept-less ones"
         },
@@ -307,7 +307,7 @@ registerChapter({
           "h": "The row-multiplication bug — know it before it costs you"
         },
         {
-          "code": "-- employee 1 (Aarav) owns TWO projects:\nSELECT e.name, p.title FROM employees e\nINNER JOIN projects p ON e.emp_id  = p.emp_id;   -- wait: p.emp_id → employees.id\n-- (join key: projects.emp_id references employees.id)\n\n-- SELECT COUNT(*) FROM employees e JOIN projects p ON p.emp_id = e.id;\n-- → 3 rows, NOT 3 employees! Aarav appears twice.\n-- Fix for counting entities: COUNT(DISTINCT e.id)\n",
+          "code": "-- employee 1 (Aarav) owns TWO projects:\n-- Demonstrate row multiplication when joining one employee to multiple projects\nSELECT e.name, p.title FROM employees e\nINNER JOIN projects p ON e.emp_id  = p.emp_id;   -- wait: p.emp_id → employees.id\n-- (join key: projects.emp_id references employees.id)\n\n-- SELECT COUNT(*) FROM employees e JOIN projects p ON p.emp_id = e.id;\n-- → 3 rows, NOT 3 employees! Aarav appears twice.\n-- Fix for counting entities: COUNT(DISTINCT e.id)\n",
           "lang": "sql",
           "label": "one-to-many joins multiply rows"
         },
@@ -322,7 +322,7 @@ registerChapter({
           "h": "SELF JOIN — same table, two roles"
         },
         {
-          "code": "-- employees who earn more than a colleague in the same department\nSELECT a.name AS earner, b.name AS colleague, a.salary, b.salary\nFROM employees a\nJOIN employees b\n  ON a.dept_id = b.dept_id\n AND a.salary > b.salary * 2;\n",
+          "code": "-- employees who earn more than a colleague in the same department\n-- Self-join employees under aliases a and b on matching dept_id\nSELECT a.name AS earner, b.name AS colleague, a.salary, b.salary\nFROM employees a\nJOIN employees b\n  -- Keep only pairs where earner a makes strictly more than 2x colleague b\n  ON a.dept_id = b.dept_id\n AND a.salary > b.salary * 2;\n",
           "lang": "sql",
           "label": "org chart / referrals"
         },
@@ -333,7 +333,7 @@ registerChapter({
           "h": "Join mechanics — nested loop vs hash"
         },
         {
-          "code": "EXPLAIN QUERY PLAN\nSELECT e.name, d.name\nFROM employees e JOIN departments d ON e.dept_id = d.id;\n",
+          "code": "-- Ask SQLite to display the index/scan strategy chosen for the join query\nEXPLAIN QUERY PLAN\nSELECT e.name, d.name\nFROM employees e JOIN departments d ON e.dept_id = d.id;\n",
           "lang": "sql",
           "label": "see the plan (SQLite)"
         },
@@ -384,7 +384,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 3,
         "guide": {}
       }
     },
@@ -409,7 +409,7 @@ registerChapter({
           "h": "The five aggregates"
         },
         {
-          "code": "SELECT COUNT(*)                AS headcount,\n       AVG(salary)             AS avg_salary,\n       MIN(salary)             AS lowest,\n       MAX(salary)             AS highest\nFROM employees;\n\n-- COUNT nuances (the interview favourite):\nSELECT COUNT(*)          AS all_rows,     -- counts every row\n       COUNT(dept_id)    AS with_dept,    -- skips NULLs! (Meera excluded)\n       COUNT(DISTINCT dept_id) AS depts   -- distinct non-null values\nFROM employees;\n-- → 4 · 3 · 2\n",
+          "code": "-- Compute overall row count plus mean, min, and max salary across employees\nSELECT COUNT(*)                AS headcount,\n       AVG(salary)             AS avg_salary,\n       MIN(salary)             AS lowest,\n       MAX(salary)             AS highest\nFROM employees;\n\n-- COUNT nuances (the interview favourite):\n-- Contrast COUNT(*) with COUNT(col) and COUNT(DISTINCT col) when NULLs exist\nSELECT COUNT(*)          AS all_rows,     -- counts every row\n       COUNT(dept_id)    AS with_dept,    -- skips NULLs! (Meera excluded)\n       COUNT(DISTINCT dept_id) AS depts   -- distinct non-null values\nFROM employees;\n-- → 4 · 3 · 2\n",
           "lang": "sql",
           "label": "COUNT · SUM · AVG · MIN · MAX"
         },
@@ -417,7 +417,7 @@ registerChapter({
           "h": "GROUP BY — one row per group"
         },
         {
-          "code": "SELECT d.name AS dept,\n       COUNT(e.id)           AS headcount,\n       AVG(e.salary)         AS avg_salary\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.id\nGROUP BY d.name;\n\n-- AI    2  83500\n-- Data  1  65000\n-- Sales 0  NULL   ← LEFT JOIN keeps dept-less groups (COALESCE fixes the display)\n",
+          "code": "-- Left-join departments to employees so empty departments stay in the summary\nSELECT d.name AS dept,\n       COUNT(e.id)           AS headcount,\n       AVG(e.salary)         AS avg_salary\nFROM departments d\n-- Aggregate headcount and mean salary per department name\nLEFT JOIN employees e ON e.dept_id = d.id\nGROUP BY d.name;\n\n-- AI    2  83500\n-- Data  1  65000\n-- Sales 0  NULL   ← LEFT JOIN keeps dept-less groups (COALESCE fixes the display)\n",
           "lang": "sql",
           "label": "collapse + summarise"
         },
@@ -435,7 +435,7 @@ registerChapter({
           "h": "WHERE vs HAVING — the execution-order rule"
         },
         {
-          "code": "SELECT d.name, AVG(e.salary) AS avg_salary, COUNT(*) AS n\nFROM employees e\nJOIN departments d ON e.dept_id = d.id\nWHERE e.salary > 50000              -- 1. drop low earners (ROWS)\nGROUP BY d.name\nHAVING COUNT(*) >= 2                -- 2. keep only big groups (GROUPS)\n   AND AVG(e.salary) > 60000        -- 3. …that also pay well\nORDER BY avg_salary DESC;\n",
+          "code": "-- Join employees with departments and filter individual rows before grouping\nSELECT d.name, AVG(e.salary) AS avg_salary, COUNT(*) AS n\nFROM employees e\nJOIN departments d ON e.dept_id = d.id\nWHERE e.salary > 50000              -- 1. drop low earners (ROWS)\n-- Group remaining rows by department, then filter aggregates with HAVING\nGROUP BY d.name\nHAVING COUNT(*) >= 2                -- 2. keep only big groups (GROUPS)\n   AND AVG(e.salary) > 60000        -- 3. …that also pay well\nORDER BY avg_salary DESC;\n",
           "lang": "sql",
           "label": "filter rows first, filter groups after"
         },
@@ -453,7 +453,7 @@ registerChapter({
           "h": "Group-aware string building & the strict-mode trap"
         },
         {
-          "code": "SELECT d.name,\n       GROUP_CONCAT(e.name, ', ') AS team      -- 'Aarav, Diya'\nFROM departments d\nJOIN employees e ON e.dept_id = d.id\nGROUP BY d.name;\n\n-- THE classic error (MySQL ONLY_FULL_GROUP_BY / Postgres strict):\n-- SELECT name, dept_id, COUNT(*) FROM employees GROUP BY dept_id;\n-- → which `name`? each group has many — engines refuse undefined picks.\n-- Fix: name must be in GROUP BY or wrapped in an aggregate.\n",
+          "code": "-- Concatenate all employee names within each department into a comma-separated list\nSELECT d.name,\n       GROUP_CONCAT(e.name, ', ') AS team      -- 'Aarav, Diya'\nFROM departments d\nJOIN employees e ON e.dept_id = d.id\nGROUP BY d.name;\n\n-- THE classic error (MySQL ONLY_FULL_GROUP_BY / Postgres strict):\n-- SELECT name, dept_id, COUNT(*) FROM employees GROUP BY dept_id;\n-- → which `name`? each group has many — engines refuse undefined picks.\n-- Fix: name must be in GROUP BY or wrapped in an aggregate.\n",
           "lang": "sql",
           "label": "SQLite: GROUP_CONCAT · Postgres: STRING_AGG"
         },
@@ -497,7 +497,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 7,
+        "line": 9,
         "guide": {}
       }
     },
@@ -541,7 +541,7 @@ registerChapter({
           "h": "CTEs — the modern style"
         },
         {
-          "code": "WITH high_earners AS (            -- step 1: name it, read it\n    SELECT id, name, salary, dept_id\n    FROM employees\n    WHERE salary > 60000\n),\ndept_stats AS (                   -- step 2: build on step 1\n    SELECT dept_id, COUNT(*) AS n, AVG(salary) AS avg_sal\n    FROM high_earners\n    GROUP BY dept_id\n)\nSELECT d.name, ds.n, ds.avg_sal   -- step 3: final query reads like English\nFROM dept_stats ds\nJOIN departments d ON d.id = ds.dept_id\nORDER BY ds.avg_sal DESC;\n",
+          "code": "-- Build a two-stage CTE pipeline: first filter high earners, then aggregate by dept\nWITH high_earners AS (            -- step 1: name it, read it\n    SELECT id, name, salary, dept_id\n    FROM employees\n    WHERE salary > 60000\n),\n-- Summarize counts and average salary per department from the filtered CTE\ndept_stats AS (                   -- step 2: build on step 1\n    SELECT dept_id, COUNT(*) AS n, AVG(salary) AS avg_sal\n    FROM high_earners\n    GROUP BY dept_id\n)\n-- Join department names onto the aggregated CTE results and sort highest first\nSELECT d.name, ds.n, ds.avg_sal   -- step 3: final query reads like English\nFROM dept_stats ds\nJOIN departments d ON d.id = ds.dept_id\nORDER BY ds.avg_sal DESC;\n",
           "lang": "sql",
           "label": "WITH — readable pipelines"
         },
@@ -559,7 +559,7 @@ registerChapter({
           "h": "Recursive CTE — walk a hierarchy"
         },
         {
-          "code": "WITH RECURSIVE chain AS (\n    SELECT id, name, 1 AS depth            -- anchor: the root\n    FROM employees WHERE id = 1\n    UNION ALL\n    SELECT e.id, e.name, c.depth + 1       -- step: join child rows\n    FROM employees e\n    JOIN chain c ON e.dept_id = c.id       -- (toy: dept hierarchy via id)\n)\nSELECT * FROM chain;\n-- engines iterate the step until no new rows — that's the 'recursive' part\n",
+          "code": "-- Traverse hierarchical links iteratively starting from root employee id=1\nWITH RECURSIVE chain AS (\n    SELECT id, name, 1 AS depth            -- anchor: the root\n    FROM employees WHERE id = 1\n    UNION ALL\n    -- Recursive term joins child rows and increments depth until no matches remain\n    SELECT e.id, e.name, c.depth + 1       -- step: join child rows\n    FROM employees e\n    JOIN chain c ON e.dept_id = c.id       -- (toy: dept hierarchy via id)\n)\nSELECT * FROM chain;\n-- engines iterate the step until no new rows — that's the 'recursive' part\n",
           "lang": "sql",
           "label": "org-chart / category-tree traversal"
         },
@@ -672,7 +672,7 @@ registerChapter({
           "h": "Ranking — the four sisters"
         },
         {
-          "code": "SELECT name, dept_id, salary,\n       ROW_NUMBER() OVER w AS rn,        -- 1,2,3… arbitrary on ties\n       RANK()       OVER w AS rk,        -- ties share, GAP after (1,1,3)\n       DENSE_RANK() OVER w AS drk,       -- ties share, NO gap  (1,1,2)\n       NTILE(2)     OVER w AS half       -- bucket the rows into 2\nFROM employees\nWINDOW w AS (PARTITION BY dept_id ORDER BY salary DESC);\n\n-- top-1 per department (the flagship pattern):\nSELECT * FROM (\n  SELECT name, dept_id, salary,\n         ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rn\n  FROM employees\n) ranked\nWHERE rn = 1;\n",
+          "code": "-- Compute four ranking variants over a shared named window specification w\nSELECT name, dept_id, salary,\n       ROW_NUMBER() OVER w AS rn,        -- 1,2,3… arbitrary on ties\n       RANK()       OVER w AS rk,        -- ties share, GAP after (1,1,3)\n       DENSE_RANK() OVER w AS drk,       -- ties share, NO gap  (1,1,2)\n       NTILE(2)     OVER w AS half       -- bucket the rows into 2\nFROM employees\n-- Partition by department and rank salaries from highest to lowest\nWINDOW w AS (PARTITION BY dept_id ORDER BY salary DESC);\n\n-- top-1 per department (the flagship pattern):\n-- Wrap ROW_NUMBER() in a subquery because window functions cannot appear in WHERE\nSELECT * FROM (\n  SELECT name, dept_id, salary,\n         ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rn\n  FROM employees\n) ranked\nWHERE rn = 1;\n",
           "lang": "sql",
           "label": "ROW_NUMBER · RANK · DENSE_RANK · NTILE"
         },
@@ -690,7 +690,7 @@ registerChapter({
           "h": "LAG / LEAD — compare to neighbours"
         },
         {
-          "code": "SELECT name, salary,\n       LAG(salary)  OVER (ORDER BY hired_on) AS prev_salary,\n       salary - LAG(salary) OVER (ORDER BY hired_on) AS raise\nFROM employees\nORDER BY hired_on;\n-- raise is NULL for the first row — handle with COALESCE if needed\n",
+          "code": "-- Compare each employee's salary to the preceding hire's salary using LAG()\nSELECT name, salary,\n       LAG(salary)  OVER (ORDER BY hired_on) AS prev_salary,\n       salary - LAG(salary) OVER (ORDER BY hired_on) AS raise\nFROM employees\nORDER BY hired_on;\n-- raise is NULL for the first row — handle with COALESCE if needed\n",
           "lang": "sql",
           "label": "previous / next row values"
         },
@@ -698,7 +698,7 @@ registerChapter({
           "h": "Running totals & moving averages"
         },
         {
-          "code": "SELECT hired_on, salary,\n       SUM(salary) OVER (ORDER BY hired_on) AS running_total,\n       AVG(salary) OVER (ORDER BY hired_on\n                         ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS moving_avg_3\nFROM employees;\n",
+          "code": "-- Compute a cumulative salary total and a 3-row centered moving average ordered by hire date\nSELECT hired_on, salary,\n       SUM(salary) OVER (ORDER BY hired_on) AS running_total,\n       AVG(salary) OVER (ORDER BY hired_on\n                         ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS moving_avg_3\nFROM employees;\n",
           "lang": "sql",
           "label": "the aggregate window frame"
         },
@@ -735,7 +735,7 @@ registerChapter({
           "h": "The top-N-per-group interview chain"
         },
         {
-          "code": "WITH ranked AS (\n    SELECT e.name, d.name AS dept, e.salary,\n           ROW_NUMBER() OVER (PARTITION BY d.id\n                              ORDER BY e.salary DESC) AS rn\n    FROM employees e\n    JOIN departments d ON d.id = e.dept_id\n)\nSELECT dept, name, salary\nFROM ranked\nWHERE rn <= 2                    -- top-2 earners per department\nORDER BY dept, rn;\n",
+          "code": "-- Rank employees by salary within each department inside a CTE\nWITH ranked AS (\n    SELECT e.name, d.name AS dept, e.salary,\n           ROW_NUMBER() OVER (PARTITION BY d.id\n                              ORDER BY e.salary DESC) AS rn\n    FROM employees e\n    JOIN departments d ON d.id = e.dept_id\n)\n-- Filter the ranked CTE to keep the top 2 earners per department\nSELECT dept, name, salary\nFROM ranked\nWHERE rn <= 2                    -- top-2 earners per department\nORDER BY dept, rn;\n",
           "lang": "sql",
           "label": "CTE + window + filter — the full pattern"
         },
@@ -798,7 +798,7 @@ registerChapter({
           "p": "A support lead wants the latest status as of day 5, grouped by opening day. Filter events before ranking, break ties with a sequence number and retain cases with no events. Filtering the right side after the left join would erase the pending cases."
         },
         {
-          "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE cases(id,opened);\nINSERT INTO cases VALUES (1,1),(2,1),(3,2);\nCREATE TABLE events(id,day,seq,status);\nINSERT INTO events VALUES (1,2,1,'open'),(1,2,2,'ok'),(2,6,1,'ok');\n\"\"\")\nquery = \"\"\"\nWITH ranked AS (\n SELECT *,ROW_NUMBER() OVER(PARTITION BY id ORDER BY day DESC,seq DESC) rn\n FROM events WHERE day<=5)\nSELECT opened, COUNT(*), SUM(CASE WHEN status='ok' THEN 1 ELSE 0 END)\nFROM cases LEFT JOIN ranked ON cases.id=ranked.id AND rn=1\nWHERE opened<=5 GROUP BY opened ORDER BY opened\"\"\"\nprint(db.execute(query).fetchall())",
+          "code": "# Import sqlite3 and spin up an isolated in-memory database\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\n# Create cases and events tables and seed tied/late event rows\ndb.executescript(\"\"\"\nCREATE TABLE cases(id,opened);\nINSERT INTO cases VALUES (1,1),(2,1),(3,2);\nCREATE TABLE events(id,day,seq,status);\nINSERT INTO events VALUES (1,2,1,'open'),(1,2,2,'ok'),(2,6,1,'ok');\n\"\"\")\n# Rank events on or before day 5 per case and aggregate cohort counts by opened day\nquery = \"\"\"\nWITH ranked AS (\n SELECT *,ROW_NUMBER() OVER(PARTITION BY id ORDER BY day DESC,seq DESC) rn\n FROM events WHERE day<=5)\nSELECT opened, COUNT(*), SUM(CASE WHEN status='ok' THEN 1 ELSE 0 END)\nFROM cases LEFT JOIN ranked ON cases.id=ranked.id AND rn=1\nWHERE opened<=5 GROUP BY opened ORDER BY opened\"\"\"\n# Execute the cohort query and print all (opened, total_cases, ok_cases) tuples\nprint(db.execute(query).fetchall())",
           "label": "Cohort report with tied events",
           "lang": "python",
           "verify": "run",
@@ -827,7 +827,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 9,
+        "line": 12,
         "guide": {}
       },
       "appliedQuiz": true
@@ -860,7 +860,7 @@ registerChapter({
           "h": "CREATE INDEX — the syntax and the default rules"
         },
         {
-          "code": "CREATE INDEX idx_emp_dept ON employees(dept_id);            -- single column\nCREATE INDEX idx_emp_dept_salary ON employees(dept_id, salary);  -- composite!\nCREATE UNIQUE INDEX idx_emp_email ON employees(email);      -- also enforces uniqueness\nDROP INDEX idx_emp_dept;\n\n-- primary keys & unique constraints are ALREADY indexed — don't double-index.\n",
+          "code": "-- Create single-column, composite, and unique B-tree indexes, then drop one\nCREATE INDEX idx_emp_dept ON employees(dept_id);            -- single column\nCREATE INDEX idx_emp_dept_salary ON employees(dept_id, salary);  -- composite!\nCREATE UNIQUE INDEX idx_emp_email ON employees(email);      -- also enforces uniqueness\nDROP INDEX idx_emp_dept;\n\n-- primary keys & unique constraints are ALREADY indexed — don't double-index.\n",
           "lang": "sql",
           "label": "create · composite · unique · drop"
         },
@@ -875,7 +875,7 @@ registerChapter({
           "h": "Prove it — EXPLAIN QUERY PLAN"
         },
         {
-          "code": "EXPLAIN QUERY PLAN\nSELECT * FROM employees WHERE dept_id = 1;\n-- → SCAN employees              ← full table scan (bad at scale)\n\nCREATE INDEX idx_emp_dept ON employees(dept_id);\n\nEXPLAIN QUERY PLAN\nSELECT * FROM employees WHERE dept_id = 1;\n-- → SEARCH employees USING INDEX idx_emp_dept (dept_id=?)   ← seek!\n\nEXPLAIN QUERY PLAN\nSELECT * FROM employees WHERE UPPER(name) = 'AARAV';\n-- → SCAN  ← the function hides the column: index unusable\n--   (Postgres: use a functional index ON UPPER(name))\n",
+          "code": "-- Check query plan before indexing (results in a full table SCAN)\nEXPLAIN QUERY PLAN\nSELECT * FROM employees WHERE dept_id = 1;\n-- → SCAN employees              ← full table scan (bad at scale)\n\n-- Add a B-tree index on dept_id and re-check the query plan (now an index SEARCH)\nCREATE INDEX idx_emp_dept ON employees(dept_id);\n\nEXPLAIN QUERY PLAN\nSELECT * FROM employees WHERE dept_id = 1;\n-- → SEARCH employees USING INDEX idx_emp_dept (dept_id=?)   ← seek!\n\n-- Wrapping an indexed column in UPPER() prevents standard index lookup\nEXPLAIN QUERY PLAN\nSELECT * FROM employees WHERE UPPER(name) = 'AARAV';\n-- → SCAN  ← the function hides the column: index unusable\n--   (Postgres: use a functional index ON UPPER(name))\n",
           "lang": "sql",
           "label": "before and after"
         },
@@ -900,7 +900,7 @@ registerChapter({
           "h": "Covering indexes — the O(1)-ish endgame"
         },
         {
-          "code": "-- query needs only dept_id and salary:\nCREATE INDEX idx_cover ON employees(dept_id, salary);\n\nEXPLAIN QUERY PLAN\nSELECT dept_id, salary FROM employees WHERE dept_id = 1;\n-- → SEARCH … USING COVERING INDEX   ← all columns live in the index itself\n-- SQLite marks it 'COVERING'; Postgres says 'Index Only Scan'\n",
+          "code": "-- query needs only dept_id and salary:\nCREATE INDEX idx_cover ON employees(dept_id, salary);\n\n-- Verify SQLite satisfies the query from the index alone without reading table rows\nEXPLAIN QUERY PLAN\nSELECT dept_id, salary FROM employees WHERE dept_id = 1;\n-- → SEARCH … USING COVERING INDEX   ← all columns live in the index itself\n-- SQLite marks it 'COVERING'; Postgres says 'Index Only Scan'\n",
           "lang": "sql",
           "label": "the query never touches the table"
         },
@@ -975,7 +975,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -1016,7 +1016,7 @@ registerChapter({
           "h": "Keys — the glue"
         },
         {
-          "code": "CREATE TABLE departments (\n    id   INTEGER PRIMARY KEY,          -- PK: unique + not null\n    name TEXT NOT NULL\n);\nCREATE TABLE employees (\n    id       INTEGER PRIMARY KEY,      -- PK\n    name     TEXT NOT NULL,\n    dept_id  INTEGER,\n    FOREIGN KEY (dept_id) REFERENCES departments(id)   -- FK\n        ON DELETE SET NULL             -- dept gone → employee survives\n);\n-- 1:N relationship: one department : many employees\n",
+          "code": "-- Define normalized parent departments table with primary key\nCREATE TABLE departments (\n    id   INTEGER PRIMARY KEY,          -- PK: unique + not null\n    name TEXT NOT NULL\n);\n-- Define child employees table referencing departments(id) with SET NULL on delete\nCREATE TABLE employees (\n    id       INTEGER PRIMARY KEY,      -- PK\n    name     TEXT NOT NULL,\n    dept_id  INTEGER,\n    FOREIGN KEY (dept_id) REFERENCES departments(id)   -- FK\n        ON DELETE SET NULL             -- dept gone → employee survives\n);\n-- 1:N relationship: one department : many employees\n",
           "lang": "sql",
           "label": "PK · FK · the relationship map"
         },
@@ -1059,7 +1059,7 @@ registerChapter({
           }
         },
         {
-          "code": "-- departments(id PK, name, city)          ← city facts live once\n-- employees(id PK, name, dept_id FK)       ← person facts live once\n-- projects(id PK, emp_id FK, title, budget) ← project facts live once\n-- join them back for the old view:\nSELECT e.name, d.name AS dept, d.city, p.title, p.budget\nFROM employees e\nLEFT JOIN departments d ON d.id = e.dept_id\nLEFT JOIN projects   p ON p.emp_id = e.id;\n",
+          "code": "-- departments(id PK, name, city)          ← city facts live once\n-- employees(id PK, name, dept_id FK)       ← person facts live once\n-- projects(id PK, emp_id FK, title, budget) ← project facts live once\n-- join them back for the old view:\n-- Reconstruct a denormalized reporting view via LEFT JOIN across all three tables\nSELECT e.name, d.name AS dept, d.city, p.title, p.budget\nFROM employees e\nLEFT JOIN departments d ON d.id = e.dept_id\nLEFT JOIN projects   p ON p.emp_id = e.id;\n",
           "lang": "sql",
           "label": "the normalized result"
         },
@@ -1142,12 +1142,12 @@ registerChapter({
           "h": "Install & first steps (Windows)"
         },
         {
-          "code": "\nwinget install -e --id MongoDB.Server          # local server (runs as a service)\nwinget install -e --id MongoDB.Shell           # mongosh CLI\nmongosh                                        # connects to localhost:27017\n",
+          "code": "\n# Install MongoDB Server and mongosh CLI on Windows, then connect locally\nwinget install -e --id MongoDB.Server          # local server (runs as a service)\nwinget install -e --id MongoDB.Shell           # mongosh CLI\nmongosh                                        # connects to localhost:27017\n",
           "lang": "powershell",
           "label": "winget + the mongo shell"
         },
         {
-          "code": "use company                  // creates/switches db (lazy — appears on first insert)\n\ndb.employees.insertOne({\n  name: \"Aarav\", dept: \"AI\", salary: 95000,\n  skills: [\"python\", \"rag\", \"pytorch\"],     // arrays — no join needed\n  address: { city: \"Bengaluru\", pin: \"560001\" }   // nested objects — natural!\n})\n\ndb.employees.insertMany([\n  { name: \"Diya\",  dept: \"AI\",   salary: 72000, skills: [\"sql\", \"ml\"] },\n  { name: \"Kabir\", dept: \"Data\", salary: 65000, skills: [\"pandas\"] }\n])\n",
+          "code": "// Switch to (or lazily create) the company database\nuse company                  // creates/switches db (lazy — appears on first insert)\n\n// Insert one document embedding skills array and nested address subdocument\ndb.employees.insertOne({\n  name: \"Aarav\", dept: \"AI\", salary: 95000,\n  skills: [\"python\", \"rag\", \"pytorch\"],     // arrays — no join needed\n  address: { city: \"Bengaluru\", pin: \"560001\" }   // nested objects — natural!\n})\n\n// Bulk-insert two additional employee documents into the collection\ndb.employees.insertMany([\n  { name: \"Diya\",  dept: \"AI\",   salary: 72000, skills: [\"sql\", \"ml\"] },\n  { name: \"Kabir\", dept: \"Data\", salary: 65000, skills: [\"pandas\"] }\n])\n",
           "lang": "javascript",
           "label": "databases, collections, documents"
         },
@@ -1162,7 +1162,7 @@ registerChapter({
           "h": "CRUD — the everyday four"
         },
         {
-          "code": "db.employees.find({ dept: \"AI\" })                     // WHERE\ndb.employees.find({ salary: { $gt: 70000 } })          // > 70000\ndb.employees.find({ skills: \"python\" })                // array CONTAINS\ndb.employees.find({}, { name: 1, salary: 1 })          // projection (SELECT cols)\ndb.employees.findOne({ name: \"Aarav\" })\n\ndb.employees.updateOne(\n  { name: \"Diya\" },\n  { $set: { salary: 74000 }, $push: { skills: \"langchain\" } }\n)\ndb.employees.deleteOne({ name: \"Kabir\" })\ndb.employees.countDocuments({ dept: \"AI\" })\n",
+          "code": "// Query documents by exact field, $gt range, array membership, and field projection\ndb.employees.find({ dept: \"AI\" })                     // WHERE\ndb.employees.find({ salary: { $gt: 70000 } })          // > 70000\ndb.employees.find({ skills: \"python\" })                // array CONTAINS\n// Project only name and salary fields, or fetch a single matching document\ndb.employees.find({}, { name: 1, salary: 1 })          // projection (SELECT cols)\ndb.employees.findOne({ name: \"Aarav\" })\n\n// Update Diya's salary and append a new skill atomically\ndb.employees.updateOne(\n  { name: \"Diya\" },\n  { $set: { salary: 74000 }, $push: { skills: \"langchain\" } }\n)\n// Remove Kabir's document and count remaining AI department documents\ndb.employees.deleteOne({ name: \"Kabir\" })\ndb.employees.countDocuments({ dept: \"AI\" })\n",
           "lang": "javascript",
           "label": "find · update · delete"
         },
@@ -1217,7 +1217,7 @@ registerChapter({
           "h": "Aggregation pipeline — GROUP BY's big brother"
         },
         {
-          "code": "db.employees.aggregate([\n  { $match:  { salary: { $gt: 50000 } } },               // WHERE\n  { $group:  { _id: \"$dept\",                              // GROUP BY dept\n               avgSalary: { $avg: \"$salary\" },\n               n:        { $sum: 1 } } },\n  { $match:  { n: { $gte: 2 } } },                        // HAVING\n  { $sort:   { avgSalary: -1 } }                          // ORDER BY\n])\n// each stage transforms the stream — exactly the CTE mental model\n",
+          "code": "// Run a multi-stage aggregation pipeline mirroring WHERE -> GROUP BY -> HAVING -> ORDER BY\ndb.employees.aggregate([\n  // Filter out salaries <= 50000, then group by dept to compute average salary and headcount\n  { $match:  { salary: { $gt: 50000 } } },               // WHERE\n  { $group:  { _id: \"$dept\",                              // GROUP BY dept\n               avgSalary: { $avg: \"$salary\" },\n               n:        { $sum: 1 } } },\n  // Keep groups with at least 2 members and sort by avgSalary descending\n  { $match:  { n: { $gte: 2 } } },                        // HAVING\n  { $sort:   { avgSalary: -1 } }                          // ORDER BY\n])\n// each stage transforms the stream — exactly the CTE mental model\n",
           "lang": "javascript",
           "label": "stages flow like CTEs"
         },
@@ -1304,7 +1304,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 4,
+        "line": 6,
         "guide": {}
       }
     },
@@ -1348,7 +1348,7 @@ registerChapter({
           "setup": "sql"
         },
         {
-          "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE pred(id INTEGER, user TEXT, cutoff INTEGER);\nCREATE TABLE hist(id INTEGER, user TEXT, event INTEGER, avail INTEGER, bal INTEGER);\nINSERT INTO pred VALUES (1,'A',10),(2,'A',12),(3,'B',10);\nINSERT INTO hist VALUES (1,'A',8,8,40),(2,'A',9,11,90);\n\"\"\")\nrows = db.execute(\"\"\"\nWITH ranked AS (\n SELECT p.id, h.bal,\n ROW_NUMBER() OVER (PARTITION BY p.id\n   ORDER BY h.event DESC, h.avail DESC, h.id DESC) AS rn\n FROM pred p LEFT JOIN hist h\n ON p.user=h.user AND h.event<=p.cutoff AND h.avail<=p.cutoff\n)\nSELECT id, bal FROM ranked WHERE rn=1 ORDER BY id\n\"\"\").fetchall()\nassert rows == [(1,40), (2,90), (3,None)]\nprint(rows)",
+          "code": "# Import sqlite3 and create an in-memory database for point-in-time join testing\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\n# Create prediction cutoffs and historical balance events with event/availability timestamps\ndb.executescript(\"\"\"\nCREATE TABLE pred(id INTEGER, user TEXT, cutoff INTEGER);\nCREATE TABLE hist(id INTEGER, user TEXT, event INTEGER, avail INTEGER, bal INTEGER);\nINSERT INTO pred VALUES (1,'A',10),(2,'A',12),(3,'B',10);\nINSERT INTO hist VALUES (1,'A',8,8,40),(2,'A',9,11,90);\n\"\"\")\n# Join only history rows known at cutoff time and pick the latest valid balance per prediction\nrows = db.execute(\"\"\"\nWITH ranked AS (\n SELECT p.id, h.bal,\n ROW_NUMBER() OVER (PARTITION BY p.id\n   ORDER BY h.event DESC, h.avail DESC, h.id DESC) AS rn\n FROM pred p LEFT JOIN hist h\n ON p.user=h.user AND h.event<=p.cutoff AND h.avail<=p.cutoff\n)\nSELECT id, bal FROM ranked WHERE rn=1 ORDER BY id\n\"\"\").fetchall()\n# Assert point-in-time correctness (pred 1 sees 40, pred 2 sees 90, pred 3 has no history)\nassert rows == [(1,40), (2,90), (3,None)]\nprint(rows)",
           "lang": "python",
           "label": "lab_sql.py",
           "out": "[(1, 40), (2, 90), (3, None)]"
@@ -1400,13 +1400,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate the arguments to sqlite3.connect and call it before binding db. Check the returned type. A function that mutates in place may return None.",
-          "2": "Call db.executescript and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "8": "Evaluate the arguments to db.execute('\\nWITH ranked AS (\\n SELECT p.id, h.bal,\\n ROW_NUMB… and call it before binding rows. Check the returned type. A function that mutates in place may return None.",
-          "18": "The invariant is rows == [(1, 40), (2, 90), (3, None)]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "2": "Evaluate the arguments to sqlite3.connect and call it before binding db. Check the returned type. A function that mutates in place may return None.",
+          "4": "Call db.executescript and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Evaluate the arguments to db.execute('\\nWITH ranked AS (\\n SELECT p.id, h.bal,\\n ROW_NUMB… and call it before binding rows. Check the returned type. A function that mutates in place may return None.",
+          "22": "The invariant is rows == [(1, 40), (2, 90), (3, None)]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     }

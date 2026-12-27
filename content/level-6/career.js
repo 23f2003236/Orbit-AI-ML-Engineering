@@ -21,7 +21,7 @@ registerChapter({
     ],
     "give": "Submit the code and tests, a reproducible README, a two-policy results table, an example loss case, a service diagram and a one-page release decision. Include a 90-second interview walkthrough. The reference reports mean cost 61.25 versus 74.75 for the rule and 16 wins across 20 synthetic batches.",
     "review": "The experiment addresses batch ranking, not real-time decisions. Both policies use the same fresh batches. The synthetic generator favours logistic models. Report the 13.5-unit mean difference as a simulation result and identify what real data, operational checks and labels you would need before release.",
-    "code": "from math import exp\nfrom random import Random\n\ndef features(wait_minutes, repeats):\n    return [1.0, (wait_minutes - 30)/30, (repeats - 2)/2]\n\ndef probability(w, x):\n    z = sum(a*b for a,b in zip(w,x,strict=True))\n    return 1/(1+exp(-z))\n\ndef sample():\n    rng = Random(29)\n    rows = []\n    for _ in range(500):\n        wait = rng.randint(0,60)\n        repeats = rng.randint(0,4)\n        x = features(wait,repeats)\n        y = int(rng.random() < probability([-1.2,1.6,1.3],x))\n        rows.append((x,y))\n    return rows\n\ndef train():\n    rows = sample()\n    w = [0.0]*3\n    for _ in range(150):\n        grad = [0.0]*3\n        for x,y in rows[:300]:\n            err = probability(w,x)-y\n            for j in range(3):\n                grad[j] += err*x[j]\n        w = [a-0.5*g/300 for a,g in zip(w,grad)]\n    def evaluate(part, cutoff):\n        pairs = [(probability(w,x)>=cutoff,y) for x,y in part]\n        fp = sum(alert and not y for alert,y in pairs)\n        fn = sum(not alert and y for alert,y in pairs)\n        return {\"cost\": fp+5*fn, \"fp\":fp, \"fn\":fn, \"alerts\":sum(a for a,y in pairs)}\n    options = [i/20 for i in range(1,21)]\n    threshold = min(options,key=lambda t:(evaluate(rows[300:400],t)[\"cost\"],-t))\n    test = rows[400:]\n    report = {\"validation\":evaluate(rows[300:400],threshold),\n              \"test\":evaluate(test,threshold),\n              \"review_none_cost\":5*sum(y for _,y in test),\n              \"review_all_cost\":sum(1-y for _,y in test)}\n    return {\"version\":\"qw-1\",\"weights\":w,\"cutoff\":threshold,\"report\":report}\n\n\ndef new_batch(seed):\n    rng = Random(seed)\n    rows = []\n    for ticket in range(100):\n        minutes = rng.randrange(61)\n        repeats = rng.randrange(5)\n        x = features(minutes,repeats)\n        label = int(rng.random() < probability([-1.2,1.6,1.3],x))\n        rows.append((ticket, minutes, x, label))\n    return rows\n\ndef metrics(rows, ranking, capacity):\n    if not 0 <= capacity <= len(rows):\n        raise ValueError(\"invalid capacity\")\n    ranked = sorted(rows,key=lambda row:(-ranking(row),row[0]))\n    picked = {row[0] for row in ranked[:capacity]}\n    assert len(picked)==capacity\n    fp = sum(i in picked and not y for i,_,_,y in rows)\n    fn = sum(i not in picked and y for i,_,_,y in rows)\n    return fp+5*fn, fp, fn\n\ndef compare():\n    w = train()[\"weights\"]\n    policies = {\"wait\":lambda row:row[1],\n                \"model\":lambda row:probability(w,row[2])}\n    costs = {name:[] for name in policies}\n    for seed in range(100,120):\n        rows = new_batch(seed)\n        for name,rule in policies.items():\n            loss,fp,fn = metrics(rows,rule,40)\n            assert metrics(rows[::-1],rule,40)==(loss,fp,fn)\n            costs[name].append(loss)\n    for name,values in costs.items():\n        print(name,\"mean cost per batch\",round(sum(values)/len(values),2))\n    diff = [w-m for w,m in zip(costs[\"wait\"],costs[\"model\"],strict=True)]\n    print(\"Mean savings\",round(sum(diff)/len(diff),2))\n    print(\"Batches won\",sum(d>0 for d in diff),\"of\",len(diff))\n\nif __name__==\"__main__\":\n    compare()",
+    "code": "# Standard-library logistic regression and cost simulation for QueueWise\nfrom math import exp\nfrom random import Random\n\n# Standardize wait minutes and repeat counts with a bias term\ndef features(wait_minutes, repeats):\n    return [1.0, (wait_minutes - 30)/30, (repeats - 2)/2]\n\n# Compute sigmoid probability from linear weights and features\ndef probability(w, x):\n    z = sum(a*b for a,b in zip(w,x,strict=True))\n    return 1/(1+exp(-z))\n\n# Generate 500 synthetic labeled tickets from a fixed ground-truth model\ndef sample():\n    rng = Random(29)\n    rows = []\n    # Sample random wait and repeat counts for 500 synthetic tickets\n    for _ in range(500):\n        wait = rng.randint(0,60)\n        repeats = rng.randint(0,4)\n        # Draw binary label from ground-truth logistic probability\n        x = features(wait,repeats)\n        y = int(rng.random() < probability([-1.2,1.6,1.3],x))\n        # Append feature vector and binary target to training pool\n        rows.append((x,y))\n    return rows\n\n# Train logistic regression via batch gradient descent on 300 rows\ndef train():\n    rows = sample()\n    w = [0.0]*3\n    # Run 150 epochs of batch gradient descent on 300 rows\n    for _ in range(150):\n        grad = [0.0]*3\n        # Accumulate cross-entropy gradients across the training slice\n        for x,y in rows[:300]:\n            err = probability(w,x)-y\n            # Accumulate gradient contribution for each linear weight\n            for j in range(3):\n                grad[j] += err*x[j]\n        w = [a-0.5*g/300 for a,g in zip(w,grad)]\n    # Compute asymmetric review cost (FP + 5*FN) at a given cutoff\n    def evaluate(part, cutoff):\n        pairs = [(probability(w,x)>=cutoff,y) for x,y in part]\n        # Tally false positives and false negatives for asymmetric loss\n        fp = sum(alert and not y for alert,y in pairs)\n        fn = sum(not alert and y for alert,y in pairs)\n        return {\"cost\": fp+5*fn, \"fp\":fp, \"fn\":fn, \"alerts\":sum(a for a,y in pairs)}\n    # Pick validation cutoff minimizing cost, breaking ties higher\n    options = [i/20 for i in range(1,21)]\n    threshold = min(options,key=lambda t:(evaluate(rows[300:400],t)[\"cost\"],-t))\n    test = rows[400:]\n    # Compare tuned model against review-none and review-all baselines\n    report = {\"validation\":evaluate(rows[300:400],threshold),\n              \"test\":evaluate(test,threshold),\n              # Compute baseline costs for reviewing zero vs all test tickets\n              \"review_none_cost\":5*sum(y for _,y in test),\n              \"review_all_cost\":sum(1-y for _,y in test)}\n    return {\"version\":\"qw-1\",\"weights\":w,\"cutoff\":threshold,\"report\":report}\n\n\n# Generate a 100-ticket batch for capacity-constrained comparison\ndef new_batch(seed):\n    rng = Random(seed)\n    rows = []\n    # Draw 100 synthetic tickets with wait and repeat counts\n    for ticket in range(100):\n        minutes = rng.randrange(61)\n        repeats = rng.randrange(5)\n        # Sample synthetic outcome and keep ticket tuple for ranking\n        x = features(minutes,repeats)\n        label = int(rng.random() < probability([-1.2,1.6,1.3],x))\n        # Store ticket tuple with raw wait minutes and feature vector\n        rows.append((ticket, minutes, x, label))\n    return rows\n\n# Evaluate top-k capacity selection and verify order invariance\ndef metrics(rows, ranking, capacity):\n    if not 0 <= capacity <= len(rows):\n        raise ValueError(\"invalid capacity\")\n    # Sort tickets descending by policy score with deterministic ID tie-break\n    ranked = sorted(rows,key=lambda row:(-ranking(row),row[0]))\n    picked = {row[0] for row in ranked[:capacity]}\n    assert len(picked)==capacity\n    # Count false positives inside capacity and missed positives outside\n    fp = sum(i in picked and not y for i,_,_,y in rows)\n    fn = sum(i not in picked and y for i,_,_,y in rows)\n    return fp+5*fn, fp, fn\n\n# Benchmark wait-time heuristic against trained model over 20 batches\ndef compare():\n    w = train()[\"weights\"]\n    policies = {\"wait\":lambda row:row[1],\n                # Store scored batch losses for wait heuristic and trained model\n                \"model\":lambda row:probability(w,row[2])}\n    costs = {name:[] for name in policies}\n    # Score each batch under both policies with a 40-ticket cap\n    for seed in range(100,120):\n        rows = new_batch(seed)\n        # Evaluate each policy under a fixed 40-ticket review capacity\n        for name,rule in policies.items():\n            loss,fp,fn = metrics(rows,rule,40)\n            assert metrics(rows[::-1],rule,40)==(loss,fp,fn)\n            # Record batch cost after verifying reverse-order invariance\n            costs[name].append(loss)\n    for name,values in costs.items():\n        print(name,\"mean cost per batch\",round(sum(values)/len(values),2))\n    # Compute per-batch cost savings of model over wait heuristic\n    diff = [w-m for w,m in zip(costs[\"wait\"],costs[\"model\"],strict=True)]\n    print(\"Mean savings\",round(sum(diff)/len(diff),2))\n    print(\"Batches won\",sum(d>0 for d in diff),\"of\",len(diff))\n\n# Run multi-batch policy comparison when executed as a script\nif __name__==\"__main__\":\n    compare()",
     "out": "wait mean cost per batch 74.75\nmodel mean cost per batch 61.25\nMean savings 13.5\nBatches won 16 of 20"
   },
   "lessons": [
@@ -70,7 +70,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Reconstruct the QueueWise test report",
-          "code": "tp,fp,fn,tn = 30,41,2,27\nn = tp+fp+fn+tn\nprint(\"accuracy\", (tp+tn)/n)\nprint(\"precision\", round(tp/(tp+fp),4))\nprint(\"recall\", tp/(tp+fn))\nprint(\"cost\", fp+5*fn)"
+          "code": "# Confusion matrix counts from the QueueWise evaluation split\ntp,fp,fn,tn = 30,41,2,27\nn = tp+fp+fn+tn\n# Compute accuracy, precision, recall, and asymmetric FN cost\nprint(\"accuracy\", (tp+tn)/n)\nprint(\"precision\", round(tp/(tp+fp),4))\nprint(\"recall\", tp/(tp+fn))\n# Weight missed positives 5x higher than false alarms\nprint(\"cost\", fp+5*fn)"
         },
         {
           "sim": "qwcost"
@@ -124,14 +124,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate (30, 41, 2, 27) before assigning (tp, fp, fn, tn). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Compute tp + fp + fn and tn before applying Add. Track units or tensor dimensions, then write the result beside n.",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "1": "Evaluate (30, 41, 2, 27) before assigning (tp, fp, fn, tn). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute tp + fp + fn and tn before applying Add. Track units or tensor dimensions, then write the result beside n.",
           "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -180,7 +180,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Raw KV-cache estimate · grouped-query example",
-          "code": "def cache_gib(tokens,batch):\n    return 2*32*8*128*2*tokens*batch/2**30\nprint(cache_gib(8192,4))\nassert cache_gib(8192,4)==cache_gib(16384,2)"
+          "code": "# Estimate FP16 KV-cache GiB for 32 layers, 8 KV heads, head_dim=128\ndef cache_gib(tokens,batch):\n    return 2*32*8*128*2*tokens*batch/2**30\n# Verify KV-cache size scales linearly with total tokens * batch\nprint(cache_gib(8192,4))\nassert cache_gib(8192,4)==cache_gib(16384,2)"
         },
         {
           "stage": "ADVANCED"
@@ -231,11 +231,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "The invariant is cache_gib(8192, 4) == cache_gib(16384, 2). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "1": "Return 2 * 32 * 8 * 128 * 2 * tokens * batch / 2 ** 30 to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "The invariant is cache_gib(8192, 4) == cache_gib(16384, 2). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "2": "Return 2 * 32 * 8 * 128 * 2 * tokens * batch / 2 ** 30 to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -284,7 +284,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Complete solution · standard library",
-          "code": "from collections import deque\ndef maxima(a,k):\n    if not 1<=k<=len(a):\n        raise ValueError(\"invalid window\")\n    q,out = deque(),[]\n    for i,x in enumerate(a):\n        while q and q[0]<=i-k:\n            q.popleft()\n        while q and a[q[-1]]<=x:\n            q.pop()\n        q.append(i)\n        if i>=k-1:\n            out.append(a[q[0]])\n    return out\nassert maxima([4,2,2,7,1],3)==[4,7,7]\nassert maxima([5,5,3,2],2)==[5,5,3]\nprint(maxima([3,1,4],1))"
+          "code": "# Compute sliding-window maxima in O(n) time using a monotonic deque\nfrom collections import deque\ndef maxima(a,k):\n    # Reject invalid window sizes outside [1, len(a)]\n    if not 1<=k<=len(a):\n        raise ValueError(\"invalid window\")\n    # Store indices in decreasing value order within window [i-k+1, i]\n    q,out = deque(),[]\n    for i,x in enumerate(a):\n        # Evict indices that have slid past the left window edge\n        while q and q[0]<=i-k:\n            q.popleft()\n        # Drop smaller tail elements that cannot win future windows\n        while q and a[q[-1]]<=x:\n            q.pop()\n        q.append(i)\n        # Emit the front index value once the first full window forms\n        if i>=k-1:\n            out.append(a[q[0]])\n    return out\n# Validate sliding-window outputs on standard and edge inputs\nassert maxima([4,2,2,7,1],3)==[4,7,7]\nassert maxima([5,5,3,2],2)==[5,5,3]\nprint(maxima([3,1,4],1))"
         },
         {
           "stage": "ADVANCED"
@@ -335,23 +335,23 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 2,
+        "line": 4,
         "guide": {
-          "14": "The invariant is maxima([4, 2, 2, 7, 1], 3) == [4, 7, 7]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "15": "The invariant is maxima([5, 5, 3, 2], 2) == [5, 5, 3]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "2": "Enter this branch only if not 1 <= k <= len(a) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "4": "Evaluate (deque(), []) before assigning (q, out). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "5": "Bind (i, x) to each item of enumerate(a). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "13": "Return out to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "3": "Stop the normal path with ValueError('invalid window'). Follow the nearest matching handler and check what state has already been written.",
-          "6": "Recheck q and q[0] <= i - k before every iteration. Identify the update or exit that guarantees termination.",
-          "8": "Recheck q and a[q[-1]] <= x before every iteration. Identify the update or exit that guarantees termination.",
-          "10": "Call q.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "11": "Enter this branch only if i >= k - 1 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "7": "Call q.popleft and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "9": "Call q.pop and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "12": "Call out.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "21": "The invariant is maxima([4, 2, 2, 7, 1], 3) == [4, 7, 7]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "22": "The invariant is maxima([5, 5, 3, 2], 2) == [5, 5, 3]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Enter this branch only if not 1 <= k <= len(a) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Evaluate (deque(), []) before assigning (q, out). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Bind (i, x) to each item of enumerate(a). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "19": "Return out to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "Stop the normal path with ValueError('invalid window'). Follow the nearest matching handler and check what state has already been written.",
+          "10": "Recheck q and q[0] <= i - k before every iteration. Identify the update or exit that guarantees termination.",
+          "13": "Recheck q and a[q[-1]] <= x before every iteration. Identify the update or exit that guarantees termination.",
+          "15": "Call q.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Enter this branch only if i >= k - 1 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "11": "Call q.popleft and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "Call q.pop and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Call out.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       }
     },
@@ -400,7 +400,7 @@ registerChapter({
         {
           "lang": "sql",
           "label": "SQLite · paste into a new in-memory database",
-          "code": "WITH teams(team) AS (VALUES ('A'),('B')),\nevents(id,ticket,team,ts,status) AS (\n  VALUES (1,1,'A',10,'open'),(2,1,'A',11,'done'),\n         (3,2,'A',10,'done'),(4,2,'A',10,'open')\n), ranked AS (\n SELECT *, ROW_NUMBER() OVER (\n   PARTITION BY ticket ORDER BY ts DESC,id DESC\n ) AS rn FROM events\n)\nSELECT t.team, COUNT(r.ticket) AS tickets,\n  1.0*SUM(CASE WHEN r.status='done' THEN 1 ELSE 0 END)\n  /NULLIF(COUNT(r.ticket),0) AS done_rate\nFROM teams t LEFT JOIN ranked r\n ON t.team=r.team AND r.rn=1\nGROUP BY t.team ORDER BY t.team"
+          "code": "-- Define team list and raw ticket status event log\nWITH teams(team) AS (VALUES ('A'),('B')),\nevents(id,ticket,team,ts,status) AS (\n  -- Seed sample ticket transition events across timestamps\n  VALUES (1,1,'A',10,'open'),(2,1,'A',11,'done'),\n         (3,2,'A',10,'done'),(4,2,'A',10,'open')\n-- Rank events per ticket by latest timestamp and tie-break id\n), ranked AS (\n SELECT *, ROW_NUMBER() OVER (\n   -- Order per-ticket history newest-first with id tie-breaker\n   PARTITION BY ticket ORDER BY ts DESC,id DESC\n ) AS rn FROM events\n)\n-- Aggregate latest ticket status per team and compute done rate\nSELECT t.team, COUNT(r.ticket) AS tickets,\n  1.0*SUM(CASE WHEN r.status='done' THEN 1 ELSE 0 END)\n  /NULLIF(COUNT(r.ticket),0) AS done_rate\n-- Preserve teams with zero tickets via LEFT JOIN\nFROM teams t LEFT JOIN ranked r\n ON t.team=r.team AND r.rn=1\nGROUP BY t.team ORDER BY t.team"
         },
         {
           "stage": "ADVANCED"
@@ -451,7 +451,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 5,
+        "line": 8,
         "guide": {}
       }
     },
@@ -533,7 +533,7 @@ registerChapter({
           "p": "Set aside 150 minutes. Spend 15 clarifying the prediction boundary, 35 auditing and splitting, 40 fitting a baseline and a challenger, 30 investigating failures and 30 preparing a reproducible handoff. Show an idea that failed and why you rejected it. The example enforces a modest completeness check on the submission."
         },
         {
-          "code": "required = {\"data card\",\"split\",\"baseline\",\"error slices\",\"tests\",\"run command\"}\nsubmitted = {\"baseline\",\"split\",\"tests\",\"run command\"}\nprint(\"still missing\",sorted(required-submitted))",
+          "code": "# Compare required take-home deliverables against submitted artifacts\nrequired = {\"data card\",\"split\",\"baseline\",\"error slices\",\"tests\",\"run command\"}\nsubmitted = {\"baseline\",\"split\",\"tests\",\"run command\"}\nprint(\"still missing\",sorted(required-submitted))",
           "label": "A take-home you can defend",
           "lang": "python",
           "verify": "run",
@@ -914,7 +914,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "lab_career.py",
-          "code": "import sqlite3\nrows = [(1,\"A\",4,0),(2,\"A\",4,1),(3,\"B\",2,0),(4,\"B\",6,1),(5,\"C\",5,0)]\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE e(id INTEGER,ticket TEXT,t INTEGER,flag INTEGER)\")\ndb.executemany(\"INSERT INTO e VALUES (?,?,?,?)\",rows)\nanswer = db.execute(\"\"\"\nWITH ranked AS (\n SELECT flag, ROW_NUMBER() OVER (\n  PARTITION BY ticket ORDER BY t DESC,id DESC) AS rn\n FROM e WHERE t<=?\n)\nSELECT COUNT(*),COALESCE(SUM(flag),0) FROM ranked WHERE rn=1\n\"\"\",(5,)).fetchone()\nlatest = {}\nfor i,key,t,flag in reversed(rows):\n    if t<=5 and (key not in latest or (t,i)>latest[key][:2]):\n        latest[key]=(t,i,flag)\nref = len(latest),sum(item[2] for item in latest.values())\nassert answer==ref==(3,1)\nprint(\"Tickets, reviews\",answer)",
+          "code": "# Load synthetic ticket flag events into an in-memory SQLite table\nimport sqlite3\nrows = [(1,\"A\",4,0),(2,\"A\",4,1),(3,\"B\",2,0),(4,\"B\",6,1),(5,\"C\",5,0)]\n# Create in-memory table and insert sample ticket flag events\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE e(id INTEGER,ticket TEXT,t INTEGER,flag INTEGER)\")\n# Query latest status per ticket up to t<=5 using ROW_NUMBER\ndb.executemany(\"INSERT INTO e VALUES (?,?,?,?)\",rows)\nanswer = db.execute(\"\"\"\nWITH ranked AS (\n SELECT flag, ROW_NUMBER() OVER (\n  PARTITION BY ticket ORDER BY t DESC,id DESC) AS rn\n FROM e WHERE t<=?\n)\nSELECT COUNT(*),COALESCE(SUM(flag),0) FROM ranked WHERE rn=1\n\"\"\",(5,)).fetchone()\n# Recompute the same latest-per-ticket reconciliation in pure Python\nlatest = {}\nfor i,key,t,flag in reversed(rows):\n    # Keep only the newest event per ticket at or before t=5\n    if t<=5 and (key not in latest or (t,i)>latest[key][:2]):\n        latest[key]=(t,i,flag)\n# Assert SQL and Python aggregations match exactly\nref = len(latest),sum(item[2] for item in latest.values())\nassert answer==ref==(3,1)\nprint(\"Tickets, reviews\",answer)",
           "out": "Tickets, reviews (3, 1)"
         },
         {
@@ -963,20 +963,20 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate [(1, 'A', 4, 0), (2, 'A', 4, 1), (3, 'B', 2, 0), (4, 'B', 6, 1)… before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Evaluate the arguments to sqlite3.connect and call it before binding db. Check the returned type. A function that mutates in place may return None.",
-          "3": "Call db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "4": "Call db.executemany and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "5": "Evaluate the arguments to db.execute('\\nWITH ranked AS (\\n SELECT flag, ROW_NUMBER() OVER… and call it before binding answer. Check the returned type. A function that mutates in place may return None.",
-          "13": "Evaluate {} before assigning latest. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "14": "Bind (i, key, t, flag) to each item of reversed(rows). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "17": "Evaluate (len(latest), sum((item[2] for item in latest.values()))) before assigning ref. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "18": "The invariant is answer == ref == (3, 1). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "15": "Enter this branch only if t <= 5 and (key not in latest or (t, i) > latest[key][:2]) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "16": "Evaluate (t, i, flag) before assigning latest[key]. Record its type and locate the first subsequent read. What shape or range does that read require?"
+          "2": "Evaluate [(1, 'A', 4, 0), (2, 'A', 4, 1), (3, 'B', 2, 0), (4, 'B', 6, 1)… before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate the arguments to sqlite3.connect and call it before binding db. Check the returned type. A function that mutates in place may return None.",
+          "5": "Call db.execute and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Call db.executemany and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "Evaluate the arguments to db.execute('\\nWITH ranked AS (\\n SELECT flag, ROW_NUMBER() OVER… and call it before binding answer. Check the returned type. A function that mutates in place may return None.",
+          "17": "Evaluate {} before assigning latest. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Bind (i, key, t, flag) to each item of reversed(rows). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "23": "Evaluate (len(latest), sum((item[2] for item in latest.values()))) before assigning ref. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "24": "The invariant is answer == ref == (3, 1). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Enter this branch only if t <= 5 and (key not in latest or (t, i) > latest[key][:2]) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "21": "Evaluate (t, i, flag) before assigning latest[key]. Record its type and locate the first subsequent read. What shape or range does that read require?"
         }
       }
     }

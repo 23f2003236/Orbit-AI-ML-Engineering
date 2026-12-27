@@ -68,7 +68,7 @@ registerChapter({
           "h": "Provider-agnostic adapter with strict Pydantic validation"
         },
         {
-          "code": "from dataclasses import dataclass\nfrom pydantic import BaseModel, ConfigDict, Field\n\nclass Triage(BaseModel):\n    model_config = ConfigDict(extra=\"forbid\", strict=True)\n    category: str = Field(pattern=\"^(billing|shipping|account|unknown)$\")\n    needs_human: bool\n\n@dataclass\nclass Reply:\n    data: Triage\n    in_tokens: int\n    cached_tokens: int\n\ndef parse_provider_json(raw_text: str, in_tok: int, cached_tok: int) -> Reply:\n    return Reply(data=Triage.model_validate_json(raw_text), in_tokens=in_tok, cached_tokens=cached_tok)\n\nr = parse_provider_json('{\"category\":\"shipping\",\"needs_human\":false}', 1400, 1024)\nprint(r.data.category, \"cache_ratio:\", round(r.cached_tokens / r.in_tokens, 2))",
+          "code": "# Define strict Pydantic schema and response wrapper for provider output\nfrom dataclasses import dataclass\nfrom pydantic import BaseModel, ConfigDict, Field\n\n# Disallow unknown fields and implicit type coercion on triage output\nclass Triage(BaseModel):\n    model_config = ConfigDict(extra=\"forbid\", strict=True)\n    category: str = Field(pattern=\"^(billing|shipping|account|unknown)$\")\n    # Require boolean escalation flag alongside constrained category enum\n    needs_human: bool\n\n@dataclass\n# Bundle validated payload with input and prompt-cache token counts\nclass Reply:\n    data: Triage\n    in_tokens: int\n    # Track cached token count separately for cost/cache-hit monitoring\n    cached_tokens: int\n\n# Parse raw JSON string directly into validated Reply dataclass\ndef parse_provider_json(raw_text: str, in_tok: int, cached_tok: int) -> Reply:\n    return Reply(data=Triage.model_validate_json(raw_text), in_tokens=in_tok, cached_tokens=cached_tok)\n\n# Verify JSON parsing and compute cached-to-input token ratio\nr = parse_provider_json('{\"category\":\"shipping\",\"needs_human\":false}', 1400, 1024)\nprint(r.data.category, \"cache_ratio:\", round(r.cached_tokens / r.in_tokens, 2))",
           "lang": "python",
           "label": "normalizing structured provider output behind Pydantic",
           "out": "shipping cache_ratio: 0.73",
@@ -123,10 +123,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 15,
+        "line": 21,
         "guide": {
-          "4": "Forbid extra keys and enforce strict types on extracted model outputs.",
-          "15": "Validate raw JSON in one Rust pass and wrap token/cache accounting in a normalized Reply."
+          "6": "Forbid extra keys and enforce strict types on extracted model outputs.",
+          "21": "Validate raw JSON in one Rust pass and wrap token/cache accounting in a normalized Reply."
         }
       }
     },
@@ -163,7 +163,7 @@ registerChapter({
           "h": "Prefix ordering and Batch API economics"
         },
         {
-          "code": "def build_messages(system_rules, tools_doc, user_query, request_ts):\n    # GOOD: static prefix stays byte-identical across all users and requests\n    static_prefix = f\"{system_rules}\\n\\n{tools_doc}\"\n    # Dynamic fields (timestamp, query, user context) go AFTER the static prefix\n    dynamic_tail = f\"timestamp={request_ts}\\nquestion={user_query}\"\n    return [\n        {\"role\": \"system\", \"content\": static_prefix},\n        {\"role\": \"user\", \"content\": dynamic_tail},\n    ]\n\nmsgs = build_messages(\"Follow policy strictly.\", \"TOOLS: lookup_v2\", \"return window?\", \"2026-12-24T10:00Z\")\nprint(\"prefix len:\", len(msgs[0][\"content\"]), \"dynamic len:\", len(msgs[1][\"content\"]))",
+          "code": "# Order system instructions and tools before dynamic per-request fields\ndef build_messages(system_rules, tools_doc, user_query, request_ts):\n    # GOOD: static prefix stays byte-identical across all users and requests\n    static_prefix = f\"{system_rules}\\n\\n{tools_doc}\"\n    # Dynamic fields (timestamp, query, user context) go AFTER the static prefix\n    # Dynamic fields (timestamp, query, user context) go AFTER the static prefix\n    dynamic_tail = f\"timestamp={request_ts}\\nquestion={user_query}\"\n    # Return chat messages preserving static prefix for provider KV caching\n    return [\n        {\"role\": \"system\", \"content\": static_prefix},\n        {\"role\": \"user\", \"content\": dynamic_tail},\n    # Close message list after appending dynamic user turn\n    ]\n\n# Build sample request and inspect static prefix vs dynamic tail lengths\nmsgs = build_messages(\"Follow policy strictly.\", \"TOOLS: lookup_v2\", \"return window?\", \"2026-12-24T10:00Z\")\nprint(\"prefix len:\", len(msgs[0][\"content\"]), \"dynamic len:\", len(msgs[1][\"content\"]))",
           "lang": "python",
           "label": "cache-friendly prompt layout (static prefix, dynamic tail)",
           "out": "prefix len: 41 dynamic len: 51",
@@ -218,10 +218,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Keep system rules and tool schemas together in a byte-identical static prefix.",
-          "4": "Append timestamps and user queries only in the trailing dynamic section."
+          "3": "Keep system rules and tool schemas together in a byte-identical static prefix.",
+          "6": "Append timestamps and user queries only in the trailing dynamic section."
         }
       },
       "appliedQuiz": true
@@ -253,7 +253,7 @@ registerChapter({
           "h": "Full jitter backoff, Retry-After and asyncio.Semaphore"
         },
         {
-          "code": "import random\n\ndef retry_delay(attempt: int, retry_after: float | None = None, base: float = 0.5, cap: float = 16.0) -> float:\n    if retry_after is not None and retry_after > 0:\n        # Respect server-provided Retry-After plus tiny jitter\n        return retry_after + random.uniform(0.0, 0.25)\n    # Full jitter spreads synchronized callers across [0, min(cap, base * 2**attempt)]\n    ceiling = min(cap, base * (2 ** attempt))\n    return random.uniform(0.0, ceiling)\n\nrandom.seed(7)\nprint(\"delays:\", [round(retry_delay(a), 2) for a in range(5)])\nprint(\"with Retry-After=3:\", round(retry_delay(0, retry_after=3.0), 2))",
+          "code": "# Compute retry sleep duration using Retry-After or exponential full jitter\nimport random\n\ndef retry_delay(attempt: int, retry_after: float | None = None, base: float = 0.5, cap: float = 16.0) -> float:\n    if retry_after is not None and retry_after > 0:\n        # Respect server-provided Retry-After plus tiny jitter\n        return retry_after + random.uniform(0.0, 0.25)\n    # Full jitter spreads synchronized callers across [0, min(cap, base * 2**attempt)]\n    ceiling = min(cap, base * (2 ** attempt))\n    return random.uniform(0.0, ceiling)\n\n# Seed PRNG and inspect backoff samples across attempts and Retry-After\nrandom.seed(7)\nprint(\"delays:\", [round(retry_delay(a), 2) for a in range(5)])\nprint(\"with Retry-After=3:\", round(retry_delay(0, retry_after=3.0), 2))",
           "lang": "python",
           "label": "full-jitter exponential backoff respecting Retry-After",
           "out": "delays: [0.16, 0.15, 1.3, 0.29, 4.29]\nwith Retry-After=3: 3.09",
@@ -308,11 +308,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 7,
+        "line": 8,
         "guide": {
-          "3": "Prefer the server's Retry-After header when present instead of guessing a smaller wait.",
-          "7": "Cap exponential growth at a maximum delay before sampling uniform jitter.",
-          "8": "Sample uniformly in [0, ceiling] to decorrelate concurrent workers."
+          "4": "Prefer the server's Retry-After header when present instead of guessing a smaller wait.",
+          "8": "Cap exponential growth at a maximum delay before sampling uniform jitter.",
+          "9": "Sample uniformly in [0, ceiling] to decorrelate concurrent workers."
         }
       }
     },
@@ -347,7 +347,7 @@ registerChapter({
           "h": "Table-preserving chunking and scanned-page detection"
         },
         {
-          "code": "def inspect_pages(pages):\n    manifest = []\n    for page_no, text in enumerate(pages, 1):\n        cleaned = text.strip()\n        if len(cleaned) < 20:\n            manifest.append({\"page\": page_no, \"route\": \"ocr\", \"chars\": len(cleaned)})\n        else:\n            manifest.append({\"page\": page_no, \"route\": \"native\", \"chars\": len(cleaned)})\n    return manifest\n\npages = [\"Section 1: Refund policy allows 30 days.\", \"   \", \"| Tier | Days |\\n|---|---|\\n| Pro | 30 |\"]\nprint(inspect_pages(pages))",
+          "code": "# Route PDF pages between OCR and native text extraction by character count\ndef inspect_pages(pages):\n    manifest = []\n    for page_no, text in enumerate(pages, 1):\n        # Strip whitespace before checking whether a page contains usable text\n        cleaned = text.strip()\n        # Flag sparse or blank scanned pages (<20 chars) for OCR processing\n        if len(cleaned) < 20:\n            manifest.append({\"page\": page_no, \"route\": \"ocr\", \"chars\": len(cleaned)})\n        else:\n            # Keep dense machine-readable pages on the faster native text path\n            manifest.append({\"page\": page_no, \"route\": \"native\", \"chars\": len(cleaned)})\n    return manifest\n\n# Classify sample native, blank, and markdown table pages\npages = [\"Section 1: Refund policy allows 30 days.\", \"   \", \"| Tier | Days |\\n|---|---|\\n| Pro | 30 |\"]\nprint(inspect_pages(pages))",
           "lang": "python",
           "label": "detecting scanned/empty pages before chunking",
           "out": "[{'page': 1, 'route': 'native', 'chars': 40}, {'page': 2, 'route': 'ocr', 'chars': 0}, {'page': 3, 'route': 'native', 'chars': 38}]",
@@ -402,10 +402,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 4,
+        "line": 7,
         "guide": {
-          "4": "Route pages with nearly zero extracted text to OCR instead of silently indexing empty chunks.",
-          "7": "Record page number and routing decision in an explicit ingestion manifest."
+          "7": "Route pages with nearly zero extracted text to OCR instead of silently indexing empty chunks.",
+          "11": "Record page number and routing decision in an explicit ingestion manifest."
         }
       }
     },
@@ -437,7 +437,7 @@ registerChapter({
           "h": "Computing ColBERT MaxSim in Python"
         },
         {
-          "code": "import numpy as np\n\ndef maxsim(query_toks: np.ndarray, doc_toks: np.ndarray) -> float:\n    # query_toks: (Q, D), doc_toks: (N, D), L2-normalized\n    sim_matrix = query_toks @ doc_toks.T          # (Q, N)\n    return float(sim_matrix.max(axis=1).sum())    # best doc token per query token\n\nq = np.array([[1.0, 0.0], [0.0, 1.0]])\ndoc_match = np.array([[1.0, 0.0], [0.0, 1.0], [0.5, 0.5]])\ndoc_partial = np.array([[1.0, 0.0], [1.0, 0.0]])\nprint(\"exact match MaxSim:\", maxsim(q, doc_match), \"partial:\", maxsim(q, doc_partial))",
+          "code": "# Compute ColBERT late-interaction MaxSim score across token embeddings\nimport numpy as np\n\ndef maxsim(query_toks: np.ndarray, doc_toks: np.ndarray) -> float:\n    # query_toks: (Q, D), doc_toks: (N, D), L2-normalized\n    sim_matrix = query_toks @ doc_toks.T          # (Q, N)\n    return float(sim_matrix.max(axis=1).sum())    # best doc token per query token\n\n# Construct normalized toy query and document token matrices\nq = np.array([[1.0, 0.0], [0.0, 1.0]])\ndoc_match = np.array([[1.0, 0.0], [0.0, 1.0], [0.5, 0.5]])\ndoc_partial = np.array([[1.0, 0.0], [1.0, 0.0]])\n# Compare MaxSim scores between full-coverage and partial-match documents\nprint(\"exact match MaxSim:\", maxsim(q, doc_match), \"partial:\", maxsim(q, doc_partial))",
           "lang": "python",
           "label": "ColBERT MaxSim late-interaction scoring",
           "out": "exact match MaxSim: 2.0 partial: 1.0",
@@ -492,10 +492,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 5,
+        "line": 6,
         "guide": {
-          "4": "Compute pairwise similarities between every query token and every document token.",
-          "5": "Take the max over document tokens (axis=1) for each query token and sum."
+          "5": "Compute pairwise similarities between every query token and every document token.",
+          "6": "Take the max over document tokens (axis=1) for each query token and sum."
         }
       }
     },
@@ -537,7 +537,7 @@ registerChapter({
           "setup": "llmapis"
         },
         {
-          "code": "import json, re\n\nEMAIL_RE = re.compile(r\"[\\w.+-]+@[\\w-]+\\.[\\w.]+\")\n\ndef redact_pii(text: str):\n    mapping = {}\n    def repl(m):\n        tok = f\"<EMAIL_{len(mapping) + 1}>\"\n        mapping[tok] = m.group(0)\n        return tok\n    return EMAIL_RE.sub(repl, text), mapping\n\ndef verify_output(raw: str, max_discount: int = 20):\n    obj = json.loads(raw)\n    if set(obj) != {\"action\", \"discount_pct\"}: raise ValueError(\"schema\")\n    if type(obj[\"discount_pct\"]) is not int or not 0 <= obj[\"discount_pct\"] <= max_discount:\n        raise ValueError(\"policy violation\")\n    return obj\n\nclean, vault = redact_pii(\"Refund alice@example.com immediately\")\nprint(\"redacted:\", clean, \"vault keys:\", list(vault))\nprint(\"verified:\", verify_output('{\"action\":\"propose_refund\",\"discount_pct\":15}'))",
+          "code": "# Precompile email regex for reversible PII redaction before LLM calls\nimport json, re\n\nEMAIL_RE = re.compile(r\"[\\w.+-]+@[\\w-]+\\.[\\w.]+\")\n\n# Replace detected emails with numbered placeholders and store vault mapping\ndef redact_pii(text: str):\n    mapping = {}\n    def repl(m):\n        # Mint deterministic placeholder tokens to allow post-response rehydration\n        tok = f\"<EMAIL_{len(mapping) + 1}>\"\n        mapping[tok] = m.group(0)\n        return tok\n    # Substitute all matched emails and return sanitized text plus vault\n    return EMAIL_RE.sub(repl, text), mapping\n\n# Enforce exact JSON keys and discount cap policy on model output\ndef verify_output(raw: str, max_discount: int = 20):\n    obj = json.loads(raw)\n    if set(obj) != {\"action\", \"discount_pct\"}: raise ValueError(\"schema\")\n    # Reject non-integer or out-of-range discounts before downstream execution\n    if type(obj[\"discount_pct\"]) is not int or not 0 <= obj[\"discount_pct\"] <= max_discount:\n        raise ValueError(\"policy violation\")\n    return obj\n\n# Redact sample input and validate a policy-compliant JSON response\nclean, vault = redact_pii(\"Refund alice@example.com immediately\")\nprint(\"redacted:\", clean, \"vault keys:\", list(vault))\nprint(\"verified:\", verify_output('{\"action\":\"propose_refund\",\"discount_pct\":15}'))",
           "lang": "python",
           "label": "Reference lab · PII redaction + policy-bounded output guardrail",
           "out": "redacted: Refund <EMAIL_1> immediately vault keys: ['<EMAIL_1>']\nverified: {'action': 'propose_refund', 'discount_pct': 15}",
@@ -580,11 +580,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 14,
+        "line": 19,
         "guide": {
-          "5": "Store a temporary placeholder-to-secret map locally so PII stays off the LLM wire.",
-          "13": "Validate exact output keys before checking policy limits.",
-          "14": "Enforce strict integer type and business discount cap in host code."
+          "7": "Store a temporary placeholder-to-secret map locally so PII stays off the LLM wire.",
+          "18": "Validate exact output keys before checking policy limits.",
+          "19": "Enforce strict integer type and business discount cap in host code."
         }
       }
     }

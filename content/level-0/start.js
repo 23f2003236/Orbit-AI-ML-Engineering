@@ -42,7 +42,7 @@ registerChapter({
           "h": "Predict the result"
         },
         {
-          "code": "age = 12\nlimit = 30\nprint(age <= limit)",
+          "code": "# Set an input value and an upper-bound threshold\nage = 12\nlimit = 30\n# Evaluate whether age is within the allowed limit (True)\nprint(age <= limit)",
           "lang": "python",
           "label": "Read from top to bottom",
           "out": "True"
@@ -86,11 +86,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate 12 before assigning age. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Evaluate 30 before assigning limit. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate 12 before assigning age. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate 30 before assigning limit. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -126,7 +126,7 @@ registerChapter({
           "h": "Predict the result"
         },
         {
-          "code": "score = 0.82\nprint(score >= 0.8)\nprint(score >= 0.9)",
+          "code": "# Store a model confidence score between 0.0 and 1.0\nscore = 0.82\n# Check the score against two decision thresholds (0.8 passes, 0.9 fails)\nprint(score >= 0.8)\nprint(score >= 0.9)",
           "lang": "python",
           "label": "Read from top to bottom",
           "out": "True\nFalse"
@@ -170,11 +170,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 0,
+        "line": 1,
         "guide": {
-          "0": "Evaluate 0.82 before assigning score. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate 0.82 before assigning score. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -214,7 +214,7 @@ registerChapter({
           "h": "Predict the result"
         },
         {
-          "code": "tickets = 3\nminutes_each = 4\ntotal = tickets * minutes_each\ntickets = 5\nprint(total)",
+          "code": "# Set initial ticket count and handling time per ticket\ntickets = 3\nminutes_each = 4\n# Compute total minutes using the current value of tickets (12)\ntotal = tickets * minutes_each\n# Reassigning tickets later does not retroactively change total\ntickets = 5\nprint(total)",
           "lang": "python",
           "label": "Read from top to bottom",
           "out": "12"
@@ -258,13 +258,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate 3 before assigning tickets. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Evaluate 4 before assigning minutes_each. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Compute tickets and minutes_each before applying Mult. Track units or tensor dimensions, then write the result beside total.",
-          "3": "Evaluate 5 before assigning tickets. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate 3 before assigning tickets. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate 4 before assigning minutes_each. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Compute tickets and minutes_each before applying Mult. Track units or tensor dimensions, then write the result beside total.",
+          "6": "Evaluate 5 before assigning tickets. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -307,7 +307,7 @@ registerChapter({
           "setup": "start"
         },
         {
-          "code": "budget = 20\nspent = 6 + 9\nremaining = budget - spent\nprint(remaining)\nprint(remaining >= 5)",
+          "code": "# Set starting budget and sum two expense items\nbudget = 20\nspent = 6 + 9\n# Subtract total spent from budget and check if at least 5 remains\nremaining = budget - spent\nprint(remaining)\nprint(remaining >= 5)",
           "lang": "python",
           "label": "Reference solution · run and modify",
           "out": "5\nTrue"
@@ -357,13 +357,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate 20 before assigning budget. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Compute 6 and 9 before applying Add. Track units or tensor dimensions, then write the result beside spent.",
-          "2": "Compute budget and spent before applying Sub. Track units or tensor dimensions, then write the result beside remaining.",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate 20 before assigning budget. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute 6 and 9 before applying Add. Track units or tensor dimensions, then write the result beside spent.",
+          "4": "Compute budget and spent before applying Sub. Track units or tensor dimensions, then write the result beside remaining.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     }

@@ -55,7 +55,7 @@ registerChapter({
         {
           "lang": "powershell",
           "label": "Optional local cluster with kind, Docker and kubectl installed",
-          "code": "kind create cluster --name qw-lab\ndocker build -t queuewise:local .\nkind load docker-image queuewise:local --name qw-lab\nkubectl --context kind-qw-lab apply -f k8s/local.yaml\nkubectl --context kind-qw-lab rollout status deployment/queuewise"
+          "code": "# Create local kind cluster, build image, and load it into nodes\nkind create cluster --name qw-lab\ndocker build -t queuewise:local .\nkind load docker-image queuewise:local --name qw-lab\n# Apply manifests and wait for Deployment rollout completion\nkubectl --context kind-qw-lab apply -f k8s/local.yaml\nkubectl --context kind-qw-lab rollout status deployment/queuewise"
         },
         {
           "stage": "ADVANCED"
@@ -106,7 +106,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -155,7 +155,7 @@ registerChapter({
         {
           "lang": "powershell",
           "label": "Read the local control plane’s view",
-          "code": "kubectl --context kind-qw-lab get nodes -o wide\nkubectl --context kind-qw-lab get deployments,replicasets,pods -o wide\nkubectl --context kind-qw-lab get events --sort-by=.metadata.creationTimestamp"
+          "code": "# Inspect cluster nodes, workload hierarchy, and chronological events\nkubectl --context kind-qw-lab get nodes -o wide\nkubectl --context kind-qw-lab get deployments,replicasets,pods -o wide\nkubectl --context kind-qw-lab get events --sort-by=.metadata.creationTimestamp"
         },
         {
           "stage": "ADVANCED"
@@ -206,7 +206,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -255,7 +255,7 @@ registerChapter({
         {
           "lang": "yaml",
           "label": "Container fragment · add a startup probe for a slow model",
-          "code": "startupProbe:\n  httpGet:\n    path: /ready\n    port: http\n  periodSeconds: 5\n  failureThreshold: 24\nreadinessProbe:\n  httpGet: {path: /ready, port: http}\n  periodSeconds: 5\nlivenessProbe:\n  httpGet: {path: /health, port: http}\n  periodSeconds: 10"
+          "code": "# Allow up to 120s (24 * 5s) for slow model startup before liveness checks\nstartupProbe:\n  httpGet:\n    path: /ready\n    # Probe named HTTP port every 5s up to 24 failures during startup\n    port: http\n  periodSeconds: 5\n  failureThreshold: 24\n# Gate Service traffic on /ready and restart pods failing /health\nreadinessProbe:\n  httpGet: {path: /ready, port: http}\n  periodSeconds: 5\n# Restart container if /health stops responding every 10s\nlivenessProbe:\n  httpGet: {path: /health, port: http}\n  periodSeconds: 10"
         },
         {
           "stage": "ADVANCED"
@@ -306,7 +306,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 2,
+        "line": 3,
         "guide": {}
       }
     },
@@ -355,7 +355,7 @@ registerChapter({
         {
           "lang": "yaml",
           "label": "Deployment spec fragment · illustrative rolling policy",
-          "code": "replicas: 2\nstrategy:\n  type: RollingUpdate\n  rollingUpdate:\n    maxSurge: 1\n    maxUnavailable: 0\nminReadySeconds: 5\nprogressDeadlineSeconds: 300"
+          "code": "# Maintain full capacity during rolling updates (zero unavailable pods)\nreplicas: 2\nstrategy:\n  # Replace pods incrementally without dropping available capacity\n  type: RollingUpdate\n  rollingUpdate:\n    # Surge one extra pod at a time and require 5s readiness stability\n    maxSurge: 1\n    maxUnavailable: 0\nminReadySeconds: 5\n# Mark rollout failed if no progress occurs within 5 minutes\nprogressDeadlineSeconds: 300"
         },
         {
           "stage": "ADVANCED"
@@ -406,7 +406,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -455,7 +455,7 @@ registerChapter({
         {
           "lang": "powershell",
           "label": "Inspect and forward the local Service · keep this terminal open",
-          "code": "kubectl --context kind-qw-lab get pods --show-labels\nkubectl --context kind-qw-lab describe service queuewise\nkubectl --context kind-qw-lab get endpointslices -l kubernetes.io/service-name=queuewise\nkubectl --context kind-qw-lab port-forward service/queuewise 8080:80"
+          "code": "# Inspect pod labels, Service configuration, and EndpointSlices\nkubectl --context kind-qw-lab get pods --show-labels\nkubectl --context kind-qw-lab describe service queuewise\nkubectl --context kind-qw-lab get endpointslices -l kubernetes.io/service-name=queuewise\n# Forward localhost:8080 to Service port 80 while terminal stays open\nkubectl --context kind-qw-lab port-forward service/queuewise 8080:80"
         },
         {
           "stage": "ADVANCED"
@@ -506,7 +506,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -555,7 +555,7 @@ registerChapter({
         {
           "lang": "yaml",
           "label": "Non-sensitive example · separate object, no credentials",
-          "code": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: queue-settings-v1\ndata:\n  log_level: \"INFO\"\n  environment: \"lab\""
+          "code": "# Store non-sensitive runtime configuration in a versioned ConfigMap\napiVersion: v1\nkind: ConfigMap\n# Name the ConfigMap with an explicit immutable version suffix\nmetadata:\n  name: queue-settings-v1\n# Define plain key-value settings mounted or injected into pods\ndata:\n  log_level: \"INFO\"\n  environment: \"lab\""
         },
         {
           "stage": "ADVANCED"
@@ -606,7 +606,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -655,7 +655,7 @@ registerChapter({
         {
           "lang": "yaml",
           "label": "Optional HPA resource · needs metrics support in the cluster",
-          "code": "apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: queuewise\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: queuewise\n  minReplicas: 2\n  maxReplicas: 5\n  metrics:\n    - type: Resource\n      resource:\n        name: cpu\n        target: {type: Utilization, averageUtilization: 60}"
+          "code": "# Configure HorizontalPodAutoscaler targeting the queuewise Deployment\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\n# Name the HPA resource after the target service\nmetadata:\n  name: queuewise\nspec:\n  # Point autoscaler at the queuewise Deployment in apps/v1\n  scaleTargetRef:\n    apiVersion: apps/v1\n    # Reference the Deployment object to scale\n    kind: Deployment\n    name: queuewise\n  # Scale between 2 and 5 replicas around 60% average CPU utilization\n  minReplicas: 2\n  maxReplicas: 5\n  # Target 60% average CPU utilization across scaled pods\n  metrics:\n    - type: Resource\n      resource:\n        # Scale pods based on average CPU utilization\n        name: cpu\n        target: {type: Utilization, averageUtilization: 60}"
         },
         {
           "sim": "qwhpa"
@@ -709,7 +709,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -758,7 +758,7 @@ registerChapter({
         {
           "lang": "powershell",
           "label": "Read-only checks in the named local context",
-          "code": "$ctx = \"kind-qw-lab\"\nkubectl --context $ctx get pods -l app=queuewise -o wide\n$pod = kubectl --context $ctx get pods -l app=queuewise -o jsonpath='{.items[0].metadata.name}'\nkubectl --context $ctx describe pod $pod\nkubectl --context $ctx logs $pod -c api --tail=50\n# Only after a restart, on the affected Pod:\nkubectl --context $ctx logs $pod -c api --previous\nkubectl --context $ctx rollout history deployment/queuewise"
+          "code": "# Target the kind context and list pods matching app=queuewise\n$ctx = \"kind-qw-lab\"\nkubectl --context $ctx get pods -l app=queuewise -o wide\n# Grab first pod name, inspect events, and tail recent container logs\n$pod = kubectl --context $ctx get pods -l app=queuewise -o jsonpath='{.items[0].metadata.name}'\nkubectl --context $ctx describe pod $pod\nkubectl --context $ctx logs $pod -c api --tail=50\n# Only after a restart, on the affected Pod:\n# Check prior crashed container logs and Deployment rollout history\nkubectl --context $ctx logs $pod -c api --previous\nkubectl --context $ctx rollout history deployment/queuewise"
         },
         {
           "stage": "ADVANCED"
@@ -809,7 +809,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 0,
+        "line": 1,
         "guide": {}
       }
     },
@@ -858,7 +858,7 @@ registerChapter({
         {
           "lang": "yaml",
           "label": "Three file excerpts · create each path separately",
-          "code": "# qw-chart/Chart.yaml\napiVersion: v2\nname: qw-chart\nversion: 0.1.0\n---\n# qw-chart/values.yaml\nenvironment: lab\n---\n# qw-chart/templates/settings.yaml\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: {{ .Release.Name }}-settings\ndata:\n  environment: {{ .Values.environment | quote }}"
+          "code": "# qw-chart/Chart.yaml\n# Chart metadata declaring Helm v2 schema, name, and version\napiVersion: v2\nname: qw-chart\n# Separate multi-document YAML stream for values file\nversion: 0.1.0\n---\n# qw-chart/values.yaml\n# Default values consumed by Helm template rendering\nenvironment: lab\n---\n# qw-chart/templates/settings.yaml\n# Templated ConfigMap deriving name and data from release values\napiVersion: v1\nkind: ConfigMap\n# Name ConfigMap dynamically with the Helm release prefix\nmetadata:\n  name: {{ .Release.Name }}-settings\n# Inject quoted environment setting from Helm values\ndata:\n  environment: {{ .Values.environment | quote }}"
         },
         {
           "stage": "ADVANCED"
@@ -909,7 +909,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -955,7 +955,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "lab_k8s.py",
-          "code": "def peaks(replicas,old,new):\n    return [(replicas-i)*old+(i+1)*new for i in range(replicas)]\nfor old,new in [(2,2),(2,3)]:\n    stages = peaks(2,old,new)\n    print(\"Required GiB\",stages,\"peak\",max(stages))\nassert peaks(2,2,3)==[7,8]\nassert not any(free>=2 for free in [1,1])",
+          "code": "# Compute total cluster memory demand at each rolling-update step\ndef peaks(replicas,old,new):\n    # Sum old and new pod memory across each rolling replacement step\n    return [(replicas-i)*old+(i+1)*new for i in range(replicas)]\n# Compare memory peaks for 2->2 GiB vs 2->3 GiB container upgrades\nfor old,new in [(2,2),(2,3)]:\n    stages = peaks(2,old,new)\n    # Print per-step cluster memory requirements and peak GiB\n    print(\"Required GiB\",stages,\"peak\",max(stages))\n# Confirm 2 GiB surge stalls when nodes have only 1 GiB free each\nassert peaks(2,2,3)==[7,8]\nassert not any(free>=2 for free in [1,1])",
           "out": "Required GiB [6, 6] peak 6\nRequired GiB [7, 8] peak 8"
         },
         {
@@ -1004,14 +1004,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 1,
+        "line": 3,
         "guide": {
-          "2": "Bind (old, new) to each item of [(2, 2), (2, 3)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "5": "The invariant is peaks(2, 2, 3) == [7, 8]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "6": "The invariant is not any((free >= 2 for free in [1, 1])). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "1": "Return [(replicas - i) * old + (i + 1) * new for i in range(replicas)] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "3": "Evaluate the arguments to peaks and call it before binding stages. Check the returned type. A function that mutates in place may return None.",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Bind (old, new) to each item of [(2, 2), (2, 3)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "10": "The invariant is peaks(2, 2, 3) == [7, 8]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "11": "The invariant is not any((free >= 2 for free in [1, 1])). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "3": "Return [(replicas - i) * old + (i + 1) * new for i in range(replicas)] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "6": "Evaluate the arguments to peaks and call it before binding stages. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     }

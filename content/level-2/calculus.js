@@ -21,7 +21,7 @@ registerChapter({
     ],
     "give": "Submit a one-page report with the observed change, sensitivity bounds, an annotated chart and a recommendation. State the sign convention. Include a rerun with the upper bound doubled.",
     "review": "A negative after-minus-before value means a shorter wait. If the bound spans zero, audit which tickets stopped reporting before claiming improvement. Even complete records would need a credible comparison design for causal attribution.",
-    "code": "from random import Random\nfrom statistics import mean\nbefore = [10,12,8,14,16,12]\nafter = [5,7,None,None,9,7]\ndef observed(x):\n    return [v for v in x if v is not None]\ndef bounds(x,cap):\n    known = observed(x)\n    missing = len(x)-len(known)\n    return sum(known)/len(x),(sum(known)+cap*missing)/len(x)\ndef change(cap):\n    a,b = bounds(before,cap),bounds(after,cap)\n    return round(b[0]-a[1],2),round(b[1]-a[0],2)\n\na,b = observed(before),observed(after)\nrng = Random(18)\ndraws = sorted(mean(rng.choices(b,k=len(b)))-mean(rng.choices(a,k=len(a)))\n               for _ in range(2000))\nprint(\"Missing\",len(before)-len(a),len(after)-len(b))\nprint(\"Observed change\",mean(b)-mean(a))\nprint(\"Observed bootstrap\",round(draws[50],2),round(draws[1949],2))\nprint(\"Bounds at 60 and 120\",change(60),change(120))\nassert change(60)[0]<0<change(60)[1]",
+    "code": "from random import Random\nfrom statistics import mean\n# Observed wait times before and after (with two missing post entries)\nbefore = [10,12,8,14,16,12]\nafter = [5,7,None,None,9,7]\n# Extract non-missing observations\ndef observed(x):\n    return [v for v in x if v is not None]\n# Compute zero-imputed lower bound and cap-imputed upper bound on the mean\ndef bounds(x,cap):\n    known = observed(x)\n    missing = len(x)-len(known)\n    return sum(known)/len(x),(sum(known)+cap*missing)/len(x)\n# Compute min/max possible change in mean between before and after at a given cap\ndef change(cap):\n    a,b = bounds(before,cap),bounds(after,cap)\n    return round(b[0]-a[1],2),round(b[1]-a[0],2)\n\n# Run 2000-draw bootstrap on observed values only (ignoring missingness)\na,b = observed(before),observed(after)\nrng = Random(18)\ndraws = sorted(mean(rng.choices(b,k=len(b)))-mean(rng.choices(a,k=len(a)))\n               for _ in range(2000))\n# Compare naive observed CI against missingness-aware sensitivity bounds\nprint(\"Missing\",len(before)-len(a),len(after)-len(b))\nprint(\"Observed change\",mean(b)-mean(a))\nprint(\"Observed bootstrap\",round(draws[50],2),round(draws[1949],2))\nprint(\"Bounds at 60 and 120\",change(60),change(120))\n# Verify that sensitivity bounds at cap=60 still straddle zero\nassert change(60)[0]<0<change(60)[1]",
     "out": "Missing 0 2\nObserved change -5\nObserved bootstrap -7.5 -2.5\nBounds at 60 and 120 (-7.33, 12.67) (-7.33, 32.67)"
   },
   "lessons": [
@@ -65,7 +65,7 @@ registerChapter({
           "mcap": "The derivative DEFINITION: the average rate of change over h, taken as h shrinks to zero. Average speed → speedometer reading. One limit, all of calculus."
         },
         {
-          "code": "import numpy as np\n\ndef f(x):                 # a smooth curve: f(x) = x²\n    return x * x\n\na = 3.0\nfor h in (1.0, 0.1, 0.01, 0.001, 1e-6):\n    secant = (f(a + h) - f(a)) / h\n    print(f\"h={h:<8} secant slope = {secant:.6f}\")\n\nprint(\"true derivative 2a = 6 → the secants converge to it\")",
+          "code": "import numpy as np\n\ndef f(x):                 # a smooth curve: f(x) = x²\n    return x * x\n\n# Compute shrinking secant slopes around a = 3.0 to approximate f'(3)\na = 3.0\nfor h in (1.0, 0.1, 0.01, 0.001, 1e-6):\n    # Difference quotient (f(a+h) - f(a)) / h\n    secant = (f(a + h) - f(a)) / h\n    print(f\"h={h:<8} secant slope = {secant:.6f}\")\n\n# Compare numerical limit against exact analytical derivative 2a = 6\nprint(\"true derivative 2a = 6 → the secants converge to it\")",
           "lang": "python",
           "label": "feel the limit numerically",
           "out": "h=1.0      secant slope = 7.000000\nh=0.1      secant slope = 6.100000\nh=0.01     secant slope = 6.010000\nh=0.001    secant slope = 6.001000\nh=1e-06    secant slope = 6.000001\ntrue derivative 2a = 6 → the secants converge to it"
@@ -173,12 +173,12 @@ registerChapter({
         "block": 7,
         "line": 3,
         "guide": {
-          "5": "Evaluate 3.0 before assigning a. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Bind h to each item of (1.0, 0.1, 0.01, 0.001, 1e-06). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Evaluate 3.0 before assigning a. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Bind h to each item of (1.0, 0.1, 0.01, 0.001, 1e-06). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "3": "Return x * x to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "7": "Compute f(a + h) - f(a) and h before applying Div. Track units or tensor dimensions, then write the result beside secant.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "9": "Compute f(a + h) - f(a) and h before applying Div. Track units or tensor dimensions, then write the result beside secant.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -264,7 +264,7 @@ registerChapter({
           "mcap": "The big three. Note ln's derivative 1/x is why logarithmic losses keep gradients alive even when values are tiny — a stability detail you will reuse in the loss-functions lesson."
         },
         {
-          "code": "from sympy import symbols, diff, exp, log\n\nx = symbols(\"x\")\n\nprint(\"d/dx x²     :\", diff(x**2, x))\nprint(\"d/dx x³-4x  :\", diff(x**3 - 4*x, x))\nprint(\"d/dx e^(x)  :\", diff(exp(x), x))\nprint(\"d/dx ln(x)  :\", diff(log(x), x))\nprint(\"d/dx x·e^x  :\", diff(x * exp(x), x))     # product rule",
+          "code": "from sympy import symbols, diff, exp, log\n\n# Declare symbolic variable x for exact differentiation\nx = symbols(\"x\")\n\n# Differentiate polynomial, exponential, log, and product expressions\nprint(\"d/dx x²     :\", diff(x**2, x))\nprint(\"d/dx x³-4x  :\", diff(x**3 - 4*x, x))\nprint(\"d/dx e^(x)  :\", diff(exp(x), x))\n# Log and product-rule derivatives\nprint(\"d/dx ln(x)  :\", diff(log(x), x))\nprint(\"d/dx x·e^x  :\", diff(x * exp(x), x))     # product rule",
           "lang": "python",
           "label": "sympy: symbolic derivatives on demand",
           "out": "d/dx x²     : 2*x\nd/dx x³-4x  : 3*x**2 - 4\nd/dx e^(x)  : exp(x)\nd/dx ln(x)  : 1/x\nd/dx x·e^x  : (x + 1)*exp(x)"
@@ -287,7 +287,7 @@ registerChapter({
           "mcap": "Sign-watching locates hills and valleys: maxima/minima live at critical points. The second derivative tells WHICH: f'' &gt; 0 bowl (minimum), f'' &lt; 0 dome (maximum) — the curvature test."
         },
         {
-          "code": "from sympy import symbols, diff, solve, Poly\nimport sympy\n\nx = symbols(\"x\")\nf = x**3 - 6*x**2 + 9*x + 1          # wavy loss surface\n\ncrit = solve(diff(f, x), x)\nprint(\"critical points:\", crit)\n\nf2 = diff(f, x, 2)                    # second derivative\nfor c in crit:\n    print(f\"x={c}: f''={f2.subs(x, c)} →\",\n          \"MINIMUM\" if f2.subs(x, c) > 0 else \"MAXIMUM\")",
+          "code": "from sympy import symbols, diff, solve, Poly\nimport sympy\n\n# Define a cubic function with both a local minimum and local maximum\nx = symbols(\"x\")\nf = x**3 - 6*x**2 + 9*x + 1          # wavy loss surface\n\n# Find stationary points where the first derivative equals zero\ncrit = solve(diff(f, x), x)\nprint(\"critical points:\", crit)\n\n# Use the sign of the second derivative to classify each critical point\nf2 = diff(f, x, 2)                    # second derivative\nfor c in crit:\n    print(f\"x={c}: f''={f2.subs(x, c)} →\",\n          \"MINIMUM\" if f2.subs(x, c) > 0 else \"MAXIMUM\")",
           "lang": "python",
           "label": "find and classify the minima of a loss-like function",
           "out": "critical points: [1, 3]\nx=1: f''=-6 → MAXIMUM\nx=3: f''=6 → MINIMUM"
@@ -345,14 +345,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to symbols and call it before binding x. Check the returned type. A function that mutates in place may return None.",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to symbols and call it before binding x. Check the returned type. A function that mutates in place may return None.",
           "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -388,7 +388,7 @@ registerChapter({
           "mcap": "Ordinary derivative applied one variable at a time, treating the others as constants. The curly ∂ just says: 'this is one slope among many'."
         },
         {
-          "code": "from sympy import symbols, diff\n\nx, y = symbols(\"x y\")\nf = x**2 + 3*y**2\n\nprint(\"∂f/∂x :\", diff(f, x))          # 2*x\nprint(\"∂f/∂y :\", diff(f, y))          # 6*y\nprint(\"at (2,1):\", [diff(f, v).subs({x: 2, y: 1}) for v in (x, y)])\n\n# numeric cross-check via finite differences\ndef fn(xv, yv): return xv**2 + 3*yv**2\nh = 1e-6\nprint(\"numeric ∂x:\", round((fn(2+h,1) - fn(2,1)) / h, 4),\n      \"  ∂y:\", round((fn(2,1+h) - fn(2,1)) / h, 4))",
+          "code": "from sympy import symbols, diff\n\n# Define symbolic coordinates and a two-variable scalar surface\nx, y = symbols(\"x y\")\nf = x**2 + 3*y**2\n\nprint(\"∂f/∂x :\", diff(f, x))          # 2*x\nprint(\"∂f/∂y :\", diff(f, y))          # 6*y\nprint(\"at (2,1):\", [diff(f, v).subs({x: 2, y: 1}) for v in (x, y)])\n\n# numeric cross-check via finite differences\ndef fn(xv, yv): return xv**2 + 3*yv**2\n# Perturb each input coordinate by step size h to approximate partial slopes\nh = 1e-6\nprint(\"numeric ∂x:\", round((fn(2+h,1) - fn(2,1)) / h, 4),\n      \"  ∂y:\", round((fn(2,1+h) - fn(2,1)) / h, 4))",
           "lang": "python",
           "label": "partials by hand, sympy, and finite differences",
           "out": "∂f/∂x : 2*x\n∂f/∂y : 6*y\nat (2,1): [4, 6]\nnumeric ∂x: 4.0002   ∂y: 6.0001"
@@ -495,16 +495,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to symbols and call it before binding (x, y). Check the returned type. A function that mutates in place may return None.",
-          "3": "Compute x ** 2 and 3 * y ** 2 before applying Add. Track units or tensor dimensions, then write the result beside f.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to symbols and call it before binding (x, y). Check the returned type. A function that mutates in place may return None.",
+          "4": "Compute x ** 2 and 3 * y ** 2 before applying Add. Track units or tensor dimensions, then write the result beside f.",
           "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Evaluate 1e-06 before assigning h. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "10": "Return xv ** 2 + 3 * yv ** 2 to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Evaluate 1e-06 before assigning h. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Return xv ** 2 + 3 * yv ** 2 to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -539,7 +539,7 @@ registerChapter({
           "mcap": "Slopes through a chain MULTIPLY. Sensitivity flows like electricity through components: total response = product of stage responses. Three layers deep? Three factors."
         },
         {
-          "code": "from sympy import symbols, diff, exp\n\nx = symbols(\"x\")\nu = x**2 + 1          # inner: g(x)\ny = exp(u)            # outer: f(u)\n\ndy_dx = diff(y, x)\nprint(\"sympy   :\", dy_dx)                        # 2*x*exp(x**2 + 1)\n\ndu_dx, dy_du = diff(u, x), diff(y, u)\nprint(\"by parts:\", dy_du * du_dx)                 # same, built manually\nprint(\"equal?  :\", dy_dx == dy_du * du_dx)\n\nprint(\"at x=1  :\", (dy_du * du_dx).subs(x, 1))    # 2·1·e² = 2e²",
+          "code": "from sympy import symbols, diff, exp\n\n# Compose an inner polynomial u(x) with an outer exponential y(u)\nx = symbols(\"x\")\nu = x**2 + 1          # inner: g(x)\ny = exp(u)            # outer: f(u)\n\ndy_dx = diff(y, x)\nprint(\"sympy   :\", dy_dx)                        # 2*x*exp(x**2 + 1)\n\ndu_dx, dy_du = diff(u, x), diff(y, u)\nprint(\"by parts:\", dy_du * du_dx)                 # same, built manually\nprint(\"equal?  :\", dy_dx == dy_du * du_dx)\n\n# Evaluate the composite derivative at x = 1\nprint(\"at x=1  :\", (dy_du * du_dx).subs(x, 1))    # 2·1·e² = 2e²",
           "lang": "python",
           "label": "chain rule by hand, verified with sympy",
           "out": "sympy   : 2*x*exp(x**2 + 1)\nby parts: 2*x*exp(x**2 + 1)\nequal?  : True\nat x=1  : 2*E**2"
@@ -562,7 +562,7 @@ registerChapter({
           "mcap": "When x feeds several intermediates that all feed y, their contributions ADD (total derivative). This sum-over-paths is why PyTorch accumulates gradients in .grad instead of overwriting."
         },
         {
-          "code": "from sympy import symbols, diff\n\nx = symbols(\"x\")\nu, v = x**2, 3*x + 1          # x feeds BOTH u and v\ny = u * v                     # and both feed y\n\n# total derivative: dy/dx = dy/du·du/dx + dy/dv·dv/dx\ndy_dx = diff(y, x)\nmanual = diff(u*v, u)*diff(u, x) + diff(u*v, v)*diff(v, x)\nprint(\"sympy :\", dy_dx)\nprint(\"manual:\", manual.simplify())\nprint(\"equal :\", dy_dx == manual)",
+          "code": "from sympy import symbols, diff\n\n# Build a computation diamond where x influences y through two branches\nx = symbols(\"x\")\nu, v = x**2, 3*x + 1          # x feeds BOTH u and v\ny = u * v                     # and both feed y\n\n# total derivative: dy/dx = dy/du·du/dx + dy/dv·dv/dx\ndy_dx = diff(y, x)\nmanual = diff(u*v, u)*diff(u, x) + diff(u*v, v)*diff(v, x)\n# Confirm the summed path derivatives match direct differentiation\nprint(\"sympy :\", dy_dx)\nprint(\"manual:\", manual.simplify())\nprint(\"equal :\", dy_dx == manual)",
           "lang": "python",
           "label": "paths that split — contributions add",
           "out": "sympy : 6*x**2 + 6*x + 3\nmanual: 6*x**2 + 6*x + 3\nequal : True"
@@ -584,7 +584,7 @@ registerChapter({
           "p": "Forward pass stores every intermediate value (needed as constants inside local derivatives). Backward pass visits nodes in reverse topological order, multiplying local slopes — each node does O(1) local work, so the whole gradient costs roughly TWO forward passes regardless of parameter count (the reverse-mode autograd miracle: gradients for ALL million parameters at the price of ~2× the forward compute)."
         },
         {
-          "code": "# graph: x → u = x·w → v = u + b → L = v²     values: x=2, w=3, b=1\nx, w, b = 2.0, 3.0, 1.0\n\n# ---- forward (cache everything) ----\nu = x * w                 # 6\nv = u + b                 # 7\nL = v * v                 # 49\n\n# ---- backward: local derivatives in reverse order ----\ndL_dv = 2 * v             # local: d(v²)/dv = 2v   → 14\ndv_du = 1.0               # local: d(u+b)/du\ndu_dw = x                 # local: d(x·w)/dw = x   → 2\ndL_dw = dL_dv * dv_du * du_dw\ndL_db = dL_dv * dv_du * 1.0\ndL_dx = dL_dv * dv_du * w\n\nprint(\"L =\", L, \" dL/dw =\", dL_dw, \" dL/db =\", dL_db, \" dL/dx =\", dL_dx)",
+          "code": "# graph: x → u = x·w → v = u + b → L = v²     values: x=2, w=3, b=1\nx, w, b = 2.0, 3.0, 1.0\n\n# ---- forward (cache everything) ----\nu = x * w                 # 6\nv = u + b                 # 7\nL = v * v                 # 49\n\n# ---- backward: local derivatives in reverse order ----\ndL_dv = 2 * v             # local: d(v²)/dv = 2v   → 14\ndv_du = 1.0               # local: d(u+b)/du\ndu_dw = x                 # local: d(x·w)/dw = x   → 2\n# Multiply upstream gradient by local derivatives for each parameter\ndL_dw = dL_dv * dv_du * du_dw\ndL_db = dL_dv * dv_du * 1.0\ndL_dx = dL_dv * dv_du * w\n\n# Print scalar loss and parameter gradients\nprint(\"L =\", L, \" dL/dw =\", dL_dw, \" dL/db =\", dL_db, \" dL/dx =\", dL_dx)",
           "lang": "python",
           "label": "a 3-node graph, backprop by hand",
           "out": "L = 49.0  dL/dw = 28.0  dL/db = 14.0  dL/dx = 42.0"
@@ -633,17 +633,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate the arguments to symbols and call it before binding x. Check the returned type. A function that mutates in place may return None.",
-          "3": "Compute x ** 2 and 1 before applying Add. Track units or tensor dimensions, then write the result beside u.",
-          "4": "Evaluate the arguments to exp and call it before binding y. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to diff and call it before binding dy_dx. Check the returned type. A function that mutates in place may return None.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Evaluate (diff(u, x), diff(y, u)) before assigning (du_dx, dy_du). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Evaluate the arguments to symbols and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "4": "Compute x ** 2 and 1 before applying Add. Track units or tensor dimensions, then write the result beside u.",
+          "5": "Evaluate the arguments to exp and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to diff and call it before binding dy_dx. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Evaluate (diff(u, x), diff(y, u)) before assigning (du_dx, dy_du). Record its type and locate the first subsequent read. What shape or range does that read require?",
           "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -683,7 +683,7 @@ registerChapter({
           "mcap": "Split the gradient into magnitude and direction. Optimisers exploit the split: momentum and Adam normalise/reshape direction; learning rate scales magnitude."
         },
         {
-          "code": "import numpy as np\n\ndef f(w):                       # w is a 2-vector\n    return w[0]**2 + 3*w[1]**2\n\ndef grad_f(w):\n    return np.array([2*w[0], 6*w[1]])\n\ndef numeric_grad(w, h=1e-6):    # central differences per coordinate\n    g = np.zeros_like(w)\n    for i in range(len(w)):\n        e = np.zeros_like(w); e[i] = h\n        g[i] = (f(w+e) - f(w-e)) / (2*h)\n    return g\n\nw = np.array([2.0, 1.0])\nprint(\"analytic:\", grad_f(w))\nprint(\"numeric :\", numeric_grad(w).round(6))\nrel = np.linalg.norm(grad_f(w) - numeric_grad(w)) / max(np.linalg.norm(grad_f(w)), 1e-8)\nprint(\"relative error:\", float(rel))",
+          "code": "import numpy as np\n\ndef f(w):                       # w is a 2-vector\n    return w[0]**2 + 3*w[1]**2\n\n# Exact analytical gradient vector [∂f/∂w0, ∂f/∂w1]\ndef grad_f(w):\n    return np.array([2*w[0], 6*w[1]])\n\ndef numeric_grad(w, h=1e-6):    # central differences per coordinate\n    g = np.zeros_like(w)\n    # Perturb one coordinate at a time to estimate each partial derivative\n    for i in range(len(w)):\n        e = np.zeros_like(w); e[i] = h\n        g[i] = (f(w+e) - f(w-e)) / (2*h)\n    return g\n\n# Compare analytical and numerical gradients at (2, 1)\nw = np.array([2.0, 1.0])\nprint(\"analytic:\", grad_f(w))\nprint(\"numeric :\", numeric_grad(w).round(6))\n# Compute normalized L2 relative error between both gradient vectors\nrel = np.linalg.norm(grad_f(w) - numeric_grad(w)) / max(np.linalg.norm(grad_f(w)), 1e-8)\nprint(\"relative error:\", float(rel))",
           "lang": "python",
           "label": "gradient by hand + numeric verification (grad check)",
           "out": "analytic: [4. 6.]\nnumeric : [4. 6.]\nrelative error: 1.03e-11"
@@ -706,7 +706,7 @@ registerChapter({
           "mcap": "The slope along unit direction u is the dot product with the gradient. By Cauchy–Schwarz, the dot product is maximised when u points ALONG ∇f — the proof that 'gradient = steepest ascent' is one line of vector algebra."
         },
         {
-          "code": "import numpy as np\n\ndef f(w): return w[0]**2 + 3*w[1]**2\ng = np.array([4.0, 6.0])                      # ∇f at (2,1)\n\nfor name, u in ((\"east (1,0)\", [1.,0.]), (\"north (0,1)\", [0.,1.]),\n                (\"diagonal\", [1.,1.]), (\"uphill ∇/‖∇‖\", g/np.linalg.norm(g)),\n                (\"downhill\", -g/np.linalg.norm(g))):\n    slope = float(g @ (np.array(u)/np.linalg.norm(u)))\n    print(f\"{name:>16}: directional slope = {slope:+.3f}\")",
+          "code": "import numpy as np\n\n# Define quadratic surface and its gradient vector at (2, 1)\ndef f(w): return w[0]**2 + 3*w[1]**2\ng = np.array([4.0, 6.0])                      # ∇f at (2,1)\n\n# Project gradient onto normalized unit vectors in candidate directions\nfor name, u in ((\"east (1,0)\", [1.,0.]), (\"north (0,1)\", [0.,1.]),\n                (\"diagonal\", [1.,1.]), (\"uphill ∇/‖∇‖\", g/np.linalg.norm(g)),\n                (\"downhill\", -g/np.linalg.norm(g))):\n    # Directional derivative equals dot product of gradient with unit direction\n    slope = float(g @ (np.array(u)/np.linalg.norm(u)))\n    print(f\"{name:>16}: directional slope = {slope:+.3f}\")",
           "lang": "python",
           "label": "slope in every direction at a point",
           "out": "     east (1,0): directional slope = +4.000\n   north (0,1): directional slope = +6.000\n      diagonal: directional slope = +7.071\nuphill ∇/‖∇‖: directional slope = +7.211\n     downhill: directional slope = -7.211"
@@ -771,18 +771,18 @@ registerChapter({
         "block": 6,
         "line": 3,
         "guide": {
-          "15": "Evaluate the arguments to np.array and call it before binding w. Check the returned type. A function that mutates in place may return None.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "18": "Compute np.linalg.norm(grad_f(w) - numeric_grad(w)) and max(np.linalg.norm(grad_f(w)), 1e-08) before applying Div. Track units or tensor dimensions, then write the result beside rel.",
+          "18": "Evaluate the arguments to np.array and call it before binding w. Check the returned type. A function that mutates in place may return None.",
           "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Compute np.linalg.norm(grad_f(w) - numeric_grad(w)) and max(np.linalg.norm(grad_f(w)), 1e-08) before applying Div. Track units or tensor dimensions, then write the result beside rel.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "3": "Return w[0] ** 2 + 3 * w[1] ** 2 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "6": "Return np.array([2 * w[0], 6 * w[1]]) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "9": "Evaluate the arguments to np.zeros_like and call it before binding g. Check the returned type. A function that mutates in place may return None.",
-          "10": "Bind i to each item of range(len(w)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "13": "Return g to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "11": "Bind e[i] to the same object as h. Rebinding one name and changing a shared object have different effects.",
-          "12": "Compute f(w + e) - f(w - e) and 2 * h before applying Div. Track units or tensor dimensions, then write the result beside g[i]."
+          "7": "Return np.array([2 * w[0], 6 * w[1]]) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "10": "Evaluate the arguments to np.zeros_like and call it before binding g. Check the returned type. A function that mutates in place may return None.",
+          "12": "Bind i to each item of range(len(w)). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "15": "Return g to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "13": "Bind e[i] to the same object as h. Rebinding one name and changing a shared object have different effects.",
+          "14": "Compute f(w + e) - f(w - e) and 2 * h before applying Div. Track units or tensor dimensions, then write the result beside g[i]."
         }
       }
     },
@@ -819,7 +819,7 @@ registerChapter({
           "mcap": "θ: the parameters. η (eta): the learning rate. ∇L(θ): the gradient at the current point. Subtract a scaled downhill arrow — that is the whole algorithm."
         },
         {
-          "code": "import numpy as np\n\ndef L(w):   return w[0]**2 + 5*w[1]**2          # elongated bowl\ndef g(w):   return np.array([2*w[0], 10*w[1]])\n\nw = np.array([8.0, 3.0])                        # bad start\neta = 0.18\nprint(f\"{'step':>4}  {'w1':>7}  {'w2':>7}  {'loss':>8}\")\nfor t in range(9):\n    if t % 2 == 0:\n        print(f\"{t:>4}  {w[0]:>7.4f}  {w[1]:>7.4f}  {L(w):>8.4f}\")\n    w = w - eta * g(w)\nprint(\"final w:\", w.round(4), \" loss:\", round(float(L(w)), 6))",
+          "code": "import numpy as np\n\ndef L(w):   return w[0]**2 + 5*w[1]**2          # elongated bowl\ndef g(w):   return np.array([2*w[0], 10*w[1]])\n\n# Initialize parameters and fixed step size eta\nw = np.array([8.0, 3.0])                        # bad start\neta = 0.18\nprint(f\"{'step':>4}  {'w1':>7}  {'w2':>7}  {'loss':>8}\")\n# Run 9 gradient descent steps and print every second iterate\nfor t in range(9):\n    if t % 2 == 0:\n        print(f\"{t:>4}  {w[0]:>7.4f}  {w[1]:>7.4f}  {L(w):>8.4f}\")\n    # Update weights opposite to the gradient\n    w = w - eta * g(w)\nprint(\"final w:\", w.round(4), \" loss:\", round(float(L(w)), 6))",
           "lang": "python",
           "label": "gradient descent from scratch on a quadratic",
           "out": "step       w1       w2      loss\n   0   8.0000   3.0000  109.0000\n   2   5.2480   1.8000  43.6261\n   4   3.4409   1.0800  17.6170\n   6   2.2565   0.6480   7.2475\n   8   1.4798   0.3888   2.9725\nfinal w: [0.9706 0.2329]  loss: 1.216186"
@@ -880,7 +880,7 @@ registerChapter({
           "mcap": "Keep a running velocity: new steps blend history (β ≈ 0.9) with the current gradient. Oscillating components cancel; consistent components accumulate — the ball rolls instead of bouncing. Typical speedup on ill-conditioned bowls: several times fewer steps."
         },
         {
-          "code": "import numpy as np\n\ndef L(w):  return w[0]**2 + 5*w[1]**2\ndef g(w):  return np.array([2*w[0], 10*w[1]])\n\ndef descend(w, eta, beta=0.0, steps=60):\n    v = np.zeros(2)\n    for _ in range(steps):\n        v = beta*v + g(w)\n        w = w - eta*v\n    return w, L(w)\n\nw0 = np.array([8.0, 3.0])\nwp, lp = descend(w0.copy(), eta=0.016, beta=0.0)\nwm, lm = descend(w0.copy(), eta=0.016, beta=0.92)\nprint(\"plain    :\", wp.round(4), \"loss\", round(float(lp), 6))\nprint(\"momentum :\", wm.round(4), \"loss\", round(float(lm), 6))",
+          "code": "import numpy as np\n\n# Define an anisotropic quadratic loss and its exact gradient\ndef L(w):  return w[0]**2 + 5*w[1]**2\ndef g(w):  return np.array([2*w[0], 10*w[1]])\n\n# Optimize with optional heavy-ball momentum parameter beta\ndef descend(w, eta, beta=0.0, steps=60):\n    v = np.zeros(2)\n    # Accumulate exponential velocity and step along v\n    for _ in range(steps):\n        v = beta*v + g(w)\n        w = w - eta*v\n    return w, L(w)\n\n# Compare plain SGD (beta=0) against momentum (beta=0.92) from the same start\nw0 = np.array([8.0, 3.0])\nwp, lp = descend(w0.copy(), eta=0.016, beta=0.0)\nwm, lm = descend(w0.copy(), eta=0.016, beta=0.92)\n# Report final coordinates and loss after 60 steps\nprint(\"plain    :\", wp.round(4), \"loss\", round(float(lp), 6))\nprint(\"momentum :\", wm.round(4), \"loss\", round(float(lm), 6))",
           "lang": "python",
           "label": "plain vs momentum on the same elongated bowl",
           "out": "plain    : [0.2368 0.0056] loss 0.0597\nmomentum : [0.0003 0.0002] loss 0.00000013"
@@ -936,18 +936,18 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 5,
+        "line": 6,
         "guide": {
-          "5": "Evaluate the arguments to np.array and call it before binding w. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate 0.18 before assigning eta. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Bind t to each item of range(9). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Evaluate the arguments to np.array and call it before binding w. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate 0.18 before assigning eta. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Bind t to each item of range(9). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "2": "Return w[0] ** 2 + 5 * w[1] ** 2 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
           "3": "Return np.array([2 * w[0], 10 * w[1]]) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "9": "Enter this branch only if t % 2 == 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "11": "Compute w and eta * g(w) before applying Sub. Track units or tensor dimensions, then write the result beside w.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "11": "Enter this branch only if t % 2 == 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "14": "Compute w and eta * g(w) before applying Sub. Track units or tensor dimensions, then write the result beside w.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1028,7 +1028,7 @@ registerChapter({
           "mcap": "Cosine decay: start at ηmax, glide smoothly to ηmin over T steps — the default of modern vision/LLM training. Step decay (÷10 at milestones) is the older classic; warmup ramps UP first to stabilise early large gradients."
         },
         {
-          "code": "import numpy as np\n\ntotal, warmup = 1000, 50\neta_max, eta_min = 3e-4, 3e-6\n\ndef lr_at(step):\n    if step < warmup:                       # linear warmup\n        return eta_max * (step + 1) / warmup\n    t = (step - warmup) / (total - warmup)  # cosine glide\n    return eta_min + 0.5*(eta_max - eta_min)*(1 + np.cos(np.pi * t))\n\nfor s in (0, 25, 49, 50, 300, 700, 999):\n    print(f\"step {s:>4}: lr = {lr_at(s):.2e}\")",
+          "code": "import numpy as np\n\n# Configure total training steps, warmup steps, and learning-rate bounds\ntotal, warmup = 1000, 50\neta_max, eta_min = 3e-4, 3e-6\n\n# Compute scheduled learning rate for a given training step\ndef lr_at(step):\n    if step < warmup:                       # linear warmup\n        return eta_max * (step + 1) / warmup\n    t = (step - warmup) / (total - warmup)  # cosine glide\n    return eta_min + 0.5*(eta_max - eta_min)*(1 + np.cos(np.pi * t))\n\n# Sample learning rate across warmup, peak, and cosine decay phases\nfor s in (0, 25, 49, 50, 300, 700, 999):\n    print(f\"step {s:>4}: lr = {lr_at(s):.2e}\")",
           "lang": "python",
           "label": "warmup + cosine decay, from scratch",
           "out": "step    0: lr = 6.00e-06\nstep   25: lr = 1.53e-04\nstep   49: lr = 3.00e-04\nstep   50: lr = 3.00e-04\nstep  300: lr = 2.55e-04\nstep  700: lr = 1.21e-04\nstep  999: lr = 3.00e-06"
@@ -1089,16 +1089,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate (1000, 50) before assigning (total, warmup). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "3": "Evaluate (0.0003, 3e-06) before assigning (eta_max, eta_min). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "11": "Bind s to each item of (0, 25, 49, 50, 300, 700, 999). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "6": "Enter this branch only if step < warmup is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "8": "Compute step - warmup and total - warmup before applying Div. Track units or tensor dimensions, then write the result beside t.",
-          "9": "Return eta_min + 0.5 * (eta_max - eta_min) * (1 + np.cos(np.pi * t)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "7": "Return eta_max * (step + 1) / warmup to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "3": "Evaluate (1000, 50) before assigning (total, warmup). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate (0.0003, 3e-06) before assigning (eta_max, eta_min). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "14": "Bind s to each item of (0, 25, 49, 50, 300, 700, 999). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "8": "Enter this branch only if step < warmup is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "10": "Compute step - warmup and total - warmup before applying Div. Track units or tensor dimensions, then write the result beside t.",
+          "11": "Return eta_min + 0.5 * (eta_max - eta_min) * (1 + np.cos(np.pi * t)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Return eta_max * (step + 1) / warmup to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -1139,7 +1139,7 @@ registerChapter({
           ]
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(37)\nX = rng.normal(size=(500, 2))\ny = (X[:,0] * X[:,1] > 0).astype(float).reshape(-1, 1)   # XOR-flavoured target\n\nW1 = rng.normal(scale=0.5, size=(2, 8)); b1 = np.zeros(8)\nW2 = rng.normal(scale=0.5, size=(8, 1)); b2 = np.zeros(1)\neta = 0.5\n\ndef relu(z): return np.maximum(z, 0)\n\nfor step in range(3001):\n    z1 = X @ W1 + b1; a1 = relu(z1)                    # forward + cache\n    z2 = a1 @ W2 + b2\n    p  = 1/(1 + np.exp(-z2))\n    L  = -np.mean(y*np.log(p+1e-12) + (1-y)*np.log(1-p+1e-12))\n\n    dL_dz2 = (p - y) / len(X)                          # BCE + sigmoid fused δ\n    gW2 = a1.T @ dL_dz2; gb2 = dL_dz2.sum(0)\n    da1 = dL_dz2 @ W2.T\n    dz1 = da1 * (z1 > 0)                               # relu'(z) = 1{z>0}\n    gW1 = X.T @ dz1; gb1 = dz1.sum(0)\n\n    W2 -= eta*gW2; b2 -= eta*gb2; W1 -= eta*gW1; b1 -= eta*gb1\n    if step % 1000 == 0:\n        acc = float(((p > 0.5) == y).mean())\n        print(f\"step {step:>4}  loss {L:.4f}  acc {acc:.3f}\")",
+          "code": "import numpy as np\n\n# Generate 2D Gaussian features and XOR-style quadrant binary labels\nrng = np.random.default_rng(37)\nX = rng.normal(size=(500, 2))\ny = (X[:,0] * X[:,1] > 0).astype(float).reshape(-1, 1)   # XOR-flavoured target\n\n# Initialize two-layer MLP weights, biases, and learning rate\nW1 = rng.normal(scale=0.5, size=(2, 8)); b1 = np.zeros(8)\nW2 = rng.normal(scale=0.5, size=(8, 1)); b2 = np.zeros(1)\neta = 0.5\n\ndef relu(z): return np.maximum(z, 0)\n\n# Train for 3001 full-batch gradient descent steps\nfor step in range(3001):\n    z1 = X @ W1 + b1; a1 = relu(z1)                    # forward + cache\n    z2 = a1 @ W2 + b2\n    # Apply sigmoid activation and compute binary cross-entropy loss\n    p  = 1/(1 + np.exp(-z2))\n    L  = -np.mean(y*np.log(p+1e-12) + (1-y)*np.log(1-p+1e-12))\n\n    dL_dz2 = (p - y) / len(X)                          # BCE + sigmoid fused δ\n    gW2 = a1.T @ dL_dz2; gb2 = dL_dz2.sum(0)\n    da1 = dL_dz2 @ W2.T\n    dz1 = da1 * (z1 > 0)                               # relu'(z) = 1{z>0}\n    gW1 = X.T @ dz1; gb1 = dz1.sum(0)\n\n    # Apply gradient descent updates to all layer parameters\n    W2 -= eta*gW2; b2 -= eta*gb2; W1 -= eta*gW1; b1 -= eta*gb1\n    if step % 1000 == 0:\n        acc = float(((p > 0.5) == y).mean())\n        print(f\"step {step:>4}  loss {L:.4f}  acc {acc:.3f}\")",
           "lang": "python",
           "label": "a 2-layer network trained BY HAND — no torch",
           "out": "step    0  loss 0.6951  acc 0.506\nstep 1000  loss 0.3899  acc 0.926\nstep 2000  loss 0.2531  acc 0.962\nstep 3000  loss 0.1839  acc 0.972"
@@ -1203,7 +1203,7 @@ registerChapter({
           "p": "PyTorch records every tensor operation into a dynamic graph during the forward pass; <code>.backward()</code> replays it in reverse, applying local rules per node (it knows d/dx of add, matmul, exp, …) and ACCUMULATING into .grad. Reverse-mode cost: ≈2–3× the forward pass total, independent of parameter count — the economic fact that made deep learning trainable at all."
         },
         {
-          "code": "import torch, torch.nn as nn\n\ntorch.manual_seed(0)\nnet = nn.Sequential(nn.Linear(2, 8), nn.ReLU(), nn.Linear(8, 1))\nX = torch.randn(500, 2)\ny = ((X[:, 0] * X[:, 1]) > 0).float().unsqueeze(1)\n\nopt = torch.optim.Adam(net.parameters(), lr=0.01)\nlossf = nn.BCEWithLogitsLoss()\n\nfor step in range(1001):\n    p = net(X)\n    loss = lossf(p, y)\n    opt.zero_grad()          # clear accumulated grads (lesson 3 warning!)\n    loss.backward()          # THE chain rule, automated\n    opt.step()               # θ ← θ − η·∇L\n    if step % 500 == 0:\n        acc = float(((p > 0) == y).float().mean())\n        print(f\"step {step:>4}  loss {loss.item():.4f}  acc {acc:.3f}\")",
+          "code": "import torch, torch.nn as nn\n\n# Seed PyTorch and define a 2-8-1 ReLU MLP with synthetic XOR-quadrant data\ntorch.manual_seed(0)\nnet = nn.Sequential(nn.Linear(2, 8), nn.ReLU(), nn.Linear(8, 1))\nX = torch.randn(500, 2)\ny = ((X[:, 0] * X[:, 1]) > 0).float().unsqueeze(1)\n\n# Configure Adam optimizer and numerically stable logits BCE loss\nopt = torch.optim.Adam(net.parameters(), lr=0.01)\nlossf = nn.BCEWithLogitsLoss()\n\nfor step in range(1001):\n    # Forward pass and scalar loss computation\n    p = net(X)\n    loss = lossf(p, y)\n    opt.zero_grad()          # clear accumulated grads (lesson 3 warning!)\n    loss.backward()          # THE chain rule, automated\n    opt.step()               # θ ← θ − η·∇L\n    # Periodically compute classification accuracy from raw logits (p > 0)\n    if step % 500 == 0:\n        acc = float(((p > 0) == y).float().mean())\n        print(f\"step {step:>4}  loss {loss.item():.4f}  acc {acc:.3f}\")",
           "lang": "python",
           "label": "torch: the same network, autograd does the backward",
           "out": "step    0  loss 0.7004  acc 0.458\nstep  500  loss 0.2412  acc 0.936\nstep 1000  loss 0.1403  acc 0.968"
@@ -1240,7 +1240,7 @@ registerChapter({
           "p": "For logit z = wx + b the loss is log(1 + exp(z)) − yz. Differentiating gives sigmoid(z) − y. The chain rule multiplies by x for the weight gradient. Compute a centered finite difference to catch a sign error. Use moderate logits here so the elementary formula remains safe."
         },
         {
-          "code": "import numpy as np\nx = np.array([-2.,1.,3.])\ny = np.array([0.,1.,1.])\ndef loss(w):\n    return np.mean(np.logaddexp(0,w*x)-y*w*x)\nw, eps = .4, 1e-5\np = 1/(1+np.exp(-w*x))\ngrad = np.mean((p-y)*x)\nfinite = (loss(w+eps)-loss(w-eps))/(2*eps)\nprint(round(float(grad),6),round(float(finite),6))\nassert abs(finite-grad)<1e-7 and loss(w-.1*grad)<loss(w)",
+          "code": "import numpy as np\n# Define 1D feature values and binary targets\nx = np.array([-2.,1.,3.])\ny = np.array([0.,1.,1.])\n# Compute numerically stable logistic negative log-likelihood\ndef loss(w):\n    return np.mean(np.logaddexp(0,w*x)-y*w*x)\nw, eps = .4, 1e-5\n# Evaluate sigmoid probabilities and exact analytical gradient\np = 1/(1+np.exp(-w*x))\ngrad = np.mean((p-y)*x)\n# Cross-check analytical gradient with central finite difference\nfinite = (loss(w+eps)-loss(w-eps))/(2*eps)\nprint(round(float(grad),6),round(float(finite),6))\n# Confirm gradient accuracy and that a small descent step lowers loss\nassert abs(finite-grad)<1e-7 and loss(w-.1*grad)<loss(w)",
           "label": "Derive and check the logistic gradient",
           "lang": "python",
           "verify": "run",
@@ -1269,29 +1269,29 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 16,
+        "line": 20,
         "guide": {
-          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to (X[:, 0] * X[:, 1] > 0).astype(float).reshape and call it before binding y. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to np.zeros and call it before binding b1. Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to np.zeros and call it before binding b2. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate 0.5 before assigning eta. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "12": "Bind step to each item of range(3001). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "10": "Return np.maximum(z, 0) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "13": "Evaluate the arguments to relu and call it before binding a1. Check the returned type. A function that mutates in place may return None.",
-          "14": "Compute a1 @ W2 and b2 before applying Add. Track units or tensor dimensions, then write the result beside z2.",
-          "15": "Compute 1 and 1 + np.exp(-z2) before applying Div. Track units or tensor dimensions, then write the result beside p.",
-          "16": "Evaluate -np.mean(y * np.log(p + 1e-12) + (1 - y) * np.log(1 - p + 1e-12… before assigning L. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "18": "Compute p - y and len(X) before applying Div. Track units or tensor dimensions, then write the result beside dL_dz2.",
-          "19": "Evaluate the arguments to dL_dz2.sum and call it before binding gb2. Check the returned type. A function that mutates in place may return None.",
-          "20": "Compute dL_dz2 and W2.T before applying MatMult. Track units or tensor dimensions, then write the result beside da1.",
-          "21": "Compute da1 and z1 > 0 before applying Mult. Track units or tensor dimensions, then write the result beside dz1.",
-          "22": "Evaluate the arguments to dz1.sum and call it before binding gb1. Check the returned type. A function that mutates in place may return None.",
-          "24": "Update b1 using eta * gb1. Compare before and after. Mutable objects may also change through another reference.",
-          "25": "Enter this branch only if step % 1000 == 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "26": "Evaluate the arguments to float and call it before binding acc. Check the returned type. A function that mutates in place may return None.",
-          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to (X[:, 0] * X[:, 1] > 0).astype(float).reshape and call it before binding y. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to np.zeros and call it before binding b1. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to np.zeros and call it before binding b2. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate 0.5 before assigning eta. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Bind step to each item of range(3001). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "12": "Return np.maximum(z, 0) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "16": "Evaluate the arguments to relu and call it before binding a1. Check the returned type. A function that mutates in place may return None.",
+          "17": "Compute a1 @ W2 and b2 before applying Add. Track units or tensor dimensions, then write the result beside z2.",
+          "19": "Compute 1 and 1 + np.exp(-z2) before applying Div. Track units or tensor dimensions, then write the result beside p.",
+          "20": "Evaluate -np.mean(y * np.log(p + 1e-12) + (1 - y) * np.log(1 - p + 1e-12… before assigning L. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "22": "Compute p - y and len(X) before applying Div. Track units or tensor dimensions, then write the result beside dL_dz2.",
+          "23": "Evaluate the arguments to dL_dz2.sum and call it before binding gb2. Check the returned type. A function that mutates in place may return None.",
+          "24": "Compute dL_dz2 and W2.T before applying MatMult. Track units or tensor dimensions, then write the result beside da1.",
+          "25": "Compute da1 and z1 > 0 before applying Mult. Track units or tensor dimensions, then write the result beside dz1.",
+          "26": "Evaluate the arguments to dz1.sum and call it before binding gb1. Check the returned type. A function that mutates in place may return None.",
+          "29": "Update b1 using eta * gb1. Compare before and after. Mutable objects may also change through another reference.",
+          "30": "Enter this branch only if step % 1000 == 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "31": "Evaluate the arguments to float and call it before binding acc. Check the returned type. A function that mutates in place may return None.",
+          "32": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       },
       "appliedQuiz": true
@@ -1339,7 +1339,7 @@ registerChapter({
           "setup": "calculus"
         },
         {
-          "code": "def loss(w):\n    return (w*w - 1)**2\ndef check(w, h):\n    return (loss(w+h) - loss(w-h))/(2*h)\nfor w in [2., -2.]:\n    analytic = 4*w*(w*w-1)\n    numeric = check(w, 1e-5)\n    error = abs(numeric-analytic)/max(1,abs(numeric),abs(analytic))\n    print(w, \"numeric\", round(numeric,5), \"expected\", analytic)\n    assert error < 1e-7",
+          "code": "# Define quartic double-well loss L(w) = (w² - 1)²\ndef loss(w):\n    return (w*w - 1)**2\n# Approximate derivative via central finite difference\ndef check(w, h):\n    return (loss(w+h) - loss(w-h))/(2*h)\n# Compare analytical derivative 4w(w² - 1) against finite differences\nfor w in [2., -2.]:\n    analytic = 4*w*(w*w-1)\n    numeric = check(w, 1e-5)\n    # Compute normalized relative discrepancy and enforce tolerance\n    error = abs(numeric-analytic)/max(1,abs(numeric),abs(analytic))\n    print(w, \"numeric\", round(numeric,5), \"expected\", analytic)\n    assert error < 1e-7",
           "lang": "python",
           "label": "lab_calculus.py",
           "out": "2.0 numeric 24.0 expected 24.0\n-2.0 numeric -24.0 expected -24.0"
@@ -1391,16 +1391,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "4": "Bind w to each item of [2.0, -2.0]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "1": "Return (w * w - 1) ** 2 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "3": "Return (loss(w + h) - loss(w - h)) / (2 * h) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "5": "Compute 4 * w and w * w - 1 before applying Mult. Track units or tensor dimensions, then write the result beside analytic.",
-          "6": "Evaluate the arguments to check and call it before binding numeric. Check the returned type. A function that mutates in place may return None.",
-          "7": "Compute abs(numeric - analytic) and max(1, abs(numeric), abs(analytic)) before applying Div. Track units or tensor dimensions, then write the result beside error.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "The invariant is error < 1e-07. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it."
+          "7": "Bind w to each item of [2.0, -2.0]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "2": "Return (w * w - 1) ** 2 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "Return (loss(w + h) - loss(w - h)) / (2 * h) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "8": "Compute 4 * w and w * w - 1 before applying Mult. Track units or tensor dimensions, then write the result beside analytic.",
+          "9": "Evaluate the arguments to check and call it before binding numeric. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute abs(numeric - analytic) and max(1, abs(numeric), abs(analytic)) before applying Div. Track units or tensor dimensions, then write the result beside error.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "The invariant is error < 1e-07. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it."
         }
       }
     }

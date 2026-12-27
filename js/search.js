@@ -1,8 +1,10 @@
 "use strict";
 /* ================= SEARCH ================= */
+// Pre-built flat search index entries, active filtered suggestions, and keyboard selection index.
 var SIDX = [], cur = [], sel = -1;
 var sov = $('#sov'), sRes = $('#sovRes'), sInput = $('#searchInput');
 
+// Concatenate lesson text, headings, code, tables, and Q&A strings into one lowercase search haystack.
 function searchText(c,i,t){
   const key=c.id+':'+i,l=CONTENT[key];
   if(!l)return t.toLowerCase();
@@ -16,6 +18,7 @@ function searchText(c,i,t){
   ]);
   return [t,c.name,DEFS[key],...l.tags,...extra,CHECKS[key][0]].filter(Boolean).join(' ').replace(/<[^>]{1,70}>/g,' ').toLowerCase();
 }
+// Index all chapters and lessons once at startup for instant client-side substring search.
 function buildIdx(){
   DATA.chapters.forEach(function(c, i){
     var lv = lvOf(c);
@@ -28,12 +31,14 @@ function buildIdx(){
   });
 }
 
+// Wrap the matched substring inside `<mark>` tags while safely HTML-escaping surrounding text.
 function hiMark(label, q){if(!q)return esc(label);
   var i = label.toLowerCase().indexOf(q.toLowerCase());
   if(i<0) return esc(label);
   return esc(label.slice(0,i)) + '<mark>' + esc(label.slice(i, i+q.length)) + '</mark>' + esc(label.slice(i+q.length));
 }
 
+// Render one clickable suggestion button inside the search overlay dropdown.
 function sItem(x, q){
   return '<button class="sitem" data-href="'+x.href+'" style="--accSoft:'+x.soft+';--accBg:'+x.bg+'">'
     + '<span class="sicon">'+x.icon+'</span>'
@@ -42,6 +47,7 @@ function sItem(x, q){
     + '</button>';
 }
 
+// Filter and rank search matches (prefix match -> substring title match -> body match) and render dropdown.
 function renderSov(q){
   var ql = q.trim().toLowerCase();
   if(!ql){cur=['python','ml','transformers','rag','fastapi'].map(k=>SIDX.find(x=>x.href==='#/ch/'+k));
@@ -64,6 +70,7 @@ function renderSov(q){
   sov.classList.add('open');
 }
 
+// Close the search dropdown and navigate to the chosen result index.
 function closeSov(){ sov.classList.remove('open'); sel = -1; }
 function openSel(i){
   var it = cur[i]; if(!it||!sov.classList.contains('open')) return;
@@ -71,6 +78,7 @@ function openSel(i){
   setHash(it.href);
 }
 
+// Bind live search filtering and Up/Down/Enter/Esc keyboard navigation on the search box.
 sInput.addEventListener('input', function(){ renderSov(sInput.value); });
 sInput.addEventListener('focus', function(){ renderSov(sInput.value); });
 sInput.addEventListener('keydown', function(e){
@@ -87,6 +95,7 @@ sInput.addEventListener('keydown', function(e){
     closeSov(); sInput.blur();
   }
 });
+// Handle mouse clicks on search result items and dismiss dropdown when clicking outside.
 sRes.addEventListener('click', function(e){
   var it = e.target.closest('.sitem'); if(!it) return;
   var href = it.dataset.href, i = -1;
@@ -94,6 +103,7 @@ sRes.addEventListener('click', function(e){
   openSel(i<0 ? 0 : i);
 });
 document.addEventListener('click', function(e){ if(!e.target.closest('.searchwrap')&&!e.target.closest('[data-search]')) closeSov(); });
+// Register global `/` and `Ctrl/Cmd+K` search hotkeys when no modal or input is active.
 document.addEventListener('keydown', function(e){
   if(modal.open)return;
   var tag = (e.target.tagName||'').toLowerCase();

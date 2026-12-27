@@ -65,7 +65,7 @@ registerChapter({
           "stage": "INTERMEDIATE"
         },
         {
-          "code": "events = [(6, 7, \"visit\"), (8, 12, \"payment\"), (10, 10, \"call\")]\ncutoff, horizon = 10, 7\nknown = [kind for at, seen, kind in events if at < cutoff and seen <= cutoff]\nprint(known)\nfor today in [16, 17]:\n    print(today, \"mature\" if today >= cutoff + horizon else \"pending\")",
+          "code": "# Define events as (event_time, available_time, kind) tuples\nevents = [(6, 7, \"visit\"), (8, 12, \"payment\"), (10, 10, \"call\")]\ncutoff, horizon = 10, 7\n# Keep only events that occurred before cutoff and were available by cutoff\nknown = [kind for at, seen, kind in events if at < cutoff and seen <= cutoff]\nprint(known)\n# Check whether each candidate day is past the cutoff + outcome horizon\nfor today in [16, 17]:\n    print(today, \"mature\" if today >= cutoff + horizon else \"pending\")",
           "label": "Separate event, availability and outcome time",
           "lang": "python",
           "verify": "run",
@@ -121,9 +121,9 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 2,
+        "line": 4,
         "guide": {
-          "2": "A historical event that arrives late must be excluded even when its event date is old."
+          "4": "A historical event that arrives late must be excluded even when its event date is old."
         }
       }
     },
@@ -153,7 +153,7 @@ registerChapter({
           "stage": "INTERMEDIATE"
         },
         {
-          "code": "required = {\"customer_id\", \"prior_minutes\", \"as_of\"}\ndef audit(columns):\n    actual = set(columns)\n    return sorted(required - actual), sorted(actual - required)\nprint(audit([\"customer_id\", \"prior_seconds\", \"as_of\", \"contact\"]))\nprint(audit(sorted(required)))\nassert \"001\" != \"1\"",
+          "code": "# Specify required schema columns for the data contract\nrequired = {\"customer_id\", \"prior_minutes\", \"as_of\"}\ndef audit(columns):\n    actual = set(columns)\n    # Return missing required columns and unexpected extra columns\n    return sorted(required - actual), sorted(actual - required)\n# Test against a drifted schema and a conforming schema\nprint(audit([\"customer_id\", \"prior_seconds\", \"as_of\", \"contact\"]))\nprint(audit(sorted(required)))\n# Verify zero-padded string IDs are not coerced to plain integers\nassert \"001\" != \"1\"",
           "label": "Make the contract executable",
           "lang": "python",
           "verify": "run",
@@ -209,9 +209,9 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 3,
+        "line": 5,
         "guide": {
-          "3": "The two set differences distinguish missing requirements from added fields."
+          "5": "The two set differences distinguish missing requirements from added fields."
         }
       }
     },
@@ -241,7 +241,7 @@ registerChapter({
           "stage": "INTERMEDIATE"
         },
         {
-          "code": "from collections import Counter\norders = {\"A\": 80, \"B\": 20}\nevents = [(\"x\", \"A\"), (\"x\", \"A\"), (\"y\", \"A\")]\nseen = {}\nfor event, owner in events:\n    if event in seen and seen[event] != owner:\n        raise ValueError(\"conflicting event\")\n    seen[event] = owner\ncounts = Counter(seen.values())\nrows = [(k, price, counts[k]) for k, price in orders.items()]\nassert sum(r[1] for r in rows) == sum(orders.values())\nprint(rows)",
+          "code": "from collections import Counter\n# Order totals keyed by account ID, and raw event log with duplicates\norders = {\"A\": 80, \"B\": 20}\nevents = [(\"x\", \"A\"), (\"x\", \"A\"), (\"y\", \"A\")]\nseen = {}\n# Deduplicate events while rejecting conflicting owner assignments\nfor event, owner in events:\n    if event in seen and seen[event] != owner:\n        raise ValueError(\"conflicting event\")\n    seen[event] = owner\n# Pre-aggregate event counts per owner before joining onto orders\ncounts = Counter(seen.values())\nrows = [(k, price, counts[k]) for k, price in orders.items()]\n# Verify the join preserved total order revenue without fan-out\nassert sum(r[1] for r in rows) == sum(orders.values())\nprint(rows)",
           "label": "Aggregate before joining",
           "lang": "python",
           "verify": "run",
@@ -297,9 +297,9 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 5,
+        "line": 7,
         "guide": {
-          "5": "Conflicting payloads for the same key must trigger a review."
+          "7": "Conflicting payloads for the same key must trigger a review."
         }
       }
     },
@@ -329,7 +329,7 @@ registerChapter({
           "stage": "INTERMEDIATE"
         },
         {
-          "code": "def bounds(rows, cap=60):\n    valid = [v for v in rows if v is not None]\n    if not rows or not valid:\n        raise ValueError(\"insufficient observations\")\n    missing = len(rows) - len(valid)\n    return sum(valid)/len(valid), sum(valid)/len(rows), (sum(valid)+cap*missing)/len(rows)\nbefore = bounds([10, 20, 30, 20])\nafter = bounds([0, 10, None, None])\nprint(before, after)\nprint(\"change\", after[1]-before[2], after[2]-before[1])",
+          "code": "def bounds(rows, cap=60):\n    # Filter out None entries to isolate observed measurements\n    valid = [v for v in rows if v is not None]\n    if not rows or not valid:\n        raise ValueError(\"insufficient observations\")\n    missing = len(rows) - len(valid)\n    # Return observed mean, zero-imputed lower bound, and cap-imputed upper bound\n    return sum(valid)/len(valid), sum(valid)/len(rows), (sum(valid)+cap*missing)/len(rows)\n# Compare a complete baseline against a period containing missing values\nbefore = bounds([10, 20, 30, 20])\nafter = bounds([0, 10, None, None])\nprint(before, after)\n# Compute worst-case and best-case bounds on the change between periods\nprint(\"change\", after[1]-before[2], after[2]-before[1])",
           "label": "Bound the effect of missing values",
           "lang": "python",
           "verify": "run",
@@ -385,9 +385,9 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Zero belongs in the observed sample. Filtering by truthiness would remove it."
+          "2": "Zero belongs in the observed sample. Filtering by truthiness would remove it."
         }
       }
     },
@@ -417,7 +417,7 @@ registerChapter({
           "stage": "INTERMEDIATE"
         },
         {
-          "code": "rates = {\"established\": .9, \"new\": .5}\ndef standardize(mix):\n    if abs(sum(mix.values()) - 1) > 1e-9:\n        raise ValueError(\"invalid proportions\")\n    return sum(weight * rates[group] for group, weight in mix.items())\nprint(round(standardize({\"established\": .9, \"new\": .1}), 2))\nprint(standardize({\"established\": .5, \"new\": .5}))",
+          "code": "# Observed success rates within each customer segment\nrates = {\"established\": .9, \"new\": .5}\ndef standardize(mix):\n    # Ensure target segment weights sum to 1\n    if abs(sum(mix.values()) - 1) > 1e-9:\n        raise ValueError(\"invalid proportions\")\n    # Reweight segment rates to match the target population mixture\n    return sum(weight * rates[group] for group, weight in mix.items())\n# Compare an established-heavy mix against an equal 50/50 mix\nprint(round(standardize({\"established\": .9, \"new\": .1}), 2))\nprint(standardize({\"established\": .5, \"new\": .5}))",
           "label": "Reweight a measured mixture",
           "lang": "python",
           "verify": "run",
@@ -473,9 +473,9 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 4,
+        "line": 7,
         "guide": {
-          "4": "The target mixture determines how much each observed rate contributes."
+          "7": "The target mixture determines how much each observed rate contributes."
         }
       }
     },
@@ -509,7 +509,7 @@ registerChapter({
           "stage": "INTERMEDIATE"
         },
         {
-          "code": "from collections import Counter\na = [\"refund\",\"refund\",\"other\",\"other\",\"other\",\"other\"]\nb = [\"refund\",\"other\",\"other\",\"other\",\"other\",\"other\"]\nn = len(a)\nagree = sum(x == y for x,y in zip(a,b,strict=True))/n\nca, cb = Counter(a), Counter(b)\nchance = sum(ca[k]*cb[k] for k in ca)/n**2\nkappa = (agree-chance)/(1-chance) if chance < 1 else None\nprint(round(agree,3), round(kappa,3) if kappa is not None else None)\nprint([i for i,(x,y) in enumerate(zip(a,b)) if x != y])",
+          "code": "from collections import Counter\n# Independent label assignments from two annotators\na = [\"refund\",\"refund\",\"other\",\"other\",\"other\",\"other\"]\nb = [\"refund\",\"other\",\"other\",\"other\",\"other\",\"other\"]\nn = len(a)\n# Compute raw observed agreement rate across paired items\nagree = sum(x == y for x,y in zip(a,b,strict=True))/n\nca, cb = Counter(a), Counter(b)\n# Estimate expected agreement by chance from marginal label counts\nchance = sum(ca[k]*cb[k] for k in ca)/n**2\n# Compute Cohen's kappa when chance agreement is below 1\nkappa = (agree-chance)/(1-chance) if chance < 1 else None\nprint(round(agree,3), round(kappa,3) if kappa is not None else None)\n# List item indices where the two annotators disagreed\nprint([i for i,(x,y) in enumerate(zip(a,b)) if x != y])",
           "label": "Measure agreement before adjudication",
           "lang": "python",
           "verify": "run",
@@ -565,9 +565,9 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 6,
+        "line": 9,
         "guide": {
-          "6": "Compute expected agreement from both reviewer marginals, including imbalanced labels."
+          "9": "Compute expected agreement from both reviewer marginals, including imbalanced labels."
         }
       }
     },
@@ -597,7 +597,7 @@ registerChapter({
           "stage": "INTERMEDIATE"
         },
         {
-          "code": "rows = [(\"a\", 10), (\"b\", 13), (\"c\", 18), (\"d\", 20), (\"e\", 22)]\ndef split(day, cutoff=20, horizon=7):\n    if day >= cutoff:\n        return \"test\"\n    return \"train\" if day + horizon <= cutoff else \"purged\"\nmanifest = {key: split(day) for key, day in rows}\nassert len(manifest) == len(rows)\nprint(manifest)",
+          "code": "# Sample records with event-day timestamps\nrows = [(\"a\", 10), (\"b\", 13), (\"c\", 18), (\"d\", 20), (\"e\", 22)]\ndef split(day, cutoff=20, horizon=7):\n    # Route records at/after cutoff to test, and purge labels still in flight\n    if day >= cutoff:\n        return \"test\"\n    return \"train\" if day + horizon <= cutoff else \"purged\"\n# Build split manifest and verify every record is assigned\nmanifest = {key: split(day) for key, day in rows}\nassert len(manifest) == len(rows)\nprint(manifest)",
           "label": "Purge labels that are still in flight",
           "lang": "python",
           "verify": "run",
@@ -653,9 +653,9 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 4,
+        "line": 6,
         "guide": {
-          "4": "No training label may mature beyond the snapshot cutoff."
+          "6": "No training label may mature beyond the snapshot cutoff."
         }
       }
     },
@@ -707,7 +707,7 @@ registerChapter({
           "setup": "dataquality"
         },
         {
-          "code": "import csv, sys, json\nfrom pathlib import Path\nfrom collections import Counter\nfrom io import StringIO\nsample = \"\"\"previous;pdays;poutcome;duration;y\n0;-1;unknown;110;no\n2;15;failure;65;no\n1;32;success;400;yes\n0;-1;unknown;60;no\n1;10;failure;88;no\n2;45;success;500;yes\"\"\"\nreal = len(sys.argv) > 1\nsrc = Path(sys.argv[1]).open(encoding=\"utf-8-sig\", newline=\"\") if real else StringIO(sample)\nwith src:\n    reader = csv.DictReader(src, delimiter=\";\")\n    cols = reader.fieldnames or []\n    features = [\"previous\", \"pdays\", \"poutcome\"]\n    if len(set(cols)) != len(cols) or not set(features+[\"duration\",\"y\"]) <= set(cols):\n        raise ValueError(\"check release and header\")\n    rows = list(reader)\nif real and len(rows) != 45211:\n    raise ValueError(\"expected original bank-full.csv\")\nfor i, r in enumerate(rows, 2):\n    if None in r or None in r.values() or r[\"y\"] not in (\"yes\",\"no\"):\n        raise ValueError(f\"malformed row {i}\")\n    if int(r[\"previous\"]) < 0 or int(r[\"pdays\"]) < -1:\n        raise ValueError(f\"check history on row {i}\")\nn = len(rows)\na, b = int(n*.6), int(n*.8)\nassert 0 < a < b < n and \"duration\" not in features\nreport = dict(features=features, train=[0,a], validation=[a,b], test=[b,n],\n              train_outcomes=dict(Counter(r[\"poutcome\"] for r in rows[:a])))\nprint(json.dumps(report, sort_keys=True))",
+          "code": "import csv, sys, json\nfrom pathlib import Path\nfrom collections import Counter\nfrom io import StringIO\n# Inline Bank Marketing sample rows used when no CSV path argument is given\nsample = \"\"\"previous;pdays;poutcome;duration;y\n0;-1;unknown;110;no\n2;15;failure;65;no\n1;32;success;400;yes\n0;-1;unknown;60;no\n1;10;failure;88;no\n2;45;success;500;yes\"\"\"\n# Open either the CLI-provided CSV path or the inline sample buffer\nreal = len(sys.argv) > 1\nsrc = Path(sys.argv[1]).open(encoding=\"utf-8-sig\", newline=\"\") if real else StringIO(sample)\nwith src:\n    reader = csv.DictReader(src, delimiter=\";\")\n    cols = reader.fieldnames or []\n    # Select only pre-call features, excluding post-call leakage column 'duration'\n    features = [\"previous\", \"pdays\", \"poutcome\"]\n    if len(set(cols)) != len(cols) or not set(features+[\"duration\",\"y\"]) <= set(cols):\n        raise ValueError(\"check release and header\")\n    rows = list(reader)\n# Verify exact row count when running against the full original dataset\nif real and len(rows) != 45211:\n    raise ValueError(\"expected original bank-full.csv\")\n# Validate schema completeness, binary target values, and numeric bounds per row\nfor i, r in enumerate(rows, 2):\n    if None in r or None in r.values() or r[\"y\"] not in (\"yes\",\"no\"):\n        raise ValueError(f\"malformed row {i}\")\n    if int(r[\"previous\"]) < 0 or int(r[\"pdays\"]) < -1:\n        raise ValueError(f\"check history on row {i}\")\n# Partition rows chronologically into 60% train, 20% validation, and 20% test\nn = len(rows)\na, b = int(n*.6), int(n*.8)\nassert 0 < a < b < n and \"duration\" not in features\n# Emit split boundaries and training outcome counts as sorted JSON\nreport = dict(features=features, train=[0,a], validation=[a,b], test=[b,n],\n              train_outcomes=dict(Counter(r[\"poutcome\"] for r in rows[:a])))\nprint(json.dumps(report, sort_keys=True))",
           "label": "Choose features before the call",
           "lang": "python",
           "verify": "run",
@@ -804,9 +804,9 @@ registerChapter({
       ],
       "workshop": {
         "block": 8,
-        "line": 28,
+        "line": 34,
         "guide": {
-          "28": "Use disjoint half-open ranges and retain the original source order."
+          "34": "Use disjoint half-open ranges and retain the original source order."
         }
       },
       "transfer": [

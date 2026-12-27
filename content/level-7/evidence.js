@@ -93,7 +93,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "parents = {\"c1\":\"returns\",\"c2\":\"returns\",\"c3\":\"warranty\"}\nprint(list(dict.fromkeys(parents[k] for k in [\"c1\",\"c2\",\"c3\"])))",
+          "code": "# Deduplicate chunk hits back to unique parent document IDs in order\nparents = {\"c1\":\"returns\",\"c2\":\"returns\",\"c3\":\"warranty\"}\nprint(list(dict.fromkeys(parents[k] for k in [\"c1\",\"c2\",\"c3\"])))",
           "out": "['returns', 'warranty']"
         },
         {
@@ -164,10 +164,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 0,
+        "line": 1,
         "guide": {
-          "0": "Evaluate {'c1': 'returns', 'c2': 'returns', 'c3': 'warranty'} before assigning parents. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate {'c1': 'returns', 'c2': 'returns', 'c3': 'warranty'} before assigning parents. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -252,7 +252,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "from math import hypot\nfor x,y in [(2,2),(1,0)]:\n    print(\"dot\", x, \"cosine\", round(x/hypot(x,y),3))",
+          "code": "# Compare raw dot product against length-normalized cosine similarity\nfrom math import hypot\nfor x,y in [(2,2),(1,0)]:\n    print(\"dot\", x, \"cosine\", round(x/hypot(x,y),3))",
           "out": "dot 2 cosine 0.707\ndot 1 cosine 1.0"
         },
         {
@@ -323,10 +323,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Bind (x, y) to each item of [(2, 2), (1, 0)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "2": "Bind (x, y) to each item of [(2, 2), (1, 0)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -411,7 +411,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "scores = {}\nfor ranking in [[\"A\",\"B\"],[\"C\",\"B\"]]:\n    for r,key in enumerate(ranking,1):\n        scores[key] = scores.get(key,0) + 1/(60+r)\nprint(sorted(scores,key=scores.get,reverse=True))",
+          "code": "# Fuse two ranked lists using Reciprocal Rank Fusion (RRF, k=60)\nscores = {}\nfor ranking in [[\"A\",\"B\"],[\"C\",\"B\"]]:\n    for r,key in enumerate(ranking,1):\n        # Accumulate 1/(60+rank) score for each retrieved document\n        scores[key] = scores.get(key,0) + 1/(60+r)\n# Sort documents descending by accumulated RRF score\nprint(sorted(scores,key=scores.get,reverse=True))",
           "out": "['B', 'A', 'C']"
         },
         {
@@ -482,13 +482,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate {} before assigning scores. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Bind ranking to each item of [['A', 'B'], ['C', 'B']]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "2": "Bind (r, key) to each item of enumerate(ranking, 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "3": "Compute scores.get(key, 0) and 1 / (60 + r) before applying Add. Track units or tensor dimensions, then write the result beside scores[key]."
+          "1": "Evaluate {} before assigning scores. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind ranking to each item of [['A', 'B'], ['C', 'B']]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Bind (r, key) to each item of enumerate(ranking, 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "5": "Compute scores.get(key, 0) and 1 / (60 + r) before applying Add. Track units or tensor dimensions, then write the result beside scores[key]."
         }
       }
     },
@@ -573,7 +573,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "docs = {\"fr-v3\":30}\nclaims = [(\"fr-v3\",14),(\"fr-v3\",30),(\"guess\",14)]\nprint([docs.get(k)==days for k,days in claims])",
+          "code": "# Check extracted claims strictly against authoritative source values\ndocs = {\"fr-v3\":30}\nclaims = [(\"fr-v3\",14),(\"fr-v3\",30),(\"guess\",14)]\nprint([docs.get(k)==days for k,days in claims])",
           "out": "[False, True, False]"
         },
         {
@@ -668,11 +668,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate {'fr-v3': 30} before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Evaluate [('fr-v3', 14), ('fr-v3', 30), ('guess', 14)] before assigning claims. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate {'fr-v3': 30} before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate [('fr-v3', 14), ('fr-v3', 30), ('guess', 14)] before assigning claims. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -757,7 +757,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "from math import log2\ngain = lambda xs: sum(v/log2(i+2) for i,v in enumerate(xs))\nprint(round(gain([0,1,1])/gain([1,1,0]),3))",
+          "code": "# Compute Normalized DCG (nDCG) ratio against ideal relevance order\nfrom math import log2\ngain = lambda xs: sum(v/log2(i+2) for i,v in enumerate(xs))\nprint(round(gain([0,1,1])/gain([1,1,0]),3))",
           "out": "0.693"
         },
         {
@@ -831,10 +831,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate lambda xs: sum((v / log2(i + 2) for i, v in enumerate(xs))) before assigning gain. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "2": "Evaluate lambda xs: sum((v / log2(i + 2) for i, v in enumerate(xs))) before assigning gain. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -884,7 +884,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Reference solution · synthetic inputs",
-          "code": "def fuse(a,b):\n    points = {}\n    for ranking in [a,b]:\n        for rank,k in enumerate(dict.fromkeys(ranking),1):\n            points[k] = points.get(k,0) + 1/(60+rank)\n    return sorted(points,key=lambda k:(-points[k],k))\ndef rr(xs, gold):\n    return 1/(1+xs.index(gold)) if gold in xs else 0\ntests = [(\"a\",[\"a\",\"z\"],[\"x\",\"z\"]),\n         (\"b\",[\"x\",\"b\"],[\"b\",\"y\"]),\n         (\"c\",[\"z\"],[\"c\",\"z\"])]\ntotals = [0.,0.,0.]\nfor gold,a,b in tests:\n    values = [rr(xs,gold) for xs in (a,b,fuse(a,b))]\n    print(gold,values)\n    totals = [t+v for t,v in zip(totals,values)]\nprint(\"MRR\", [round(t/len(tests),3) for t in totals])\nassert rr([], \"a\") == 0 and fuse([],[]) == []",
+          "code": "# Combine two ranked lists using Reciprocal Rank Fusion (RRF)\ndef fuse(a,b):\n    points = {}\n    for ranking in [a,b]:\n        # Award 1/(60+rank) score per unique document position\n        for rank,k in enumerate(dict.fromkeys(ranking),1):\n            points[k] = points.get(k,0) + 1/(60+rank)\n    return sorted(points,key=lambda k:(-points[k],k))\n# Compute reciprocal rank (1/rank) for the gold document ID\ndef rr(xs, gold):\n    return 1/(1+xs.index(gold)) if gold in xs else 0\n# Evaluate single retrievers vs fused Mean Reciprocal Rank (MRR)\ntests = [(\"a\",[\"a\",\"z\"],[\"x\",\"z\"]),\n         (\"b\",[\"x\",\"b\"],[\"b\",\"y\"]),\n         (\"c\",[\"z\"],[\"c\",\"z\"])]\n# Initialize cumulative reciprocal rank totals across test queries\ntotals = [0.,0.,0.]\n# Accumulate per-query reciprocal ranks and print MRR summary\nfor gold,a,b in tests:\n    values = [rr(xs,gold) for xs in (a,b,fuse(a,b))]\n    print(gold,values)\n    # Accumulate single-retriever and fused reciprocal ranks\n    totals = [t+v for t,v in zip(totals,values)]\nprint(\"MRR\", [round(t/len(tests),3) for t in totals])\n# Verify empty ranking edge cases return 0 and []\nassert rr([], \"a\") == 0 and fuse([],[]) == []",
           "out": "a [1.0, 0, 0.5]\nb [0.5, 1.0, 1.0]\nc [0, 1.0, 0.5]\nMRR [0.5, 0.667, 0.667]"
         },
         {
@@ -940,22 +940,22 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "8": "Evaluate [('a', ['a', 'z'], ['x', 'z']), ('b', ['x', 'b'], ['b', 'y']), … before assigning tests. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "11": "Evaluate [0.0, 0.0, 0.0] before assigning totals. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "12": "Bind (gold, a, b) to each item of tests. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "17": "The invariant is rr([], 'a') == 0 and fuse([], []) == []. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "1": "Evaluate {} before assigning points. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Bind ranking to each item of [a, b]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "5": "Return sorted(points, key=lambda k: (-points[k], k)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "7": "Return 1 / (1 + xs.index(gold)) if gold in xs else 0 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "13": "Build values by iterating over (a, b, fuse(a, b)). Follow one retained item through each filter and into the output.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "15": "Build totals by iterating over zip(totals, values). Follow one retained item through each filter and into the output.",
-          "3": "Bind (rank, k) to each item of enumerate(dict.fromkeys(ranking), 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "4": "Compute points.get(k, 0) and 1 / (60 + rank) before applying Add. Track units or tensor dimensions, then write the result beside points[k]."
+          "12": "Evaluate [('a', ['a', 'z'], ['x', 'z']), ('b', ['x', 'b'], ['b', 'y']), … before assigning tests. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "16": "Evaluate [0.0, 0.0, 0.0] before assigning totals. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Bind (gold, a, b) to each item of tests. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "23": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "25": "The invariant is rr([], 'a') == 0 and fuse([], []) == []. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "2": "Evaluate {} before assigning points. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Bind ranking to each item of [a, b]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "7": "Return sorted(points, key=lambda k: (-points[k], k)) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "10": "Return 1 / (1 + xs.index(gold)) if gold in xs else 0 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "19": "Build values by iterating over (a, b, fuse(a, b)). Follow one retained item through each filter and into the output.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Build totals by iterating over zip(totals, values). Follow one retained item through each filter and into the output.",
+          "5": "Bind (rank, k) to each item of enumerate(dict.fromkeys(ranking), 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "6": "Compute points.get(k, 0) and 1 / (60 + rank) before applying Add. Track units or tensor dimensions, then write the result beside points[k]."
         }
       }
     }

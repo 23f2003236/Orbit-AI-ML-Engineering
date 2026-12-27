@@ -1,4 +1,5 @@
 "use strict";
+// Inline SVG path definitions for crisp monochrome UI and topic emblems.
 const uiPaths={
  book:'M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14',
  beaker:'M9 3h6M10 3v7L4 20q-.5 1 1 1h14q1.5 0 1-1l-6-10V3M8 14h8',
@@ -21,6 +22,7 @@ const uiPaths={
  cube:'m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10v10m0-10L3 7m9 5 9-5M7.5 4.5l9 5',
  panel:'M3 4h18v16H3zM9 4v16',code:'m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
  terminal:'M2 4h20v16H2zM6 9l3 3-3 3m6 0h5',
+ // Custom domain icons keyed directly to chapter IDs without brand logos.
  dsa:'M10 2h4v4h-4zM3 17h4v4H3zM10 17h4v4h-4zM17 17h4v4h-4zM12 6v11M5 17v-6h14v6',
  sql:'M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0',
  stats:'M2 19c6 0 5-15 10-15s4 15 10 15H2M12 7v2m0 3v2m0 3v2',
@@ -54,25 +56,31 @@ const uiPaths={
  info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 11v6M12 7h.1',
  alert:'M2 20 12 3l10 17H2ZM12 10v4m0 3h.1',compass:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM16 8l-2.5 5.5L8 16l2.5-5.5L16 8Z'
 };
+// Render an SVG icon element from `uiPaths`, falling back to the book glyph.
 function ico(id){
  return '<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(id==='unsupervised'?'2.6':'1.72')+'"><path d="'+(uiPaths[id]||uiPaths.book)+'"/></svg>';
 }
+// Alias Level 7 applied chapters to shared icon geometries and map chapter/topic brand emblems.
 Object.assign(uiPaths,{backend:uiPaths.rest,inference:uiPaths.llm,evidence:uiPaths.rag,coord:uiPaths.agents,evals:uiPaths.evaluation,systems:uiPaths.path,safety:'M12 2 21 6v6q0 7-9 10Q3 19 3 12V6zM8 12l3 3 5-6',serving:uiPaths.deploy});
 const chapterBrands={python:'python',vscode:'vscode',git:'git',linux:'linux',sql:'sqlite',numpy:'numpy',pandas:'pandas',matplotlib:'matplotlib',seaborn:'seaborn',ml:'scikitlearn',pytorch:'pytorch',langchain:'si-langchain',langgraph:'si-langgraph',fastapi:'fastapi',docker:'docker',k8s:'kubernetes',mlops:'si-mlflow',cloud:'amazonwebservices'};
 const brandsByTopic={'backend:1':'postgresql','coord:2':'si-modelcontextprotocol','evidence:1':'postgresql','vscode:2':'anaconda','vscode:3':'jupyter','vscode:4':'si-googlecolab si-kaggle','vscode:6':'git','vscode:7':'githubcopilot','git:4':'github','git:5':'github','git:7':'githubactions','linux:8':'bash','sql:8':'si-mongodb','ml:7':'scikitlearn','pytorch:6':'si-nvidia','rest:5':'postman','k8s:8':'helm','mlops:4':'githubactions','deploy:0':'si-onnx','deploy:1':'fastapi','deploy:3':'streamlit','deploy:4':'ai-gradio-color','cloud:1':'awsec2 awss3','cloud:3':'googlecloud azure','cloud:7':'amazonwebservices','career:2':'python','career:3':'sqlite','career:6':'linkedin github','career:8':'sqlite python','fastapi:7':'si-jsonwebtokens','cnn:7':'si-yolo','agents:5':'si-modelcontextprotocol','langchain:7':'ai-langsmith','mlops:2':'si-dvc','vectordb:4':'chroma','vectordb:5':'ai-meta-color','vectordb:6':'pinecone si-qdrant','ensembles:5':'xgboost','ensembles:6':'lightgbm catboost','rag:6':'ragas','cloud:2':'sagemaker','multimodal:2':'ai-openai','llm:5':'ai-openai ai-gemini-color ai-meta-color ai-claude-color','vectordb:7':'postgresql','langchain:5':'si-langchain','transformers:5':'huggingface ai-openai','transformers:6':'huggingface','finetune:3':'huggingface','speech:2':'ai-openai'};
+// Normalized tag -> CSS sprite icon map and chapter card accent colors.
 const tagIcons={windows:'windows11',python:'python',powershell:'powershell',conda:'anaconda',git:'git',github:'github',docker:'docker',kubernetes:'kubernetes',aws:'amazonwebservices',pytorch:'pytorch',pandas:'pandas',numpy:'numpy',kaggle:'si-kaggle',sqlite:'sqlite',postgresql:'postgresql',copilot:'githubcopilot',vscode:'vscode',linux:'linux',bash:'bash',fastapi:'fastapi',huggingface:'huggingface',mlflow:'si-mlflow',streamlit:'streamlit',gradio:'ai-gradio-color',jupyter:'jupyter',langchain:'si-langchain',langgraph:'si-langgraph',cuda:'si-nvidia',azure:'azure',onnx:'si-onnx',openai:'ai-openai',chromadb:'chroma',dvc:'si-dvc',mongodb:'si-mongodb',seaborn:'seaborn',matplotlib:'matplotlib',helm:'helm',gemini:'ai-gemini-color',claude:'ai-claude-color',whisper:'ai-openai'};
 const colorMap={python:'#65adff',git:'#ff714d',linux:'#f4be44',vscode:'#48b5ff',dsa:'#bc8bff',sql:'#56c9d6',pandas:'#e688cd',numpy:'#6cc5ff',ml:'#ffaf64',pytorch:'#ff6848',fastapi:'#4fe3ca',langgraph:'#7fc8ff',langchain:'#87e2c9',mlops:'#50a5ff',k8s:'#678cff',docker:'#5eb3ff',cloud:'#ffb456'};
 const chapterTone=(c)=>colorMap[c.id]||['#ba96ff','#82a9ff','#73e1c0','#ed9cc9','#73cbe4','#f6bd7e'][DATA.chapters.indexOf(c)%6];
+// Render either the CSS logo mark(s) for a chapter/lesson or its fallback inline SVG icon.
 function mark(c,ti){
  let files=brandsByTopic[c.id+':'+ti]||chapterBrands[c.id];
  return '<span class="mark" style="--tone:'+chapterTone(c)+'" aria-hidden="true">'+(files?files.split(' ').map(f=>'<i class="logomark" data-brand="'+f+'"></i>').join(''):ico(c.id))+'</span>';
 }
+// Build inline CSS custom property overrides (--tone, --acc, --accBg, --accSoft) for a chapter.
 function theme(c){
  const lv=lvOf(c);
  return '--tone:'+chapterTone(c)+';--acc:'+lv.color+';--accBg:'+lv.bg+';--accSoft:'+lv.soft;
 }
 
 
+// Register icons, brand marks, and accent colors for Level 0, Level 8, and added V5/depth chapters.
 Object.assign(uiPaths,{dataquality:uiPaths.layers,diagnosis:uiPaths.search,craft:uiPaths.book,desk:uiPaths.search,operator:uiPaths.agents,relay:uiPaths.path,ship:uiPaths.cube,start:uiPaths.path,machine:uiPaths.layers,firstai:uiPaths.beaker,engineering:uiPaths.book,services:uiPaths.rest,modelops:uiPaths.llm,retrievalstudio:uiPaths.search,agentsstudio:uiPaths.agents,opsstudio:uiPaths.bars,delivery:uiPaths.cube,productstudio:uiPaths.layers,jsonschemas:uiPaths.code,sklearn:uiPaths.ml,llmapis:uiPaths.rest,apps:uiPaths.panel,llmoops:uiPaths.evals});
 Object.assign(chapterBrands,{engineering:'python',services:'fastapi',retrievalstudio:'si-qdrant',delivery:'docker',sklearn:'scikitlearn',apps:'streamlit',llmapis:'ai-openai'});
 Object.assign(brandsByTopic,{'jsonschemas:0':'python','apps:2':'ai-gradio-color','llmapis:0':'ai-openai ai-claude-color ai-gemini-color','llmoops:2':'ragas'});

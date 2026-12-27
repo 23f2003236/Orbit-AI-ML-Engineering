@@ -155,7 +155,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Extension · run beside model.py on an illustrative batch",
-          "code": "from model import train, probability, features\nm = train()\nrows = [(\"b\",42,2),(\"a\",42,2),(\"c\",5,0)]\ndef select(rows,k):\n    if k<0 or len({r[0] for r in rows})!=len(rows):\n        raise ValueError(\"Invalid budget or duplicate ID\")\n    scored = [(key,probability(m[\"weights\"],features(w,r))) for key,w,r in rows]\n    return sorted(scored,key=lambda pair:(-pair[1],pair[0]))[:k]\nprint(select(rows,1))"
+          "code": "# Train baseline model and score synthetic tickets under a review cap\nfrom model import train, probability, features\nm = train()\nrows = [(\"b\",42,2),(\"a\",42,2),(\"c\",5,0)]\n# Validate budget/unique IDs, score rows, and return top-k tickets\ndef select(rows,k):\n    if k<0 or len({r[0] for r in rows})!=len(rows):\n        raise ValueError(\"Invalid budget or duplicate ID\")\n    # Score each ticket row using loaded weights and standardized features\n    scored = [(key,probability(m[\"weights\"],features(w,r))) for key,w,r in rows]\n    return sorted(scored,key=lambda pair:(-pair[1],pair[0]))[:k]\nprint(select(rows,1))"
         },
         {
           "stage": "ADVANCED"
@@ -206,15 +206,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate the arguments to train and call it before binding m. Check the returned type. A function that mutates in place may return None.",
-          "2": "Evaluate [('b', 42, 2), ('a', 42, 2), ('c', 5, 0)] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "4": "Enter this branch only if k < 0 or len({r[0] for r in rows}) != len(rows) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "6": "Build scored by iterating over rows. Follow one retained item through each filter and into the output.",
-          "7": "Return sorted(scored, key=lambda pair: (-pair[1], pair[0]))[:k] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "5": "Stop the normal path with ValueError('Invalid budget or duplicate ID'). Follow the nearest matching handler and check what state has already been written."
+          "2": "Evaluate the arguments to train and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate [('b', 42, 2), ('a', 42, 2), ('c', 5, 0)] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Enter this branch only if k < 0 or len({r[0] for r in rows}) != len(rows) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "9": "Build scored by iterating over rows. Follow one retained item through each filter and into the output.",
+          "10": "Return sorted(scored, key=lambda pair: (-pair[1], pair[0]))[:k] to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "7": "Stop the normal path with ValueError('Invalid budget or duplicate ID'). Follow the nearest matching handler and check what state has already been written."
         }
       }
     },
@@ -263,7 +263,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Evaluate the first failing stage with reviewed fixtures",
-          "code": "cases = [\n    (\"policy-2\",[\"policy-2\",\"intro\"],True),\n    (\"refund\",[\"intro\"],False),\n    (None,[\"old-policy\"],True)]\nanswerable = [r for r in cases if r[0] is not None]\nprint(\"Retrieval hits\",sum(g in ids for g,ids,_ in answerable),len(answerable))\nprint(\"Unsupported answers\",sum(g is None and answered for g,ids,answered in cases))"
+          "code": "# Fixtures: (gold_doc_id_or_None, retrieved_ids, model_answered)\ncases = [\n    (\"policy-2\",[\"policy-2\",\"intro\"],True),\n    (\"refund\",[\"intro\"],False),\n    # Include unanswerable case where model erroneously answered\n    (None,[\"old-policy\"],True)]\n# Separate retrieval hit rate on answerable cases from hallucinations\nanswerable = [r for r in cases if r[0] is not None]\nprint(\"Retrieval hits\",sum(g in ids for g,ids,_ in answerable),len(answerable))\nprint(\"Unsupported answers\",sum(g is None and answered for g,ids,answered in cases))"
         },
         {
           "stage": "ADVANCED"
@@ -314,12 +314,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 4,
+        "line": 7,
         "guide": {
-          "0": "Evaluate [('policy-2', ['policy-2', 'intro'], True), ('refund', ['intro'… before assigning cases. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Build answerable by iterating over cases. Follow one retained item through each filter and into the output.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate [('policy-2', ['policy-2', 'intro'], True), ('refund', ['intro'… before assigning cases. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "7": "Build answerable by iterating over cases. Follow one retained item through each filter and into the output.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -368,7 +368,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Compute box overlap for one detection",
-          "code": "def iou(a,b):\n    def area(x):\n        return max(0,x[2]-x[0])*max(0,x[3]-x[1])\n    overlap = (max(a[0],b[0]),max(a[1],b[1]),\n               min(a[2],b[2]),min(a[3],b[3]))\n    inter = area(overlap)\n    union = area(a)+area(b)-inter\n    return inter/union if union else 0\nprint(round(iou((0,0,10,10),(5,0,15,10)),3))"
+          "code": "# Compute Intersection-over-Union (IoU) for two [x1, y1, x2, y2] boxes\ndef iou(a,b):\n    def area(x):\n        return max(0,x[2]-x[0])*max(0,x[3]-x[1])\n    # Clamp intersection coordinates and divide intersection area by union\n    overlap = (max(a[0],b[0]),max(a[1],b[1]),\n               min(a[2],b[2]),min(a[3],b[3]))\n    # Compute intersection area and subtract from sum for union\n    inter = area(overlap)\n    union = area(a)+area(b)-inter\n    # Avoid division by zero when both boxes have zero area\n    return inter/union if union else 0\nprint(round(iou((0,0,10,10),(5,0,15,10)),3))"
         },
         {
           "stage": "ADVANCED"
@@ -419,14 +419,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Evaluate (max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b… before assigning overlap. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "5": "Evaluate the arguments to area and call it before binding inter. Check the returned type. A function that mutates in place may return None.",
-          "6": "Compute area(a) + area(b) and inter before applying Sub. Track units or tensor dimensions, then write the result beside union.",
-          "7": "Return inter / union if union else 0 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "2": "Return max(0, x[2] - x[0]) * max(0, x[3] - x[1]) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Evaluate (max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b… before assigning overlap. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate the arguments to area and call it before binding inter. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute area(a) + area(b) and inter before applying Sub. Track units or tensor dimensions, then write the result beside union.",
+          "11": "Return inter / union if union else 0 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Return max(0, x[2] - x[0]) * max(0, x[3] - x[1]) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -475,7 +475,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Pure planning simulation · no external tool runs",
-          "code": "def simulate(actions,budget=3):\n    trace = []\n    for name in actions:\n        if len(trace)>=budget:\n            return \"budget\",trace\n        if name not in {\"lookup\",\"draft\"}:\n            return \"blocked\",trace\n        trace.append(name)\n        if name==\"draft\":\n            return \"review\",trace\n    return \"incomplete\",trace\nprint(simulate([\"lookup\",\"send\"]))\nprint(simulate([\"lookup\",\"draft\"]))"
+          "code": "# Simulate a bounded agent plan allowing only lookup and draft actions\ndef simulate(actions,budget=3):\n    trace = []\n    for name in actions:\n        # Halt on budget cap, disallowed tools, or draft requiring review\n        if len(trace)>=budget:\n            return \"budget\",trace\n        # Block any tool call outside the {lookup, draft} allowlist\n        if name not in {\"lookup\",\"draft\"}:\n            return \"blocked\",trace\n        trace.append(name)\n        # Pause execution for human review whenever draft is reached\n        if name==\"draft\":\n            return \"review\",trace\n    return \"incomplete\",trace\n# Verify disallowed \"send\" blocks and \"draft\" transitions to review\nprint(simulate([\"lookup\",\"send\"]))\nprint(simulate([\"lookup\",\"draft\"]))"
         },
         {
           "stage": "ADVANCED"
@@ -526,20 +526,20 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "1": "Evaluate [] before assigning trace. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Bind name to each item of actions. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "10": "Return ('incomplete', trace) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "3": "Enter this branch only if len(trace) >= budget is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "5": "Enter this branch only if name not in {'lookup', 'draft'} is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "7": "Call trace.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "8": "Enter this branch only if name == 'draft' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "4": "Return ('budget', trace) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "6": "Return ('blocked', trace) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "9": "Return ('review', trace) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Evaluate [] before assigning trace. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Bind name to each item of actions. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "Return ('incomplete', trace) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "Enter this branch only if len(trace) >= budget is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "8": "Enter this branch only if name not in {'lookup', 'draft'} is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "10": "Call trace.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Enter this branch only if name == 'draft' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "6": "Return ('budget', trace) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "9": "Return ('blocked', trace) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "13": "Return ('review', trace) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -588,7 +588,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Release rule · thresholds are illustrative project requirements",
-          "code": "def gate(cost,alerts,parity):\n    failures = []\n    if cost>55:\n        failures.append(\"cost\")\n    if alerts>40:\n        failures.append(\"capacity\")\n    if not parity:\n        failures.append(\"parity\")\n    return failures\nassert gate(43,67,True)==[\"capacity\"]\nassert gate(42,39,False)==[\"parity\"]\nprint(gate(43,67,True))"
+          "code": "# Evaluate release candidate against cost, alert capacity, and parity\ndef gate(cost,alerts,parity):\n    failures = []\n    # Reject candidate if projected review cost exceeds budget\n    if cost>55:\n        failures.append(\"cost\")\n    # Collect all failing checks before returning release blockers\n    if alerts>40:\n        failures.append(\"capacity\")\n    # Block release if serving parity check failed\n    if not parity:\n        failures.append(\"parity\")\n    return failures\n# Verify capacity and parity violations trigger expected gate blocks\nassert gate(43,67,True)==[\"capacity\"]\nassert gate(42,39,False)==[\"parity\"]\nprint(gate(43,67,True))"
         },
         {
           "stage": "ADVANCED"
@@ -639,19 +639,19 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "9": "The invariant is gate(43, 67, True) == ['capacity']. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "10": "The invariant is gate(42, 39, False) == ['parity']. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "1": "Evaluate [] before assigning failures. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Enter this branch only if cost > 55 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "4": "Enter this branch only if alerts > 40 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "6": "Enter this branch only if not parity is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "8": "Return failures to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "3": "Call failures.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "14": "The invariant is gate(43, 67, True) == ['capacity']. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "15": "The invariant is gate(42, 39, False) == ['parity']. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Evaluate [] before assigning failures. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Enter this branch only if cost > 55 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Enter this branch only if alerts > 40 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "10": "Enter this branch only if not parity is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "12": "Return failures to the caller. Execution leaves this function immediately. Which input would take a different exit?",
           "5": "Call failures.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "7": "Call failures.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "8": "Call failures.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Call failures.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       }
     },
@@ -900,7 +900,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "lab_projects.py",
-          "code": "for cost in [1,5,20]:\n    losses = {\"none\":32*cost,\"all\":68,\"model\":41+2*cost}\n    print(cost,losses,\"winner\",min(losses,key=losses.get))\nassert 41+2*5==51",
+          "code": "# Sweep false-negative cost weights to find the lowest-loss policy\nfor cost in [1,5,20]:\n    losses = {\"none\":32*cost,\"all\":68,\"model\":41+2*cost}\n    print(cost,losses,\"winner\",min(losses,key=losses.get))\n# Verify model loss calculation at cost weight 5\nassert 41+2*5==51",
           "out": "1 {'none': 32, 'all': 68, 'model': 43} winner none\n5 {'none': 160, 'all': 68, 'model': 51} winner model\n20 {'none': 640, 'all': 68, 'model': 81} winner all"
         },
         {
@@ -949,12 +949,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Bind cost to each item of [1, 5, 20]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "3": "The invariant is 41 + 2 * 5 == 51. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "1": "Evaluate {'none': 32 * cost, 'all': 68, 'model': 41 + 2 * cost} before assigning losses. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Bind cost to each item of [1, 5, 20]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "5": "The invariant is 41 + 2 * 5 == 51. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "2": "Evaluate {'none': 32 * cost, 'all': 68, 'model': 41 + 2 * cost} before assigning losses. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     }

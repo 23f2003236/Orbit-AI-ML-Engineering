@@ -50,7 +50,7 @@ registerChapter({
           ]
         },
         {
-          "code": "py -3.13 --version\npy -3.13 -c \"import sys; print(sys.executable)\"",
+          "code": "# Query Python 3.13 version and print the exact interpreter binary path\npy -3.13 --version\npy -3.13 -c \"import sys; print(sys.executable)\"",
           "lang": "powershell",
           "label": "PowerShell · check an existing installation"
         },
@@ -98,13 +98,13 @@ registerChapter({
           "p": "Create a file named <code>hello.py</code> on your Desktop and paste these lines into it. Save it as plain text. The next PowerShell block changes into your Desktop folder and runs the script."
         },
         {
-          "code": "name = \"Ada\"\nlessons = 2\nprint(\"Hello,\", name)\nprint(f\"You completed {lessons} lessons.\")",
+          "code": "# Bind string and integer variables for the greeting\nname = \"Ada\"\nlessons = 2\n# Print comma-separated arguments and an interpolated f-string\nprint(\"Hello,\", name)\nprint(f\"You completed {lessons} lessons.\")",
           "lang": "python",
           "label": "hello.py · your first script",
           "out": "Hello, Ada\nYou completed 2 lessons."
         },
         {
-          "code": "\nSet-Location ([Environment]::GetFolderPath('Desktop'))\npy -3.13 hello.py\n",
+          "code": "\n# Change directory to the Desktop and run hello.py with Python 3.13\nSet-Location ([Environment]::GetFolderPath('Desktop'))\npy -3.13 hello.py\n",
           "lang": "powershell",
           "label": "PowerShell — run it"
         },
@@ -150,7 +150,7 @@ registerChapter({
           ]
         },
         {
-          "code": "temperature = 31\n\nif temperature > 30:            # colon opens a block\n    print(\"It's hot\")           # this line is INSIDE the if (4 spaces)\n    print(\"Stay hydrated\")\nprint(\"This line always runs\")  # dedent = block over\n",
+          "code": "# Set input temperature and branch on a threshold > 30\ntemperature = 31\n\nif temperature > 30:            # colon opens a block\n    # Indented lines execute only when the condition is true\n    print(\"It's hot\")           # this line is INSIDE the if (4 spaces)\n    print(\"Stay hydrated\")\n# Dedented line executes unconditionally after the if block\nprint(\"This line always runs\")  # dedent = block over\n",
           "lang": "python",
           "label": "Indentation in action"
         },
@@ -188,7 +188,7 @@ registerChapter({
           "p": "CPython first <b>compiles</b> your source into <b>bytecode</b> — a compact set of instructions for a stack-based virtual machine. Bytecode for imported modules is cached in <code>__pycache__/</code> so the next run skips recompilation. You can inspect any function's bytecode with the built-in <code>dis</code> module — a favourite senior-engineer debugging trick when performance feels wrong."
         },
         {
-          "code": "import dis\n\ndef add(a, b):\n    return a + b\n\ndis.dis(add)\n",
+          "code": "# Import the dis module to inspect CPython bytecode instructions\nimport dis\n\n# Define a two-argument addition function to disassemble\ndef add(a, b):\n    return a + b\n\n# Print stack-based bytecode instructions for add()\ndis.dis(add)\n",
           "lang": "python",
           "label": "dis — see the bytecode",
           "out": "  4           RETURN_CONST             1 (None)\n  5           LOAD_FAST                0 (a)\n              LOAD_FAST                1 (b)\n              BINARY_OP                0 (+)\n              RETURN_VALUE"
@@ -209,7 +209,7 @@ registerChapter({
           ]
         },
         {
-          "code": "# Optional · Python 3.14+\nname = \"Ada\"\nt = t\"Hello {name}\"\nname = \"Lin\"\nprint(t.values)",
+          "code": "# Optional · Python 3.14+\nname = \"Ada\"\n# Capture a Template object whose interpolated values are evaluated at creation\nt = t\"Hello {name}\"\n# Rebinding name afterward leaves t.values holding the original 'Ada'\nname = \"Lin\"\nprint(t.values)",
           "lang": "python",
           "label": "Template strings · Python 3.14+",
           "out": "('Ada',)"
@@ -250,12 +250,12 @@ registerChapter({
           "p": "<b>Python the language</b> is a specification; <b>CPython</b> is the reference implementation in C — and what you installed. Alternatives exist: PyPy (JIT, fast for pure-Python loops), MicroPython (microcontrollers), GraalPy. Since Python 3.14 the <b>free-threaded build</b> (no GIL) is officially supported, and 3.15 gives it a stable ABI (PEP 803) — the Windows installer offers it as an optional feature named <i>py launcher free-threading</i> / <code>Python 3.15 (free-threaded)</code>. For CPU-bound parallelism without multiprocessing, this is the 2026 answer."
         },
         {
-          "code": "import sys\n\nprint(sys.version)\nprint(sys.implementation.name)      # 'cpython'\nprint(sys._is_gil_enabled())        # False on a free-threaded build\n",
+          "code": "# Import sys to inspect interpreter version, implementation, and GIL state\nimport sys\n\n# Print Python build version, runtime name, and whether the GIL is active\nprint(sys.version)\nprint(sys.implementation.name)      # 'cpython'\nprint(sys._is_gil_enabled())        # False on a free-threaded build\n",
           "lang": "python",
           "label": "Which interpreter am I on? Is the GIL active?"
         },
         {
-          "code": "\npy --list            # every installed Python\npy -3.14 script.py   # force a specific version\nwinget upgrade Python.Python.3.15\n",
+          "code": "\n# List installed runtimes, run with Python 3.14, or upgrade Python 3.15 via winget\npy --list            # every installed Python\npy -3.14 script.py   # force a specific version\nwinget upgrade Python.Python.3.15\n",
           "lang": "powershell",
           "label": "Keep multiple versions side by side"
         },
@@ -308,12 +308,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 12,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate 'Ada' before assigning name. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Evaluate 2 before assigning lessons. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate 'Ada' before assigning name. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate 2 before assigning lessons. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -433,7 +433,7 @@ registerChapter({
           }
         },
         {
-          "code": "age = 25              # int\nscore = 91.5          # float\nname = \"Aarav\"        # str\nis_hired = True       # bool\nskills = None         # not decided yet\n\nprint(type(age), type(score), type(name), type(is_hired), type(skills))\nprint(isinstance(score, float))        # True\nprint(int(\"42\") + 1)                   # 43  — explicit conversion\nprint(str(42) + \"!\")                   # '42!' — int → str\nprint(9 / 2, 9 // 2, 9 % 2, 2 ** 10)   # 4.5  4  1  1024\n",
+          "code": "# Bind core primitive types: int, float, str, bool, and None\nage = 25              # int\nscore = 91.5          # float\nname = \"Aarav\"        # str\nis_hired = True       # bool\nskills = None         # not decided yet\n\n# Inspect runtime types and verify float membership with isinstance\nprint(type(age), type(score), type(name), type(is_hired), type(skills))\nprint(isinstance(score, float))        # True\n# Explicitly cast between str and int, then test division, floor div, mod, and power\nprint(int(\"42\") + 1)                   # 43  — explicit conversion\nprint(str(42) + \"!\")                   # '42!' — int → str\nprint(9 / 2, 9 // 2, 9 % 2, 2 ** 10)   # 4.5  4  1  1024\n",
           "lang": "python",
           "label": "Types in action"
         },
@@ -441,7 +441,7 @@ registerChapter({
           "h": "Formatting output — f-strings only"
         },
         {
-          "code": "price = 1234.567\nqty = 3\nprint(f\"Total: ${price:,.2f}\")          # $1,234.57\nprint(f\"Items: {qty:>4}\")               # right-aligned\nprint(f\"{0.8734:.1%}\")                  # 87.3%\nprint(f\"{price=}\")                      # price=1234.567  (debug style, 3.8+)\n",
+          "code": "# Format currency, padded width, percentage, and self-documenting debug f-strings\nprice = 1234.567\nqty = 3\nprint(f\"Total: ${price:,.2f}\")          # $1,234.57\n# Right-align integer in width 4, format float as %, and print var=value\nprint(f\"Items: {qty:>4}\")               # right-aligned\nprint(f\"{0.8734:.1%}\")                  # 87.3%\nprint(f\"{price=}\")                      # price=1234.567  (debug style, 3.8+)\n",
           "lang": "python",
           "label": "f-strings do it all"
         },
@@ -452,7 +452,7 @@ registerChapter({
           "h": "Floats are liars — and money is not a float"
         },
         {
-          "code": "print(0.1 + 0.2)          # 0.30000000000000004\nprint(0.1 + 0.2 == 0.3)   # False!\n\nfrom decimal import Decimal\nprint(Decimal(\"0.1\") + Decimal(\"0.2\"))            # 0.3 — exact\nprint(Decimal(\"19.99\") * 3)                       # 59.97 — money-safe\n",
+          "code": "# Binary IEEE-754 floats cannot represent 0.1 or 0.2 exactly\nprint(0.1 + 0.2)          # 0.30000000000000004\nprint(0.1 + 0.2 == 0.3)   # False!\n\n# Use decimal.Decimal with string inputs for exact base-10 financial arithmetic\nfrom decimal import Decimal\nprint(Decimal(\"0.1\") + Decimal(\"0.2\"))            # 0.3 — exact\nprint(Decimal(\"19.99\") * 3)                       # 59.97 — money-safe\n",
           "lang": "python",
           "label": "The classic float trap"
         },
@@ -470,7 +470,7 @@ registerChapter({
           "h": "Mutability — the idea that separates beginners from engineers"
         },
         {
-          "code": "a = [1, 2, 3]\nb = a                    # ALIAS — same object\nb.append(4)\nprint(a)                 # [1, 2, 3, 4]  — a changed too!\n\nc = a.copy()             # shallow copy — new outer list\nc.append(99)\nprint(a)                 # [1, 2, 3, 4]  — safe now\n\nm = [[1, 2], [3, 4]]\nimport copy\ndeep = copy.deepcopy(m)  # deep copy — nested lists cloned too\n",
+          "code": "# Assignment creates an alias (b and a reference the exact same list)\na = [1, 2, 3]\nb = a                    # ALIAS — same object\nb.append(4)\nprint(a)                 # [1, 2, 3, 4]  — a changed too!\n\n# .copy() allocates a new outer list so top-level mutations stay isolated\nc = a.copy()             # shallow copy — new outer list\nc.append(99)\nprint(a)                 # [1, 2, 3, 4]  — safe now\n\n# deepcopy recursively clones nested sublists as well as the outer list\nm = [[1, 2], [3, 4]]\nimport copy\ndeep = copy.deepcopy(m)  # deep copy — nested lists cloned too\n",
           "lang": "python",
           "label": "Alias vs copy"
         },
@@ -481,7 +481,7 @@ registerChapter({
           "h": "Type hints — dynamic language, static confidence"
         },
         {
-          "code": "def net_salary(basic: float, hra_pct: float = 0.4) -> float:\n    \"\"\"Return gross salary. Hints don't enforce — tools do.\"\"\"\n    return basic * (1 + hra_pct)\n\nreveal: list[str] = []            # PEP 585 generics — modern style\npair: tuple[str, int] = (\"age\", 30)\nmaybe: str | None = None          # union syntax (3.10+)\n\n# Python 3.14+ / 3.15: annotations are lazily evaluated (PEP 649),\n# so forward references 'just work' without quotes.\n",
+          "code": "# Annotate parameter and return types for static checkers (ignored at runtime)\ndef net_salary(basic: float, hra_pct: float = 0.4) -> float:\n    \"\"\"Return gross salary. Hints don't enforce — tools do.\"\"\"\n    return basic * (1 + hra_pct)\n\n# Declare generic container, fixed-shape tuple, and nullable union hints\nreveal: list[str] = []            # PEP 585 generics — modern style\npair: tuple[str, int] = (\"age\", 30)\nmaybe: str | None = None          # union syntax (3.10+)\n\n# Python 3.14+ / 3.15: annotations are lazily evaluated (PEP 649),\n# so forward references 'just work' without quotes.\n",
           "lang": "python",
           "label": "Hints are documentation your tools can check"
         },
@@ -499,7 +499,7 @@ registerChapter({
           "h": "Small-int caching, interning and id()"
         },
         {
-          "code": "a = 256; b = 256\nprint(a is b)             # True — CPython caches ints -5..256\nx = 257; y = 257\nprint(x is y)             # often False — do NOT rely on this\nprint(x == y)             # True — equality is what you actually want\n\ns1 = \"hello_world\"\ns2 = \"hello_world\"\nprint(s1 == s2)           # True\n# 'is' compares identity (same object in memory)\n# '==' compares value — use == unless you specifically mean identity\n",
+          "code": "# Small integers (-5..256) are interned by CPython, unlike larger ints such as 257\na = 256; b = 256\nprint(a is b)             # True — CPython caches ints -5..256\nx = 257; y = 257\nprint(x is y)             # often False — do NOT rely on this\nprint(x == y)             # True — equality is what you actually want\n\n# Always use == for value equality on strings and numbers (reserve 'is' for None)\ns1 = \"hello_world\"\ns2 = \"hello_world\"\nprint(s1 == s2)           # True\n# 'is' compares identity (same object in memory)\n# '==' compares value — use == unless you specifically mean identity\n",
           "lang": "python",
           "label": "Identity vs equality"
         },
@@ -574,18 +574,18 @@ registerChapter({
       ],
       "workshop": {
         "block": 8,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate 25 before assigning age. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Evaluate 91.5 before assigning score. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Evaluate 'Aarav' before assigning name. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "3": "Evaluate True before assigning is_hired. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Evaluate None before assigning skills. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "1": "Evaluate 25 before assigning age. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate 91.5 before assigning score. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Evaluate 'Aarav' before assigning name. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate True before assigning is_hired. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate None before assigning skills. Record its type and locate the first subsequent read. What shape or range does that read require?",
           "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -610,7 +610,7 @@ registerChapter({
           "h": "if / elif / else"
         },
         {
-          "code": "score = 78\n\nif score >= 90:\n    grade = \"A+\"\nelif score >= 75:\n    grade = \"A\"\nelif score >= 60:\n    grade = \"B\"\nelse:\n    grade = \"C\"\n\nprint(f\"Grade: {grade}\")      # Grade: A\n",
+          "code": "# Map numeric score to letter grade via ordered mutually exclusive thresholds\nscore = 78\n\nif score >= 90:\n    grade = \"A+\"\nelif score >= 75:\n    grade = \"A\"\n# Fall through lower thresholds down to default 'C'\nelif score >= 60:\n    grade = \"B\"\nelse:\n    grade = \"C\"\n\n# Print the selected grade ('A' for score=78)\nprint(f\"Grade: {grade}\")      # Grade: A\n",
           "lang": "python",
           "label": "Branching"
         },
@@ -641,7 +641,7 @@ registerChapter({
           }
         },
         {
-          "code": "cart = []\n\nif not cart:\n    print(\"Cart is empty — add something first\")\n\nuser_input = \"\"\nwhile not user_input.strip():\n    user_input = input(\"Your name: \").strip()\n",
+          "code": "# Empty containers evaluate falsy in boolean contexts (prefer 'not cart' over len == 0)\ncart = []\n\nif not cart:\n    print(\"Cart is empty — add something first\")\n\n# Re-prompt until stripped user input is non-empty (truthy)\nuser_input = \"\"\nwhile not user_input.strip():\n    user_input = input(\"Your name: \").strip()\n",
           "lang": "python",
           "label": "Idiomatic truthiness"
         },
@@ -649,7 +649,7 @@ registerChapter({
           "h": "for — Python loops over collections, not counters"
         },
         {
-          "code": "langs = [\"Python\", \"SQL\", \"Git\"]\n\nfor lang in langs:                 # the basic loop\n    print(lang)\n\nfor i, lang in enumerate(langs, start=1):   # index + value\n    print(i, lang)\n\nprices = {\"NumPy\": 0, \"PyTorch\": 0}\nfor tool, price in prices.items():          # key + value\n    print(f\"{tool}: ${price}\")\n\nfor a, b in zip([1, 2, 3], \"abc\"):          # walk two iterables together\n    print(a, b)\n\nfor i in range(3, 0, -1):                   # countdown\n    print(i, end=\" \")                       # 3 2 1\n",
+          "code": "# Iterate over items directly, then with 1-based indices via enumerate()\nlangs = [\"Python\", \"SQL\", \"Git\"]\n\nfor lang in langs:                 # the basic loop\n    print(lang)\n\nfor i, lang in enumerate(langs, start=1):   # index + value\n    print(i, lang)\n\n# Iterate over dictionary key-value pairs using .items()\nprices = {\"NumPy\": 0, \"PyTorch\": 0}\nfor tool, price in prices.items():          # key + value\n    print(f\"{tool}: ${price}\")\n\n# Pair elements from two sequences with zip(), then count down with negative step\nfor a, b in zip([1, 2, 3], \"abc\"):          # walk two iterables together\n    print(a, b)\n\nfor i in range(3, 0, -1):                   # countdown\n    print(i, end=\" \")                       # 3 2 1\n",
           "lang": "python",
           "label": "Iteration patterns you will use forever"
         },
@@ -664,7 +664,7 @@ registerChapter({
           "h": "while, break, continue — and the loop else"
         },
         {
-          "code": "attempts = 0\npin = \"4321\"\n\nwhile attempts < 3:\n    entered = input(\"PIN: \")\n    if entered == pin:\n        print(\"Unlocked\")\n        break\n    attempts += 1\nelse:                       # runs only if the loop NEVER hit break\n    print(\"Account locked — too many attempts\")\n",
+          "code": "# Allow up to 3 PIN attempts; lock only if the loop exhausts without a break\nattempts = 0\npin = \"4321\"\n\nwhile attempts < 3:\n    entered = input(\"PIN: \")\n    # Break skips the while-else block when the correct PIN is entered\n    if entered == pin:\n        print(\"Unlocked\")\n        break\n    attempts += 1\nelse:                       # runs only if the loop NEVER hit break\n    print(\"Account locked — too many attempts\")\n",
           "lang": "python",
           "label": "while + else (a Python specialty)"
         },
@@ -678,7 +678,7 @@ registerChapter({
           "h": "Ternary expression — if on one line"
         },
         {
-          "code": "age = 20\nstatus = \"adult\" if age >= 18 else \"minor\"\n\n# chains work but stop being cute after two levels\nlabel = \"hot\" if t > 35 else \"warm\" if t > 25 else \"cold\"\n",
+          "code": "# Evaluate inline conditional expression choosing between 'adult' and 'minor'\nage = 20\nstatus = \"adult\" if age >= 18 else \"minor\"\n\n# chains work but stop being cute after two levels\n# Right-associative chained ternary classifies temperature t into three bands\nlabel = \"hot\" if t > 35 else \"warm\" if t > 25 else \"cold\"\n",
           "lang": "python",
           "label": "Conditional expression"
         },
@@ -692,7 +692,7 @@ registerChapter({
           "h": "match — structural pattern matching (3.10+)"
         },
         {
-          "code": "def handle(event: dict) -> str:\n    match event:\n        case {\"type\": \"click\", \"button\": btn}:\n            return f\"clicked {btn}\"\n        case {\"type\": \"key\", \"key\": k} if k == \"Enter\":   # guard\n            return \"submitted\"\n        case {\"type\": t}:                                  # capture variable\n            return f\"unknown event: {t}\"\n        case _:                                            # wildcard\n            return \"ignored\"\n\nprint(handle({\"type\": \"click\", \"button\": \"left\"}))   # clicked left\nprint(handle({\"type\": \"scroll\"}))                     # unknown event: scroll\n",
+          "code": "# Structurally match event dictionaries by shape, literal values, and optional guard\ndef handle(event: dict) -> str:\n    match event:\n        # Match click events and bind button name\n        case {\"type\": \"click\", \"button\": btn}:\n            return f\"clicked {btn}\"\n        # Apply an extra guard condition on Enter keypresses\n        case {\"type\": \"key\", \"key\": k} if k == \"Enter\":   # guard\n            return \"submitted\"\n        # Fallback for any other dict carrying a 'type' key, then wildcard\n        case {\"type\": t}:                                  # capture variable\n            return f\"unknown event: {t}\"\n        case _:                                            # wildcard\n            return \"ignored\"\n\n# Dispatch a click event and an unhandled scroll event\nprint(handle({\"type\": \"click\", \"button\": \"left\"}))   # clicked left\nprint(handle({\"type\": \"scroll\"}))                     # unknown event: scroll\n",
           "lang": "python",
           "label": "match-case is not a switch"
         },
@@ -703,7 +703,7 @@ registerChapter({
           "h": "The walrus operator := — assign inside a condition"
         },
         {
-          "code": "import random\n\n# assignment AND test in one expression — kills double calls\nwhile (chunk := read_next_batch()) is not None:\n    process(chunk)\n\n# before walrus you wrote this in three lines\nif (n := len(data)) > 1000:\n    print(f\"Big dataset: {n} rows\")\n",
+          "code": "# Import random and use := walrus operator to assign and test inside while/if\nimport random\n\n# assignment AND test in one expression — kills double calls\nwhile (chunk := read_next_batch()) is not None:\n    process(chunk)\n\n# before walrus you wrote this in three lines\n# Compute len(data) once, bind n, and check threshold > 1000\nif (n := len(data)) > 1000:\n    print(f\"Big dataset: {n} rows\")\n",
           "lang": "python",
           "label": "Named expressions (3.8+)"
         },
@@ -711,7 +711,7 @@ registerChapter({
           "h": "Unpacking in comprehensions — new in Python 3.15"
         },
         {
-          "code": "pairs = [(1, \"a\"), (2, \"b\"), (3, \"c\")]\n\n# 3.15: star-unpacking inside a comprehension flattens each item\nflat = [*x for x in pairs]\nprint(flat)                     # [1, 'a', 2, 'b', 3, 'c']\n\n# the 3.14-and-earlier equivalent needed nested loops\nflat_old = [v for x in pairs for v in x]\n",
+          "code": "# Sample list of 2-tuples to flatten into a single sequence\npairs = [(1, \"a\"), (2, \"b\"), (3, \"c\")]\n\n# 3.15: star-unpacking inside a comprehension flattens each item\nflat = [*x for x in pairs]\nprint(flat)                     # [1, 'a', 2, 'b', 3, 'c']\n\n# the 3.14-and-earlier equivalent needed nested loops\n# Pre-3.15 equivalent using a nested comprehension clause\nflat_old = [v for x in pairs for v in x]\n",
           "lang": "python",
           "label": "PEP 798 — flatten inside comprehensions"
         },
@@ -722,7 +722,7 @@ registerChapter({
           "h": "Structural matching on classes and sequences"
         },
         {
-          "code": "from dataclasses import dataclass\n\n@dataclass\nclass TrainJob:\n    model: str\n    epochs: int\n\n@dataclass\nclass EvalJob:\n    model: str\n    dataset: str\n\ndef route(job) -> str:\n    match job:\n        case TrainJob(model=m, epochs=e) if e > 50:\n            return f\"queue on GPU node — {m} for {e} epochs\"\n        case TrainJob(model=m):\n            return f\"queue on CPU node — {m}\"\n        case EvalJob(model=m, dataset=d):\n            return f\"eval {m} on {d}\"\n        case _:\n            return \"reject\"\n\nprint(route(TrainJob(\"bert\", 60)))   # queue on GPU node — bert for 60 epochs\n",
+          "code": "# Import dataclass to define typed job payloads for structural pattern matching\nfrom dataclasses import dataclass\n\n@dataclass\nclass TrainJob:\n    model: str\n    epochs: int\n\n# Second job variant evaluated by the router\n@dataclass\nclass EvalJob:\n    model: str\n    dataset: str\n\n# Route job instances by class type, fields, and epoch threshold guard\ndef route(job) -> str:\n    match job:\n        case TrainJob(model=m, epochs=e) if e > 50:\n            return f\"queue on GPU node — {m} for {e} epochs\"\n        # Route smaller training jobs to CPU and evaluation jobs to eval runner\n        case TrainJob(model=m):\n            return f\"queue on CPU node — {m}\"\n        case EvalJob(model=m, dataset=d):\n            return f\"eval {m} on {d}\"\n        case _:\n            return \"reject\"\n\n# Verify routing of a 60-epoch training job onto the GPU queue\nprint(route(TrainJob(\"bert\", 60)))   # queue on GPU node — bert for 60 epochs\n",
           "lang": "python",
           "label": "match in real ML routing code"
         },
@@ -818,17 +818,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "0": "Evaluate 78 before assigning score. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Enter this branch only if score >= 90 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Evaluate 'A+' before assigning grade. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Enter this branch only if score >= 75 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "5": "Evaluate 'A' before assigning grade. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "6": "Enter this branch only if score >= 60 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "7": "Evaluate 'B' before assigning grade. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "9": "Evaluate 'C' before assigning grade. Record its type and locate the first subsequent read. What shape or range does that read require?"
+          "1": "Evaluate 78 before assigning score. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Enter this branch only if score >= 90 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "4": "Evaluate 'A+' before assigning grade. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Enter this branch only if score >= 75 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "6": "Evaluate 'A' before assigning grade. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Enter this branch only if score >= 60 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "9": "Evaluate 'B' before assigning grade. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Evaluate 'C' before assigning grade. Record its type and locate the first subsequent read. What shape or range does that read require?"
         }
       }
     },
@@ -861,7 +861,7 @@ registerChapter({
           "h": "def — define and call"
         },
         {
-          "code": "def greet(name, greeting=\"Hello\"):      # parameters with a default\n    \"\"\"Return a greeting line. (Docstring = first string.)\"\"\"\n    return f\"{greeting}, {name}!\"       # return sends a value back\n\nprint(greet(\"Aarav\"))                   # positional call\nprint(greet(\"Aarav\", greeting=\"Namaste\"))  # keyword call\nprint(greet(name=\"Diya\"))               # fully keyword call\n\ndef no_return():\n    x = 1 + 1                           # functions without return\n                                        # give back None\nprint(no_return())                      # None\n",
+          "code": "# Define a function with one required parameter and one default parameter\ndef greet(name, greeting=\"Hello\"):      # parameters with a default\n    \"\"\"Return a greeting line. (Docstring = first string.)\"\"\"\n    return f\"{greeting}, {name}!\"       # return sends a value back\n\n# Invoke greet using positional, mixed, and keyword-only argument forms\nprint(greet(\"Aarav\"))                   # positional call\nprint(greet(\"Aarav\", greeting=\"Namaste\"))  # keyword call\nprint(greet(name=\"Diya\"))               # fully keyword call\n\n# Functions that omit a return statement implicitly return None\ndef no_return():\n    x = 1 + 1                           # functions without return\n                                        # give back None\nprint(no_return())                      # None\n",
           "lang": "python",
           "label": "Anatomy of a function"
         },
@@ -876,7 +876,7 @@ registerChapter({
           "h": "Return multiple values — tuples in disguise"
         },
         {
-          "code": "def min_max(nums):\n    return min(nums), max(nums)        # returns ONE tuple\n\nlo, hi = min_max([3, 9, 1])\nprint(lo, hi)                          # 1 9\n",
+          "code": "# Return both min and max as a packed tuple and unpack directly into lo, hi\ndef min_max(nums):\n    return min(nums), max(nums)        # returns ONE tuple\n\nlo, hi = min_max([3, 9, 1])\nprint(lo, hi)                          # 1 9\n",
           "lang": "python",
           "label": "Tuple unpacking return"
         },
@@ -887,12 +887,12 @@ registerChapter({
           "h": "*args and **kwargs — functions that accept anything"
         },
         {
-          "code": "def log_event(level, *tags, **details):\n    print(f\"[{level}]\", *tags)\n    for k, v in details.items():\n        print(f\"   {k} = {v}\")\n\nlog_event(\"INFO\", \"ml\", \"train\", model=\"bert\", epochs=3)\n# [INFO] ml train\n#    model = bert\n#    epochs = 3\n",
+          "code": "# Accept fixed level, arbitrary positional *tags, and arbitrary keyword **details\ndef log_event(level, *tags, **details):\n    print(f\"[{level}]\", *tags)\n    for k, v in details.items():\n        print(f\"   {k} = {v}\")\n\n# Pass two positional tags and two keyword metadata fields\nlog_event(\"INFO\", \"ml\", \"train\", model=\"bert\", epochs=3)\n# [INFO] ml train\n#    model = bert\n#    epochs = 3\n",
           "lang": "python",
           "label": "Variadic functions"
         },
         {
-          "code": "def add(a, b, c):\n    return a + b + c\n\nnums = [1, 2, 3]\nprint(add(*nums))                       # 6 — list unpacked to positions\n\nkw = {\"a\": 1, \"b\": 2, \"c\": 3}\nprint(add(**kw))                        # 6 — dict unpacked to keywords\n",
+          "code": "# Sum three positional arguments\ndef add(a, b, c):\n    return a + b + c\n\n# Unpack a list into positional args (*) and a dict into keyword args (**)\nnums = [1, 2, 3]\nprint(add(*nums))                       # 6 — list unpacked to positions\n\nkw = {\"a\": 1, \"b\": 2, \"c\": 3}\nprint(add(**kw))                        # 6 — dict unpacked to keywords\n",
           "lang": "python",
           "label": "Unpacking at the CALL site — the same stars, opposite direction"
         },
@@ -900,7 +900,7 @@ registerChapter({
           "h": "Enforcing the API — / and * in the signature"
         },
         {
-          "code": "def probe(x, /, y, *, z=0):\n    \"\"\"x positional-only | y either | z keyword-only\"\"\"\n    return x, y, z\n\nprint(probe(1, 2, z=3))        # OK\nprint(probe(x=1, y=2, z=3))    # TypeError — x is positional-only\nprint(probe(1, y=2, z=3))      # OK\n",
+          "code": "# Enforce x as positional-only (before /) and z as keyword-only (after *)\ndef probe(x, /, y, *, z=0):\n    \"\"\"x positional-only | y either | z keyword-only\"\"\"\n    return x, y, z\n\n# Passing x by keyword raises TypeError; y accepts either style\nprint(probe(1, 2, z=3))        # OK\nprint(probe(x=1, y=2, z=3))    # TypeError — x is positional-only\nprint(probe(1, y=2, z=3))      # OK\n",
           "lang": "python",
           "label": "Positional-only and keyword-only parameters"
         },
@@ -915,7 +915,7 @@ registerChapter({
           "h": "Scope rules — LEGB in code"
         },
         {
-          "code": "count = 0                    # global\n\ndef inc_bad():\n    count = 0                # creates a LOCAL — the global never changes\n    count += 1\n\ndef inc_global():\n    global count             # declare intent\n    count += 1\n\ndef make_counter():\n    n = 0                    # enclosing scope\n    def counter():\n        nonlocal n           # reach into make_counter's scope\n        n += 1\n        return n\n    return counter\n\nc = make_counter()           # a CLOSURE — counter carries n with it\nprint(c(), c(), c())         # 1 2 3\n",
+          "code": "# Module-level counter showing local shadowing vs. global vs. closure nonlocal\ncount = 0                    # global\n\n# Assigning count locally leaves module-level count untouched\ndef inc_bad():\n    count = 0                # creates a LOCAL — the global never changes\n    count += 1\n\n# Explicit global declaration mutates module-level count\ndef inc_global():\n    global count             # declare intent\n    count += 1\n\n# Factory returning a closure that mutates enclosing variable n via nonlocal\ndef make_counter():\n    n = 0                    # enclosing scope\n    def counter():\n        nonlocal n           # reach into make_counter's scope\n        n += 1\n        return n\n    return counter\n\n# Each call increments the private closed-over state (1, 2, 3)\nc = make_counter()           # a CLOSURE — counter carries n with it\nprint(c(), c(), c())         # 1 2 3\n",
           "lang": "python",
           "label": "global and nonlocal (use sparingly)"
         },
@@ -927,7 +927,7 @@ registerChapter({
           }
         },
         {
-          "code": "def add_item_bad(item, basket=[]):     # BUG: shared across calls\n    basket.append(item)\n    return basket\n\nprint(add_item_bad(\"a\"))   # ['a']\nprint(add_item_bad(\"b\"))   # ['a', 'b']  ← NOT ['b']\n\ndef add_item(item, basket=None):       # CORRECT pattern\n    if basket is None:\n        basket = []\n    basket.append(item)\n    return basket\n",
+          "code": "# Anti-pattern: default list is evaluated once at def time and shared across calls\ndef add_item_bad(item, basket=[]):     # BUG: shared across calls\n    basket.append(item)\n    return basket\n\n# Second call unexpectedly retains 'a' from the first call\nprint(add_item_bad(\"a\"))   # ['a']\nprint(add_item_bad(\"b\"))   # ['a', 'b']  ← NOT ['b']\n\n# Safe pattern: default to None and allocate a fresh list inside the call\ndef add_item(item, basket=None):       # CORRECT pattern\n    if basket is None:\n        basket = []\n    basket.append(item)\n    return basket\n",
           "lang": "python",
           "label": "Bug and fix"
         },
@@ -935,7 +935,7 @@ registerChapter({
           "h": "lambda — tiny anonymous functions"
         },
         {
-          "code": "users = [(\"Aarav\", 24), (\"Diya\", 19), (\"Kabir\", 31)]\nusers.sort(key=lambda u: u[1])          # sort by age\nprint(users)                            # [('Diya', 19), ('Aarav', 24), ('Kabir', 31)]\n\n# rule: if the lambda needs a name or two lines, write a def instead\nsquare = lambda x: x * x                # legal, but frowned upon\n",
+          "code": "# Sort (name, age) pairs in place using an inline lambda key on age\nusers = [(\"Aarav\", 24), (\"Diya\", 19), (\"Kabir\", 31)]\nusers.sort(key=lambda u: u[1])          # sort by age\nprint(users)                            # [('Diya', 19), ('Aarav', 24), ('Kabir', 31)]\n\n# rule: if the lambda needs a name or two lines, write a def instead\n# Prefer 'def' over assigning a lambda to a variable name\nsquare = lambda x: x * x                # legal, but frowned upon\n",
           "lang": "python",
           "label": "lambda as a sort key"
         },
@@ -946,7 +946,7 @@ registerChapter({
           "h": "Closures — functions that remember"
         },
         {
-          "code": "fns = []\nfor i in range(3):\n    fns.append(lambda: i)              # all three capture the SAME i\n\nprint([f() for f in fns])              # [2, 2, 2]  ← surprise!\n\nfns_fixed = []\nfor i in range(3):\n    fns_fixed.append(lambda i=i: i)    # default freezes the value\n\nprint([f() for f in fns_fixed])        # [0, 1, 2]\n",
+          "code": "# Late-binding bug: closures look up loop variable i at call time (final value 2)\nfns = []\nfor i in range(3):\n    fns.append(lambda: i)              # all three capture the SAME i\n\nprint([f() for f in fns])              # [2, 2, 2]  ← surprise!\n\n# Fix: bind current loop value via a default argument i=i at creation time\nfns_fixed = []\nfor i in range(3):\n    fns_fixed.append(lambda i=i: i)    # default freezes the value\n\nprint([f() for f in fns_fixed])        # [0, 1, 2]\n",
           "lang": "python",
           "label": "The late-binding loop trap"
         },
@@ -957,7 +957,7 @@ registerChapter({
           "h": "Type hints, properly"
         },
         {
-          "code": "from collections.abc import Callable, Iterable\n\ndef apply_all(nums: Iterable[int],\n              fn: Callable[[int], int]) -> list[int]:\n    return [fn(n) for n in nums]\n\nprint(apply_all([1, 2, 3], lambda n: n ** 2))    # [1, 4, 9]\n",
+          "code": "# Import abstract collection interfaces for iterable input and callable callback\nfrom collections.abc import Callable, Iterable\n\n# Map an int->int function over any iterable of ints and return a list\ndef apply_all(nums: Iterable[int],\n              fn: Callable[[int], int]) -> list[int]:\n    return [fn(n) for n in nums]\n\n# Square [1, 2, 3] using an inline lambda\nprint(apply_all([1, 2, 3], lambda n: n ** 2))    # [1, 4, 9]\n",
           "lang": "python",
           "label": "Modern signatures"
         },
@@ -1031,7 +1031,7 @@ registerChapter({
           "p": "A support export contains quoted commas, repeated rows and zero-padded identifiers. Separate parsing from reconciliation so each step can be tested without touching disk. Define a conflict before writing code. Here repeats are safe only when the payload matches. A revision system would need a sequence number."
         },
         {
-          "code": "import csv, io\ndef reconcile(source):\n    rows = csv.DictReader(source)\n    if rows.fieldnames != [\"id\",\"queue\"]:\n        raise ValueError(\"header\")\n    seen = {}\n    for r in rows:\n        key, name = r[\"id\"], r[\"queue\"]\n        if not key or not name or None in r:\n            raise ValueError(rows.line_num)\n        if seen.setdefault(key, name) != name:\n            raise ValueError(f\"conflict on line {rows.line_num}\")\n    return seen\ndata = 'id,queue\\n001,\"sales, east\"\\n001,\"sales, east\"\\n'\nassert reconcile(io.StringIO(data)) == {\"001\":\"sales, east\"}\nprint(reconcile(io.StringIO(data)))",
+          "code": "# Import csv and io to parse in-memory CSV streams\nimport csv, io\n# Validate CSV header/rows and reject conflicting id->queue mappings\ndef reconcile(source):\n    rows = csv.DictReader(source)\n    if rows.fieldnames != [\"id\",\"queue\"]:\n        raise ValueError(\"header\")\n    seen = {}\n    for r in rows:\n        # Reject missing fields or extra unkeyed columns (None key in DictReader)\n        key, name = r[\"id\"], r[\"queue\"]\n        if not key or not name or None in r:\n            raise ValueError(rows.line_num)\n        # Allow idempotent duplicates while raising on conflicting queue values\n        if seen.setdefault(key, name) != name:\n            raise ValueError(f\"conflict on line {rows.line_num}\")\n    return seen\n# Verify quoted comma fields and identical duplicate rows reconcile cleanly\ndata = 'id,queue\\n001,\"sales, east\"\\n001,\"sales, east\"\\n'\nassert reconcile(io.StringIO(data)) == {\"001\":\"sales, east\"}\nprint(reconcile(io.StringIO(data)))",
           "label": "Refactor a reconciliation job",
           "lang": "python",
           "verify": "run",
@@ -1060,14 +1060,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "2": "Return f'{greeting}, {name}!' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "9": "Compute 1 and 1 before applying Add. Track units or tensor dimensions, then write the result beside x."
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Return f'{greeting}, {name}!' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "12": "Compute 1 and 1 before applying Add. Track units or tensor dimensions, then write the result beside x."
         }
       },
       "appliedQuiz": true
@@ -1102,7 +1102,7 @@ registerChapter({
           "h": "list — the ordered, mutable workhorse"
         },
         {
-          "code": "skills = [\"python\", \"sql\", \"git\"]\n\nskills.append(\"docker\")            # add at end            O(1)\nskills.insert(0, \"linux\")          # insert at index       O(n) — shifts!\nskills[0] = \"Linux\"                # replace               O(1)\nprint(skills[1], skills[-1])       # index, negative index\nprint(skills[1:3])                 # slice → new list\nprint(\"sql\" in skills)             # membership            O(n)\nskills.remove(\"git\")               # remove by value       O(n)\nlast = skills.pop()                # remove & return last  O(1)\nprint(len(skills), skills)\n",
+          "code": "# Create a list and mutate elements at end, front, and specific index\nskills = [\"python\", \"sql\", \"git\"]\n\nskills.append(\"docker\")            # add at end            O(1)\nskills.insert(0, \"linux\")          # insert at index       O(n) — shifts!\nskills[0] = \"Linux\"                # replace               O(1)\n# Index from front/back, slice sublists, and check O(n) membership\nprint(skills[1], skills[-1])       # index, negative index\nprint(skills[1:3])                 # slice → new list\nprint(\"sql\" in skills)             # membership            O(n)\n# Remove by value, pop last element, and print remaining length and items\nskills.remove(\"git\")               # remove by value       O(n)\nlast = skills.pop()                # remove & return last  O(1)\nprint(len(skills), skills)\n",
           "lang": "python",
           "label": "list essentials"
         },
@@ -1110,7 +1110,7 @@ registerChapter({
           "h": "tuple — the immutable record"
         },
         {
-          "code": "point = (28.61, 77.20)             # lat, lon\nlat, lon = point                   # unpacking\nprint(f\"{lat=}, {lon=}\")\n\ndef stats(nums):\n    return min(nums), max(nums), sum(nums) / len(nums)\n\nlo, hi, avg = stats([2, 4, 9])     # functions love returning tuples\nprint(lo, hi, round(avg, 2))\n\nsizes = {(1, 2): \"small\"}          # tuples are hashable → dict keys\nprint(sizes[(1, 2)])\n",
+          "code": "# Store fixed (lat, lon) pair as a tuple and unpack into variables\npoint = (28.61, 77.20)             # lat, lon\nlat, lon = point                   # unpacking\nprint(f\"{lat=}, {lon=}\")\n\n# Return multiple summary metrics packed as a tuple and unpack at call site\ndef stats(nums):\n    return min(nums), max(nums), sum(nums) / len(nums)\n\nlo, hi, avg = stats([2, 4, 9])     # functions love returning tuples\nprint(lo, hi, round(avg, 2))\n\n# Immutable tuples can serve directly as dictionary keys\nsizes = {(1, 2): \"small\"}          # tuples are hashable → dict keys\nprint(sizes[(1, 2)])\n",
           "lang": "python",
           "label": "tuples everywhere"
         },
@@ -1118,7 +1118,7 @@ registerChapter({
           "h": "dict — the O(1) key→value machine"
         },
         {
-          "code": "model = {\"name\": \"bert-base\", \"params\": 110_000_000, \"task\": \"ner\"}\n\nprint(model[\"name\"])               # KeyError if missing\nprint(model.get(\"lr\", 1e-4))       # .get avoids KeyError — default\nmodel[\"lr\"] = 3e-5                 # add / overwrite\ndel model[\"task\"]\n\nfor key, value in model.items():   # insertion order is guaranteed (3.7+)\n    print(f\"{key}: {value}\")\n\nprint(\"params\" in model)           # membership checks KEYS, O(1)\n",
+          "code": "# Initialize a dictionary mapping model metadata fields\nmodel = {\"name\": \"bert-base\", \"params\": 110_000_000, \"task\": \"ner\"}\n\n# Direct indexing vs. safe .get() fallback, then update and delete keys\nprint(model[\"name\"])               # KeyError if missing\nprint(model.get(\"lr\", 1e-4))       # .get avoids KeyError — default\nmodel[\"lr\"] = 3e-5                 # add / overwrite\ndel model[\"task\"]\n\n# Iterate over keys and values in insertion order and test O(1) key lookup\nfor key, value in model.items():   # insertion order is guaranteed (3.7+)\n    print(f\"{key}: {value}\")\n\nprint(\"params\" in model)           # membership checks KEYS, O(1)\n",
           "lang": "python",
           "label": "dict essentials"
         },
@@ -1126,7 +1126,7 @@ registerChapter({
           "h": "set — uniqueness and fast membership"
         },
         {
-          "code": "py_devs = {\"aarav\", \"diya\", \"kabir\"}\nml_devs = {\"diya\", \"om\"}\n\nprint(py_devs | ml_devs)           # union\nprint(py_devs & ml_devs)           # intersection → {'diya'}\nprint(py_devs - ml_devs)           # difference\n\ntags = [\"py\", \"ml\", \"py\", \"dl\", \"py\"]\nprint(set(tags))                   # instant dedupe\nprint(\"ml\" in tags, \"ml\" in set(tags))   # O(n) vs O(1)\n",
+          "code": "# Compute set union (|), intersection (&), and difference (-) in O(n)\npy_devs = {\"aarav\", \"diya\", \"kabir\"}\nml_devs = {\"diya\", \"om\"}\n\nprint(py_devs | ml_devs)           # union\nprint(py_devs & ml_devs)           # intersection → {'diya'}\nprint(py_devs - ml_devs)           # difference\n\n# Deduplicate a list with set() and contrast O(n) list scan vs. O(1) set lookup\ntags = [\"py\", \"ml\", \"py\", \"dl\", \"py\"]\nprint(set(tags))                   # instant dedupe\nprint(\"ml\" in tags, \"ml\" in set(tags))   # O(n) vs O(1)\n",
           "lang": "python",
           "label": "set operations"
         },
@@ -1137,7 +1137,7 @@ registerChapter({
           "h": "Slicing — the [start:stop:step] language"
         },
         {
-          "code": "xs = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]\n\nprint(xs[2:5])        # [2, 3, 4]         stop is EXCLUSIVE\nprint(xs[:3])         # first three\nprint(xs[-3:])        # last three\nprint(xs[::2])        # every 2nd → [0, 2, 4, 6, 8]\nprint(xs[::-1])       # reversed copy\nprint(xs[5:2:-1])     # [5, 4, 3]         negative step walks backwards\n",
+          "code": "# Slice ranges with half-open [start:stop], omitted endpoints, step, and reverse step\nxs = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]\n\nprint(xs[2:5])        # [2, 3, 4]         stop is EXCLUSIVE\nprint(xs[:3])         # first three\nprint(xs[-3:])        # last three\n# Stride by 2, reverse the full list, and slice backwards from index 5 down to 3\nprint(xs[::2])        # every 2nd → [0, 2, 4, 6, 8]\nprint(xs[::-1])       # reversed copy\nprint(xs[5:2:-1])     # [5, 4, 3]         negative step walks backwards\n",
           "lang": "python",
           "label": "slice like a surgeon"
         },
@@ -1145,7 +1145,7 @@ registerChapter({
           "h": "Comprehensions — the Python superpower"
         },
         {
-          "code": "nums = [1, 2, 3, 4, 5, 6]\n\nsquares          = [n * n for n in nums]                 # transform\nevens            = [n for n in nums if n % 2 == 0]       # filter\nlabels           = [str(n) for n in nums if n % 2]       # both\n\nname_len         = {w: len(w) for w in [\"ml\", \"python\"]} # dict comp\nunique_lens      = {len(w) for w in [\"ml\", \"dl\", \"nlp\"]} # set comp\nflat             = [v for row in [[1, 2], [3, 4]] for v in row]   # nested\n\nmatrix = [[1, 2, 3], [4, 5, 6]]\ntransposed       = [list(col) for col in zip(*matrix)]   # transpose!\nprint(transposed)       # [[1, 4], [2, 5], [3, 6]]\n",
+          "code": "# Build lists via map, filter, and combined map+filter comprehensions\nnums = [1, 2, 3, 4, 5, 6]\n\nsquares          = [n * n for n in nums]                 # transform\nevens            = [n for n in nums if n % 2 == 0]       # filter\nlabels           = [str(n) for n in nums if n % 2]       # both\n\n# Build dictionary, set, and flattened 2D list comprehensions\nname_len         = {w: len(w) for w in [\"ml\", \"python\"]} # dict comp\nunique_lens      = {len(w) for w in [\"ml\", \"dl\", \"nlp\"]} # set comp\nflat             = [v for row in [[1, 2], [3, 4]] for v in row]   # nested\n\n# Transpose a 2x3 matrix into 3x2 by unpacking rows into zip()\nmatrix = [[1, 2, 3], [4, 5, 6]]\ntransposed       = [list(col) for col in zip(*matrix)]   # transpose!\nprint(transposed)       # [[1, 4], [2, 5], [3, 6]]\n",
           "lang": "python",
           "label": "list / dict / set comprehensions"
         },
@@ -1160,7 +1160,7 @@ registerChapter({
           "h": "collections — the specialist kit"
         },
         {
-          "code": "from collections import Counter, defaultdict, deque, namedtuple\n\nvotes = [\"ml\", \"dl\", \"ml\", \"cv\", \"ml\", \"dl\"]\nprint(Counter(votes).most_common(2))    # [('ml', 3), ('dl', 2)]\n\ngrouped = defaultdict(list)             # missing key auto-creates []\nfor lang, dev in [(\"py\", \"A\"), (\"ml\", \"B\"), (\"py\", \"C\")]:\n    grouped[lang].append(dev)\nprint(dict(grouped))                    # {'py': ['A', 'C'], 'ml': ['B']}\n\nwindow = deque(maxlen=3)                # sliding window, O(1) both ends\nfor x in [1, 2, 3, 4]:\n    window.append(x)\nprint(window)                           # deque([2, 3, 4], maxlen=3)\n\nPoint = namedtuple(\"Point\", [\"x\", \"y\"])\np = Point(3, 4)\nprint(p.x, p.y)                         # 3 4 — tuple with names\n",
+          "code": "# Import specialized containers from collections\nfrom collections import Counter, defaultdict, deque, namedtuple\n\n# Tally item frequencies and fetch the top 2 counts\nvotes = [\"ml\", \"dl\", \"ml\", \"cv\", \"ml\", \"dl\"]\nprint(Counter(votes).most_common(2))    # [('ml', 3), ('dl', 2)]\n\n# Auto-initialize empty lists for unseen keys when grouping pairs\ngrouped = defaultdict(list)             # missing key auto-creates []\nfor lang, dev in [(\"py\", \"A\"), (\"ml\", \"B\"), (\"py\", \"C\")]:\n    grouped[lang].append(dev)\nprint(dict(grouped))                    # {'py': ['A', 'C'], 'ml': ['B']}\n\n# Maintain a fixed-size sliding window that automatically drops oldest items\nwindow = deque(maxlen=3)                # sliding window, O(1) both ends\nfor x in [1, 2, 3, 4]:\n    window.append(x)\nprint(window)                           # deque([2, 3, 4], maxlen=3)\n\n# Create a lightweight immutable Point tuple subclass with named fields\nPoint = namedtuple(\"Point\", [\"x\", \"y\"])\np = Point(3, 4)\nprint(p.x, p.y)                         # 3 4 — tuple with names\n",
           "lang": "python",
           "label": "Counter, defaultdict, deque, namedtuple"
         },
@@ -1168,7 +1168,7 @@ registerChapter({
           "h": "Unpacking & star expressions"
         },
         {
-          "code": "first, *rest = [1, 2, 3, 4]        # 1 [2, 3, 4]\n*init, last = [1, 2, 3, 4]         # [1, 2, 3] 4\na, (b, c) = 1, (2, 3)              # nested\n\nhead, *body, tail = \"preprocessing\"     # p, recomputing…, g\nprint(head, body, tail)\n\nd1 = {\"lr\": 3e-5, \"epochs\": 3}\ncfg = {**d1, \"epochs\": 5, \"seed\": 42}   # merge + override\nprint(cfg)\n",
+          "code": "# Starred unpacking captures arbitrary middle, prefix, or suffix slices\nfirst, *rest = [1, 2, 3, 4]        # 1 [2, 3, 4]\n*init, last = [1, 2, 3, 4]         # [1, 2, 3] 4\na, (b, c) = 1, (2, 3)              # nested\n\n# Star-unpack works on any iterable, including strings\nhead, *body, tail = \"preprocessing\"     # p, recomputing…, g\nprint(head, body, tail)\n\n# Merge dictionaries with ** unpacking; later keys override earlier ones\nd1 = {\"lr\": 3e-5, \"epochs\": 3}\ncfg = {**d1, \"epochs\": 5, \"seed\": 42}   # merge + override\nprint(cfg)\n",
           "lang": "python",
           "label": "modern unpacking"
         },
@@ -1179,7 +1179,7 @@ registerChapter({
           "h": "frozendict — the 3.15 built-in"
         },
         {
-          "code": "config = frozendict({\"model\": \"bert\", \"lr\": 3e-5})\n\nprint(config[\"lr\"])          # 3e-05\n# config[\"lr\"] = 1e-4        # TypeError — frozen\n\n# hashable → can be a dict key or a set member (plain dict cannot)\ncache = {config: \"v1 result\"}\nprint(cache[config])\n",
+          "code": "# Wrap hyperparameters in an immutable, hashable frozendict\nconfig = frozendict({\"model\": \"bert\", \"lr\": 3e-5})\n\n# Reading works like a normal dict, while item assignment raises TypeError\nprint(config[\"lr\"])          # 3e-05\n# config[\"lr\"] = 1e-4        # TypeError — frozen\n\n# hashable → can be a dict key or a set member (plain dict cannot)\n# Use frozen config directly as a cache dictionary key\ncache = {config: \"v1 result\"}\nprint(cache[config])\n",
           "lang": "python",
           "label": "immutable dictionaries (PEP 814)"
         },
@@ -1295,18 +1295,18 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 4,
+        "line": 5,
         "guide": {
-          "0": "Evaluate ['python', 'sql', 'git'] before assigning skills. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Call skills.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "3": "Call skills.insert and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "4": "Evaluate 'Linux' before assigning skills[0]. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "1": "Evaluate ['python', 'sql', 'git'] before assigning skills. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Call skills.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "4": "Call skills.insert and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "5": "Evaluate 'Linux' before assigning skills[0]. Record its type and locate the first subsequent read. What shape or range does that read require?",
           "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Call skills.remove and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "9": "Evaluate the arguments to skills.pop and call it before binding last. Check the returned type. A function that mutates in place may return None.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Call skills.remove and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Evaluate the arguments to skills.pop and call it before binding last. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1340,7 +1340,7 @@ registerChapter({
           "h": "class, __init__, self — the trio"
         },
         {
-          "code": "class ModelCard:\n    \"\"\"A tiny container — every AI team tracks models like this.\"\"\"\n\n    def __init__(self, name: str, params_m: float):\n        self.name = name            # instance attribute\n        self.params_m = params_m\n\n    def summary(self) -> str:       # a method — note self is first\n        return f\"{self.name}: {self.params_m}M params\"\n\nm = ModelCard(\"resnet18\", 11.7)     # __init__ runs; self binds to m\nprint(m.summary())                  # resnet18: 11.7M params\nprint(m.name)                       # attribute access\n",
+          "code": "# Define a class encapsulating model name and parameter count\nclass ModelCard:\n    \"\"\"A tiny container — every AI team tracks models like this.\"\"\"\n\n    # Store instance-specific state on self during object construction\n    def __init__(self, name: str, params_m: float):\n        self.name = name            # instance attribute\n        self.params_m = params_m\n\n    # Format a human-readable summary using instance attributes\n    def summary(self) -> str:       # a method — note self is first\n        return f\"{self.name}: {self.params_m}M params\"\n\n# Instantiate ModelCard and invoke its method and attribute\nm = ModelCard(\"resnet18\", 11.7)     # __init__ runs; self binds to m\nprint(m.summary())                  # resnet18: 11.7M params\nprint(m.name)                       # attribute access\n",
           "lang": "python",
           "label": "Your first class"
         },
@@ -1355,7 +1355,7 @@ registerChapter({
           "h": "Instance vs class attributes"
         },
         {
-          "code": "class ModelCard:\n    framework = \"pytorch\"           # CLASS attribute — shared by all\n\n    def __init__(self, name):\n        self.name = name            # INSTANCE attribute — per object\n\na = ModelCard(\"bert\")\nb = ModelCard(\"resnet\")\nprint(a.framework, b.framework)     # pytorch pytorch — same object\na.framework = \"sklearn\"             # this creates an INSTANCE attr on a\nprint(a.framework, b.framework)     # sklearn pytorch — b untouched\n",
+          "code": "# Contrast class-level shared attributes with per-instance attributes\nclass ModelCard:\n    framework = \"pytorch\"           # CLASS attribute — shared by all\n\n    def __init__(self, name):\n        self.name = name            # INSTANCE attribute — per object\n\n# Setting a.framework creates an instance attribute shadowing the class value only on a\na = ModelCard(\"bert\")\nb = ModelCard(\"resnet\")\nprint(a.framework, b.framework)     # pytorch pytorch — same object\na.framework = \"sklearn\"             # this creates an INSTANCE attr on a\nprint(a.framework, b.framework)     # sklearn pytorch — b untouched\n",
           "lang": "python",
           "label": "Where the data lives"
         },
@@ -1363,7 +1363,7 @@ registerChapter({
           "h": "@property — computed attributes"
         },
         {
-          "code": "class ModelCard:\n    def __init__(self, name, params_m):\n        self.name = name\n        self.params_m = params_m\n\n    @property\n    def params(self) -> int:\n        return int(self.params_m * 1_000_000)\n\nm = ModelCard(\"resnet18\", 11.7)\nprint(m.params)          # 11700000 — looks like an attribute\n# m.params = 5           # AttributeError — no setter, and that's the point\n",
+          "code": "# Expose a computed read-only attribute via @property\nclass ModelCard:\n    def __init__(self, name, params_m):\n        self.name = name\n        self.params_m = params_m\n\n    # Convert millions of parameters into exact integer count on access\n    @property\n    def params(self) -> int:\n        return int(self.params_m * 1_000_000)\n\n# Access m.params like a field; assigning fails without a setter\nm = ModelCard(\"resnet18\", 11.7)\nprint(m.params)          # 11700000 — looks like an attribute\n# m.params = 5           # AttributeError — no setter, and that's the point\n",
           "lang": "python",
           "label": "Getter without getter ceremony"
         },
@@ -1431,7 +1431,7 @@ registerChapter({
           }
         },
         {
-          "code": "class Dataset:\n    def __init__(self, rows: list[dict]):\n        self.rows = rows\n\n    def __len__(self) -> int:\n        return len(self.rows)\n\n    def __getitem__(self, i: int) -> dict:\n        return self.rows[i]\n\n    def __repr__(self) -> str:\n        return f\"Dataset({len(self.rows)} rows)\"\n\nds = Dataset([{\"text\": \"a\"}, {\"text\": \"b\"}, {\"text\": \"c\"}])\nprint(ds)            # Dataset(3 rows)\nprint(ds[1])         # {'text': 'b'}\nprint(len(ds))       # 3\n",
+          "code": "# Implement __len__, __getitem__, and __repr__ dunder methods for sequence protocol\nclass Dataset:\n    def __init__(self, rows: list[dict]):\n        self.rows = rows\n\n    # Enable len(ds) and ds[i] indexing syntax\n    def __len__(self) -> int:\n        return len(self.rows)\n\n    def __getitem__(self, i: int) -> dict:\n        return self.rows[i]\n\n    # Control developer-facing string representation\n    def __repr__(self) -> str:\n        return f\"Dataset({len(self.rows)} rows)\"\n\n# Exercise repr, indexing, and len() on a 3-row Dataset\nds = Dataset([{\"text\": \"a\"}, {\"text\": \"b\"}, {\"text\": \"c\"}])\nprint(ds)            # Dataset(3 rows)\nprint(ds[1])         # {'text': 'b'}\nprint(len(ds))       # 3\n",
           "lang": "python",
           "label": "A tiny Dataset — the pattern PyTorch formalised"
         },
@@ -1439,7 +1439,7 @@ registerChapter({
           "h": "Inheritance and super()"
         },
         {
-          "code": "class Model:\n    def __init__(self, name: str):\n        self.name = name\n        self.trained = False\n\n    def train(self):\n        self.trained = True\n        return f\"{self.name} trained\"\n\nclass BertModel(Model):\n    def __init__(self, layers: int):\n        super().__init__(\"bert\")    # call parent __init__\n        self.layers = layers\n\n    def train(self):                # OVERRIDE + extend\n        base = super().train()      # reuse parent behaviour\n        return base + f\" ({self.layers} layers)\"\n\nm = BertModel(layers=12)\nprint(m.train())        # bert trained (12 layers)\nprint(isinstance(m, Model))         # True\n",
+          "code": "# Base class defining shared model name and training state\nclass Model:\n    def __init__(self, name: str):\n        self.name = name\n        self.trained = False\n\n    # Mark model trained and return status message\n    def train(self):\n        self.trained = True\n        return f\"{self.name} trained\"\n\n# Subclass reusing parent setup and extending train() via super()\nclass BertModel(Model):\n    def __init__(self, layers: int):\n        super().__init__(\"bert\")    # call parent __init__\n        self.layers = layers\n\n    # Call parent train() first, then append layer metadata\n    def train(self):                # OVERRIDE + extend\n        base = super().train()      # reuse parent behaviour\n        return base + f\" ({self.layers} layers)\"\n\n# Instantiate subclass, invoke overridden train(), and verify inheritance\nm = BertModel(layers=12)\nprint(m.train())        # bert trained (12 layers)\nprint(isinstance(m, Model))         # True\n",
           "lang": "python",
           "label": "Extending instead of copying"
         },
@@ -1447,7 +1447,7 @@ registerChapter({
           "h": "classmethod, staticmethod, and when to use which"
         },
         {
-          "code": "class ModelCard:\n    registry = {}\n\n    def __init__(self, name):\n        self.name = name\n\n    @classmethod\n    def from_config(cls, cfg: dict):          # alternative constructor\n        return cls(cfg[\"name\"])\n\n    @staticmethod\n    def is_big(params_m: float) -> bool:      # pure utility — no self/cls\n        return params_m > 1000\n\nm = ModelCard.from_config({\"name\": \"llama-8b\"})\nprint(m.name, ModelCard.is_big(8000))       # llama-8b True\n",
+          "code": "# Contrast instance constructor, @classmethod factory, and @staticmethod helper\nclass ModelCard:\n    registry = {}\n\n    def __init__(self, name):\n        self.name = name\n\n    # Receive cls so subclasses can construct instances from a config dict\n    @classmethod\n    def from_config(cls, cfg: dict):          # alternative constructor\n        return cls(cfg[\"name\"])\n\n    # Pure utility attached to the class namespace with no self or cls\n    @staticmethod\n    def is_big(params_m: float) -> bool:      # pure utility — no self/cls\n        return params_m > 1000\n\n# Construct via classmethod and call static check directly on ModelCard\nm = ModelCard.from_config({\"name\": \"llama-8b\"})\nprint(m.name, ModelCard.is_big(8000))       # llama-8b True\n",
           "lang": "python",
           "label": "Three kinds of methods"
         },
@@ -1481,7 +1481,7 @@ registerChapter({
           "h": "dataclass — classes without boilerplate"
         },
         {
-          "code": "from dataclasses import dataclass, field\n\n@dataclass\nclass TrainConfig:\n    model: str\n    lr: float = 3e-5\n    epochs: int = 3\n    tags: list[str] = field(default_factory=list)   # mutable default, safely\n\ncfg = TrainConfig(model=\"bert\")\nprint(cfg)                       # TrainConfig(model='bert', lr=3e-05, ...)  free __repr__\nprint(cfg == TrainConfig(\"bert\"))   # True — free __eq__\n",
+          "code": "# Import dataclass and field() to safely define mutable defaults\nfrom dataclasses import dataclass, field\n\n# Auto-generate __init__, __repr__, and __eq__ for configuration holders\n@dataclass\nclass TrainConfig:\n    model: str\n    lr: float = 3e-5\n    epochs: int = 3\n    # default_factory=list creates a separate list per instance\n    tags: list[str] = field(default_factory=list)   # mutable default, safely\n\n# Verify automatic __repr__ formatting and structural equality\ncfg = TrainConfig(model=\"bert\")\nprint(cfg)                       # TrainConfig(model='bert', lr=3e-05, ...)  free __repr__\nprint(cfg == TrainConfig(\"bert\"))   # True — free __eq__\n",
           "lang": "python",
           "label": "The 2026 default for data holders"
         },
@@ -1492,7 +1492,7 @@ registerChapter({
           "h": "Composition over inheritance"
         },
         {
-          "code": "class Tokenizer:\n    def encode(self, text: str) -> list[int]:\n        return [ord(c) for c in text]\n\nclass Model:\n    def __init__(self, tokenizer: Tokenizer):   # composition\n        self.tokenizer = tokenizer\n\n    def encode(self, text):\n        return self.tokenizer.encode(text)\n\nm = Model(Tokenizer())\nprint(m.encode(\"hi\"))               # [104, 105]\n",
+          "code": "# Component class encapsulating text-to-codepoint encoding\nclass Tokenizer:\n    def encode(self, text: str) -> list[int]:\n        return [ord(c) for c in text]\n\n# Compose a Tokenizer instance instead of inheriting from it\nclass Model:\n    def __init__(self, tokenizer: Tokenizer):   # composition\n        self.tokenizer = tokenizer\n\n    # Delegate encoding calls to the injected tokenizer component\n    def encode(self, text):\n        return self.tokenizer.encode(text)\n\n# Inject Tokenizer at construction and encode sample text\nm = Model(Tokenizer())\nprint(m.encode(\"hi\"))               # [104, 105]\n",
           "lang": "python",
           "label": "HAS-A beats IS-A for behaviour reuse"
         },
@@ -1503,7 +1503,7 @@ registerChapter({
           "h": "Protocols — duck typing with static checking"
         },
         {
-          "code": "from typing import Protocol\n\nclass Trainable(Protocol):\n    def train(self) -> str: ...\n\ndef run(job: Trainable) -> str:     # any object WITH train() fits\n    return job.train()\n\nclass Mini:                         # no inheritance needed\n    def train(self) -> str:\n        return \"mini trained\"\n\nprint(run(Mini()))                  # duck typing, but type-checked\n",
+          "code": "# Import Protocol for structural (duck-typed) static interfaces\nfrom typing import Protocol\n\n# Any class exposing train() -> str satisfies Trainable without inheriting\nclass Trainable(Protocol):\n    def train(self) -> str: ...\n\ndef run(job: Trainable) -> str:     # any object WITH train() fits\n    return job.train()\n\n# Mini conforms structurally by implementing matching train() method\nclass Mini:                         # no inheritance needed\n    def train(self) -> str:\n        return \"mini trained\"\n\nprint(run(Mini()))                  # duck typing, but type-checked\n",
           "lang": "python",
           "label": "typing.Protocol (PEP 544)"
         },
@@ -1511,7 +1511,7 @@ registerChapter({
           "h": "__slots__ and small performance wins"
         },
         {
-          "code": "class Row:\n    __slots__ = (\"id\", \"text\")      # no per-instance __dict__\n\n    def __init__(self, id, text):\n        self.id, self.text = id, text\n\nr = Row(1, \"hello\")\n# r.extra = 5                        # AttributeError — slots reject new attrs\n",
+          "code": "# Restrict instance attributes to fixed __slots__ to save memory per object\nclass Row:\n    __slots__ = (\"id\", \"text\")      # no per-instance __dict__\n\n    def __init__(self, id, text):\n        self.id, self.text = id, text\n\n# Existing slot attributes work normally; unlisted attributes raise AttributeError\nr = Row(1, \"hello\")\n# r.extra = 5                        # AttributeError — slots reject new attrs\n",
           "lang": "python",
           "label": "memory-lean instances"
         },
@@ -1576,14 +1576,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 4,
+        "line": 6,
         "guide": {
-          "10": "Evaluate the arguments to ModelCard and call it before binding m. Check the returned type. A function that mutates in place may return None.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "4": "Bind self.name to the same object as name. Rebinding one name and changing a shared object have different effects.",
-          "5": "Bind self.params_m to the same object as params_m. Rebinding one name and changing a shared object have different effects.",
-          "8": "Return f'{self.name}: {self.params_m}M params' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "14": "Evaluate the arguments to ModelCard and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Bind self.name to the same object as name. Rebinding one name and changing a shared object have different effects.",
+          "7": "Bind self.params_m to the same object as params_m. Rebinding one name and changing a shared object have different effects.",
+          "11": "Return f'{self.name}: {self.params_m}M params' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -1616,7 +1616,7 @@ registerChapter({
           "h": "Imports — four forms"
         },
         {
-          "code": "import math                          # whole module\nprint(math.sqrt(2))\n\nimport numpy as np                   # module with an alias (community names!)\nfrom pathlib import Path             # one object from a module\nfrom collections.abc import Callable # from a subpackage\n\n# NEVER do this in real code: from x import *  — pollutes the namespace\n",
+          "code": "# Import full stdlib module and use conventional aliases or selective imports\nimport math                          # whole module\nprint(math.sqrt(2))\n\n# Bind conventional alias (np) and import specific symbols from submodules\nimport numpy as np                   # module with an alias (community names!)\nfrom pathlib import Path             # one object from a module\nfrom collections.abc import Callable # from a subpackage\n\n# NEVER do this in real code: from x import *  — pollutes the namespace\n",
           "lang": "python",
           "label": "import styles"
         },
@@ -1629,7 +1629,7 @@ registerChapter({
           "label": "A standard project layout (2026)"
         },
         {
-          "code": "from mlproject.data import load_csv\nfrom mlproject.models.train import train_model\nimport mlproject.data as data_mod\n",
+          "code": "# Import specific functions or alias a submodule from a src-layout package\nfrom mlproject.data import load_csv\nfrom mlproject.models.train import train_model\nimport mlproject.data as data_mod\n",
           "lang": "python",
           "label": "importing inside that layout"
         },
@@ -1637,12 +1637,12 @@ registerChapter({
           "h": "__name__ == \"__main__\" — script vs import"
         },
         {
-          "code": "def train_model():\n    print(\"training…\")\n\ndef _demo():\n    train_model()                       # private helper, underscore = internal\n\nif __name__ == \"__main__\":              # True ONLY when run directly\n    _demo()\n",
+          "code": "# Public training entry point exposed for callers\ndef train_model():\n    print(\"training…\")\n\n# Leading underscore marks internal helper not part of public API\ndef _demo():\n    train_model()                       # private helper, underscore = internal\n\n# Guard ensures _demo() runs only as a script, not when imported\nif __name__ == \"__main__\":              # True ONLY when run directly\n    _demo()\n",
           "lang": "python",
           "label": "train.py"
         },
         {
-          "code": "\npy src\\mlproject\\models\\train.py   # __name__ == \"__main__\" → demo runs\npy -c \"import mlproject.models.train\"   # imported → demo skipped\n",
+          "code": "\n# Running directly executes __main__ block; importing skips it\npy src\\mlproject\\models\\train.py   # __name__ == \"__main__\" → demo runs\npy -c \"import mlproject.models.train\"   # imported → demo skipped\n",
           "lang": "powershell",
           "label": "Both behaviours"
         },
@@ -1660,7 +1660,7 @@ registerChapter({
           }
         },
         {
-          "code": "\ncd C:\\code\\mlproject\npy -m venv .venv                          # create the environment\n.venv\\Scripts\\Activate.ps1                # activate (PowerShell)\npy -m pip install --upgrade pip           # pip 26.3.x inside the venv\npip install pandas scikit-learn\npip list\ndeactivate                                # leave the environment\n",
+          "code": "\n# Enter project root, create .venv, and activate it in PowerShell\ncd C:\\code\\mlproject\npy -m venv .venv                          # create the environment\n.venv\\Scripts\\Activate.ps1                # activate (PowerShell)\n# Upgrade pip inside .venv, install packages, inspect installed list, and exit\npy -m pip install --upgrade pip           # pip 26.3.x inside the venv\npip install pandas scikit-learn\npip list\ndeactivate                                # leave the environment\n",
           "lang": "powershell",
           "label": "venv on Windows — the commands you will type weekly"
         },
@@ -1680,7 +1680,7 @@ registerChapter({
           "h": "pip 26 — installing and pinning"
         },
         {
-          "code": "\npip install requests                 # latest version\npip install \"numpy>=2.0,<3\"          # version range — read it: numpy 2.x only\npip install \"pandas==2.3.4\"          # exact pin\npip install -r requirements.txt      # from a file\npip list --outdated                  # what can be upgraded\npip show pandas                      # version, deps, location\npip uninstall pandas\npy -m pip install --upgrade pip      # upgrade pip itself (best practice form)\n",
+          "code": "\n# Install latest, bounded-range, exact-pinned, and requirements.txt dependencies\npip install requests                 # latest version\npip install \"numpy>=2.0,<3\"          # version range — read it: numpy 2.x only\npip install \"pandas==2.3.4\"          # exact pin\npip install -r requirements.txt      # from a file\n# Audit outdated packages, inspect metadata, uninstall, and upgrade pip safely\npip list --outdated                  # what can be upgraded\npip show pandas                      # version, deps, location\npip uninstall pandas\npy -m pip install --upgrade pip      # upgrade pip itself (best practice form)\n",
           "lang": "powershell",
           "label": "pip essentials (Dec 2026 → pip 26.3.x)"
         },
@@ -1714,7 +1714,7 @@ registerChapter({
           "p": "<b>uv</b> (Astral, version 0.14.0 as of 17 December 2026) is a Rust-based drop-in replacement for pip + venv + pyenv that is 10-100× faster and manages Python versions too. Startups and most new ML repos in 2026 default to uv. Learn pip first (it is universal), then move to uv."
         },
         {
-          "code": "\npowershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/install.ps1 | iex\"\n\ncd C:\\code\\mlproject\nuv init --python 3.13        # create project metadata for the practice version\nuv add pandas scikit-learn   # resolves + installs + writes lockfile (uv.lock)\nuv run train.py              # runs IN the project venv, no activation needed\nuv python install 3.13       # even manages Python versions\n",
+          "code": "\n# Install uv on Windows via the official PowerShell installer\npowershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/install.ps1 | iex\"\n\n# Initialize a uv project on Python 3.13, add locked deps, and run directly\ncd C:\\code\\mlproject\nuv init --python 3.13        # create project metadata for the practice version\nuv add pandas scikit-learn   # resolves + installs + writes lockfile (uv.lock)\nuv run train.py              # runs IN the project venv, no activation needed\nuv python install 3.13       # even manages Python versions\n",
           "lang": "powershell",
           "label": "uv on Windows"
         },
@@ -1820,12 +1820,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 4,
+        "line": 6,
         "guide": {
-          "6": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "4": "Call train_model and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "7": "Call _demo and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "9": "Enter this branch only if __name__ == '__main__' is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Call train_model and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Call _demo and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       }
     },
@@ -1858,7 +1858,7 @@ registerChapter({
           "h": "open() + with — the only pattern you need"
         },
         {
-          "code": "# write — \"w\" truncates; \"a\" appends\nwith open(\"notes.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"line 1\\n\")\n    f.write(\"line 2\\n\")\n\n# read whole file\nwith open(\"notes.txt\", encoding=\"utf-8\") as f:\n    text = f.read()\n\n# read line by line — streams, safe for 10 GB files\nwith open(\"notes.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        print(line.rstrip())\n\n# read all lines into a list (small files only)\nwith open(\"notes.txt\", encoding=\"utf-8\") as f:\n    lines = f.readlines()\n",
+          "code": "# write — \"w\" truncates; \"a\" appends\nwith open(\"notes.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"line 1\\n\")\n    f.write(\"line 2\\n\")\n\n# read whole file\nwith open(\"notes.txt\", encoding=\"utf-8\") as f:\n    text = f.read()\n\n# read line by line — streams, safe for 10 GB files\nwith open(\"notes.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        # Strip trailing newline before printing\n        print(line.rstrip())\n\n# read all lines into a list (small files only)\nwith open(\"notes.txt\", encoding=\"utf-8\") as f:\n    lines = f.readlines()\n",
           "lang": "python",
           "label": "read and write text"
         },
@@ -1915,7 +1915,7 @@ registerChapter({
           "h": "pathlib — modern paths (and a Windows favourite)"
         },
         {
-          "code": "from pathlib import Path\n\np = Path(r\"C:\\code\\mlproject\\data\\train.csv\")   # raw string — backslashes safe\nprint(p.exists(), p.suffix, p.stem)             # True .csv train\nprint(p.parent)                                  # C:\\code\\mlproject\\data\n\n# build paths portably — / operator, never string concat\ndata_dir = Path(\"data\")\ncsvs = sorted(data_dir.glob(\"*.csv\"))            # pattern search\nfor f in csvs:\n    print(f.name, f.stat().st_size, \"bytes\")\n\nout = data_dir / \"processed\" / \"clean.csv\"\nout.parent.mkdir(parents=True, exist_ok=True)    # make dirs in one call\ntext = out.read_text(encoding=\"utf-8\")           # one-liner read\n",
+          "code": "# Import Path for object-oriented filesystem path manipulation\nfrom pathlib import Path\n\n# Use raw string r\"...\" for Windows backslashes and inspect path attributes\np = Path(r\"C:\\code\\mlproject\\data\\train.csv\")   # raw string — backslashes safe\nprint(p.exists(), p.suffix, p.stem)             # True .csv train\nprint(p.parent)                                  # C:\\code\\mlproject\\data\n\n# build paths portably — / operator, never string concat\n# Glob all CSV files under data/ and print each file's byte size\ndata_dir = Path(\"data\")\ncsvs = sorted(data_dir.glob(\"*.csv\"))            # pattern search\nfor f in csvs:\n    print(f.name, f.stat().st_size, \"bytes\")\n\n# Join output path, create missing parent directories, and read UTF-8 text\nout = data_dir / \"processed\" / \"clean.csv\"\nout.parent.mkdir(parents=True, exist_ok=True)    # make dirs in one call\ntext = out.read_text(encoding=\"utf-8\")           # one-liner read\n",
           "lang": "python",
           "label": "Path objects do everything"
         },
@@ -1930,7 +1930,7 @@ registerChapter({
           "h": "JSON — configs, API payloads, model cards"
         },
         {
-          "code": "import json\n\nconfig = {\"model\": \"bert\", \"lr\": 3e-5, \"layers\": [12, 768]}\n\nwith open(\"config.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(config, f, indent=2)               # object → file\n\nwith open(\"config.json\", encoding=\"utf-8\") as f:\n    loaded = json.load(f)                        # file → object\n\ns = json.dumps(config)                           # object → str\nback = json.loads(s)                             # str → object\nprint(type(loaded[\"lr\"]))                        # float — JSON has no tuples/None→null\n",
+          "code": "# Import json for file and string serialization\nimport json\n\nconfig = {\"model\": \"bert\", \"lr\": 3e-5, \"layers\": [12, 768]}\n\n# Serialize dictionary to formatted JSON on disk, then read it back\nwith open(\"config.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(config, f, indent=2)               # object → file\n\nwith open(\"config.json\", encoding=\"utf-8\") as f:\n    loaded = json.load(f)                        # file → object\n\n# Round-trip through an in-memory JSON string and inspect parsed float type\ns = json.dumps(config)                           # object → str\nback = json.loads(s)                             # str → object\nprint(type(loaded[\"lr\"]))                        # float — JSON has no tuples/None→null\n",
           "lang": "python",
           "label": "json round-trip"
         },
@@ -1979,7 +1979,7 @@ registerChapter({
           "h": "CSV — the dataset format"
         },
         {
-          "code": "import csv\nfrom pathlib import Path\n\nrows = [\n    {\"name\": \"Aarav\", \"score\": 91.5},\n    {\"name\": \"Diya\",  \"score\": 88.0},\n]\n\nwith open(\"scores.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n    w = csv.DictWriter(f, fieldnames=[\"name\", \"score\"])\n    w.writeheader()\n    w.writerows(rows)\n\nwith open(\"scores.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):\n        print(row[\"name\"], float(row[\"score\"]) + 1)\n\n# NOTE: newline=\"\" is REQUIRED on Windows or you get blank rows in Excel.\n",
+          "code": "# Import csv and Path for header-keyed tabular reading and writing\nimport csv\nfrom pathlib import Path\n\nrows = [\n    {\"name\": \"Aarav\", \"score\": 91.5},\n    {\"name\": \"Diya\",  \"score\": 88.0},\n]\n\n# Write rows with DictWriter using newline=\"\" so Windows does not double line endings\nwith open(\"scores.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n    w = csv.DictWriter(f, fieldnames=[\"name\", \"score\"])\n    w.writeheader()\n    w.writerows(rows)\n\n# Stream rows back as dicts and parse string numeric fields with float()\nwith open(\"scores.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):\n        print(row[\"name\"], float(row[\"score\"]) + 1)\n\n# NOTE: newline=\"\" is REQUIRED on Windows or you get blank rows in Excel.\n",
           "lang": "python",
           "label": "csv module — DictReader is the good part"
         },
@@ -2000,7 +2000,7 @@ registerChapter({
           "p": "A text file is bytes + an agreement about how bytes map to characters. UTF-8 is that agreement for the internet and, since <b>PEP 686 in Python 3.15</b>, the default for Python itself on every OS — including Windows, which historically opened files in <code>cp1252</code> and crashed on anything non-ASCII. Rule for code you write: <b>always pass <code>encoding=\"utf-8\"</code> anyway</b> — it is documentation, and it keeps your script correct even on Python 3.12 machines."
         },
         {
-          "code": "raw = b\"caf\\xc3\\xa9\"                 # UTF-8 bytes\nprint(raw.decode(\"utf-8\"))           # café\nprint(raw.decode(\"latin-1\"))         # cafÃ©  — mojibake: wrong agreement\n\n# Legacy files you cannot fix? Degrade, don't crash:\ndata = b\"\\xff\\xfe unknown bytes\"\nprint(data.decode(\"utf-8\", errors=\"replace\"))    # ��� unknown bytes\n",
+          "code": "# Decode UTF-8 bytes correctly vs. misdecoding them as latin-1 (mojibake)\nraw = b\"caf\\xc3\\xa9\"                 # UTF-8 bytes\nprint(raw.decode(\"utf-8\"))           # café\nprint(raw.decode(\"latin-1\"))         # cafÃ©  — mojibake: wrong agreement\n\n# Legacy files you cannot fix? Degrade, don't crash:\n# Replace invalid byte sequences with U+FFFD instead of raising UnicodeDecodeError\ndata = b\"\\xff\\xfe unknown bytes\"\nprint(data.decode(\"utf-8\", errors=\"replace\"))    # ��� unknown bytes\n",
           "lang": "python",
           "label": "decode errors, handled like an engineer"
         },
@@ -2008,7 +2008,7 @@ registerChapter({
           "h": "Safe writes — never corrupt the only copy"
         },
         {
-          "code": "import os, tempfile\nfrom pathlib import Path\n\ndef atomic_write(path: Path, text: str) -> None:\n    \"\"\"Write to a temp file, then swap — readers never see half a file.\"\"\"\n    fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=\".tmp\")\n    try:\n        with os.fdopen(fd, \"w\", encoding=\"utf-8\") as f:\n            f.write(text)\n        os.replace(tmp, path)        # atomic on Windows (3.3+) and POSIX\n    except BaseException:\n        os.unlink(tmp)\n        raise\n\natomic_write(Path(\"results.json\"), '{\"acc\": 0.93}')\n",
+          "code": "# Import os, tempfile, and Path for crash-safe atomic file replacement\nimport os, tempfile\nfrom pathlib import Path\n\n# Write to a same-directory temp file, then atomically swap into place\ndef atomic_write(path: Path, text: str) -> None:\n    \"\"\"Write to a temp file, then swap — readers never see half a file.\"\"\"\n    fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=\".tmp\")\n    try:\n        with os.fdopen(fd, \"w\", encoding=\"utf-8\") as f:\n            f.write(text)\n        os.replace(tmp, path)        # atomic on Windows (3.3+) and POSIX\n    except BaseException:\n        # Clean up orphan temp file if writing or replacing fails\n        os.unlink(tmp)\n        raise\n\natomic_write(Path(\"results.json\"), '{\"acc\": 0.93}')\n",
           "lang": "python",
           "label": "atomic write pattern"
         },
@@ -2023,7 +2023,7 @@ registerChapter({
           "h": "Binary files and the rest of the toolbox"
         },
         {
-          "code": "# binary: images, .npy tensors, model weights — no encoding layer\nwith open(\"blob.bin\", \"wb\") as f:\n    f.write(b\"\\x89PNG\\r\\n\\x1a\\n\")\n\nwith open(\"blob.bin\", \"rb\") as f:\n    head = f.read(8)\nprint(head[:4])                      # b'\\x89PNG'\n\nimport shutil\nshutil.copy(\"blob.bin\", \"backup.bin\")            # file copy\nshutil.make_archive(\"run1\", \"zip\", \"data\")       # zip a folder\n\nimport tempfile\nwith tempfile.TemporaryDirectory() as td:        # self-cleaning scratch space\n    scratch = __import__(\"pathlib\").Path(td) / \"x.txt\"\n    scratch.write_text(\"temp\")\n    print(scratch.exists())          # True\nprint(\"cleaned automatically\")\n",
+          "code": "# binary: images, .npy tensors, model weights — no encoding layer\n# Write raw PNG magic bytes in binary mode and read back the first 8 bytes\nwith open(\"blob.bin\", \"wb\") as f:\n    f.write(b\"\\x89PNG\\r\\n\\x1a\\n\")\n\nwith open(\"blob.bin\", \"rb\") as f:\n    head = f.read(8)\nprint(head[:4])                      # b'\\x89PNG'\n\n# Copy files and zip entire directories using shutil\nimport shutil\nshutil.copy(\"blob.bin\", \"backup.bin\")            # file copy\nshutil.make_archive(\"run1\", \"zip\", \"data\")       # zip a folder\n\n# Create an auto-deleted temporary scratch directory via context manager\nimport tempfile\nwith tempfile.TemporaryDirectory() as td:        # self-cleaning scratch space\n    scratch = __import__(\"pathlib\").Path(td) / \"x.txt\"\n    scratch.write_text(\"temp\")\n    print(scratch.exists())          # True\nprint(\"cleaned automatically\")\n",
           "lang": "python",
           "label": "binary + friends"
         },
@@ -2083,8 +2083,8 @@ registerChapter({
           "3": "Call f.write and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
           "7": "Evaluate the arguments to f.read and call it before binding text. Check the returned type. A function that mutates in place may return None.",
           "11": "Bind line to each item of f. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "16": "Evaluate the arguments to f.readlines and call it before binding lines. Check the returned type. A function that mutates in place may return None.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "17": "Evaluate the arguments to f.readlines and call it before binding lines. Check the returned type. A function that mutates in place may return None.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -2116,7 +2116,7 @@ registerChapter({
           "h": "try / except — catch what you can handle"
         },
         {
-          "code": "def safe_div(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        print(\"cannot divide by zero\")\n        return None\n\nprint(safe_div(10, 2))    # 5.0\nprint(safe_div(10, 0))    # cannot divide by zero → None\n",
+          "code": "# Catch ZeroDivisionError specifically and return None on divide-by-zero\ndef safe_div(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        print(\"cannot divide by zero\")\n        return None\n\n# Verify normal division and guarded zero-denominator handling\nprint(safe_div(10, 2))    # 5.0\nprint(safe_div(10, 0))    # cannot divide by zero → None\n",
           "lang": "python",
           "label": "the basic pattern"
         },
@@ -2146,7 +2146,7 @@ registerChapter({
           "h": "raise — failing on purpose"
         },
         {
-          "code": "def set_lr(value):\n    if value <= 0:\n        raise ValueError(f\"lr must be > 0, got {value}\")   # fail FAST\n    return value\n\nset_lr(3e-5)\nset_lr(-1)      # ValueError: lr must be > 0, got -1  ← the best kind of crash\n",
+          "code": "# Reject non-positive learning rates immediately with a clear ValueError\ndef set_lr(value):\n    if value <= 0:\n        raise ValueError(f\"lr must be > 0, got {value}\")   # fail FAST\n    return value\n\n# Valid call succeeds; negative value triggers immediate traceback\nset_lr(3e-5)\nset_lr(-1)      # ValueError: lr must be > 0, got -1  ← the best kind of crash\n",
           "lang": "python",
           "label": "raise with intent"
         },
@@ -2164,7 +2164,7 @@ registerChapter({
           "h": "else and finally"
         },
         {
-          "code": "import json\nfrom pathlib import Path\n\ndef load_config(path: str) -> dict:\n    try:\n        text = Path(path).read_text(encoding=\"utf-8\")\n        return json.loads(text)\n    except FileNotFoundError:\n        print(f\"{path} missing — using defaults\")\n        return {}\n    except json.JSONDecodeError as e:\n        print(f\"bad JSON in {path}: {e}\")\n        raise                      # re-raise: corrupt config is fatal, not mine to fix\n    else:\n        print(\"config loaded\")     # runs only when NO exception happened\n    finally:\n        print(\"always — audit log, close handles…\")\n",
+          "code": "# Import json and Path for structured config loading with full try/except/else/finally\nimport json\nfrom pathlib import Path\n\ndef load_config(path: str) -> dict:\n    try:\n        text = Path(path).read_text(encoding=\"utf-8\")\n        return json.loads(text)\n    # Recover gracefully if missing, but re-raise if JSON syntax is corrupt\n    except FileNotFoundError:\n        print(f\"{path} missing — using defaults\")\n        return {}\n    except json.JSONDecodeError as e:\n        print(f\"bad JSON in {path}: {e}\")\n        raise                      # re-raise: corrupt config is fatal, not mine to fix\n    # Execute else on success only, and finally unconditionally\n    else:\n        print(\"config loaded\")     # runs only when NO exception happened\n    finally:\n        print(\"always — audit log, close handles…\")\n",
           "lang": "python",
           "label": "full form"
         },
@@ -2179,7 +2179,7 @@ registerChapter({
           "h": "Custom exceptions — design your failure vocabulary"
         },
         {
-          "code": "class AppError(Exception):\n    \"\"\"Base for everything this app raises.\"\"\"      # catching AppError = catching all\n\nclass ConfigError(AppError): pass\nclass DataError(AppError): pass\n\nclass EmptyDatasetError(DataError): pass\n\ndef load_rows(rows):\n    if not rows:\n        raise EmptyDatasetError(f\"0 rows — check the ingestion step\")\n    return rows\n\ntry:\n    load_rows([])\nexcept AppError as e:               # one handler for the whole family\n    print(f\"app failure: {e}\")\n",
+          "code": "# Define a domain-specific exception tree rooted at AppError\nclass AppError(Exception):\n    \"\"\"Base for everything this app raises.\"\"\"      # catching AppError = catching all\n\nclass ConfigError(AppError): pass\nclass DataError(AppError): pass\n\nclass EmptyDatasetError(DataError): pass\n\n# Raise specific leaf error while allowing callers to catch AppError broadly\ndef load_rows(rows):\n    if not rows:\n        raise EmptyDatasetError(f\"0 rows — check the ingestion step\")\n    return rows\n\n# Catch any application error via the shared AppError base class\ntry:\n    load_rows([])\nexcept AppError as e:               # one handler for the whole family\n    print(f\"app failure: {e}\")\n",
           "lang": "python",
           "label": "an exception hierarchy for your app"
         },
@@ -2187,7 +2187,7 @@ registerChapter({
           "h": "Exception chaining — raise from"
         },
         {
-          "code": "def load_user(path):\n    try:\n        import json\n        return json.loads(open(path, encoding=\"utf-8\").read())\n    except FileNotFoundError as e:\n        raise ConfigError(f\"user file missing: {path}\") from e\n        # traceback now shows BOTH errors, chained by\n        # \"The above exception was the direct cause…\"\n",
+          "code": "# Wrap low-level FileNotFoundError in a domain ConfigError while preserving cause\ndef load_user(path):\n    try:\n        import json\n        return json.loads(open(path, encoding=\"utf-8\").read())\n    # Chain original exception with 'from e' so root cause stays visible\n    except FileNotFoundError as e:\n        raise ConfigError(f\"user file missing: {path}\") from e\n        # traceback now shows BOTH errors, chained by\n        # \"The above exception was the direct cause…\"\n",
           "lang": "python",
           "label": "keep the original crime scene"
         },
@@ -2195,7 +2195,7 @@ registerChapter({
           "h": "EAFP — Python's philosophical edge"
         },
         {
-          "code": "# LBYL — Look Before You Leap (checks first)\nif \"lr\" in cfg and isinstance(cfg[\"lr\"], (int, float)):\n    lr = cfg[\"lr\"]\nelse:\n    lr = 3e-5\n\n# EAFP — easier to ask forgiveness (Pythonic, race-free, usually faster)\ntry:\n    lr = float(cfg[\"lr\"])\nexcept (KeyError, TypeError, ValueError):\n    lr = 3e-5\n",
+          "code": "# LBYL — Look Before You Leap (checks first)\nif \"lr\" in cfg and isinstance(cfg[\"lr\"], (int, float)):\n    lr = cfg[\"lr\"]\nelse:\n    lr = 3e-5\n\n# EAFP — easier to ask forgiveness (Pythonic, race-free, usually faster)\ntry:\n    # Attempt float conversion directly and fall back on missing/invalid values\n    lr = float(cfg[\"lr\"])\nexcept (KeyError, TypeError, ValueError):\n    lr = 3e-5\n",
           "lang": "python",
           "label": "Ask forgiveness, not permission"
         },
@@ -2209,7 +2209,7 @@ registerChapter({
           "h": "Logging vs print — separating signal from noise"
         },
         {
-          "code": "import logging\n\nlogging.basicConfig(\n    level=logging.INFO,\n    format=\"%(asctime)s %(levelname)-7s %(name)s: %(message)s\",\n)\nlog = logging.getLogger(\"train\")\n\ntry:\n    raise RuntimeError(\"CUDA out of memory\")\nexcept RuntimeError:\n    log.exception(\"training failed\")     # exception() auto-attaches traceback\n    raise\n",
+          "code": "# Configure structured logging with timestamps, severity, logger name, and message\nimport logging\n\nlogging.basicConfig(\n    level=logging.INFO,\n    format=\"%(asctime)s %(levelname)-7s %(name)s: %(message)s\",\n)\nlog = logging.getLogger(\"train\")\n\n# Log full stack trace automatically via log.exception() before re-raising\ntry:\n    raise RuntimeError(\"CUDA out of memory\")\nexcept RuntimeError:\n    log.exception(\"training failed\")     # exception() auto-attaches traceback\n    raise\n",
           "lang": "python",
           "label": "logging — the grown-up print"
         },
@@ -2247,7 +2247,7 @@ registerChapter({
           "h": "Exception groups — parallel failures (3.11+)"
         },
         {
-          "code": "def check(a, b):\n    raise ExceptionGroup(\"batch check\", [\n        ValueError(f\"a={a} invalid\"),\n        TypeError(f\"b={b} wrong type\"),\n    ])\n\ntry:\n    check(-1, \"x\")\nexcept* ValueError as eg:      # handles the ValueErrors in the group\n    print(\"value issues:\", [str(e) for e in eg.exceptions])\nexcept* TypeError as eg:\n    print(\"type issues:\", [str(e) for e in eg.exceptions])\n",
+          "code": "# Raise an ExceptionGroup bundling multiple independent validation failures\ndef check(a, b):\n    raise ExceptionGroup(\"batch check\", [\n        ValueError(f\"a={a} invalid\"),\n        TypeError(f\"b={b} wrong type\"),\n    ])\n\n# Handle subsets of errors cleanly by type using except* blocks\ntry:\n    check(-1, \"x\")\nexcept* ValueError as eg:      # handles the ValueErrors in the group\n    print(\"value issues:\", [str(e) for e in eg.exceptions])\nexcept* TypeError as eg:\n    print(\"type issues:\", [str(e) for e in eg.exceptions])\n",
           "lang": "python",
           "label": "except* for concurrent work"
         },
@@ -2312,13 +2312,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "2": "Return a / b to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "5": "Return None to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "3": "Return a / b to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Return None to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -2350,7 +2350,7 @@ registerChapter({
           "h": "Functions are objects — the prerequisite"
         },
         {
-          "code": "def shout(s):  return s.upper()\ndef whisper(s): return s.lower()\n\nfor fn in (shout, whisper):        # functions in a list\n    print(fn(\"Hello World\"))        # calling through a variable\n\ndef apply(fn, x):\n    return fn(x)\n\nprint(apply(shout, \"ml\"))          # ML\n",
+          "code": "# Define two string-transforming functions to pass as first-class objects\ndef shout(s):  return s.upper()\ndef whisper(s): return s.lower()\n\n# Store functions in a tuple and invoke each through a loop variable\nfor fn in (shout, whisper):        # functions in a list\n    print(fn(\"Hello World\"))        # calling through a variable\n\n# Accept a function as a parameter and invoke it on x\ndef apply(fn, x):\n    return fn(x)\n\nprint(apply(shout, \"ml\"))          # ML\n",
           "lang": "python",
           "label": "pass functions around"
         },
@@ -2358,7 +2358,7 @@ registerChapter({
           "h": "Your first decorator"
         },
         {
-          "code": "import time\nfrom functools import wraps\n\ndef timer(fn):\n    @wraps(fn)                      # preserves fn's name/docstring\n    def wrapper(*args, **kwargs):\n        t0 = time.perf_counter()\n        result = fn(*args, **kwargs)\n        ms = (time.perf_counter() - t0) * 1000\n        print(f\"{fn.__name__} took {ms:.1f} ms\")\n        return result\n    return wrapper\n\n@timer                              # = preprocess = timer(preprocess)\ndef preprocess(rows):\n    return [r.strip().lower() for r in rows]\n\npreprocess([\"  A \", \"B \", \"c \"])    # preprocess took 0.0 ms\n",
+          "code": "# Import perf_counter and wraps to preserve wrapped function metadata\nimport time\nfrom functools import wraps\n\n# Decorator measuring wall-clock execution time in milliseconds\ndef timer(fn):\n    @wraps(fn)                      # preserves fn's name/docstring\n    def wrapper(*args, **kwargs):\n        t0 = time.perf_counter()\n        result = fn(*args, **kwargs)\n        # Report elapsed milliseconds before returning the wrapped result\n        ms = (time.perf_counter() - t0) * 1000\n        print(f\"{fn.__name__} took {ms:.1f} ms\")\n        return result\n    return wrapper\n\n# Apply @timer so calling preprocess() automatically times execution\n@timer                              # = preprocess = timer(preprocess)\ndef preprocess(rows):\n    return [r.strip().lower() for r in rows]\n\npreprocess([\"  A \", \"B \", \"c \"])    # preprocess took 0.0 ms\n",
           "lang": "python",
           "label": "hand-rolled @timer"
         },
@@ -2373,12 +2373,12 @@ registerChapter({
           "h": "Generators — lazy sequences"
         },
         {
-          "code": "def countdown(n):\n    print(\"start\")\n    while n > 0:\n        yield n            # pause HERE, hand out n\n        n -= 1             # resume HERE on next()\n\nfor x in countdown(3):     # for drives next() for you\n    print(x)\n# start\n# 3 2 1\n",
+          "code": "# Generator function yielding integers from n down to 1 on demand\ndef countdown(n):\n    print(\"start\")\n    while n > 0:\n        yield n            # pause HERE, hand out n\n        n -= 1             # resume HERE on next()\n\n# Iterate over yielded values lazily with a for loop\nfor x in countdown(3):     # for drives next() for you\n    print(x)\n# start\n# 3 2 1\n",
           "lang": "python",
           "label": "yield pauses and resumes"
         },
         {
-          "code": "import sys\n\nnums_list = [x * x for x in range(1_000_000)]      # eager — all in RAM\nnums_gen  = (x * x for x in range(1_000_000))      # lazy — one at a time\n\nprint(sys.getsizeof(nums_list))   # ~4,000,056 bytes\nprint(sys.getsizeof(nums_gen))    # ~200 bytes\nprint(sum(nums_gen))              # consumed once, then exhausted\n",
+          "code": "# Import sys to compare memory footprints of eager list vs. lazy generator\nimport sys\n\nnums_list = [x * x for x in range(1_000_000)]      # eager — all in RAM\nnums_gen  = (x * x for x in range(1_000_000))      # lazy — one at a time\n\n# Inspect object sizes in bytes and sum the generator in one streaming pass\nprint(sys.getsizeof(nums_list))   # ~4,000,056 bytes\nprint(sys.getsizeof(nums_gen))    # ~200 bytes\nprint(sum(nums_gen))              # consumed once, then exhausted\n",
           "lang": "python",
           "label": "memory: list vs generator"
         },
@@ -2396,7 +2396,7 @@ registerChapter({
           "h": "Decorators with arguments — three levels of nesting"
         },
         {
-          "code": "import time\nfrom functools import wraps\n\ndef retry(times, delay=1.0):\n    def decorator(fn):\n        @wraps(fn)\n        def wrapper(*args, **kwargs):\n            for attempt in range(1, times + 1):\n                try:\n                    return fn(*args, **kwargs)\n                except Exception as e:\n                    print(f\"attempt {attempt}/{times} failed: {e}\")\n                    if attempt == times:\n                        raise           # out of tries — fail for real\n                    time.sleep(delay)\n        return wrapper\n    return decorator\n\n@retry(times=3, delay=0.5)\ndef flaky_api():\n    import random\n    if random.random() < 0.5:\n        raise ConnectionError(\"timeout\")\n    return \"ok\"\n\nprint(flaky_api())\n",
+          "code": "# Import time and wraps to build a parameterized retry decorator\nimport time\nfrom functools import wraps\n\n# Retry a flaky callable up to 'times' attempts with fixed sleep delay\ndef retry(times, delay=1.0):\n    def decorator(fn):\n        @wraps(fn)\n        def wrapper(*args, **kwargs):\n            for attempt in range(1, times + 1):\n                # Return immediately on success; re-raise on final failed attempt\n                try:\n                    return fn(*args, **kwargs)\n                except Exception as e:\n                    print(f\"attempt {attempt}/{times} failed: {e}\")\n                    if attempt == times:\n                        raise           # out of tries — fail for real\n                    time.sleep(delay)\n        return wrapper\n    return decorator\n\n# Decorate a simulated unreliable API call with 3 attempts and 0.5s backoff\n@retry(times=3, delay=0.5)\ndef flaky_api():\n    import random\n    if random.random() < 0.5:\n        raise ConnectionError(\"timeout\")\n    return \"ok\"\n\nprint(flaky_api())\n",
           "lang": "python",
           "label": "@retry(times=3) — the production pattern"
         },
@@ -2404,12 +2404,12 @@ registerChapter({
           "h": "itertools — the generator toolbox"
         },
         {
-          "code": "import itertools as it\n\nprint(list(it.islice(countdown := (x for x in range(100)), 3)))   # [0, 1, 2]\nprint(list(it.chain([1, 2], [3, 4])))              # [1, 2, 3, 4]\nprint(list(it.batched(range(7), 3)))               # [(0,1,2), (3,4,5), (6,)]  (3.12+)\nprint(list(it.product(\"AB\", \"12\")))                # cartesian: A1 A2 B1 B2\n",
+          "code": "# Import itertools for lazy slicing, chaining, batching, and Cartesian products\nimport itertools as it\n\n# Take first 3 elements from a generator, then concatenate two lists\nprint(list(it.islice(countdown := (x for x in range(100)), 3)))   # [0, 1, 2]\nprint(list(it.chain([1, 2], [3, 4])))              # [1, 2, 3, 4]\n# Chunk a range into size-3 tuples and form Cartesian product of 'AB' x '12'\nprint(list(it.batched(range(7), 3)))               # [(0,1,2), (3,4,5), (6,)]  (3.12+)\nprint(list(it.product(\"AB\", \"12\")))                # cartesian: A1 A2 B1 B2\n",
           "lang": "python",
           "label": "the four you will actually use"
         },
         {
-          "code": "def read_lines(paths):\n    for p in paths:\n        for line in open(p, encoding=\"utf-8\"):\n            yield line\n\ndef clean(lines):\n    for line in lines:\n        line = line.strip().lower()\n        if line:\n            yield line\n\ndef batch(lines, size=4):\n    bucket = []\n    for line in lines:\n        bucket.append(line)\n        if len(bucket) == size:\n            yield bucket\n            bucket = []\n    if bucket:\n        yield bucket\n\npaths = [\"notes.txt\", \"scores.csv\"]\npipeline = batch(clean(read_lines(paths)), size=3)\n\nfor b in pipeline:                  # memory stays flat no matter the corpus size\n    print(\"batch:\", b)\n",
+          "code": "# Stage 1 generator: stream lines sequentially across multiple files\ndef read_lines(paths):\n    for p in paths:\n        for line in open(p, encoding=\"utf-8\"):\n            yield line\n\n# Stage 2 generator: strip whitespace, lowercase, and drop blank lines\ndef clean(lines):\n    for line in lines:\n        line = line.strip().lower()\n        if line:\n            yield line\n\n# Stage 3 generator: group cleaned lines into fixed-size batches\ndef batch(lines, size=4):\n    bucket = []\n    for line in lines:\n        bucket.append(line)\n        # Emit full batch and reset accumulator\n        if len(bucket) == size:\n            yield bucket\n            bucket = []\n    if bucket:\n        yield bucket\n\n# Compose lazy stages so RAM stays constant regardless of file sizes\npaths = [\"notes.txt\", \"scores.csv\"]\npipeline = batch(clean(read_lines(paths)), size=3)\n\nfor b in pipeline:                  # memory stays flat no matter the corpus size\n    print(\"batch:\", b)\n",
           "lang": "python",
           "label": "generator pipelines — compose stages"
         },
@@ -2427,7 +2427,7 @@ registerChapter({
           "h": "Generators as coroutines — send() (know it exists)"
         },
         {
-          "code": "def averager():\n    total = count = 0\n    avg = None\n    while True:\n        x = yield avg              # receives a value too\n        if x is None:\n            break\n        total += x; count += 1\n        avg = total / count\n\ng = averager()\nnext(g)                            # prime to first yield\nprint(g.send(10))                  # 10.0\nprint(g.send(20))                  # 15.0\ng.close()                          # end it\n",
+          "code": "# Coroutine-style generator maintaining a running average from sent values\ndef averager():\n    total = count = 0\n    avg = None\n    while True:\n        # Pause to yield current average and receive next value via .send()\n        x = yield avg              # receives a value too\n        if x is None:\n            break\n        total += x; count += 1\n        avg = total / count\n\n# Prime generator to first yield, send samples 10 and 20, then close\ng = averager()\nnext(g)                            # prime to first yield\nprint(g.send(10))                  # 10.0\nprint(g.send(20))                  # 15.0\ng.close()                          # end it\n",
           "lang": "python",
           "label": "two-way generators"
         },
@@ -2533,14 +2533,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 3,
+        "line": 5,
         "guide": {
-          "3": "Bind fn to each item of (shout, whisper). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "0": "Return s.upper() to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "1": "Return s.lower() to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "7": "Return fn(x) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "5": "Bind fn to each item of (shout, whisper). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "1": "Return s.upper() to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "2": "Return s.lower() to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Return fn(x) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -2576,7 +2576,7 @@ registerChapter({
           "p": "When your code calls an API, the CPU sits idle for 300 ms waiting for the network. Sequential code waits 300 ms × 100 calls = 30 s. Async code <b>switches to other work during every wait</b> — 100 calls finish in barely more than the slowest one. It is a scheduling trick for <i>waiting</i>, not a speed boost for computation."
         },
         {
-          "code": "import asyncio, time\n\nasync def fetch(i):\n    await asyncio.sleep(1)\n    return f\"done {i}\"\n\nasync def main():\n    t0 = time.perf_counter()\n    serial = [await fetch(i) for i in range(3)]\n    print(serial, f\"sequential {time.perf_counter()-t0:.1f}s\")\n    t0 = time.perf_counter()\n    results = await asyncio.gather(*(fetch(i) for i in range(3)))\n    print(results, f\"concurrent {time.perf_counter()-t0:.1f}s\")\n    assert results == serial\n\nasyncio.run(main())",
+          "code": "# Import asyncio and perf_counter to compare sequential vs. concurrent awaits\nimport asyncio, time\n\n# Simulate an asynchronous 1-second I/O call\nasync def fetch(i):\n    await asyncio.sleep(1)\n    return f\"done {i}\"\n\nasync def main():\n    # Sequential awaits sum latencies (~3s for 3 fetches)\n    t0 = time.perf_counter()\n    serial = [await fetch(i) for i in range(3)]\n    print(serial, f\"sequential {time.perf_counter()-t0:.1f}s\")\n    # asyncio.gather schedules all 3 coroutines concurrently (~1s total)\n    t0 = time.perf_counter()\n    results = await asyncio.gather(*(fetch(i) for i in range(3)))\n    print(results, f\"concurrent {time.perf_counter()-t0:.1f}s\")\n    assert results == serial\n\nasyncio.run(main())",
           "lang": "python",
           "label": "sync vs async — the same 3 fetches",
           "verify": "smoke"
@@ -2592,7 +2592,7 @@ registerChapter({
           "h": "Tasks — start now, await later"
         },
         {
-          "code": "import asyncio\n\nasync def worker(name, delay):\n    await asyncio.sleep(delay)\n    return f\"{name} finished\"\n\nasync def main():\n    t1 = asyncio.create_task(worker(\"a\", 2))   # starts immediately\n    t2 = asyncio.create_task(worker(\"b\", 1))   # starts immediately\n\n    print(await t2)                            # b finished   (first)\n    print(await t1)                            # a finished\n\nasyncio.run(main())\n",
+          "code": "# Import asyncio to schedule concurrent background tasks\nimport asyncio\n\n# Coroutine that sleeps for a given duration before returning\nasync def worker(name, delay):\n    await asyncio.sleep(delay)\n    return f\"{name} finished\"\n\nasync def main():\n    # Launch both tasks immediately on the event loop before awaiting either\n    t1 = asyncio.create_task(worker(\"a\", 2))   # starts immediately\n    t2 = asyncio.create_task(worker(\"b\", 1))   # starts immediately\n\n    # Await shorter task first, then longer task\n    print(await t2)                            # b finished   (first)\n    print(await t1)                            # a finished\n\nasyncio.run(main())\n",
           "lang": "python",
           "label": "asyncio.create_task"
         },
@@ -2603,7 +2603,7 @@ registerChapter({
           "h": "Timeouts, cancellation and error handling"
         },
         {
-          "code": "import asyncio\n\nasync def slow_api():\n    await asyncio.sleep(10)\n    return \"payload\"\n\nasync def main():\n    # timeout — never let a call hang forever\n    try:\n        async with asyncio.timeout(2.0):        # 3.11+\n            print(await slow_api())\n    except TimeoutError:\n        print(\"api timed out — circuit break\")\n\n    # one failure among many? gather(return_exceptions=True)\n    async def boom():\n        raise ValueError(\"bad input\")\n    results = await asyncio.gather(slow_api(), boom(), return_exceptions=True)\n    for r in results:\n        print(type(r).__name__, r)\n\nasyncio.run(main())\n",
+          "code": "# Import asyncio for timeouts and exception-safe gather patterns\nimport asyncio\n\n# Simulate a slow upstream call that takes 10 seconds\nasync def slow_api():\n    await asyncio.sleep(10)\n    return \"payload\"\n\nasync def main():\n    # timeout — never let a call hang forever\n    # Cancel slow_api() automatically if it exceeds 2.0 seconds\n    try:\n        async with asyncio.timeout(2.0):        # 3.11+\n            print(await slow_api())\n    except TimeoutError:\n        print(\"api timed out — circuit break\")\n\n    # one failure among many? gather(return_exceptions=True)\n    # Collect exceptions as return values instead of cancelling sibling tasks\n    async def boom():\n        raise ValueError(\"bad input\")\n    results = await asyncio.gather(slow_api(), boom(), return_exceptions=True)\n    for r in results:\n        print(type(r).__name__, r)\n\nasyncio.run(main())\n",
           "lang": "python",
           "label": "production-grade patterns"
         },
@@ -2614,7 +2614,7 @@ registerChapter({
           "p": "The <b>Global Interpreter Lock</b> lets only one thread execute Python bytecode at a time — so threads cannot parallelise pure-Python CPU work. Two 2026 facts interviewers love: (1) since <b>3.14 the free-threaded build is officially supported</b>, and <b>3.15 gives it a stable ABI (PEP 803)</b> — install 'Python 3.15 (free-threaded)' from the Windows installer and threads truly run in parallel; (2) heavyweight libraries like NumPy and PyTorch <b>release the GIL</b> inside their C code, which is why threads help there even on classic builds."
         },
         {
-          "code": "import sys\nprint(sys.version)\nprint(\"GIL enabled:\", sys._is_gil_enabled())   # False on free-threaded 3.15\n",
+          "code": "# Import sys to inspect interpreter version and runtime GIL status\nimport sys\nprint(sys.version)\nprint(\"GIL enabled:\", sys._is_gil_enabled())   # False on free-threaded 3.15\n",
           "lang": "python",
           "label": "detecting your GIL status"
         },
@@ -2657,7 +2657,7 @@ registerChapter({
           "h": "Async + the executor escape hatches"
         },
         {
-          "code": "import asyncio, time\n\ndef cpu_hash(n):                    # blocking, pure-Python CPU work\n    x = 0\n    for i in range(n): x = (x * 31 + i) % 10**9\n    return x\n\nasync def main():\n    # run blocking code without freezing the event loop\n    r = await asyncio.to_thread(cpu_hash, 20_000_000)        # one-off thread\n    print(\"thread:\", r)\n\n    loop = asyncio.get_running_loop()\n    r2 = await loop.run_in_executor(None, cpu_hash, 20_000_000)\n    print(\"executor:\", r2)\n\nasyncio.run(main())\n",
+          "code": "# Import asyncio and time to offload CPU-bound work off the event loop\nimport asyncio, time\n\n# Pure-Python CPU loop that would block async tasks if run on the loop thread\ndef cpu_hash(n):                    # blocking, pure-Python CPU work\n    x = 0\n    for i in range(n): x = (x * 31 + i) % 10**9\n    return x\n\nasync def main():\n    # run blocking code without freezing the event loop\n    # Offload cpu_hash to a worker thread via asyncio.to_thread\n    r = await asyncio.to_thread(cpu_hash, 20_000_000)        # one-off thread\n    print(\"thread:\", r)\n\n    # Equivalent lower-level API using the loop's default executor\n    loop = asyncio.get_running_loop()\n    r2 = await loop.run_in_executor(None, cpu_hash, 20_000_000)\n    print(\"executor:\", r2)\n\nasyncio.run(main())\n",
           "lang": "python",
           "label": "mixing blocking and async worlds"
         },
@@ -2672,7 +2672,7 @@ registerChapter({
           "h": "A realistic async pipeline — embeddings at scale"
         },
         {
-          "code": "import asyncio, random, time\n\nasync def embed(text: str, sem: asyncio.Semaphore) -> tuple[str, int]:\n    async with sem:                        # max 5 concurrent calls\n        await asyncio.sleep(random.uniform(0.1, 0.3))   # fake API latency\n        return text, random.randint(1, 100)\n\nasync def main():\n    docs = [f\"doc-{i}\" for i in range(50)]\n    sem = asyncio.Semaphore(5)             # polite to the API + avoids rate limits\n    t0 = time.perf_counter()\n    pairs = await asyncio.gather(*(embed(d, sem) for d in docs))\n    print(f\"{len(pairs)} docs in {time.perf_counter() - t0:.1f}s \"\n          f\"(unbounded would risk 429s)\")\n\nasyncio.run(main())\n",
+          "code": "# Import asyncio, random, and time for semaphore-bounded concurrency\nimport asyncio, random, time\n\n# Acquire a semaphore slot before simulating variable API latency\nasync def embed(text: str, sem: asyncio.Semaphore) -> tuple[str, int]:\n    async with sem:                        # max 5 concurrent calls\n        await asyncio.sleep(random.uniform(0.1, 0.3))   # fake API latency\n        return text, random.randint(1, 100)\n\nasync def main():\n    # Cap 50 embedding requests to at most 5 in flight simultaneously\n    docs = [f\"doc-{i}\" for i in range(50)]\n    sem = asyncio.Semaphore(5)             # polite to the API + avoids rate limits\n    t0 = time.perf_counter()\n    pairs = await asyncio.gather(*(embed(d, sem) for d in docs))\n    # Report throughput without triggering rate-limit errors\n    print(f\"{len(pairs)} docs in {time.perf_counter() - t0:.1f}s \"\n          f\"(unbounded would risk 429s)\")\n\nasyncio.run(main())\n",
           "lang": "python",
           "label": "bounded concurrency — semaphores"
         },
@@ -2741,10 +2741,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 11,
+        "line": 15,
         "guide": {
-          "8": "Await one operation before starting the next. Expect about three seconds.",
-          "11": "Schedule all three waits together. Results preserve input order even if completion order changes."
+          "11": "Await one operation before starting the next. Expect about three seconds.",
+          "15": "Schedule all three waits together. Results preserve input order even if completion order changes."
         }
       }
     },
@@ -2788,7 +2788,7 @@ registerChapter({
           "setup": "python"
         },
         {
-          "code": "import unittest\n\ndef review(p):\n    if type(p) not in (float, int):\n        raise TypeError(\"expected a number\")\n    if not 0 <= p <= 1:\n        raise ValueError(\"invalid probability\")\n    return p >= 0.7\n\nclass Contract(unittest.TestCase):\n    def test_edges(self):\n        self.assertFalse(review(0))\n        self.assertTrue(review(0.7))\n        self.assertTrue(review(1))\n\n    def test_bad_inputs(self):\n        for p in (float(\"nan\"), -0.1, 1.1):\n            with self.assertRaises(ValueError):\n                review(p)\n        with self.assertRaises(TypeError):\n            review(True)\n\nresult = unittest.TestResult()\nContractSuite = unittest.defaultTestLoader.loadTestsFromTestCase(Contract)\nContractSuite.run(result)\nprint(result.testsRun, \"tests,\", len(result.failures), \"failures\")\nassert result.wasSuccessful(), (result.errors, result.failures)",
+          "code": "# Import unittest to verify probability-gating behavior and error contracts\nimport unittest\n\n# Enforce numeric (non-bool) input in [0, 1] and return True when p >= 0.7\ndef review(p):\n    if type(p) not in (float, int):\n        raise TypeError(\"expected a number\")\n    if not 0 <= p <= 1:\n        raise ValueError(\"invalid probability\")\n    return p >= 0.7\n\n# Unit tests covering boundary probabilities, NaN, out-of-range, and bool inputs\nclass Contract(unittest.TestCase):\n    def test_edges(self):\n        self.assertFalse(review(0))\n        self.assertTrue(review(0.7))\n        self.assertTrue(review(1))\n\n    # Confirm NaN and out-of-bounds raise ValueError while bool raises TypeError\n    def test_bad_inputs(self):\n        for p in (float(\"nan\"), -0.1, 1.1):\n            with self.assertRaises(ValueError):\n                review(p)\n        with self.assertRaises(TypeError):\n            review(True)\n\n# Run the test suite programmatically and assert zero errors or failures\nresult = unittest.TestResult()\nContractSuite = unittest.defaultTestLoader.loadTestsFromTestCase(Contract)\nContractSuite.run(result)\nprint(result.testsRun, \"tests,\", len(result.failures), \"failures\")\nassert result.wasSuccessful(), (result.errors, result.failures)",
           "lang": "python",
           "label": "lab_python.py",
           "out": "2 tests, 0 failures"
@@ -2843,24 +2843,24 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 3,
+        "line": 5,
         "guide": {
-          "22": "Evaluate the arguments to unittest.TestResult and call it before binding result. Check the returned type. A function that mutates in place may return None.",
-          "23": "Evaluate the arguments to unittest.defaultTestLoader.loadTestsFromTestCase and call it before binding ContractSuite. Check the returned type. A function that mutates in place may return None.",
-          "24": "Call ContractSuite.run and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "26": "The invariant is result.wasSuccessful(). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "3": "Enter this branch only if type(p) not in (float, int) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "5": "Enter this branch only if not 0 <= p <= 1 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "7": "Return p >= 0.7 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "4": "Stop the normal path with TypeError('expected a number'). Follow the nearest matching handler and check what state has already been written.",
-          "6": "Stop the normal path with ValueError('invalid probability'). Follow the nearest matching handler and check what state has already been written.",
-          "11": "Call self.assertFalse and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "12": "Call self.assertTrue and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "13": "Call self.assertTrue and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "16": "Bind p to each item of (float('nan'), -0.1, 1.1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "20": "Call review and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "18": "Call review and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "27": "Evaluate the arguments to unittest.TestResult and call it before binding result. Check the returned type. A function that mutates in place may return None.",
+          "28": "Evaluate the arguments to unittest.defaultTestLoader.loadTestsFromTestCase and call it before binding ContractSuite. Check the returned type. A function that mutates in place may return None.",
+          "29": "Call ContractSuite.run and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "30": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "31": "The invariant is result.wasSuccessful(). Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "5": "Enter this branch only if type(p) not in (float, int) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "7": "Enter this branch only if not 0 <= p <= 1 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "9": "Return p >= 0.7 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "6": "Stop the normal path with TypeError('expected a number'). Follow the nearest matching handler and check what state has already been written.",
+          "8": "Stop the normal path with ValueError('invalid probability'). Follow the nearest matching handler and check what state has already been written.",
+          "14": "Call self.assertFalse and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Call self.assertTrue and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Call self.assertTrue and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "20": "Bind p to each item of (float('nan'), -0.1, 1.1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "24": "Call review and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "22": "Call review and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       }
     }

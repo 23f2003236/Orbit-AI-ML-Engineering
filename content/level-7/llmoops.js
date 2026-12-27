@@ -65,7 +65,7 @@ registerChapter({
           "h": "Chunked prefill and prefill-decode disaggregation"
         },
         {
-          "code": "# Estimate continuous-batching KV block utilization vs contiguous over-allocation\nmax_ctx, actual_used, block_size = 8192, 520, 16\nstatic_blocks = max_ctx // block_size\npaged_blocks = (actual_used + block_size - 1) // block_size\nwasted_pct = 100 * (static_blocks - paged_blocks) / static_blocks\nprint(f\"static={static_blocks} blocks | paged={paged_blocks} blocks | saved={wasted_pct:.1f}%\")",
+          "code": "# Estimate continuous-batching KV block utilization vs contiguous over-allocation\nmax_ctx, actual_used, block_size = 8192, 520, 16\n# Compare worst-case contiguous allocation vs PagedAttention 16-token blocks\nstatic_blocks = max_ctx // block_size\npaged_blocks = (actual_used + block_size - 1) // block_size\nwasted_pct = 100 * (static_blocks - paged_blocks) / static_blocks\n# Print block counts and percentage of KV cache memory saved\nprint(f\"static={static_blocks} blocks | paged={paged_blocks} blocks | saved={wasted_pct:.1f}%\")",
           "lang": "python",
           "label": "memory waste eliminated by PagedAttention block allocation",
           "out": "static=512 blocks | paged=33 blocks | saved=93.6%",
@@ -120,10 +120,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 3,
+        "line": 4,
         "guide": {
-          "2": "Compute how many KV blocks static max-context reservation would lock upfront.",
-          "3": "Compute exact blocks needed on demand using ceiling division by block_size."
+          "3": "Compute how many KV blocks static max-context reservation would lock upfront.",
+          "4": "Compute exact blocks needed on demand using ceiling division by block_size."
         }
       }
     },
@@ -194,7 +194,7 @@ registerChapter({
           "h": "Symmetric/affine quantization error in Python"
         },
         {
-          "code": "import numpy as np\n\nw = np.array([-0.82, 0.14, 0.45, 7.90])  # 7.90 is a salient outlier weight!\nscale = np.max(np.abs(w)) / 7.0          # 4-bit signed range [-7, 7]\nq = np.round(w / scale).astype(int)\nw_hat = q * scale\nprint(\"max quantization error:\", round(float(np.max(np.abs(w - w_hat))), 4), \"dequantized:\", w_hat.round(3).tolist())",
+          "code": "# Define a weight vector containing a high-magnitude 7.90 outlier\nimport numpy as np\n\nw = np.array([-0.82, 0.14, 0.45, 7.90])  # 7.90 is a salient outlier weight!\nscale = np.max(np.abs(w)) / 7.0          # 4-bit signed range [-7, 7]\n# Quantize to signed 4-bit integers, dequantize, and report max error\nq = np.round(w / scale).astype(int)\nw_hat = q * scale\nprint(\"max quantization error:\", round(float(np.max(np.abs(w - w_hat))), 4), \"dequantized:\", w_hat.round(3).tolist())",
           "lang": "python",
           "label": "how one large outlier stretches quantization step size",
           "out": "max quantization error: 0.45 dequantized: [-1.129, 0.0, 0.0, 7.9]",
@@ -249,10 +249,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 3,
+        "line": 4,
         "guide": {
-          "3": "Compute the uniform quantization scale from the maximum magnitude.",
-          "4": "Round and clip weights onto the discrete 4-bit integer grid."
+          "4": "Compute the uniform quantization scale from the maximum magnitude.",
+          "6": "Round and clip weights onto the discrete 4-bit integer grid."
         }
       },
       "appliedQuiz": true
@@ -287,7 +287,7 @@ registerChapter({
           "h": "Position-swap consistency and Cohen's kappa calibration"
         },
         {
-          "code": "def cohens_kappa(tp, fp, fn, tn):\n    total = tp + fp + fn + tn\n    po = (tp + tn) / total\n    pe = ((tp + fp) * (tp + fn) + (fn + tn) * (fp + tn)) / (total ** 2)\n    return (po - pe) / (1.0 - pe) if pe < 1.0 else None\n\n# Lenient judge: catches 68/70 valid, passes 15/30 bad outputs!\nprint(\"raw acc:\", (68 + 15) / 100, \"kappa:\", round(cohens_kappa(68, 15, 2, 15), 3))\n# Calibrated judge: catches 66/70 valid, blocks 28/30 bad outputs\nprint(\"calibrated acc:\", (66 + 28) / 100, \"kappa:\", round(cohens_kappa(66, 2, 4, 28), 3))",
+          "code": "def cohens_kappa(tp, fp, fn, tn):\n    # Compute observed (po) and chance (pe) agreement for Cohen's kappa\n    total = tp + fp + fn + tn\n    po = (tp + tn) / total\n    pe = ((tp + fp) * (tp + fn) + (fn + tn) * (fp + tn)) / (total ** 2)\n    # Normalize agreement above chance; guard against pe == 1.0\n    return (po - pe) / (1.0 - pe) if pe < 1.0 else None\n\n# Lenient judge: catches 68/70 valid, passes 15/30 bad outputs!\nprint(\"raw acc:\", (68 + 15) / 100, \"kappa:\", round(cohens_kappa(68, 15, 2, 15), 3))\n# Calibrated judge: catches 66/70 valid, blocks 28/30 bad outputs\nprint(\"calibrated acc:\", (66 + 28) / 100, \"kappa:\", round(cohens_kappa(66, 2, 4, 28), 3))",
           "lang": "python",
           "label": "Cohen's kappa exposes lenient judges disguised by high raw accuracy",
           "out": "raw acc: 0.83 kappa: 0.538\ncalibrated acc: 0.94 kappa: 0.86",
@@ -342,10 +342,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 3,
+        "line": 4,
         "guide": {
-          "2": "Compute observed agreement po across all four confusion cells.",
-          "3": "Compute chance agreement pe from marginal judge and human label rates."
+          "3": "Compute observed agreement po across all four confusion cells.",
+          "4": "Compute chance agreement pe from marginal judge and human label rates."
         }
       },
       "appliedQuiz": true
@@ -377,7 +377,7 @@ registerChapter({
           "h": "Hierarchical span attributes and trace-to-dataset feedback"
         },
         {
-          "code": "def make_span(name: str, parent_id: str | None, attrs: dict):\n    # Standard OpenTelemetry GenAI semantic attributes (redacted, bounded)\n    safe = {k: v for k, v in attrs.items() if k not in {\"raw_pii\", \"api_key\"}}\n    return {\"span\": name, \"parent\": parent_id, \"attrs\": safe}\n\nroot = make_span(\"rag.answer\", None, {\"gen_ai.system\": \"openai\", \"prompt_ver\": \"p-12\"})\nret = make_span(\"retrieval\", \"rag.answer\", {\"top_k\": 5, \"index_rev\": \"idx-8\", \"hits\": 3})\nllm = make_span(\"gen_ai.chat\", \"rag.answer\", {\"gen_ai.usage.input_tokens\": 940, \"cached_tokens\": 600})\nprint(root)\nprint(ret)\nprint(llm)",
+          "code": "def make_span(name: str, parent_id: str | None, attrs: dict):\n    # Standard OpenTelemetry GenAI semantic attributes (redacted, bounded)\n    safe = {k: v for k, v in attrs.items() if k not in {\"raw_pii\", \"api_key\"}}\n    return {\"span\": name, \"parent\": parent_id, \"attrs\": safe}\n\n# Emit root, retrieval, and GenAI LLM spans with version attributes\nroot = make_span(\"rag.answer\", None, {\"gen_ai.system\": \"openai\", \"prompt_ver\": \"p-12\"})\nret = make_span(\"retrieval\", \"rag.answer\", {\"top_k\": 5, \"index_rev\": \"idx-8\", \"hits\": 3})\nllm = make_span(\"gen_ai.chat\", \"rag.answer\", {\"gen_ai.usage.input_tokens\": 940, \"cached_tokens\": 600})\n# Inspect emitted OpenTelemetry span payloads\nprint(root)\nprint(ret)\nprint(llm)",
           "lang": "python",
           "label": "OpenTelemetry GenAI span structure with version tags",
           "out": "{'span': 'rag.answer', 'parent': None, 'attrs': {'gen_ai.system': 'openai', 'prompt_ver': 'p-12'}}\n{'span': 'retrieval', 'parent': 'rag.answer', 'attrs': {'top_k': 5, 'index_rev': 'idx-8', 'hits': 3}}\n{'span': 'gen_ai.chat', 'parent': 'rag.answer', 'attrs': {'gen_ai.usage.input_tokens': 940, 'cached_tokens': 600}}",
@@ -435,7 +435,7 @@ registerChapter({
         "line": 3,
         "guide": {
           "3": "Strip sensitive keys like raw_pii or api_key before exporting span attributes.",
-          "8": "Record token usage and cached token counts on the LLM generation span."
+          "10": "Record token usage and cached token counts on the LLM generation span."
         }
       }
     },
@@ -467,7 +467,7 @@ registerChapter({
           "h": "Durable execution vs plain loops, and WebRTC voice latency budgets"
         },
         {
-          "code": "# Voice AI end-to-end turn budget (target <= 800 ms user-perceived pause)\nstages_ms = {\n    \"vad_endpointing\": 180,   # detect user stopped speaking\n    \"streaming_asr\":   140,   # finalize last transcript tokens\n    \"llm_ttft\":        260,   # first sentence-ready tokens\n    \"streaming_tts\":   150,   # first audio frame synthesized\n}\ntotal_turn_pause = sum(stages_ms.values())\nprint(\"voice response delay ms:\", total_turn_pause, \"under 800ms target:\", total_turn_pause <= 800)",
+          "code": "# Voice AI end-to-end turn budget (target <= 800 ms user-perceived pause)\nstages_ms = {\n    \"vad_endpointing\": 180,   # detect user stopped speaking\n    \"streaming_asr\":   140,   # finalize last transcript tokens\n    # Include model time-to-first-token and streaming TTS synthesis\n    \"llm_ttft\":        260,   # first sentence-ready tokens\n    \"streaming_tts\":   150,   # first audio frame synthesized\n}\n# Sum voice pipeline stages and verify compliance with <=800 ms target\ntotal_turn_pause = sum(stages_ms.values())\nprint(\"voice response delay ms:\", total_turn_pause, \"under 800ms target:\", total_turn_pause <= 800)",
           "lang": "python",
           "label": "realtime voice agent latency budget (VAD -> ASR -> LLM -> TTS)",
           "out": "voice response delay ms: 730 under 800ms target: True",
@@ -522,10 +522,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 8,
+        "line": 10,
         "guide": {
           "2": "Sum streaming stage budgets rather than full-utterance completion times.",
-          "8": "Verify the end-to-end pause stays under the conversational 800 ms threshold."
+          "10": "Verify the end-to-end pause stays under the conversational 800 ms threshold."
         }
       }
     },
@@ -567,7 +567,7 @@ registerChapter({
           "setup": "llmoops"
         },
         {
-          "code": "def release_gate(params_b: float, bits: int, kv_gb: float, vram_gb: float, kappa: float, slice_acc: float):\n    weights_gb = params_b * (bits / 8.0)\n    total_vram = weights_gb + kv_gb + 2.0  # +2 GB runtime/activation buffer\n    fits = total_vram <= vram_gb\n    judge_ok = kappa >= 0.75\n    quality_ok = slice_acc >= 0.90\n    return {\"total_vram_gb\": round(total_vram, 1), \"fits\": fits, \"ship\": fits and judge_ok and quality_ok}\n\nprint(\"FP16 on 24GB:\", release_gate(32, 16, 6.0, 24.0, 0.84, 0.95))\nprint(\"AWQ4 on 24GB:\", release_gate(32, 4, 6.0, 24.0, 0.84, 0.95))",
+          "code": "# Gate model release on VRAM fit, judge kappa, and slice accuracy\ndef release_gate(params_b: float, bits: int, kv_gb: float, vram_gb: float, kappa: float, slice_acc: float):\n    weights_gb = params_b * (bits / 8.0)\n    total_vram = weights_gb + kv_gb + 2.0  # +2 GB runtime/activation buffer\n    # Require hardware fit, >=0.75 judge kappa, and >=0.90 slice accuracy\n    fits = total_vram <= vram_gb\n    judge_ok = kappa >= 0.75\n    quality_ok = slice_acc >= 0.90\n    # Emit VRAM total, fit flag, and combined release decision\n    return {\"total_vram_gb\": round(total_vram, 1), \"fits\": fits, \"ship\": fits and judge_ok and quality_ok}\n\n# Compare FP16 OOM failure against AWQ4 passing on a 24 GB GPU\nprint(\"FP16 on 24GB:\", release_gate(32, 16, 6.0, 24.0, 0.84, 0.95))\nprint(\"AWQ4 on 24GB:\", release_gate(32, 4, 6.0, 24.0, 0.84, 0.95))",
           "lang": "python",
           "label": "Reference lab · VRAM fit + calibrated judge + slice gate",
           "out": "FP16 on 24GB: {'total_vram_gb': 72.0, 'fits': False, 'ship': False}\nAWQ4 on 24GB: {'total_vram_gb': 24.0, 'fits': True, 'ship': True}",
@@ -610,11 +610,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "1": "Convert parameter count and bit-width into weight footprint in gigabytes.",
-          "2": "Add KV cache and runtime overhead before comparing against GPU VRAM.",
-          "6": "Require hardware fit, calibrated judge, and critical-slice accuracy together."
+          "2": "Convert parameter count and bit-width into weight footprint in gigabytes.",
+          "3": "Add KV cache and runtime overhead before comparing against GPU VRAM.",
+          "9": "Require hardware fit, calibrated judge, and critical-slice accuracy together."
         }
       }
     }

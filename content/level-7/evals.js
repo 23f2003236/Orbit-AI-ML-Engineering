@@ -93,7 +93,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "cases = {\"routine\":[1]*10,\"exception\":[0,0]}\nfor k,v in cases.items():\n    print(k, sum(v)/len(v))",
+          "code": "# Compute per-slice pass rates so averages do not hide edge failures\ncases = {\"routine\":[1]*10,\"exception\":[0,0]}\nfor k,v in cases.items():\n    print(k, sum(v)/len(v))",
           "out": "routine 1.0\nexception 0.0"
         },
         {
@@ -167,11 +167,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate {'routine': [1] * 10, 'exception': [0, 0]} before assigning cases. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Bind (k, v) to each item of cases.items(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate {'routine': [1] * 10, 'exception': [0, 0]} before assigning cases. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind (k, v) to each item of cases.items(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -256,7 +256,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "human = [2,0,1,0]\njudge = [2,2,1,0]\nprint(sum(a==b for a,b in zip(human,judge))/len(human))",
+          "code": "# Measure raw agreement between human labels and an LLM judge\nhuman = [2,0,1,0]\njudge = [2,2,1,0]\nprint(sum(a==b for a,b in zip(human,judge))/len(human))",
           "out": "0.75"
         },
         {
@@ -335,11 +335,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate [2, 0, 1, 0] before assigning human. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Evaluate [2, 2, 1, 0] before assigning judge. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate [2, 0, 1, 0] before assigning human. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate [2, 2, 1, 0] before assigning judge. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -424,7 +424,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "required = {\"A\",\"B\"}\nfound = {\"A\",\"C\",\"D\"}\nhit = len(required & found)\nprint(round(hit/len(found),2), hit/len(required))",
+          "code": "# Compute retrieval precision and recall against required document IDs\nrequired = {\"A\",\"B\"}\nfound = {\"A\",\"C\",\"D\"}\nhit = len(required & found)\n# Report precision (hits/found) and recall (hits/required)\nprint(round(hit/len(found),2), hit/len(required))",
           "out": "0.33 0.5"
         },
         {
@@ -474,7 +474,7 @@ registerChapter({
           "p": "Run a real authorized model and a deterministic replay separately. Save per-attempt cost, end-to-end duration, language, expected source, selected source and human label. Charge retries and timeouts to the original request. The example uses illustrative cost units and nearest-rank p95."
         },
         {
-          "code": "from math import ceil\nattempts = [(2,140,True),(1,120,False),(3,500,True),(4,2000,False)]\nspent = sum(c for c,ms,ok in attempts)\ngood = sum(ok for c,ms,ok in attempts)\ntimes = sorted(ms for c,ms,ok in attempts)\nprint(\"cost per success\", spent/good if good else None)\nprint(\"p95\",times[ceil(.95*len(times))-1])",
+          "code": "# Compute unit cost per success and p95 latency across attempts\nfrom math import ceil\nattempts = [(2,140,True),(1,120,False),(3,500,True),(4,2000,False)]\nspent = sum(c for c,ms,ok in attempts)\n# Count successful attempts to compute cost per success\ngood = sum(ok for c,ms,ok in attempts)\n# Sort durations and report cost per success alongside p95 latency\ntimes = sorted(ms for c,ms,ok in attempts)\nprint(\"cost per success\", spent/good if good else None)\nprint(\"p95\",times[ceil(.95*len(times))-1])",
           "label": "Report useful answers per unit cost",
           "lang": "python",
           "verify": "run",
@@ -512,12 +512,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate {'A', 'B'} before assigning required. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Evaluate {'A', 'C', 'D'} before assigning found. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Evaluate the arguments to len and call it before binding hit. Check the returned type. A function that mutates in place may return None.",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate {'A', 'B'} before assigning required. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate {'A', 'C', 'D'} before assigning found. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Evaluate the arguments to len and call it before binding hit. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -602,7 +602,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "events = [\"read\",\"approve\",\"write\",\"write\"]\nok = events.count(\"write\") == 1 and events.index(\"approve\") < events.index(\"write\")\nprint(ok)",
+          "code": "# Verify trace executes write exactly once and only after approve\nevents = [\"read\",\"approve\",\"write\",\"write\"]\nok = events.count(\"write\") == 1 and events.index(\"approve\") < events.index(\"write\")\nprint(ok)",
           "out": "False"
         },
         {
@@ -673,11 +673,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate ['read', 'approve', 'write', 'write'] before assigning events. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Evaluate events.count('write') == 1 and events.index('approve') < events… before assigning ok. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate ['read', 'approve', 'write', 'write'] before assigning events. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate events.count('write') == 1 and events.index('approve') < events… before assigning ok. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -762,7 +762,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Python 3.13 · standalone illustration",
-          "code": "for cost,wins in [(40,80),(54,90)]:\n    print(round(cost/wins,2))",
+          "code": "# Compare unit cost per solved ticket across traffic iterations\nfor cost,wins in [(40,80),(54,90)]:\n    print(round(cost/wins,2))",
           "out": "0.5\n0.6"
         },
         {
@@ -833,10 +833,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 9,
-        "line": 0,
+        "line": 1,
         "guide": {
-          "0": "Bind (cost, wins) to each item of [(40, 80), (54, 90)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Bind (cost, wins) to each item of [(40, 80), (54, 90)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -886,7 +886,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Reference solution · synthetic inputs",
-          "code": "rows = [(\"simple\",0,1), (\"simple\",0,1), (\"simple\",1,1),\n        (\"must_abstain\",1,0)]\ndef gate(rows):\n    if not any(r[0]==\"must_abstain\" for r in rows):\n        return \"insufficient evidence\"\n    delta = sum(new-old for _,old,new in rows)\n    harm = any(k==\"must_abstain\" and new<old for k,old,new in rows)\n    return \"hold\" if harm or delta<0 else \"eligible\"\nprint(\"net wins\",sum(b-a for _,a,b in rows))\nprint(gate(rows))\nassert gate(rows)==\"hold\"\nassert gate([])==\"insufficient evidence\"\nassert gate([(\"must_abstain\",1,1)])==\"eligible\"",
+          "code": "# Slice-level release gate: never trade safety abstentions for net wins\nrows = [(\"simple\",0,1), (\"simple\",0,1), (\"simple\",1,1),\n        (\"must_abstain\",1,0)]\ndef gate(rows):\n    # Require at least one abstention test case before evaluating\n    if not any(r[0]==\"must_abstain\" for r in rows):\n        return \"insufficient evidence\"\n    # Hold release if must_abstain regresses or net score decreases\n    delta = sum(new-old for _,old,new in rows)\n    harm = any(k==\"must_abstain\" and new<old for k,old,new in rows)\n    return \"hold\" if harm or delta<0 else \"eligible\"\n# Confirm gate holds on must_abstain regression despite positive net wins\nprint(\"net wins\",sum(b-a for _,a,b in rows))\nprint(gate(rows))\nassert gate(rows)==\"hold\"\n# Verify empty suite and passing abstention edge cases\nassert gate([])==\"insufficient evidence\"\nassert gate([(\"must_abstain\",1,1)])==\"eligible\"",
           "out": "net wins 1\nhold"
         },
         {
@@ -942,19 +942,19 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 3,
+        "line": 5,
         "guide": {
-          "0": "Evaluate [('simple', 0, 1), ('simple', 0, 1), ('simple', 1, 1), ('must_a… before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "10": "The invariant is gate(rows) == 'hold'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "11": "The invariant is gate([]) == 'insufficient evidence'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "12": "The invariant is gate([('must_abstain', 1, 1)]) == 'eligible'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "3": "Enter this branch only if not any((r[0] == 'must_abstain' for r in rows)) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "5": "Evaluate the arguments to sum and call it before binding delta. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to any and call it before binding harm. Check the returned type. A function that mutates in place may return None.",
-          "7": "Return 'hold' if harm or delta < 0 else 'eligible' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "4": "Return 'insufficient evidence' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "1": "Evaluate [('simple', 0, 1), ('simple', 0, 1), ('simple', 1, 1), ('must_a… before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "The invariant is gate(rows) == 'hold'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "16": "The invariant is gate([]) == 'insufficient evidence'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "17": "The invariant is gate([('must_abstain', 1, 1)]) == 'eligible'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "5": "Enter this branch only if not any((r[0] == 'must_abstain' for r in rows)) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "8": "Evaluate the arguments to sum and call it before binding delta. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to any and call it before binding harm. Check the returned type. A function that mutates in place may return None.",
+          "10": "Return 'hold' if harm or delta < 0 else 'eligible' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "6": "Return 'insufficient evidence' to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     }

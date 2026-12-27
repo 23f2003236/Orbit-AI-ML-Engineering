@@ -38,7 +38,7 @@ registerChapter({
           "h": "Mixed-type preprocessing in one leakage-proof Pipeline"
         },
         {
-          "code": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\ndf = pd.DataFrame({\n    \"wait\": [10, 45, None, 5, 50, 38, 12, 60],\n    \"plan\": [\"free\", \"pro\", \"pro\", \"free\", \"ent\", \"pro\", \"free\", \"ent\"],\n    \"escalated\": [0, 1, 1, 0, 1, 1, 0, 1],\n})\nX, y = df[[\"wait\", \"plan\"]], df[\"escalated\"]\n\nprep = ColumnTransformer([\n    (\"num\", Pipeline([(\"imp\", SimpleImputer(strategy=\"median\")), (\"sc\", StandardScaler())]), [\"wait\"]),\n    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"]),\n])\npipe = Pipeline([(\"prep\", prep), (\"clf\", LogisticRegression())])\nscores = cross_val_score(pipe, X, y, cv=2, scoring=\"roc_auc\")\nprint(\"fold AUCs:\", scores.round(3))",
+          "code": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\n# Import preprocessing, pipeline, CV, and classifier utilities\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\n# Toy ticket dataset with a missing numeric wait time and categorical plan\ndf = pd.DataFrame({\n    \"wait\": [10, 45, None, 5, 50, 38, 12, 60],\n    \"plan\": [\"free\", \"pro\", \"pro\", \"free\", \"ent\", \"pro\", \"free\", \"ent\"],\n    \"escalated\": [0, 1, 1, 0, 1, 1, 0, 1],\n})\n# Separate predictor columns from the binary escalation target\nX, y = df[[\"wait\", \"plan\"]], df[\"escalated\"]\n\n# Route numeric and categorical columns through leak-free preprocessing branches\nprep = ColumnTransformer([\n    (\"num\", Pipeline([(\"imp\", SimpleImputer(strategy=\"median\")), (\"sc\", StandardScaler())]), [\"wait\"]),\n    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"]),\n])\n# Bundle preprocessing and LogisticRegression so each CV fold fits independently\npipe = Pipeline([(\"prep\", prep), (\"clf\", LogisticRegression())])\nscores = cross_val_score(pipe, X, y, cv=2, scoring=\"roc_auc\")\nprint(\"fold AUCs:\", scores.round(3))",
           "lang": "python",
           "label": "ColumnTransformer + Pipeline inside cross_val_score",
           "out": "fold AUCs: [1. 1.]",
@@ -97,11 +97,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 17,
+        "line": 21,
         "guide": {
-          "16": "Chain imputation and scaling for numeric columns so statistics are learned per fold.",
-          "17": "Configure OneHotEncoder with handle_unknown='ignore' so unseen production categories never crash.",
-          "19": "Combine prep and the classifier into one Pipeline object."
+          "20": "Chain imputation and scaling for numeric columns so statistics are learned per fold.",
+          "21": "Configure OneHotEncoder with handle_unknown='ignore' so unseen production categories never crash.",
+          "24": "Combine prep and the classifier into one Pipeline object."
         }
       }
     },
@@ -132,7 +132,7 @@ registerChapter({
           "h": "Following the strict scikit-learn estimator contract"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.base import BaseEstimator, TransformerMixin\nfrom sklearn.utils.validation import check_is_fitted\n\nclass PercentileClipper(BaseEstimator, TransformerMixin):\n    def __init__(self, q=0.95):\n        self.q = q  # store __init__ args verbatim, no mutation!\n\n    def fit(self, X, y=None):\n        X = np.asarray(X, dtype=float)\n        self.upper_ = np.quantile(X, self.q, axis=0)\n        return self\n\n    def transform(self, X):\n        check_is_fitted(self, \"upper_\")\n        return np.minimum(np.asarray(X, dtype=float), self.upper_)\n\nc = PercentileClipper(q=0.9).fit([[10], [20], [30], [1000]])\nprint(\"upper_:\", c.upper_, \"clipped:\", c.transform([[5], [500]]).ravel().tolist())",
+          "code": "import numpy as np\n# Inherit BaseEstimator and TransformerMixin for sklearn Pipeline compatibility\nfrom sklearn.base import BaseEstimator, TransformerMixin\nfrom sklearn.utils.validation import check_is_fitted\n\nclass PercentileClipper(BaseEstimator, TransformerMixin):\n    def __init__(self, q=0.95):\n        self.q = q  # store __init__ args verbatim, no mutation!\n\n    def fit(self, X, y=None):\n        # Learn per-column upper quantile threshold only from training data\n        X = np.asarray(X, dtype=float)\n        self.upper_ = np.quantile(X, self.q, axis=0)\n        return self\n\n    def transform(self, X):\n        # Guard against calling transform before fit and cap extreme values\n        check_is_fitted(self, \"upper_\")\n        return np.minimum(np.asarray(X, dtype=float), self.upper_)\n\n# Fit clipper at the 90th percentile and cap an extreme test observation\nc = PercentileClipper(q=0.9).fit([[10], [20], [30], [1000]])\nprint(\"upper_:\", c.upper_, \"clipped:\", c.transform([[5], [500]]).ravel().tolist())",
           "lang": "python",
           "label": "custom stateful transformer following BaseEstimator contract",
           "out": "upper_: [709.] clipped: [5.0, 500.0]",
@@ -187,11 +187,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 10,
+        "line": 12,
         "guide": {
-          "6": "Assign __init__ arguments verbatim to self without validating or mutating them.",
-          "10": "Compute quantiles only inside fit() and store them in a trailing-underscore attribute.",
-          "14": "Guard transform() with check_is_fitted so calling transform before fit fails loudly."
+          "7": "Assign __init__ arguments verbatim to self without validating or mutating them.",
+          "12": "Compute quantiles only inside fit() and store them in a trailing-underscore attribute.",
+          "17": "Guard transform() with check_is_fitted so calling transform before fit fails loudly."
         }
       }
     },
@@ -245,7 +245,7 @@ registerChapter({
           "h": "Establish a manual depth-search baseline"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.datasets import make_classification\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import StratifiedGroupKFold, cross_val_score\n\nX, y = make_classification(n_samples=120, n_features=6, random_state=7)\ngroups = np.repeat(np.arange(20), 6)  # 20 distinct users/documents\ncv = StratifiedGroupKFold(n_splits=4)\n\nfor depth in [2, 5, 10]:\n    clf = RandomForestClassifier(max_depth=depth, n_estimators=40, random_state=7)\n    auc = cross_val_score(clf, X, y, cv=cv, groups=groups, scoring=\"roc_auc\").mean()\n    print(f\"max_depth={depth:<2} grouped AUC = {auc:.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.datasets import make_classification\n# Use StratifiedGroupKFold so correlated group rows never split across train/val\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import StratifiedGroupKFold, cross_val_score\n\nX, y = make_classification(n_samples=120, n_features=6, random_state=7)\ngroups = np.repeat(np.arange(20), 6)  # 20 distinct users/documents\ncv = StratifiedGroupKFold(n_splits=4)\n\n# Evaluate tree depth using grouped cross-validation ROC AUC\nfor depth in [2, 5, 10]:\n    clf = RandomForestClassifier(max_depth=depth, n_estimators=40, random_state=7)\n    auc = cross_val_score(clf, X, y, cv=cv, groups=groups, scoring=\"roc_auc\").mean()\n    print(f\"max_depth={depth:<2} grouped AUC = {auc:.3f}\")",
           "lang": "python",
           "label": "StratifiedGroupKFold keeps all rows of a group in one fold",
           "out": "max_depth=2  grouped AUC = 0.973\nmax_depth=5  grouped AUC = 0.979\nmax_depth=10 grouped AUC = 0.979",
@@ -288,7 +288,7 @@ registerChapter({
           "p": "Install optuna in the same environment and append this block to the grouped depth search above. Freeze the four folds for every trial. The study reports a development score. Reserve new groups outside this experiment to assess the chosen settings."
         },
         {
-          "code": "import optuna\nfolds = list(cv.split(X,y,groups))\ndef objective(trial):\n    depth = trial.suggest_int(\"max_depth\", 2, 12)\n    leaf = trial.suggest_int(\"min_samples_leaf\", 1, 6)\n    forest = RandomForestClassifier(n_estimators=40, random_state=7,\n                                    max_depth=depth, min_samples_leaf=leaf)\n    return float(cross_val_score(forest, X, y, cv=folds, scoring=\"roc_auc\").mean())\nstudy = optuna.create_study(direction=\"maximize\", sampler=optuna.samplers.TPESampler(seed=7))\nstudy.optimize(objective, n_trials=15)\nprint(study.best_params, study.best_value)",
+          "code": "import optuna\n# Materialize grouped folds once so all Optuna trials share identical splits\nfolds = list(cv.split(X,y,groups))\ndef objective(trial):\n    # Sample tree complexity hyperparameters and evaluate mean grouped ROC AUC\n    depth = trial.suggest_int(\"max_depth\", 2, 12)\n    leaf = trial.suggest_int(\"min_samples_leaf\", 1, 6)\n    # Evaluate candidate Random Forest with 4-fold grouped ROC AUC\n    forest = RandomForestClassifier(n_estimators=40, random_state=7,\n                                    max_depth=depth, min_samples_leaf=leaf)\n    return float(cross_val_score(forest, X, y, cv=folds, scoring=\"roc_auc\").mean())\n# Run deterministic TPE hyperparameter search over 15 trials\nstudy = optuna.create_study(direction=\"maximize\", sampler=optuna.samplers.TPESampler(seed=7))\nstudy.optimize(objective, n_trials=15)\nprint(study.best_params, study.best_value)",
           "label": "Extension · reuse X, y, groups and cv above",
           "lang": "python",
           "verify": "extension"
@@ -315,11 +315,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 7,
+        "line": 8,
         "guide": {
-          "6": "Assign each entity/document a stable group ID so its samples never split across folds.",
-          "7": "Use StratifiedGroupKFold to preserve class proportions while respecting entity boundaries.",
-          "11": "Pass groups=groups to cross_val_score whenever using a Group splitter."
+          "7": "Assign each entity/document a stable group ID so its samples never split across folds.",
+          "8": "Use StratifiedGroupKFold to preserve class proportions while respecting entity boundaries.",
+          "13": "Pass groups=groups to cross_val_score whenever using a Group splitter."
         }
       }
     },
@@ -350,7 +350,7 @@ registerChapter({
           "h": "Calibrating probabilities with CalibratedClassifierCV"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.calibration import CalibratedClassifierCV\nfrom sklearn.datasets import make_classification\nfrom sklearn.metrics import brier_score_loss\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.svm import LinearSVC\n\nX, y = make_classification(n_samples=600, weights=[0.9, 0.1], random_state=3)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=3)\n\n# LinearSVC has margins, not calibrated probabilities; wrap with CalibratedClassifierCV\ncal = CalibratedClassifierCV(LinearSVC(random_state=3), method=\"sigmoid\", cv=3)\ncal.fit(X_tr, y_tr)\nprobs = cal.predict_proba(X_te)[:, 1]\nprint(\"Brier score:\", round(brier_score_loss(y_te, probs), 4), \"mean prob:\", round(probs.mean(), 3))",
+          "code": "import numpy as np\nfrom sklearn.calibration import CalibratedClassifierCV\n# Import synthetic data, Brier metric, stratified splitter, and LinearSVC\nfrom sklearn.datasets import make_classification\nfrom sklearn.metrics import brier_score_loss\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.svm import LinearSVC\n\n# Generate 90/10 imbalanced dataset and preserve class ratio in train/test split\nX, y = make_classification(n_samples=600, weights=[0.9, 0.1], random_state=3)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=3)\n\n# LinearSVC has margins, not calibrated probabilities; wrap with CalibratedClassifierCV\ncal = CalibratedClassifierCV(LinearSVC(random_state=3), method=\"sigmoid\", cv=3)\ncal.fit(X_tr, y_tr)\n# Evaluate calibrated positive-class probabilities via Brier score\nprobs = cal.predict_proba(X_te)[:, 1]\nprint(\"Brier score:\", round(brier_score_loss(y_te, probs), 4), \"mean prob:\", round(probs.mean(), 3))",
           "lang": "python",
           "label": "CalibratedClassifierCV + Brier score check",
           "out": "Brier score: 0.0715 mean prob: 0.126",
@@ -405,11 +405,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 11,
+        "line": 13,
         "guide": {
-          "11": "Wrap an uncalibrated margin classifier in CalibratedClassifierCV with internal CV folds.",
-          "12": "Fit the calibrated ensemble strictly on the training split.",
-          "14": "Evaluate calibration with Brier score and verify mean predicted probability tracks empirical prevalence."
+          "13": "Wrap an uncalibrated margin classifier in CalibratedClassifierCV with internal CV folds.",
+          "14": "Fit the calibrated ensemble strictly on the training split.",
+          "17": "Evaluate calibration with Brier score and verify mean predicted probability tracks empirical prevalence."
         }
       }
     },
@@ -441,7 +441,7 @@ registerChapter({
           "h": "Parity verification after exporting a model"
         },
         {
-          "code": "import json\nfrom sklearn.linear_model import LogisticRegression\nimport numpy as np\n\nX = np.array([[0.0, 0.0], [1.0, 1.0], [2.0, 0.5], [0.1, 1.8]])\ny = np.array([0, 1, 1, 0])\nclf = LogisticRegression().fit(X, y)\n\n# Plain-data JSON export for linear models eliminates pickle RCE completely\nartifact = {\"coef\": clf.coef_[0].tolist(), \"intercept\": float(clf.intercept_[0])}\nloaded = json.loads(json.dumps(artifact))\n\nraw_logits = X @ np.array(loaded[\"coef\"]) + loaded[\"intercept\"]\nprobs = 1.0 / (1.0 + np.exp(-raw_logits))\nassert np.allclose(probs, clf.predict_proba(X)[:, 1], atol=1e-12)\nprint(\"max parity diff:\", float(np.max(np.abs(probs - clf.predict_proba(X)[:, 1]))))",
+          "code": "import json\nfrom sklearn.linear_model import LogisticRegression\nimport numpy as np\n\n# Fit a simple binary logistic regression on 2D synthetic points\nX = np.array([[0.0, 0.0], [1.0, 1.0], [2.0, 0.5], [0.1, 1.8]])\ny = np.array([0, 1, 1, 0])\nclf = LogisticRegression().fit(X, y)\n\n# Plain-data JSON export for linear models eliminates pickle RCE completely\nartifact = {\"coef\": clf.coef_[0].tolist(), \"intercept\": float(clf.intercept_[0])}\nloaded = json.loads(json.dumps(artifact))\n\n# Reconstruct sigmoid probabilities from JSON weights and verify numerical parity\nraw_logits = X @ np.array(loaded[\"coef\"]) + loaded[\"intercept\"]\nprobs = 1.0 / (1.0 + np.exp(-raw_logits))\nassert np.allclose(probs, clf.predict_proba(X)[:, 1], atol=1e-12)\nprint(\"max parity diff:\", float(np.max(np.abs(probs - clf.predict_proba(X)[:, 1]))))",
           "lang": "python",
           "label": "zero-pickle plain-data export + numerical parity assertion",
           "out": "max parity diff: 0.0",
@@ -496,11 +496,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 14,
+        "line": 16,
         "guide": {
-          "9": "Export plain JSON coefficients instead of pickling arbitrary Python objects.",
-          "12": "Recompute probabilities from the loaded JSON weights.",
-          "14": "Assert numerical parity against clf.predict_proba before promoting the exported artifact."
+          "10": "Export plain JSON coefficients instead of pickling arbitrary Python objects.",
+          "14": "Recompute probabilities from the loaded JSON weights.",
+          "16": "Assert numerical parity against clf.predict_proba before promoting the exported artifact."
         }
       }
     },
@@ -542,7 +542,7 @@ registerChapter({
           "setup": "sklearn"
         },
         {
-          "code": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import brier_score_loss\nfrom sklearn.model_selection import StratifiedGroupKFold\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nrng = np.random.default_rng(4)\ngroups = np.repeat(np.arange(400), 3)\nwait = rng.integers(1, 61, len(groups)).astype(float)\ny = (wait + rng.normal(0, 18, len(groups)) > 46).astype(int)\nwait[::11] = np.nan\nX = pd.DataFrame({\"wait\":wait, \"tier\":rng.choice([\"free\",\"pro\"],len(y))})\ncv = StratifiedGroupKFold(5, shuffle=True, random_state=4)\nparts = [idx for _,idx in cv.split(X,y,groups)]\ntrain, cal, val, test = np.r_[parts[0],parts[1]], *parts[2:]\nassert len(set(groups[train]) | set(groups[cal]) | set(groups[val]) | set(groups[test])) == sum(\n    len(set(groups[idx])) for idx in (train,cal,val,test))\n# Deliberately simulate a new category at inference.\nX.loc[test[0], \"tier\"] = \"enterprise\"\nprint(\"unseen\", sorted(set(X.loc[test,\"tier\"])-set(X.loc[train,\"tier\"])))\nprep = ColumnTransformer([\n    (\"num\", make_pipeline(SimpleImputer(strategy=\"median\"),StandardScaler()), [\"wait\"]),\n    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"tier\"])])\nmodel = make_pipeline(prep, LogisticRegression()).fit(X.iloc[train],y[train])\ndef margin(idx):\n    return model.decision_function(X.iloc[idx]).reshape(-1,1)\nsigmoid = LogisticRegression().fit(margin(cal), y[cal])\ndef probability(idx):\n    return sigmoid.predict_proba(margin(idx))[:,1]\ndef cost(labels, scores, t):\n    fp = ((scores>=t) & (labels==0)).sum()\n    fn = ((scores<t) & (labels==1)).sum()\n    return int(fp+5*fn)\nvalid = probability(val)\nthreshold = min([i/100 for i in range(102)], key=lambda t: (cost(y[val],valid,t), -t))\nprint(\"threshold\", threshold)\nfinal = probability(test)\nraw = model.predict_proba(X.iloc[test])[:,1]\nprint(\"Brier before and after\", [round(float(brier_score_loss(y[test],s)),4) for s in [raw,final]])\nprint(\"test cost\", cost(y[test],final,threshold))",
+          "code": "import numpy as np\nimport pandas as pd\n# Import pipeline preprocessing, calibration metric, and grouped CV splitter\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import brier_score_loss\n# Import grouped CV splitter and preprocessing wrappers\nfrom sklearn.model_selection import StratifiedGroupKFold\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\n# Simulate grouped support tickets with missing wait times and noisy binary target\nrng = np.random.default_rng(4)\ngroups = np.repeat(np.arange(400), 3)\nwait = rng.integers(1, 61, len(groups)).astype(float)\n# Generate noisy thresholded labels and inject periodic missing wait times\ny = (wait + rng.normal(0, 18, len(groups)) > 46).astype(int)\nwait[::11] = np.nan\nX = pd.DataFrame({\"wait\":wait, \"tier\":rng.choice([\"free\",\"pro\"],len(y))})\n# Split into disjoint group-level train, calibration, validation, and test partitions\ncv = StratifiedGroupKFold(5, shuffle=True, random_state=4)\nparts = [idx for _,idx in cv.split(X,y,groups)]\ntrain, cal, val, test = np.r_[parts[0],parts[1]], *parts[2:]\n# Assert zero group leakage across all four partitions\nassert len(set(groups[train]) | set(groups[cal]) | set(groups[val]) | set(groups[test])) == sum(\n    len(set(groups[idx])) for idx in (train,cal,val,test))\n# Deliberately simulate a new category at inference.\nX.loc[test[0], \"tier\"] = \"enterprise\"\nprint(\"unseen\", sorted(set(X.loc[test,\"tier\"])-set(X.loc[train,\"tier\"])))\n# Build ColumnTransformer pipeline with unseen-category protection and fit on train only\nprep = ColumnTransformer([\n    (\"num\", make_pipeline(SimpleImputer(strategy=\"median\"),StandardScaler()), [\"wait\"]),\n    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"tier\"])])\nmodel = make_pipeline(prep, LogisticRegression()).fit(X.iloc[train],y[train])\n# Fit Platt sigmoid calibration on raw decision margins using the calibration fold\ndef margin(idx):\n    return model.decision_function(X.iloc[idx]).reshape(-1,1)\nsigmoid = LogisticRegression().fit(margin(cal), y[cal])\n# Return calibrated positive-class probability for any index partition\ndef probability(idx):\n    return sigmoid.predict_proba(margin(idx))[:,1]\n# Define asymmetric business cost (FN costs 5x FP) to tune threshold on validation\ndef cost(labels, scores, t):\n    fp = ((scores>=t) & (labels==0)).sum()\n    fn = ((scores<t) & (labels==1)).sum()\n    return int(fp+5*fn)\n# Select cost-minimizing threshold on validation probabilities\nvalid = probability(val)\nthreshold = min([i/100 for i in range(102)], key=lambda t: (cost(y[val],valid,t), -t))\nprint(\"threshold\", threshold)\n# Evaluate calibrated vs raw Brier score and final cost on held-out test fold\nfinal = probability(test)\nraw = model.predict_proba(X.iloc[test])[:,1]\nprint(\"Brier before and after\", [round(float(brier_score_loss(y[test],s)),4) for s in [raw,final]])\nprint(\"test cost\", cost(y[test],final,threshold))",
           "lang": "python",
           "label": "Grouped fit, sigmoid calibration, policy selection and test",
           "out": "unseen ['enterprise']\nthreshold 0.12\nBrier before and after [0.1576, 0.1584]\ntest cost 110",
@@ -595,9 +595,9 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 38,
+        "line": 49,
         "guide": {
-          "38": "Minimize validation cost and prefer the larger threshold on ties. Never search using test labels."
+          "49": "Minimize validation cost and prefer the larger threshold on ties. Never search using test labels."
         }
       },
       "appliedQuiz": true

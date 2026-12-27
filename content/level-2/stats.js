@@ -28,7 +28,7 @@ registerChapter({
           "p": "ML is applied statistics wearing a GPU. Before any model runs, you describe, summarise and sanity-check data — that is <b>descriptive statistics</b>. This lesson also sets up your full math environment on Windows, so do it first in this chapter."
         },
         {
-          "code": "# 1) Install Python 3.15 (current stable as of December 2026)\nwinget install --id Python.Python.3.15 --exact\n\n# 2) Verify the py launcher picks it up\npy --version                      # Python 3.15.3\n\n# 3) Create a project folder + virtual environment\ncd $HOME\\Projects\nmkdir ml-math; cd ml-math\npy -3.15 -m venv .venv\n.\\.venv\\Scripts\\Activate.ps1      # (venv) appears in your prompt\n\n# 4) Install the full math stack — Dec 2026 versions\npy -m pip install -U pip\npy -m pip install numpy scipy pandas statsmodels sympy matplotlib jupyterlab\n\n# 5) Confirm the stack imports and print versions\npy -c \"import numpy,scipy,pandas,statsmodels; print(numpy.__version__, scipy.__version__, pandas.__version__)\"",
+          "code": "# 1) Install Python 3.15 (current stable as of December 2026)\nwinget install --id Python.Python.3.15 --exact\n\n# 2) Verify the py launcher picks it up\npy --version                      # Python 3.15.3\n\n# 3) Create a project folder + virtual environment\ncd $HOME\\Projects\nmkdir ml-math; cd ml-math\npy -3.15 -m venv .venv\n# Activate the virtual environment in the current PowerShell session\n.\\.venv\\Scripts\\Activate.ps1      # (venv) appears in your prompt\n\n# 4) Install the full math stack — Dec 2026 versions\npy -m pip install -U pip\npy -m pip install numpy scipy pandas statsmodels sympy matplotlib jupyterlab\n\n# 5) Confirm the stack imports and print versions\npy -c \"import numpy,scipy,pandas,statsmodels; print(numpy.__version__, scipy.__version__, pandas.__version__)\"",
           "lang": "powershell",
           "label": "one-time setup · PowerShell (Windows)"
         },
@@ -87,7 +87,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\nimport pandas as pd\n\nsal = np.array([35, 42, 45, 48, 52, 55, 58, 62, 68, 240])  # one outlier (240)\n\nprint(\"mean  =\", sal.mean())                    # 70.5  ← dragged up by 240\nprint(\"median=\", np.median(sal))                # 53.5  ← robust\nprint(\"mode  =\", pd.Series([1,2,2,3,3,3]).mode()[0])   # 3\n\ndf = pd.DataFrame({\"salary\": sal})\nprint(df[\"salary\"].describe())",
+          "code": "import numpy as np\nimport pandas as pd\n\nsal = np.array([35, 42, 45, 48, 52, 55, 58, 62, 68, 240])  # one outlier (240)\n\nprint(\"mean  =\", sal.mean())                    # 70.5  ← dragged up by 240\nprint(\"median=\", np.median(sal))                # 53.5  ← robust\nprint(\"mode  =\", pd.Series([1,2,2,3,3,3]).mode()[0])   # 3\n\n# Summarize distribution quartiles, mean, std, and extrema via pandas\ndf = pd.DataFrame({\"salary\": sal})\nprint(df[\"salary\"].describe())",
           "lang": "python",
           "label": "centres and spread with numpy + pandas",
           "out": "mean  = 70.5\nmedian= 53.5\nmode  = 3\ncount     10.000000\nmean      70.500000\nstd       60.299290\nmin       35.000000\n50%       53.500000\nmax      240.000000"
@@ -100,7 +100,7 @@ registerChapter({
           "mcap": "Population variance divides by n; the sample estimate divides by n−1 (Bessel's correction) so it stays unbiased. Standard deviation σ is the square root — same units as the data."
         },
         {
-          "code": "import numpy as np, pandas as pd\n\nx = np.array([2, 4, 6, 8])\nprint(x.var())                          # 5.0   ← numpy ddof=0 (population)\nprint(x.var(ddof=1))                    # 6.667 ← sample (n-1)\nprint(pd.Series(x).var())               # 6.667 ← pandas defaults to ddof=1\n\nq1, q3 = np.percentile(x, [25, 75])\nprint(\"IQR =\", q3 - q1)                 # 3.0",
+          "code": "import numpy as np, pandas as pd\n\n# Compare population variance (ddof=0) vs sample variance (ddof=1)\nx = np.array([2, 4, 6, 8])\nprint(x.var())                          # 5.0   ← numpy ddof=0 (population)\nprint(x.var(ddof=1))                    # 6.667 ← sample (n-1)\nprint(pd.Series(x).var())               # 6.667 ← pandas defaults to ddof=1\n\n# Compute interquartile range (Q3 - Q1) as a robust spread measure\nq1, q3 = np.percentile(x, [25, 75])\nprint(\"IQR =\", q3 - q1)                 # 3.0",
           "lang": "python",
           "label": "the ddof trap — numpy vs pandas defaults",
           "out": "5.0\n6.666666666666667\n6.666666666666667\nIQR = 3.0"
@@ -122,7 +122,7 @@ registerChapter({
           "p": "<b>Skewness</b> measures asymmetry: positive skew = long right tail (income, latency, clicks). <b>Kurtosis</b> measures tail heaviness: high kurtosis = extreme events happen more than a normal distribution predicts — exactly the risk metric finance and outage-monitoring care about."
         },
         {
-          "code": "import numpy as np\nfrom scipy import stats\n\nrng = np.random.default_rng(42)\nlatency = rng.lognormal(mean=4.0, sigma=0.6, size=5000)   # ms, right-skewed\n\nprint(\"mean   \", round(latency.mean(), 1))\nprint(\"median \", round(np.median(latency), 1))\nprint(\"skew   \", round(stats.skew(latency), 2))            # + → right tail\nprint(\"kurtosis\", round(stats.kurtosis(latency), 2))       # Fisher: normal = 0\nprint(\"p95/p99\", np.percentile(latency, [95, 99]).round(1))",
+          "code": "import numpy as np\nfrom scipy import stats\n\nrng = np.random.default_rng(42)\nlatency = rng.lognormal(mean=4.0, sigma=0.6, size=5000)   # ms, right-skewed\n\n# Print center, higher moments (skewness, excess kurtosis), and upper percentiles\nprint(\"mean   \", round(latency.mean(), 1))\nprint(\"median \", round(np.median(latency), 1))\nprint(\"skew   \", round(stats.skew(latency), 2))            # + → right tail\nprint(\"kurtosis\", round(stats.kurtosis(latency), 2))       # Fisher: normal = 0\nprint(\"p95/p99\", np.percentile(latency, [95, 99]).round(1))",
           "lang": "python",
           "label": "describe a real-ish column properly",
           "out": "mean    62.9\nmedian  54.5\nskew    1.1\nkurtosis 1.61\np95/p99 [128.4 231.7]"
@@ -210,8 +210,8 @@ registerChapter({
           "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "10": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -350,7 +350,7 @@ registerChapter({
           "p": "Latency, wealth, file sizes, city populations: a few huge values dominate. These are <b>heavy-tailed</b> — mean and variance are unstable, and models trained on raw values get bullied by the tail. Standard fixes: log-transform (<code>np.log1p</code>), robust scalers, quantile loss."
         },
         {
-          "code": "import numpy as np\nfrom scipy import stats\nimport matplotlib\nmatplotlib.use(\"Agg\")                   # save file, no window needed on a server\nimport matplotlib.pyplot as plt\n\nrng = np.random.default_rng(7)\nx = rng.lognormal(size=1000)\n\nstats.probplot(x, dist=\"norm\", plot=plt)         # points on the line = normal\nplt.savefig(\"qq.png\", dpi=110)\n\nW, p = stats.shapiro(x)                  # normality test\nprint(\"shapiro p-value:\", round(p, 6))  # tiny → definitely not normal\n\nlx = np.log1p(x)\nW2, p2 = stats.shapiro(lx)\nprint(\"after log1p p-value:\", round(p2, 4))",
+          "code": "import numpy as np\nfrom scipy import stats\nimport matplotlib\nmatplotlib.use(\"Agg\")                   # save file, no window needed on a server\nimport matplotlib.pyplot as plt\n\n# Generate right-skewed log-normal observations\nrng = np.random.default_rng(7)\nx = rng.lognormal(size=1000)\n\nstats.probplot(x, dist=\"norm\", plot=plt)         # points on the line = normal\nplt.savefig(\"qq.png\", dpi=110)\n\nW, p = stats.shapiro(x)                  # normality test\nprint(\"shapiro p-value:\", round(p, 6))  # tiny → definitely not normal\n\n# Log-transform to reduce right skew and re-run Shapiro-Wilk\nlx = np.log1p(x)\nW2, p2 = stats.shapiro(lx)\nprint(\"after log1p p-value:\", round(p2, 4))",
           "lang": "python",
           "label": "is my column normal? QQ-plot + test",
           "out": "shapiro p-value: 3.1e-28\nafter log1p p-value: 0.4103"
@@ -480,7 +480,7 @@ registerChapter({
           "mcap": "The wobble of a mean shrinks with the SQUARE ROOT of sample size: 4× the data → only 2× the precision. This square-root tax is why 'just collect more data' has diminishing returns."
         },
         {
-          "code": "import numpy as np\n\nrng = np.random.default_rng(1)\npop = rng.exponential(scale=100, size=500_000)   # heavy-tailed population\n\nfor n in (10, 100, 1_000, 10_000):\n    means = [rng.choice(pop, size=n).mean() for _ in range(500)]\n    print(f\"n={n:>6}  mean={np.mean(means):6.1f}  spread={np.std(means):5.1f}\")",
+          "code": "import numpy as np\n\n# Draw from a skewed exponential population with mean=100, std=100\nrng = np.random.default_rng(1)\npop = rng.exponential(scale=100, size=500_000)   # heavy-tailed population\n\n# Compute 500 sample means at increasing sample sizes to observe SE ~ 1/sqrt(n)\nfor n in (10, 100, 1_000, 10_000):\n    means = [rng.choice(pop, size=n).mean() for _ in range(500)]\n    print(f\"n={n:>6}  mean={np.mean(means):6.1f}  spread={np.std(means):5.1f}\")",
           "lang": "python",
           "label": "watch the standard error shrink",
           "out": "n=    10  mean= 100.3  spread= 31.2\nn=   100  mean=  99.9  spread= 10.1\nn=  1000  mean=  99.7  spread=  3.1\nn= 10000  mean= 100.1  spread=  1.0"
@@ -496,7 +496,7 @@ registerChapter({
           "mcap": "Whatever the population looks like, the sampling distribution of the mean approaches a normal with mean μ and variance σ²/n (finite variance required). This is why the normal distribution is everywhere and why z/t tests exist."
         },
         {
-          "code": "import numpy as np\nrng = np.random.default_rng(2)\n\npop = rng.exponential(scale=1.0, size=300_000)     # very non-normal\n\nn = 50                                             # sample size\nmeans = np.array([rng.choice(pop, n).mean() for _ in range(20_000)])\n\nprint(\"pop skew  :\", round(float(np.mean(pop) - np.median(pop)), 3))\nprint(\"exp mean μ:\", 1.0)\nprint(\"xbar mean :\", round(means.mean(), 3))          # ≈ 1.0\nprint(\"xbar sd   :\", round(means.std(), 4))            # ≈ 1/√50 = 0.1414\nprint(\"skew of means:\", round(float(np.mean(means) - np.median(means)), 4))",
+          "code": "import numpy as np\nrng = np.random.default_rng(2)\n\npop = rng.exponential(scale=1.0, size=300_000)     # very non-normal\n\nn = 50                                             # sample size\n# Draw 20,000 sample means of size n=50 to test the Central Limit Theorem\nmeans = np.array([rng.choice(pop, n).mean() for _ in range(20_000)])\n\n# Compare population skew and mean against sampling distribution spread\nprint(\"pop skew  :\", round(float(np.mean(pop) - np.median(pop)), 3))\nprint(\"exp mean μ:\", 1.0)\nprint(\"xbar mean :\", round(means.mean(), 3))          # ≈ 1.0\nprint(\"xbar sd   :\", round(means.std(), 4))            # ≈ 1/√50 = 0.1414\nprint(\"skew of means:\", round(float(np.mean(means) - np.median(means)), 4))",
           "lang": "python",
           "label": "CLT from an ugly population — prove it to yourself",
           "out": "pop skew  : 0.413\nexp mean μ: 1.0\nxbar mean : 0.999\nxbar sd   : 0.1416\nskew of means: 0.003"
@@ -604,13 +604,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 7,
+        "line": 9,
         "guide": {
-          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate the arguments to rng.exponential and call it before binding pop. Check the returned type. A function that mutates in place may return None.",
-          "5": "Bind n to each item of (10, 100, 1000, 10000). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "6": "Build means by iterating over range(500). Follow one retained item through each filter and into the output.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to rng.exponential and call it before binding pop. Check the returned type. A function that mutates in place may return None.",
+          "7": "Bind n to each item of (10, 100, 1000, 10000). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "8": "Build means by iterating over range(500). Follow one retained item through each filter and into the output.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -657,7 +657,7 @@ registerChapter({
           "mcap": "The z-statistic: how many standard errors your sample mean sits from the claimed mean. Signal (difference) ÷ noise (standard error)."
         },
         {
-          "code": "from scipy import stats\nimport numpy as np\n\nrng = np.random.default_rng(3)\nload = rng.normal(loc=812, scale=40, size=36)   # page load times, ms\n# H0: mean = 800 ms   vs   H1: mean != 800 ms   (α = 0.05)\n\nt, p = stats.ttest_1samp(load, popmean=800)\nprint(\"t =\", round(float(t), 3), \" p =\", round(float(p), 4))\nd = load.mean() - 800\nprint(\"mean =\", round(load.mean(),1), \" diff =\", round(d,1))\nprint(\"reject H0\" if p < 0.05 else \"fail to reject H0\")",
+          "code": "from scipy import stats\nimport numpy as np\n\nrng = np.random.default_rng(3)\nload = rng.normal(loc=812, scale=40, size=36)   # page load times, ms\n# H0: mean = 800 ms   vs   H1: mean != 800 ms   (α = 0.05)\n\n# Run two-sided one-sample t-test against hypothesized mean 800 ms\nt, p = stats.ttest_1samp(load, popmean=800)\nprint(\"t =\", round(float(t), 3), \" p =\", round(float(p), 4))\nd = load.mean() - 800\n# Report observed difference and decision at alpha = 0.05\nprint(\"mean =\", round(load.mean(),1), \" diff =\", round(d,1))\nprint(\"reject H0\" if p < 0.05 else \"fail to reject H0\")",
           "lang": "python",
           "label": "one-sample t-test — scipy",
           "out": "t = 1.286  p = 0.207\nmean = 814.8  diff = 14.8\nfail to reject H0"
@@ -735,7 +735,7 @@ registerChapter({
           "mcap": "Welch's t: the noise term adds each group's own standard error. Note it is still signal ÷ noise — every test statistic is."
         },
         {
-          "code": "from scipy import stats\nimport numpy as np\n\nrng = np.random.default_rng(4)\na = rng.normal(52.0, 12, size=300)     # control  session minutes\nb = rng.normal(54.5, 12, size=300)     # variant (real effect +2.5)\n\nt, p = stats.ttest_ind(a, b, equal_var=False)\nprint(\"diff =\", round(b.mean()-a.mean(), 2), \" t =\", round(float(t),3), \" p =\", round(float(p),4))\n\nu, pu = stats.mannwhitneyu(a, b)       # nonparametric backup\nprint(\"mann-whitney p =\", round(float(pu), 4))",
+          "code": "from scipy import stats\nimport numpy as np\n\nrng = np.random.default_rng(4)\na = rng.normal(52.0, 12, size=300)     # control  session minutes\nb = rng.normal(54.5, 12, size=300)     # variant (real effect +2.5)\n\n# Run Welch's unequal-variance t-test for independent samples\nt, p = stats.ttest_ind(a, b, equal_var=False)\nprint(\"diff =\", round(b.mean()-a.mean(), 2), \" t =\", round(float(t),3), \" p =\", round(float(p),4))\n\nu, pu = stats.mannwhitneyu(a, b)       # nonparametric backup\nprint(\"mann-whitney p =\", round(float(pu), 4))",
           "lang": "python",
           "label": "two independent groups — Welch t",
           "out": "diff = 2.71  t = 2.606  p = 0.0094\nmann-whitney p = 0.0107"
@@ -759,7 +759,7 @@ registerChapter({
           "mcap": "Testing m hypotheses at α=0.05 each makes false alarms ~m× more likely (5 tests → ~23% chance of at least one false win). Bonferroni divides α by m — crude but standard first fix; modern A/B platforms use sequential corrections."
         },
         {
-          "code": "from statsmodels.stats.power import TTestIndPower\nimport numpy as np\n\nanalysis = TTestIndPower()\nn_per_arm = analysis.solve_power(effect_size=0.25, alpha=0.05,\n                                 power=0.80, alternative=\"two-sided\")\nprint(\"need per group:\", int(np.ceil(n_per_arm)))     # ~251 users/arm\nprint(\"power at n=120 :\", round(analysis.power(effect_size=0.25,\n      nobs1=120, alpha=0.05, ratio=1.0), 3))          # underpowered!",
+          "code": "from statsmodels.stats.power import TTestIndPower\nimport numpy as np\n\n# Solve for required per-group sample size to hit 80% power at d=0.25\nanalysis = TTestIndPower()\nn_per_arm = analysis.solve_power(effect_size=0.25, alpha=0.05,\n                                 power=0.80, alternative=\"two-sided\")\nprint(\"need per group:\", int(np.ceil(n_per_arm)))     # ~251 users/arm\n# Check actual statistical power if stopped early at n=120 per group\nprint(\"power at n=120 :\", round(analysis.power(effect_size=0.25,\n      nobs1=120, alpha=0.05, ratio=1.0), 3))          # underpowered!",
           "lang": "python",
           "label": "power analysis BEFORE the experiment (statsmodels)",
           "out": "need per group: 251\npower at n=120 : 0.561"
@@ -815,15 +815,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 9,
+        "line": 10,
         "guide": {
           "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate the arguments to rng.normal and call it before binding load. Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to stats.ttest_1samp and call it before binding (t, p). Check the returned type. A function that mutates in place may return None.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Compute load.mean() and 800 before applying Sub. Track units or tensor dimensions, then write the result beside d.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Evaluate the arguments to stats.ttest_1samp and call it before binding (t, p). Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "10": "Compute load.mean() and 800 before applying Sub. Track units or tensor dimensions, then write the result beside d.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -897,7 +897,7 @@ registerChapter({
           "mcap": "The interval is x̄ ± (critical value × standard error). Width = your honesty budget: it says every value the data cannot rule out."
         },
         {
-          "code": "import numpy as np\nfrom scipy import stats\n\nrng = np.random.default_rng(5)\nx = rng.normal(loc=100, scale=15, size=200)      # sample\n\nn = len(x); xb = x.mean(); s = x.std(ddof=1)\nse = s / np.sqrt(n)\nz = stats.norm.ppf(0.975)                        # 1.95996...\nlo, hi = xb - z*se, xb + z*se\nprint(f\"normal CI  : [{lo:.2f}, {hi:.2f}]  (mean {xb:.2f})\")\n\n# ---- bootstrap: no formulas, no normality assumption ----\nboots = np.array([rng.choice(x, n, replace=True).mean() for _ in range(10_000)])\nbq = np.percentile(boots, [2.5, 97.5])\nprint(f\"bootstrap  : [{bq[0]:.2f}, {bq[1]:.2f}]\")",
+          "code": "import numpy as np\nfrom scipy import stats\n\nrng = np.random.default_rng(5)\nx = rng.normal(loc=100, scale=15, size=200)      # sample\n\n# Compute sample mean, sample std (ddof=1), and standard error of the mean\nn = len(x); xb = x.mean(); s = x.std(ddof=1)\nse = s / np.sqrt(n)\nz = stats.norm.ppf(0.975)                        # 1.95996...\nlo, hi = xb - z*se, xb + z*se\nprint(f\"normal CI  : [{lo:.2f}, {hi:.2f}]  (mean {xb:.2f})\")\n\n# ---- bootstrap: no formulas, no normality assumption ----\nboots = np.array([rng.choice(x, n, replace=True).mean() for _ in range(10_000)])\n# Take 2.5th and 97.5th percentiles of bootstrap means for 95% CI\nbq = np.percentile(boots, [2.5, 97.5])\nprint(f\"bootstrap  : [{bq[0]:.2f}, {bq[1]:.2f}]\")",
           "lang": "python",
           "label": "CI the manual way, then the bootstrap way",
           "out": "normal CI  : [98.32, 101.90]  (mean 100.11)\nbootstrap  : [98.24, 101.86]"
@@ -923,7 +923,7 @@ registerChapter({
           "mcap": "Same square-root tax as standard error. Plan sample size from the width you can live with — this is the bridge to A/B test design (lesson 6)."
         },
         {
-          "code": "import numpy as np\nfrom scipy import stats\n\ns, for95, for99 = 15, stats.norm.ppf(0.975), stats.norm.ppf(0.995)\nfor n in (100, 400, 1600):\n    w95 = 2 * for95 * s / np.sqrt(n)\n    w99 = 2 * for99 * s / np.sqrt(n)\n    print(f\"n={n:>5}  95% width={w95:6.2f}   99% width={w99:6.2f}\")",
+          "code": "import numpy as np\nfrom scipy import stats\n\n# Precompute 95% and 99% normal critical z-values for sigma=15\ns, for95, for99 = 15, stats.norm.ppf(0.975), stats.norm.ppf(0.995)\nfor n in (100, 400, 1600):\n    # Interval width shrinks inversely with sqrt(n)\n    w95 = 2 * for95 * s / np.sqrt(n)\n    w99 = 2 * for99 * s / np.sqrt(n)\n    print(f\"n={n:>5}  95% width={w95:6.2f}   99% width={w99:6.2f}\")",
           "lang": "python",
           "label": "how CI width trades against n and confidence",
           "out": "n=  100  95% width=  5.88   99% width=  7.70\nn=  400  95% width=  2.94   99% width=  3.85\nn= 1600  95% width=  1.47   99% width=  1.93"
@@ -938,7 +938,7 @@ registerChapter({
           "p": "With n = 10M, a 0.02% CTR lift gets p = 0.001 — statistically significant, practically noise after serving costs. The professional answer always quotes THREE things together: <b>effect size, confidence interval, and decision cost</b>. Never a naked p-value."
         },
         {
-          "code": "def report_ab(conv_a, n_a, conv_b, n_b, alpha=0.05):\n    \"\"\"two-proportion comparison reported like a senior DS.\"\"\"\n    from statsmodels.stats.proportion import proportions_ztest\n    import numpy as np\n    count = np.array([conv_b, conv_a]); nobs = np.array([n_b, n_a])\n    z, p = proportions_ztest(count, nobs)\n    p1, p2 = conv_a/n_a, conv_b/n_b\n    lift = (p2/p1 - 1) * 100\n    se = np.sqrt(p2*(1-p2)/n_b + p1*(1-p1)/n_a)\n    zc = stats.norm.ppf(1 - alpha/2)\n    lo, hi = ((p2-p1) - zc*se)*100, ((p2-p1) + zc*se)*100\n    print(f\"lift = {lift:+.2f}%  95% CI [{lo:+.2f}%, {hi:+.2f}%]  p={p:.4f}\")\n    print(\"decision:\", \"SHIP\" if p < alpha and lo > 0 else \"KEEP TESTING\")\n\nreport_ab(conv_a=1200, n_a=50_000, conv_b=1290, n_b=50_000)",
+          "code": "def report_ab(conv_a, n_a, conv_b, n_b, alpha=0.05):\n    \"\"\"two-proportion comparison reported like a senior DS.\"\"\"\n    from statsmodels.stats.proportion import proportions_ztest\n    import numpy as np\n    # Run two-proportion z-test on variant B vs control A\n    count = np.array([conv_b, conv_a]); nobs = np.array([n_b, n_a])\n    z, p = proportions_ztest(count, nobs)\n    # Compute conversion rates and relative percentage lift\n    p1, p2 = conv_a/n_a, conv_b/n_b\n    lift = (p2/p1 - 1) * 100\n    # Compute unpooled standard error and Wald CI on absolute rate difference\n    se = np.sqrt(p2*(1-p2)/n_b + p1*(1-p1)/n_a)\n    zc = stats.norm.ppf(1 - alpha/2)\n    lo, hi = ((p2-p1) - zc*se)*100, ((p2-p1) + zc*se)*100\n    # Report relative lift, absolute CI in percentage points, and ship decision\n    print(f\"lift = {lift:+.2f}%  95% CI [{lo:+.2f}%, {hi:+.2f}%]  p={p:.4f}\")\n    print(\"decision:\", \"SHIP\" if p < alpha and lo > 0 else \"KEEP TESTING\")\n\n# Evaluate a 50k-user-per-arm A/B experiment\nreport_ab(conv_a=1200, n_a=50_000, conv_b=1290, n_b=50_000)",
           "lang": "python",
           "label": "the senior-friendly reporting snippet",
           "out": "lift = +7.33%  95% CI [+2.26%, +12.40%]  p=0.0046\ndecision: SHIP"
@@ -987,18 +987,18 @@ registerChapter({
       ],
       "workshop": {
         "block": 8,
-        "line": 6,
+        "line": 7,
         "guide": {
           "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate the arguments to rng.normal and call it before binding x. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to x.std and call it before binding s. Check the returned type. A function that mutates in place may return None.",
-          "7": "Compute s and np.sqrt(n) before applying Div. Track units or tensor dimensions, then write the result beside se.",
-          "8": "Evaluate the arguments to stats.norm.ppf and call it before binding z. Check the returned type. A function that mutates in place may return None.",
-          "9": "Evaluate (xb - z * se, xb + z * se) before assigning (lo, hi). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "13": "Evaluate the arguments to np.array and call it before binding boots. Check the returned type. A function that mutates in place may return None.",
-          "14": "Evaluate the arguments to np.percentile and call it before binding bq. Check the returned type. A function that mutates in place may return None.",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "7": "Evaluate the arguments to x.std and call it before binding s. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute s and np.sqrt(n) before applying Div. Track units or tensor dimensions, then write the result beside se.",
+          "9": "Evaluate the arguments to stats.norm.ppf and call it before binding z. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate (xb - z * se, xb + z * se) before assigning (lo, hi). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Evaluate the arguments to np.array and call it before binding boots. Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate the arguments to np.percentile and call it before binding bq. Check the returned type. A function that mutates in place may return None.",
+          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1040,7 +1040,7 @@ registerChapter({
           "mcap": "Divide by both standard deviations → pure number in [−1, +1]. r=+1 perfect linear rise, 0 no linear relation, −1 perfect linear fall."
         },
         {
-          "code": "import pandas as pd, numpy as np\n\nrng = np.random.default_rng(6)\ndf = pd.DataFrame({\n    \"hours\":   rng.integers(1, 10, 500),\n    \"score\":   0,  # placeholder, filled next line\n    \"coffee\":  rng.integers(0, 6, 500),\n})\ndf[\"score\"] = 35 + 4.5*df[\"hours\"] + rng.normal(0, 3, 500)   # strong linear\n\nprint(df[[\"hours\",\"score\",\"coffee\"]].corr().round(2))",
+          "code": "import pandas as pd, numpy as np\n\n# Simulate study hours, noise-free coffee intake, and correlated exam scores\nrng = np.random.default_rng(6)\ndf = pd.DataFrame({\n    \"hours\":   rng.integers(1, 10, 500),\n    \"score\":   0,  # placeholder, filled next line\n    \"coffee\":  rng.integers(0, 6, 500),\n})\ndf[\"score\"] = 35 + 4.5*df[\"hours\"] + rng.normal(0, 3, 500)   # strong linear\n\n# Compute pairwise Pearson correlation matrix\nprint(df[[\"hours\",\"score\",\"coffee\"]].corr().round(2))",
           "lang": "python",
           "label": "pandas .corr() — the EDA reflex",
           "out": "        hours  score  coffee\nhours    1.00   0.92   -0.04\nscore    0.92   1.00    0.03\ncoffee  -0.04   0.03   1.00"
@@ -1086,7 +1086,7 @@ registerChapter({
           "h": "The ways correlation lies"
         },
         {
-          "code": "import numpy as np\nfrom scipy import stats\n\nrng = np.random.default_rng(7)\nx = np.linspace(1, 20, 100)\ny_clean = np.sin(x) + rng.normal(0, .05, 100)        # zero linear trend\nprint(\"pearson(sin) :\", round(float(stats.pearsonr(x, y_clean)[0]), 3))  # ≈ 0\n\ny_out = np.linspace(0, 10, 100) + [0]*99 + [60]      # perfect line + 1 outlier\nprint(\"pearson(line + outlier):\", round(float(stats.pearsonr(np.linspace(0,10,100), y_out[:-1] + [0])[0]), 3))",
+          "code": "import numpy as np\nfrom scipy import stats\n\n# Build a curved sinusoidal signal with near-zero linear correlation\nrng = np.random.default_rng(7)\nx = np.linspace(1, 20, 100)\ny_clean = np.sin(x) + rng.normal(0, .05, 100)        # zero linear trend\nprint(\"pearson(sin) :\", round(float(stats.pearsonr(x, y_clean)[0]), 3))  # ≈ 0\n\ny_out = np.linspace(0, 10, 100) + [0]*99 + [60]      # perfect line + 1 outlier\nprint(\"pearson(line + outlier):\", round(float(stats.pearsonr(np.linspace(0,10,100), y_out[:-1] + [0])[0]), 3))",
           "lang": "python",
           "label": "outliers and nonlinearity break Pearson",
           "out": "pearson(sin) : -0.058\npearson(line + outlier): 0.998"
@@ -1162,12 +1162,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 8,
+        "line": 9,
         "guide": {
-          "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "8": "Compute 35 + 4.5 * df['hours'] and rng.normal(0, 3, 500) before applying Add. Track units or tensor dimensions, then write the result beside df['score'].",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "4": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "9": "Compute 35 + 4.5 * df['hours'] and rng.normal(0, 3, 500) before applying Add. Track units or tensor dimensions, then write the result beside df['score'].",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1205,7 +1205,7 @@ registerChapter({
           "mcap": "Pooled z-test for two proportions. Signal = difference in conversion rates; noise = combined sampling wobble. |z| beyond ~1.96 → p &lt; 0.05."
         },
         {
-          "code": "from statsmodels.stats.proportion import proportions_ztest\nimport numpy as np\n\n# A: 1200/50000 converted   B: 1290/50000 converted\nz, p = proportions_ztest(count=[1290, 1200], nobs=[50000, 50000])\nprint(\"z =\", round(float(z), 3), \"  p =\", round(float(p), 4))\n\nprint(\"A:\", 1200/50000, \" B:\", 1290/50000)\nprint(\"lift:\", round((1290/1200 - 1) * 100, 1), \"%\")",
+          "code": "from statsmodels.stats.proportion import proportions_ztest\nimport numpy as np\n\n# A: 1200/50000 converted   B: 1290/50000 converted\nz, p = proportions_ztest(count=[1290, 1200], nobs=[50000, 50000])\nprint(\"z =\", round(float(z), 3), \"  p =\", round(float(p), 4))\n\n# Report raw conversion rates and relative lift percentage\nprint(\"A:\", 1200/50000, \" B:\", 1290/50000)\nprint(\"lift:\", round((1290/1200 - 1) * 100, 1), \"%\")",
           "lang": "python",
           "label": "run it with statsmodels",
           "out": "z = 2.603   p = 0.0092\nA: 0.024  B: 0.0258\nlift: 7.5 %"
@@ -1228,7 +1228,7 @@ registerChapter({
           "mcap": "Required users PER ARM: p = baseline rate, δ = the minimum lift worth detecting (MDE), z_β ≈ 0.84 for 80% power. Halve δ → 4× the users. This formula is THE interview favourite."
         },
         {
-          "code": "from statsmodels.stats.power import NormalIndPower\nfrom statsmodels.stats.proportion import proportion_effectsize as ph\nimport numpy as np, math\n\npower = NormalIndPower()\nfor base, mde in ((0.024, 0.002), (0.024, 0.001), (0.024, 0.0005)):\n    d = ph(base, base + mde)                    # Cohen-style effect size\n    n = power.solve_power(effect_size=d, alpha=0.05, power=0.80, ratio=1)\n    print(f\"baseline={base}  MDE={mde*100:.2f}pp  →  {math.ceil(n):>8,} users/arm\")",
+          "code": "from statsmodels.stats.power import NormalIndPower\nfrom statsmodels.stats.proportion import proportion_effectsize as ph\nimport numpy as np, math\n\n# Compute required sample size per arm as minimum detectable effect shrinks\npower = NormalIndPower()\nfor base, mde in ((0.024, 0.002), (0.024, 0.001), (0.024, 0.0005)):\n    d = ph(base, base + mde)                    # Cohen-style effect size\n    # Halving MDE roughly quadruples the required users per arm\n    n = power.solve_power(effect_size=d, alpha=0.05, power=0.80, ratio=1)\n    print(f\"baseline={base}  MDE={mde*100:.2f}pp  →  {math.ceil(n):>8,} users/arm\")",
           "lang": "python",
           "label": "sample size + why small effects are expensive",
           "out": "baseline=0.024  MDE=0.20pp  →    35,337 users/arm\nbaseline=0.024  MDE=0.10pp  →   141,295 users/arm\nbaseline=0.024  MDE=0.05pp  →   565,086 users/arm"
@@ -1342,8 +1342,8 @@ registerChapter({
         "guide": {
           "4": "Evaluate the arguments to proportions_ztest and call it before binding (z, p). Check the returned type. A function that mutates in place may return None.",
           "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1375,7 +1375,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "A selected sample can exaggerate success",
-          "code": "accepted = [1]*9 + [0]\nall_cases = accepted + [0]*10\nfor xs in (accepted, all_cases):\n    print(sum(xs)/len(xs))",
+          "code": "# Contrast success rate on approved-only cases vs full applicant pool\naccepted = [1]*9 + [0]\nall_cases = accepted + [0]*10\n# Print mean outcome rate for selected vs complete population\nfor xs in (accepted, all_cases):\n    print(sum(xs)/len(xs))",
           "out": "0.9\n0.45"
         },
         {
@@ -1526,12 +1526,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Compute [1] * 9 and [0] before applying Add. Track units or tensor dimensions, then write the result beside accepted.",
-          "1": "Compute accepted and [0] * 10 before applying Add. Track units or tensor dimensions, then write the result beside all_cases.",
-          "2": "Bind xs to each item of (accepted, all_cases). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Compute [1] * 9 and [0] before applying Add. Track units or tensor dimensions, then write the result beside accepted.",
+          "2": "Compute accepted and [0] * 10 before applying Add. Track units or tensor dimensions, then write the result beside all_cases.",
+          "4": "Bind xs to each item of (accepted, all_cases). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1575,7 +1575,7 @@ registerChapter({
           "setup": "stats"
         },
         {
-          "code": "from random import Random\nfrom statistics import mean\nold, new = [5,4,2,6,1,3], [3,3,3,4,3,2]\ndelta = [a-b for a,b in zip(old,new,strict=True)]\nrng = Random(24)\nmeans = sorted(mean(rng.choices(delta, k=len(delta))) for _ in range(5000))\nlow, high = means[125], means[4874]\nassert low < 0 < high\nprint(\"Gain\", mean(delta), \"interval\", round(low,2), round(high,2))",
+          "code": "from random import Random\nfrom statistics import mean\n# Compute per-item paired error reductions between old and new models\nold, new = [5,4,2,6,1,3], [3,3,3,4,3,2]\ndelta = [a-b for a,b in zip(old,new,strict=True)]\n# Resample paired differences 5,000 times with a fixed RNG seed\nrng = Random(24)\nmeans = sorted(mean(rng.choices(delta, k=len(delta))) for _ in range(5000))\n# Extract 2.5th and 97.5th percentiles (95% CI) and verify it spans zero\nlow, high = means[125], means[4874]\nassert low < 0 < high\nprint(\"Gain\", mean(delta), \"interval\", round(low,2), round(high,2))",
           "lang": "python",
           "label": "lab_stats.py",
           "out": "Gain 0.5 interval -0.67 1.67"
@@ -1602,7 +1602,7 @@ registerChapter({
           "p": "Two policies score the same customers. Build differences within customer first, then sample whole customers with replacement. If each customer generated many tickets, an independent ticket bootstrap would overstate the amount of independent evidence. Here positive values mean cost saved."
         },
         {
-          "code": "from random import Random\nr = Random(12)\nsavings = [4,1,-5,2,0,3,-2,1]\nmeans = sorted(sum(r.choices(savings,k=len(savings)))/len(savings) for _ in range(4000))\nprint(sum(savings)/len(savings),means[100],means[3899])",
+          "code": "from random import Random\n# Seed RNG and define per-unit savings across 8 decision units\nr = Random(12)\nsavings = [4,1,-5,2,0,3,-2,1]\n# Bootstrap 4,000 resampled means and report mean with 95% bounds\nmeans = sorted(sum(r.choices(savings,k=len(savings)))/len(savings) for _ in range(4000))\nprint(sum(savings)/len(savings),means[100],means[3899])",
           "label": "Bootstrap the decision unit",
           "lang": "python",
           "verify": "run",
@@ -1644,15 +1644,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Evaluate ([5, 4, 2, 6, 1, 3], [3, 3, 3, 4, 3, 2]) before assigning (old, new). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "3": "Build delta by iterating over zip(old, new, strict=True). Follow one retained item through each filter and into the output.",
-          "4": "Evaluate the arguments to Random and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to sorted and call it before binding means. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate (means[125], means[4874]) before assigning (low, high). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "7": "The invariant is low < 0 < high. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Evaluate ([5, 4, 2, 6, 1, 3], [3, 3, 3, 4, 3, 2]) before assigning (old, new). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Build delta by iterating over zip(old, new, strict=True). Follow one retained item through each filter and into the output.",
+          "6": "Evaluate the arguments to Random and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to sorted and call it before binding means. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate (means[125], means[4874]) before assigning (low, high). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "The invariant is low < 0 < high. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       },
       "appliedQuiz": true

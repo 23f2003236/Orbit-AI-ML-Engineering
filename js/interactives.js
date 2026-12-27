@@ -1,10 +1,12 @@
 "use strict";
+// Interactive slider simulations embedded in core math, ML, and transformer lessons.
 const demos={
  probability:['When do false alerts dominate?','Prevalence',1,50,1,1,'%',p=>{
   let a=p*90,b=(100-p)*5;
   return [[['True alerts',a,5000],['False alerts',b,5000],['Precision',(100*a/(a+b)).toFixed(1)+'%',100]],'Among 10,000 requests, sensitivity stays at 90% and the false-positive rate at 5%. '+(a>b?'Real incidents now make up the majority of alerts.':'Most alerts still come from clean requests.')]}],
  calculus:['Does gradient descent converge?','Learning rate η',0,1.2,.05,.25,'',r=>{
   let x=2,rows=[];
+  // Simulate 7 gradient steps on L(w) = w^2 where w_next = w * (1 - 2*r).
   for(let i=0;i<=6;i++){rows.push(['Loss · step '+i,(x*x).toFixed(3),Math.max(4,4*Math.abs(1-2*r)**12)]);x*=1-2*r}
   return [rows,'Start at w = 2 and minimize w². Each update multiplies w by '+(1-2*r).toFixed(2)+'. '+(r===0?'The parameter stays frozen.':r===1?'The sign alternates at constant loss.':r>1?'The magnitude grows. Try a smaller step.':r===.5?'One step reaches the minimum.':'The distance to zero shrinks each step.')] }],
  evaluation:['Which alerts fit the queue?','Score threshold',0,1,.05,.6,'',t=>{
@@ -25,13 +27,16 @@ const demos={
   return [[['Model A',a.toFixed(1)+'%',100],['Model B',b.toFixed(1)+'%',100]],'Both models now face the same mix. B leads by '+(b-a).toFixed(1)+' percentage points. Compare this with the original pooled rates of 85% for A and 64% for B.']}],
  matplotlib:['Watch the residual zero crossing','Constant forecast',7,13,.5,10,'',x=>{
   const y=[8,9,10,11,12],xs=[60,195,330,465,600],ys=y.map(a=>100-15*(a-x));
+  // Build an inline SVG polyline plotting daily residuals (actual - constant forecast).
   const chart='<svg role="img" aria-label="Daily residuals '+y.map(a=>a-x).join(', ')+'" viewBox="0 0 660 240" style="width:100%;max-width:660px"><path d="M20 100H640" stroke="#999" stroke-dasharray="5 6"/><polyline fill="none" stroke="var(--acc)" stroke-width="3" points="'+xs.map((v,i)=>v+','+ys[i]).join(' ')+'"/>'+xs.map((v,i)=>'<circle cx="'+v+'" cy="'+ys[i]+'" r="5" fill="var(--acc)"/><text x="'+v+'" y="'+(ys[i]-10)+'" fill="#fff" text-anchor="middle">'+(y[i]-x)+'</text><text x="'+v+'" y="222" fill="#aaa" text-anchor="middle">Day '+(i+1)+'</text>').join('')+'</svg>';
   return [[], 'Mean residual '+(10-x).toFixed(1)+' units. MAE '+(y.reduce((a,b)=>a+Math.abs(b-x),0)/5).toFixed(1)+' units. A different constant shifts the line but cannot remove its slope.',chart]}]
 };
+// Render the shell HTML for an interactive range-slider widget.
 function simulator(id){
   const [title,label,min,max,step,val]=demos[id];
   return '<section class="sim" data-sim="'+id+'"><small>Interactive experiment</small><h3>'+title+'</h3><label for="knob-'+id+'">'+label+'<output></output></label><input type="range" id="knob-'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><div class="bars"></div><p aria-live="polite"></p><button data-reset="'+val+'">Reset</button></section>';
 }
+// Recompute metric bars (or custom SVG), readout text, and reset handler when slider `value` changes.
 function paint(a,value){
   const demo=demos[a.dataset.sim], [rows,text,picture]=demo[7](value);
   $('output',a).textContent=value+demo[6];
@@ -39,6 +44,7 @@ function paint(a,value){
   $('p',a).textContent=text;
   $('button',a).onclick=()=>{const x=$('input',a);x.value=x.defaultValue;x.oninput()};
 }
+// Additional Level 7 applied AI production-engineering simulations (deadlines, packing, retries, cascades, bursts).
 Object.assign(demos,{
  backlogAI:['Can the request meet its deadline?','First call duration',100,900,25,300,' ms',x=>{
   const remain=Math.max(0,900-x-100-100);
@@ -71,6 +77,7 @@ Object.assign(demos,{
  }]
 });
 
+// Binary debugging decision trees mapped by lesson key and surfaced in My Library -> Decision trees.
 const maps={
  'python:8':[
   'A script fails only on a teammate’s laptop',
@@ -118,6 +125,7 @@ const maps={
   'A returns policy says “30 days except clearance items”. A chunk ending after “30 days” loses the exception. Changing the generator cannot recover information that the prompt builder discarded.'
  ]
 };
+// Render a two-level binary diagnostic decision tree with links to the target lesson.
 function mapDiagram(k){
   const [title,first,no,second,left,right,example]=maps[k];
   function leaf(row){
@@ -128,10 +136,12 @@ function mapDiagram(k){
   }
   return '<section class="mapbox"><div class="kicker">Decision tree · choose a branch</div><h3>'+esc(title)+'</h3>'+branch(first,leaf(no),branch(second,leaf(left),leaf(right)))+'<p class="example">'+esc(example)+'</p></section>';
 }
+// Build the index list of all debugging decision trees for My Library -> Decision trees.
 function mapLibrary(){
   return '<p>Start with a symptom and follow the evidence. Each branch leads to a lesson.</p>'+Object.keys(maps).map(k=>buttonList(k).replace(esc(topicName(k))+'</span>',esc(maps[k][0])+'</span>')).join('');
 }
 
+// Level 6 QueueWise companion simulations (threshold tuning, HPA scaling, tail latency, pricing, cost).
 Object.assign(demos,{
  qwthreshold:['Tune the policy on validation tickets','Score cutoff',.05,1,.05,.15,'',cut=>{
   let fp=0,fn=0,alerts=0;
@@ -166,6 +176,7 @@ maps['deploy:1']=[
  ['Check the path to the replica','Compare Service selectors, endpoint readiness, port mappings, proxy timeouts and actual client traffic. A direct call bypasses several layers.','k8s:4'],
  'A 100 ms server measurement and a 2 s client timeout can coexist when waiting happens in an upstream queue. Correlate the same request before comparing clocks.'
 ];
+// Interactive simulations for prompt caching, GPU VRAM budgets, LLM-as-a-judge kappa, and RAG chunking.
 Object.assign(demos,{
  promptcacheAI:['How much does prefix caching cut input spend?','Cache hit rate',0,100,5,75,'%',hit=>{
   const uncached=300, shared=240, dynamic=60;

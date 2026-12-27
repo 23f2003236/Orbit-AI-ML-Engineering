@@ -38,7 +38,7 @@ registerChapter({
           "h": "Proof by experiment: three heads beat one"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\ntree = DecisionTreeClassifier(random_state=0).fit(X_tr, y_tr)\nforest = RandomForestClassifier(n_estimators=25, random_state=0).fit(X_tr, y_tr)\nprint(\"single deep tree :\", round(tree.score(X_te, y_te), 3))\nprint(\"25-tree majority :\", round(forest.score(X_te, y_te), 3))",
+          "code": "import numpy as np\nfrom sklearn.tree import DecisionTreeClassifier\n# Import ensemble classifier, train/test splitter, and breast cancer dataset\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.datasets import load_breast_cancer\n\n# Load dataset and create a stratified 75/25 train/test split\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\n# Compare a single unpruned decision tree against a 25-tree Random Forest\ntree = DecisionTreeClassifier(random_state=0).fit(X_tr, y_tr)\nforest = RandomForestClassifier(n_estimators=25, random_state=0).fit(X_tr, y_tr)\nprint(\"single deep tree :\", round(tree.score(X_te, y_te), 3))\nprint(\"25-tree majority :\", round(forest.score(X_te, y_te), 3))",
           "lang": "python",
           "label": "single tree vs a vote of 25 trees",
           "out": "single deep tree : 0.902\n25-tree majority : 0.937"
@@ -60,7 +60,7 @@ registerChapter({
           "h": "Correlation is the whole game — measure it"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split\n\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\nrng = np.random.default_rng(0)\n\nvotes = []\nfor s in range(25):\n    idx = rng.integers(0, len(X_tr), len(X_tr))          # bootstrap sample\n    t = DecisionTreeClassifier(random_state=s).fit(X_tr[idx], y_tr[idx])\n    votes.append(t.predict(X_te).astype(int))\nvotes = np.array(votes)\n\nsame = votes.mean(axis=0)\nindiv_err = 1 - np.mean([v == y_te for v in votes])\nprint(\"avg single-tree error:\", round(indiv_err, 3))\nprint(\"majority-vote error:  \", round(1 - np.mean((same >= 0.5) == y_te), 3))",
+          "code": "import numpy as np\nfrom sklearn.tree import DecisionTreeClassifier\n# Import dataset and stratified splitter\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split\n\n# Load data and initialize reproducible RNG for bootstrap resampling\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\nrng = np.random.default_rng(0)\n\n# Fit 25 trees on bootstrap samples and collect their test-set predictions\nvotes = []\nfor s in range(25):\n    # Draw with-replacement bootstrap indices and train an unpruned tree\n    idx = rng.integers(0, len(X_tr), len(X_tr))          # bootstrap sample\n    t = DecisionTreeClassifier(random_state=s).fit(X_tr[idx], y_tr[idx])\n    votes.append(t.predict(X_te).astype(int))\nvotes = np.array(votes)\n\n# Compare average single-tree error against majority-vote ensemble error\nsame = votes.mean(axis=0)\nindiv_err = 1 - np.mean([v == y_te for v in votes])\nprint(\"avg single-tree error:\", round(indiv_err, 3))\nprint(\"majority-vote error:  \", round(1 - np.mean((same >= 0.5) == y_te), 3))",
           "lang": "python",
           "label": "error correlation between bagged trees",
           "out": "avg single-tree error: 0.086\nmajority-vote error:   0.063"
@@ -121,7 +121,7 @@ registerChapter({
           "h": "The variance math in action — rho measured, not assumed"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split\n\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\nrng = np.random.default_rng(0)\n\ndef sample_votes(max_features):\n    votes = []\n    for s in range(40):\n        idx = rng.integers(0, len(X_tr), len(X_tr))\n        t = DecisionTreeClassifier(max_features=max_features,\n                                   random_state=s).fit(X_tr[idx], y_tr[idx])\n        votes.append((t.predict(X_te) == y_te).astype(int))\n    V = np.array(votes, float)\n    C = np.corrcoef(V)                                    # 40x40 correlation\n    off = C[~np.eye(len(V), dtype=bool)]\n    return off.mean()\n\nprint(\"error-correlation  max_features=None :\", round(sample_votes(None), 3))\nprint(\"error-correlation  max_features='sqrt':\", round(sample_votes(\"sqrt\"), 3))",
+          "code": "import numpy as np\nfrom sklearn.tree import DecisionTreeClassifier\n# Import breast cancer dataset and train/test splitter\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split\n\n# Load data and fix RNG for reproducible bootstrap sampling\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\nrng = np.random.default_rng(0)\n\ndef sample_votes(max_features):\n    # Train 40 bootstrap trees with the given feature-subspace size\n    votes = []\n    for s in range(40):\n        # Sample bootstrap rows and fit tree using max_features per split\n        idx = rng.integers(0, len(X_tr), len(X_tr))\n        t = DecisionTreeClassifier(max_features=max_features,\n                                   random_state=s).fit(X_tr[idx], y_tr[idx])\n        # Record per-sample correctness indicator (1=correct, 0=error)\n        votes.append((t.predict(X_te) == y_te).astype(int))\n    V = np.array(votes, float)\n    # Compute mean off-diagonal pairwise correlation across the 40 trees\n    C = np.corrcoef(V)                                    # 40x40 correlation\n    off = C[~np.eye(len(V), dtype=bool)]\n    return off.mean()\n\n# Show how feature subsampling ('sqrt') decorrelates tree errors vs full features\nprint(\"error-correlation  max_features=None :\", round(sample_votes(None), 3))\nprint(\"error-correlation  max_features='sqrt':\", round(sample_votes(\"sqrt\"), 3))",
           "lang": "python",
           "label": "rho from real trees, then what feature-subspace does to it",
           "out": "error-correlation  max_features=None : 0.495\nerror-correlation  max_features='sqrt': 0.39"
@@ -179,14 +179,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 9,
+        "line": 12,
         "guide": {
-          "6": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
-          "9": "Evaluate the arguments to DecisionTreeClassifier(random_state=0).fit and call it before binding tree. Check the returned type. A function that mutates in place may return None.",
-          "10": "Evaluate the arguments to RandomForestClassifier(n_estimators=25, random_state=0).fit and call it before binding forest. Check the returned type. A function that mutates in place may return None.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to DecisionTreeClassifier(random_state=0).fit and call it before binding tree. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to RandomForestClassifier(n_estimators=25, random_state=0).fit and call it before binding forest. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -217,7 +217,7 @@ registerChapter({
           "h": "BaggingClassifier in five lines"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.ensemble import BaggingClassifier\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\nbag = BaggingClassifier(\n    DecisionTreeClassifier(random_state=None),   # unpruned = unstable = useful\n    n_estimators=200, oob_score=True, n_jobs=-1,\n    random_state=0).fit(X_tr, y_tr)\n\nprint(\"single tree test acc:\", round(DecisionTreeClassifier(\n        random_state=0).fit(X_tr, y_tr).score(X_te, y_te), 3))\nprint(\"bag of 200 test acc:\", round(bag.score(X_te, y_te), 3))\nprint(\"OOB score (free!):  \", round(bag.oob_score_, 3))",
+          "code": "import numpy as np\nfrom sklearn.ensemble import BaggingClassifier\n# Import base tree estimator, splitter, and dataset\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.datasets import load_breast_cancer\n\n# Load dataset and split into stratified train/test sets\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\n# Bag 200 deep unpruned trees and compute out-of-bag accuracy during training\nbag = BaggingClassifier(\n    DecisionTreeClassifier(random_state=None),   # unpruned = unstable = useful\n    n_estimators=200, oob_score=True, n_jobs=-1,\n    random_state=0).fit(X_tr, y_tr)\n\n# Compare single tree test accuracy, bagged test accuracy, and OOB estimate\nprint(\"single tree test acc:\", round(DecisionTreeClassifier(\n        random_state=0).fit(X_tr, y_tr).score(X_te, y_te), 3))\nprint(\"bag of 200 test acc:\", round(bag.score(X_te, y_te), 3))\nprint(\"OOB score (free!):  \", round(bag.oob_score_, 3))",
           "lang": "python",
           "label": "bag deep trees on breast cancer",
           "out": "single tree test acc: 0.902\nbag of 200 test acc: 0.944\nOOB score (free!):   0.962"
@@ -239,7 +239,7 @@ registerChapter({
           "h": "The scaling curve: error vs number of trees"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.ensemble import BaggingClassifier\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\nfor b in (1, 5, 25, 100, 400):\n    bag = BaggingClassifier(DecisionTreeClassifier(random_state=None),\n                            n_estimators=b, n_jobs=-1,\n                            random_state=0).fit(X_tr, y_tr)\n    print(f\"B={b:4d}  test acc {bag.score(X_te, y_te):.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.ensemble import BaggingClassifier\n# Import base decision tree, splitter, and dataset\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.datasets import load_breast_cancer\n\n# Load breast cancer dataset and create stratified split\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\n# Sweep ensemble size B to observe diminishing returns in test accuracy\nfor b in (1, 5, 25, 100, 400):\n    # Fit bagging ensemble with b unpruned base trees\n    bag = BaggingClassifier(DecisionTreeClassifier(random_state=None),\n                            n_estimators=b, n_jobs=-1,\n                            random_state=0).fit(X_tr, y_tr)\n    print(f\"B={b:4d}  test acc {bag.score(X_te, y_te):.3f}\")",
           "lang": "python",
           "label": "how many trees do you actually need?",
           "out": "B=   1  test acc 0.909\nB=   5  test acc 0.909\nB=  25  test acc 0.916\nB= 100  test acc 0.937\nB= 400  test acc 0.937"
@@ -294,7 +294,7 @@ registerChapter({
           "h": "OOB estimates per-sample and honest probabilities"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.ensemble import BaggingClassifier\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.metrics import roc_auc_score\n\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\nbag = BaggingClassifier(DecisionTreeClassifier(random_state=None),\n                        n_estimators=300, oob_score=True,\n                        n_jobs=-1, random_state=0).fit(X_tr, y_tr)\n\noob_p = bag.oob_decision_function_[:, 1]         # OOB probability per train row\nprint(\"OOB AUC :\", round(roc_auc_score(y_tr, oob_p), 3))\nprint(\"test AUC:\", round(roc_auc_score(y_te, bag.predict_proba(X_te)[:, 1]), 3))\nprint(\"OOB rows per tree: ~%.0f%% of train\" % (100*np.exp(-1)))",
+          "code": "import numpy as np\nfrom sklearn.ensemble import BaggingClassifier\n# Import decision tree, splitter, dataset, and ROC AUC metric\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.metrics import roc_auc_score\n\n# Load dataset and split into stratified train/test sets\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\n# Fit 300 bagged trees while recording out-of-bag class probabilities\nbag = BaggingClassifier(DecisionTreeClassifier(random_state=None),\n                        n_estimators=300, oob_score=True,\n                        n_jobs=-1, random_state=0).fit(X_tr, y_tr)\n\n# Compare OOB ROC AUC on training rows against held-out test ROC AUC\noob_p = bag.oob_decision_function_[:, 1]         # OOB probability per train row\nprint(\"OOB AUC :\", round(roc_auc_score(y_tr, oob_p), 3))\nprint(\"test AUC:\", round(roc_auc_score(y_te, bag.predict_proba(X_te)[:, 1]), 3))\nprint(\"OOB rows per tree: ~%.0f%% of train\" % (100*np.exp(-1)))",
           "lang": "python",
           "label": "oob_decision_function_ = free predictions",
           "out": "OOB AUC : 0.992\ntest AUC: 0.979\nOOB rows per tree: ~37% of train"
@@ -352,14 +352,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 7,
+        "line": 9,
         "guide": {
-          "6": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
-          "9": "Evaluate the arguments to BaggingClassifier(DecisionTreeClassifier(random_state=None), n_… and call it before binding bag. Check the returned type. A function that mutates in place may return None.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to BaggingClassifier(DecisionTreeClassifier(random_state=None), n_… and call it before binding bag. Check the returned type. A function that mutates in place may return None.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -410,7 +410,7 @@ registerChapter({
           "h": "The 200-tree default that just works"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import accuracy_score, classification_report\nfrom sklearn.datasets import load_wine\n\nX, y = load_wine(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\nrf = RandomForestClassifier(n_estimators=300, oob_score=True,\n                            random_state=0, n_jobs=-1).fit(X_tr, y_tr)\nprint(\"OOB:\", round(rf.oob_score_, 3), \" test:\", round(rf.score(X_te, y_te), 3))\nprint(classification_report(y_te, rf.predict(X_te), digits=2))",
+          "code": "import numpy as np\nfrom sklearn.ensemble import RandomForestClassifier\n# Import splitter, classification metrics, and multi-class wine dataset\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import accuracy_score, classification_report\nfrom sklearn.datasets import load_wine\n\n# Load unscaled wine features and create a stratified split\nX, y = load_wine(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\n# Fit Random Forest directly without scaling and inspect OOB vs test metrics\nrf = RandomForestClassifier(n_estimators=300, oob_score=True,\n                            random_state=0, n_jobs=-1).fit(X_tr, y_tr)\nprint(\"OOB:\", round(rf.oob_score_, 3), \" test:\", round(rf.score(X_te, y_te), 3))\nprint(classification_report(y_te, rf.predict(X_te), digits=2))",
           "lang": "python",
           "label": "forest on the wine dataset — mixed scales, no preprocessing",
           "out": "OOB: 0.97  test: 1.0\n              precision    recall  f1-score   support\n\n           0       1.00      1.00      1.00        15\n           1       1.00      1.00      1.00        18\n           2       1.00      1.00      1.00        12\n\n    accuracy                           1.00        45\n   macro avg       1.00      1.00      1.00        45\nweighted avg       1.00      1.00      1.00        45"
@@ -474,7 +474,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)\n\nfor mf in (0.1, 0.3, 0.5, 1.0):\n    rf = RandomForestClassifier(n_estimators=200, max_features=mf,\n                                random_state=0, n_jobs=-1)\n    s = cross_val_score(rf, X, y, cv=5)\n    print(f\"max_features={mf:4}  CV acc {s.mean():.3f} ± {s.std():.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.ensemble import RandomForestClassifier\n# Import 5-fold cross-validation scorer and breast cancer dataset\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)\n\n# Sweep max_features fraction to balance individual tree strength vs diversity\nfor mf in (0.1, 0.3, 0.5, 1.0):\n    # Evaluate 200-tree forest with candidate feature subsampling ratio mf\n    rf = RandomForestClassifier(n_estimators=200, max_features=mf,\n                                random_state=0, n_jobs=-1)\n    s = cross_val_score(rf, X, y, cv=5)\n    print(f\"max_features={mf:4}  CV acc {s.mean():.3f} ± {s.std():.3f}\")",
           "lang": "python",
           "label": "sweep max_features — the one dial worth sweeping",
           "out": "max_features= 0.1  CV acc 0.960 ± 0.018\nmax_features= 0.3  CV acc 0.961 ± 0.026\nmax_features= 0.5  CV acc 0.960 ± 0.026\nmax_features= 1.0  CV acc 0.960 ± 0.027"
@@ -489,7 +489,7 @@ registerChapter({
           "h": "Feature importances — and their known bias"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.inspection import permutation_importance\nfrom sklearn.model_selection import train_test_split\n\nrng = np.random.default_rng(3)\nn = 1500\nX = rng.normal(size=(n, 6))\nX = np.hstack([X, rng.normal(size=(n, 1))])     # col 6 = pure noise\ny = (2*X[:,0] + X[:,1] - X[:,2] > 0).astype(int)\n\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\nrf = RandomForestClassifier(n_estimators=300, random_state=0).fit(X_tr, y_tr)\n\nprint(\"impurity:   \", rf.feature_importances_.round(2))\nr = permutation_importance(rf, X_te, y_te, n_repeats=10, random_state=0)\nprint(\"permutation:\", r.importances_mean.round(3))",
+          "code": "import numpy as np\nfrom sklearn.ensemble import RandomForestClassifier\n# Import permutation importance and train/test splitter\nfrom sklearn.inspection import permutation_importance\nfrom sklearn.model_selection import train_test_split\n\n# Generate 6 Gaussian features plus 1 pure-noise column (col 6)\nrng = np.random.default_rng(3)\nn = 1500\n# Stack 6 normal features with 1 pure-noise column and define linear threshold y\nX = rng.normal(size=(n, 6))\nX = np.hstack([X, rng.normal(size=(n, 1))])     # col 6 = pure noise\ny = (2*X[:,0] + X[:,1] - X[:,2] > 0).astype(int)\n\n# Split data and fit a 300-tree Random Forest\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\nrf = RandomForestClassifier(n_estimators=300, random_state=0).fit(X_tr, y_tr)\n\n# Contrast training-set impurity importance with held-out permutation importance\nprint(\"impurity:   \", rf.feature_importances_.round(2))\nr = permutation_importance(rf, X_te, y_te, n_repeats=10, random_state=0)\nprint(\"permutation:\", r.importances_mean.round(3))",
           "lang": "python",
           "label": "impurity vs permutation, one code cell",
           "out": "impurity:    [0.53 0.17 0.14 0.04 0.04 0.04 0.04]\npermutation: [ 0.369  0.109  0.134  0.006  0.003 -0.001  0.004]"
@@ -554,13 +554,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 6,
+        "line": 8,
         "guide": {
-          "6": "Evaluate the arguments to load_wine and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
-          "9": "Evaluate the arguments to RandomForestClassifier(n_estimators=300, oob_score=True, random… and call it before binding rf. Check the returned type. A function that mutates in place may return None.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Evaluate the arguments to load_wine and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to RandomForestClassifier(n_estimators=300, oob_score=True, random… and call it before binding rf. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -591,7 +591,7 @@ registerChapter({
           "h": "Stumps, weights, votes — the loop by hand"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.ensemble import AdaBoostClassifier\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\nada = AdaBoostClassifier(\n    DecisionTreeClassifier(max_depth=1),     # a \"stump\": one split\n    n_estimators=200, learning_rate=0.5,\n    random_state=0).fit(X_tr, y_tr)\n\nstump = DecisionTreeClassifier(max_depth=1, random_state=0).fit(X_tr, y_tr)\nprint(\"one stump alone  :\", round(stump.score(X_te, y_te), 3))\nprint(\"200 stumps, voted:\", round(ada.score(X_te, y_te), 3))\nprint(\"estimator weights head:\", ada.estimator_weights_[:5].round(2))",
+          "code": "import numpy as np\nfrom sklearn.ensemble import AdaBoostClassifier\n# Import weak-learner tree, splitter, and breast cancer dataset\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.datasets import load_breast_cancer\n\n# Load dataset and split into stratified train/test partitions\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\n# Boost 200 depth-1 decision stumps sequentially with shrinkage 0.5\nada = AdaBoostClassifier(\n    DecisionTreeClassifier(max_depth=1),     # a \"stump\": one split\n    n_estimators=200, learning_rate=0.5,\n    random_state=0).fit(X_tr, y_tr)\n\n# Compare one stump alone against the weighted vote of 200 stumps\nstump = DecisionTreeClassifier(max_depth=1, random_state=0).fit(X_tr, y_tr)\nprint(\"one stump alone  :\", round(stump.score(X_te, y_te), 3))\nprint(\"200 stumps, voted:\", round(ada.score(X_te, y_te), 3))\nprint(\"estimator weights head:\", ada.estimator_weights_[:5].round(2))",
           "lang": "python",
           "label": "AdaBoost with one-split stumps",
           "out": "one stump alone  : 0.888\n200 stumps, voted: 0.958\nestimator weights head: [1. 1. 1. 1. 1.]"
@@ -613,7 +613,7 @@ registerChapter({
           "h": "Learning rate × n_estimators — the boosting budget"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.ensemble import AdaBoostClassifier\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)\n\nfor lr, n in [(1.0, 50), (0.5, 100), (0.1, 400), (0.02, 1000)]:\n    ada = AdaBoostClassifier(DecisionTreeClassifier(max_depth=1),\n                             learning_rate=lr, n_estimators=n,\n                             random_state=0)\n    s = cross_val_score(ada, X, y, cv=5)\n    print(f\"lr={lr:4}  rounds={n:5}  CV acc {s.mean():.3f} ± {s.std():.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.ensemble import AdaBoostClassifier\n# Import decision stump, CV scorer, and breast cancer dataset\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)\n\n# Trade lower per-round learning_rate for more boosting rounds via 5-fold CV\nfor lr, n in [(1.0, 50), (0.5, 100), (0.1, 400), (0.02, 1000)]:\n    # Construct AdaBoost of n depth-1 stumps scaled by learning_rate lr\n    ada = AdaBoostClassifier(DecisionTreeClassifier(max_depth=1),\n                             learning_rate=lr, n_estimators=n,\n                             random_state=0)\n    # Run 5-fold CV and report mean accuracy ± standard deviation\n    s = cross_val_score(ada, X, y, cv=5)\n    print(f\"lr={lr:4}  rounds={n:5}  CV acc {s.mean():.3f} ± {s.std():.3f}\")",
           "lang": "python",
           "label": "shrink the vote per round, add more rounds",
           "out": "lr= 1.0  rounds=   50  CV acc 0.972 ± 0.020\nlr= 0.5  rounds=  100  CV acc 0.965 ± 0.018\nlr= 0.1  rounds=  400  CV acc 0.972 ± 0.018\nlr=0.02  rounds= 1000  CV acc 0.965 ± 0.011"
@@ -668,7 +668,7 @@ registerChapter({
           "h": "The failure mode that killed AdaBoost in production: label noise"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.ensemble import AdaBoostClassifier, HistGradientBoostingClassifier\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)\ny_noisy = y.copy()\nrng = np.random.default_rng(0)\nflip = rng.random(len(y)) < 0.10          # 10% wrong labels\ny_noisy[flip] = 1 - y_noisy[flip]\n\nX_tr, X_te, y_tr, y_te = train_test_split(X, y_noisy, stratify=y_noisy,\n                                          random_state=0)\nada = AdaBoostClassifier(DecisionTreeClassifier(max_depth=1),\n                         n_estimators=400, learning_rate=0.5,\n                         random_state=0).fit(X_tr, y_tr)\ngbm = HistGradientBoostingClassifier(random_state=0).fit(X_tr, y_tr)\nprint(\"AdaBoost on noisy labels:\", round(ada.score(X_te, y_te), 3))\nprint(\"GBM on noisy labels:     \", round(gbm.score(X_te, y_te), 3))",
+          "code": "import numpy as np\nfrom sklearn.ensemble import AdaBoostClassifier, HistGradientBoostingClassifier\n# Import base tree, splitter, and dataset\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.datasets import load_breast_cancer\n\n# Inject 10% random label flips to simulate mislabeled training examples\nX, y = load_breast_cancer(return_X_y=True)\ny_noisy = y.copy()\n# Sample uniform random mask to flip 10% of binary class labels\nrng = np.random.default_rng(0)\nflip = rng.random(len(y)) < 0.10          # 10% wrong labels\ny_noisy[flip] = 1 - y_noisy[flip]\n\n# Split noisy dataset and fit both AdaBoost and HistGradientBoosting\nX_tr, X_te, y_tr, y_te = train_test_split(X, y_noisy, stratify=y_noisy,\n                                          random_state=0)\n# Fit AdaBoost (exponential loss) alongside HistGradientBoosting (log-loss)\nada = AdaBoostClassifier(DecisionTreeClassifier(max_depth=1),\n                         n_estimators=400, learning_rate=0.5,\n                         random_state=0).fit(X_tr, y_tr)\ngbm = HistGradientBoostingClassifier(random_state=0).fit(X_tr, y_tr)\n# Compare robustness: exponential loss overfits noisy labels more than log-loss\nprint(\"AdaBoost on noisy labels:\", round(ada.score(X_te, y_te), 3))\nprint(\"GBM on noisy labels:     \", round(gbm.score(X_te, y_te), 3))",
           "lang": "python",
           "label": "10% flipped labels — Ada vs GBM",
           "out": "AdaBoost on noisy labels: 0.818\nGBM on noisy labels:      0.86"
@@ -726,15 +726,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 7,
+        "line": 9,
         "guide": {
-          "6": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
-          "9": "Evaluate the arguments to AdaBoostClassifier(DecisionTreeClassifier(max_depth=1), n_estim… and call it before binding ada. Check the returned type. A function that mutates in place may return None.",
-          "14": "Evaluate the arguments to DecisionTreeClassifier(max_depth=1, random_state=0).fit and call it before binding stump. Check the returned type. A function that mutates in place may return None.",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to AdaBoostClassifier(DecisionTreeClassifier(max_depth=1), n_estim… and call it before binding ada. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate the arguments to DecisionTreeClassifier(max_depth=1, random_state=0).fit and call it before binding stump. Check the returned type. A function that mutates in place may return None.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -765,7 +765,7 @@ registerChapter({
           "h": "Residual-fitting by hand, then by sklearn"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.tree import DecisionTreeRegressor\n\nrng = np.random.default_rng(0)\nX = rng.uniform(0, 10, (80, 1))\ny = np.sin(X[:, 0]) + rng.normal(scale=0.15, size=80)\n\nF = np.full(len(y), y.mean())            # stage 0: predict the mean\nlr = 0.5\nfor m in range(4):\n    resid = y - F                        # what the loss still wants\n    h = DecisionTreeRegressor(max_depth=2, random_state=m).fit(X, resid)\n    F += lr * h.predict(X)\n    rmse = np.sqrt(np.mean((y - F)**2))\n    print(f\"after round {m}: train RMSE {rmse:.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.tree import DecisionTreeRegressor\n\n# Synthesize noisy sine regression data\nrng = np.random.default_rng(0)\nX = rng.uniform(0, 10, (80, 1))\ny = np.sin(X[:, 0]) + rng.normal(scale=0.15, size=80)\n\n# Initialize ensemble prediction F at the constant mean and run 4 boosting rounds\nF = np.full(len(y), y.mean())            # stage 0: predict the mean\nlr = 0.5\nfor m in range(4):\n    # Fit a shallow regression tree to the negative gradient (residuals under L2)\n    resid = y - F                        # what the loss still wants\n    h = DecisionTreeRegressor(max_depth=2, random_state=m).fit(X, resid)\n    # Update ensemble predictions with shrinkage and track training RMSE\n    F += lr * h.predict(X)\n    rmse = np.sqrt(np.mean((y - F)**2))\n    print(f\"after round {m}: train RMSE {rmse:.3f}\")",
           "lang": "python",
           "label": "the loop, made physical",
           "out": "after round 0: train RMSE 0.463\nafter round 1: train RMSE 0.366\nafter round 2: train RMSE 0.301\nafter round 3: train RMSE 0.243"
@@ -774,7 +774,7 @@ registerChapter({
           "p": "Each round: compute residuals (for squared loss the negative gradient IS the residual), fit a tiny tree to EXPLAIN them, add a half-step. The error staircase is the additive model being built in public. Nothing magical — just descent where the 'coordinates' are functions instead of numbers."
         },
         {
-          "code": "import numpy as np\nfrom sklearn.ensemble import GradientBoostingRegressor\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import root_mean_squared_error\n\nrng = np.random.default_rng(0)\nX = rng.uniform(0, 10, (200, 1))\ny = np.sin(X[:, 0]) + rng.normal(scale=0.15, size=200)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\n\ngb = GradientBoostingRegressor(n_estimators=300, learning_rate=0.05,\n                               max_depth=2, random_state=0).fit(X_tr, y_tr)\nprint(\"train RMSE:\", round(root_mean_squared_error(y_tr, gb.predict(X_tr)), 3))\nprint(\"test  RMSE:\", round(root_mean_squared_error(y_te, gb.predict(X_te)), 3))",
+          "code": "import numpy as np\nfrom sklearn.ensemble import GradientBoostingRegressor\n# Import train/test splitter and RMSE metric\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import root_mean_squared_error\n\n# Generate noisy sine data and split into train and test sets\nrng = np.random.default_rng(0)\nX = rng.uniform(0, 10, (200, 1))\ny = np.sin(X[:, 0]) + rng.normal(scale=0.15, size=200)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\n\n# Fit sklearn's GradientBoostingRegressor and compare train vs test RMSE\ngb = GradientBoostingRegressor(n_estimators=300, learning_rate=0.05,\n                               max_depth=2, random_state=0).fit(X_tr, y_tr)\nprint(\"train RMSE:\", round(root_mean_squared_error(y_tr, gb.predict(X_tr)), 3))\nprint(\"test  RMSE:\", round(root_mean_squared_error(y_te, gb.predict(X_te)), 3))",
           "lang": "python",
           "label": "sklearn's GradientBoostingRegressor — same thing",
           "out": "train RMSE: 0.093\ntest  RMSE: 0.184"
@@ -786,7 +786,7 @@ registerChapter({
           "h": "learning_rate × n_estimators: one budget, two dials"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.ensemble import GradientBoostingRegressor\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import root_mean_squared_error\n\nrng = np.random.default_rng(4)\nX = rng.normal(size=(600, 8))\ny = np.exp(X[:, 0]) + X[:, 1]**2 + rng.normal(scale=0.4, size=600)\nX_tr, X_val, y_tr, y_val = train_test_split(X, y, random_state=4)\n\nfor lr, n in [(0.5, 100), (0.1, 300), (0.05, 600)]:\n    gb = GradientBoostingRegressor(n_estimators=n, learning_rate=lr,\n                                   max_depth=2, random_state=0).fit(X_tr, y_tr)\n    best = None\n    for i, p in enumerate(gb.staged_predict(X_val), 1):\n        r = root_mean_squared_error(y_val, p)\n        if best is None or r < best[1]: best = (i, r)\n    print(f\"lr={lr:4} n={n:4}  best val RMSE {best[1]:.3f} @ round {best[0]}\")",
+          "code": "import numpy as np\nfrom sklearn.ensemble import GradientBoostingRegressor\n# Import splitter and RMSE metric\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import root_mean_squared_error\n\n# Generate nonlinear regression target and hold out a validation set\nrng = np.random.default_rng(4)\nX = rng.normal(size=(600, 8))\ny = np.exp(X[:, 0]) + X[:, 1]**2 + rng.normal(scale=0.4, size=600)\nX_tr, X_val, y_tr, y_val = train_test_split(X, y, random_state=4)\n\n# Compare step sizes by tracking the lowest validation RMSE across boosting rounds\nfor lr, n in [(0.5, 100), (0.1, 300), (0.05, 600)]:\n    gb = GradientBoostingRegressor(n_estimators=n, learning_rate=lr,\n                                   max_depth=2, random_state=0).fit(X_tr, y_tr)\n    # Scan staged predictions to locate the optimal early-stopping round\n    best = None\n    for i, p in enumerate(gb.staged_predict(X_val), 1):\n        r = root_mean_squared_error(y_val, p)\n        if best is None or r < best[1]: best = (i, r)\n    # Report best validation RMSE and the iteration at which it occurred\n    print(f\"lr={lr:4} n={n:4}  best val RMSE {best[1]:.3f} @ round {best[0]}\")",
           "lang": "python",
           "label": "small steps with early stopping beat big steps",
           "out": "lr= 0.5 n= 100  best val RMSE 0.776 @ round 60\nlr= 0.1 n= 300  best val RMSE 0.779 @ round 223\nlr=0.05 n= 600  best val RMSE 0.793 @ round 563"
@@ -845,7 +845,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\nfrom sklearn.ensemble import GradientBoostingRegressor\nfrom sklearn.metrics import mean_pinball_loss\n\nrng = np.random.default_rng(7)\nX = rng.normal(size=(1000, 4))\ny = X[:, 0] + rng.normal(scale=1.0, size=1000)   # noise is symmetric\n\nq90 = GradientBoostingRegressor(loss=\"quantile\", alpha=0.9,\n                                n_estimators=200, random_state=0).fit(X, y)\nq10 = GradientBoostingRegressor(loss=\"quantile\", alpha=0.1,\n                                n_estimators=200, random_state=0).fit(X, y)\ncov = np.mean((y <= q90.predict(X)) & (y >= q10.predict(X)))\nprint(\"P80 interval coverage:\", round(cov, 3))\nprint(\"pinball q90:\", round(mean_pinball_loss(y, q90.predict(X), alpha=0.9), 3))",
+          "code": "import numpy as np\nfrom sklearn.ensemble import GradientBoostingRegressor\nfrom sklearn.metrics import mean_pinball_loss\n\n# Generate linear regression data with standard normal noise\nrng = np.random.default_rng(7)\nX = rng.normal(size=(1000, 4))\ny = X[:, 0] + rng.normal(scale=1.0, size=1000)   # noise is symmetric\n\n# Fit upper (90th) and lower (10th) conditional quantile regressors\nq90 = GradientBoostingRegressor(loss=\"quantile\", alpha=0.9,\n                                n_estimators=200, random_state=0).fit(X, y)\nq10 = GradientBoostingRegressor(loss=\"quantile\", alpha=0.1,\n                                n_estimators=200, random_state=0).fit(X, y)\n# Verify empirical 80% prediction-interval coverage and pinball loss\ncov = np.mean((y <= q90.predict(X)) & (y >= q10.predict(X)))\nprint(\"P80 interval coverage:\", round(cov, 3))\nprint(\"pinball q90:\", round(mean_pinball_loss(y, q90.predict(X), alpha=0.9), 3))",
           "lang": "python",
           "label": "quantile regression: predict the 90th percentile",
           "out": "P80 interval coverage: 0.794\npinball q90: 0.158"
@@ -903,19 +903,19 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 7,
+        "line": 9,
         "guide": {
-          "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to rng.uniform and call it before binding X. Check the returned type. A function that mutates in place may return None.",
-          "5": "Compute np.sin(X[:, 0]) and rng.normal(scale=0.15, size=80) before applying Add. Track units or tensor dimensions, then write the result beside y.",
-          "7": "Evaluate the arguments to np.full and call it before binding F. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate 0.5 before assigning lr. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "9": "Bind m to each item of range(4). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "10": "Compute y and F before applying Sub. Track units or tensor dimensions, then write the result beside resid.",
-          "11": "Evaluate the arguments to DecisionTreeRegressor(max_depth=2, random_state=m).fit and call it before binding h. Check the returned type. A function that mutates in place may return None.",
-          "12": "Update F using lr * h.predict(X). Compare before and after. Mutable objects may also change through another reference.",
-          "13": "Evaluate the arguments to np.sqrt and call it before binding rmse. Check the returned type. A function that mutates in place may return None.",
-          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to rng.uniform and call it before binding X. Check the returned type. A function that mutates in place may return None.",
+          "6": "Compute np.sin(X[:, 0]) and rng.normal(scale=0.15, size=80) before applying Add. Track units or tensor dimensions, then write the result beside y.",
+          "9": "Evaluate the arguments to np.full and call it before binding F. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate 0.5 before assigning lr. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "11": "Bind m to each item of range(4). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "13": "Compute y and F before applying Sub. Track units or tensor dimensions, then write the result beside resid.",
+          "14": "Evaluate the arguments to DecisionTreeRegressor(max_depth=2, random_state=m).fit and call it before binding h. Check the returned type. A function that mutates in place may return None.",
+          "16": "Update F using lr * h.predict(X). Compare before and after. Mutable objects may also change through another reference.",
+          "17": "Evaluate the arguments to np.sqrt and call it before binding rmse. Check the returned type. A function that mutates in place may return None.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -946,7 +946,7 @@ registerChapter({
           "h": "A production-shaped first fit"
         },
         {
-          "code": "import numpy as np\nfrom xgboost import XGBClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import accuracy_score\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_tmp, y_tr, y_tmp = train_test_split(X, y, test_size=0.3,\n                                            stratify=y, random_state=0)\nX_val, X_te, y_val, y_te = train_test_split(X_tmp, y_tmp, test_size=0.5,\n                                            stratify=y_tmp, random_state=0)\n\nclf = XGBClassifier(n_estimators=2000, learning_rate=0.05, max_depth=3,\n                    early_stopping_rounds=50, eval_metric=\"logloss\",\n                    random_state=0)\nclf.fit(X_tr, y_tr, eval_set=[(X_val, y_val)], verbose=False)\nprint(\"best round:\", clf.best_iteration)\nprint(\"test acc:  \", round(accuracy_score(y_te, clf.predict(X_te)), 3))",
+          "code": "import numpy as np\nfrom xgboost import XGBClassifier\n# Import train/val/test splitter, accuracy metric, and dataset\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import accuracy_score\nfrom sklearn.datasets import load_breast_cancer\n\n# Carve stratified 70% train, 15% validation, and 15% test partitions\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_tmp, y_tr, y_tmp = train_test_split(X, y, test_size=0.3,\n                                            stratify=y, random_state=0)\n# Split the remaining 30% evenly into validation (for early stopping) and test\nX_val, X_te, y_val, y_te = train_test_split(X_tmp, y_tmp, test_size=0.5,\n                                            stratify=y_tmp, random_state=0)\n\n# Configure XGBoost with early stopping after 50 rounds without log-loss gain\nclf = XGBClassifier(n_estimators=2000, learning_rate=0.05, max_depth=3,\n                    early_stopping_rounds=50, eval_metric=\"logloss\",\n                    random_state=0)\n# Fit on training split while monitoring validation log-loss, then evaluate test\nclf.fit(X_tr, y_tr, eval_set=[(X_val, y_val)], verbose=False)\nprint(\"best round:\", clf.best_iteration)\nprint(\"test acc:  \", round(accuracy_score(y_te, clf.predict(X_te)), 3))",
           "lang": "python",
           "label": "XGBClassifier with early stopping",
           "out": "best round: 384\ntest acc:   0.93"
@@ -1016,7 +1016,7 @@ registerChapter({
           }
         },
         {
-          "code": "import numpy as np\nfrom xgboost import XGBClassifier\nfrom sklearn.model_selection import RandomizedSearchCV, train_test_split\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\nsearch = RandomizedSearchCV(\n    XGBClassifier(eval_metric=\"logloss\", random_state=0),\n    {\"max_depth\": [3, 4, 5, 6],\n     \"learning_rate\": [0.02, 0.05, 0.1],\n     \"subsample\": [0.7, 0.85, 1.0],\n     \"colsample_bytree\": [0.6, 0.8, 1.0],\n     \"reg_lambda\": [0.5, 1, 2, 5]},\n    n_iter=30, cv=5, random_state=0, n_jobs=-1).fit(X_tr, y_tr)\n\nprint(\"best params:\", {k: v for k, v in search.best_params_.items()})\nprint(\"CV acc:\", round(search.best_score_, 3),\n      \"| test:\", round(search.score(X_te, y_te), 3))",
+          "code": "import numpy as np\nfrom xgboost import XGBClassifier\n# Import randomized hyperparameter search and dataset\nfrom sklearn.model_selection import RandomizedSearchCV, train_test_split\nfrom sklearn.datasets import load_breast_cancer\n\n# Load breast cancer dataset and hold out a stratified test partition\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\n# Sample 30 combinations of depth, shrinkage, subsampling, and L2 penalty\nsearch = RandomizedSearchCV(\n    XGBClassifier(eval_metric=\"logloss\", random_state=0),\n    {\"max_depth\": [3, 4, 5, 6],\n     \"learning_rate\": [0.02, 0.05, 0.1],\n     # Sample row/column subsampling ratios and L2 leaf regularization\n     \"subsample\": [0.7, 0.85, 1.0],\n     \"colsample_bytree\": [0.6, 0.8, 1.0],\n     \"reg_lambda\": [0.5, 1, 2, 5]},\n    n_iter=30, cv=5, random_state=0, n_jobs=-1).fit(X_tr, y_tr)\n\n# Report best CV configuration alongside held-out test accuracy\nprint(\"best params:\", {k: v for k, v in search.best_params_.items()})\nprint(\"CV acc:\", round(search.best_score_, 3),\n      \"| test:\", round(search.score(X_te, y_te), 3))",
           "lang": "python",
           "label": "random search over the top knobs",
           "out": "best params: {'subsample': 1.0, 'reg_lambda': 2, 'max_depth': 6, 'learning_rate': 0.02, 'colsample_bytree': 0.8}\nCV acc: 0.972 | test: 0.951"
@@ -1028,7 +1028,7 @@ registerChapter({
           "h": "Native missing values and monotone constraints — the enterprise features"
         },
         {
-          "code": "import numpy as np\nfrom xgboost import XGBRegressor\nfrom sklearn.model_selection import train_test_split\n\nrng = np.random.default_rng(0)\nn = 2000\nprice = rng.uniform(10, 100, n)\nX = np.column_stack([price, rng.normal(size=n)])\ny = 2 * price + rng.normal(scale=2, size=n)\nX[:100, 0] = np.nan                     # 5% missing prices — real life\n\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\n\nm_free = XGBRegressor(n_estimators=300, max_depth=3, random_state=0).fit(X_tr, y_tr)\nm_mono = XGBRegressor(n_estimators=300, max_depth=3,\n                      monotone_constraints=\"(1, 0)\",   # price ↑ ⇒ prediction ↑\n                      random_state=0).fit(X_tr, y_tr)\n\nprobe = np.array([[np.nan, 0.0], [10.0, 0.0], [90.0, 0.0]])\nprint(\"missing-value model:\", m_free.predict(probe).round(1))\nprint(\"monotone model:     \", m_mono.predict(probe).round(1))",
+          "code": "import numpy as np\nfrom xgboost import XGBRegressor\nfrom sklearn.model_selection import train_test_split\n\n# Synthesize linear price relationship with 5% missing price entries\nrng = np.random.default_rng(0)\nn = 2000\nprice = rng.uniform(10, 100, n)\n# Combine price with an orthogonal noise column and inject 5% NaNs into price\nX = np.column_stack([price, rng.normal(size=n)])\ny = 2 * price + rng.normal(scale=2, size=n)\nX[:100, 0] = np.nan                     # 5% missing prices — real life\n\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\n\n# Compare unconstrained XGBoost against monotone-increasing constraint on feature 0\nm_free = XGBRegressor(n_estimators=300, max_depth=3, random_state=0).fit(X_tr, y_tr)\nm_mono = XGBRegressor(n_estimators=300, max_depth=3,\n                      monotone_constraints=\"(1, 0)\",   # price ↑ ⇒ prediction ↑\n                      random_state=0).fit(X_tr, y_tr)\n\n# Probe learned default NaN routing and low/high price endpoints\nprobe = np.array([[np.nan, 0.0], [10.0, 0.0], [90.0, 0.0]])\nprint(\"missing-value model:\", m_free.predict(probe).round(1))\nprint(\"monotone model:     \", m_mono.predict(probe).round(1))",
           "lang": "python",
           "label": "NaNs are routed, not imputed; business rules enforced",
           "out": "missing-value model: [165.   36.2 180.3]\nmonotone model:      [162.3  20.6 180.4]"
@@ -1093,15 +1093,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 15,
+        "line": 20,
         "guide": {
-          "6": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_tmp, y_tr, y_tmp). Check the returned type. A function that mutates in place may return None.",
-          "9": "Evaluate the arguments to train_test_split and call it before binding (X_val, X_te, y_val, y_te). Check the returned type. A function that mutates in place may return None.",
-          "12": "Evaluate the arguments to XGBClassifier and call it before binding clf. Check the returned type. A function that mutates in place may return None.",
-          "15": "Call clf.fit and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "17": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_tmp, y_tr, y_tmp). Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to train_test_split and call it before binding (X_val, X_te, y_val, y_te). Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate the arguments to XGBClassifier and call it before binding clf. Check the returned type. A function that mutates in place may return None.",
+          "20": "Call clf.fit and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1152,7 +1152,7 @@ registerChapter({
           "h": "Same data, three engines, one leaderboard"
         },
         {
-          "code": "import numpy as np\nfrom xgboost import XGBClassifier\nfrom lightgbm import LGBMClassifier\nfrom catboost import CatBoostClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import accuracy_score\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\nfor name, clf in [(\"XGBoost \", XGBClassifier(n_estimators=300, max_depth=4,\n                                             eval_metric=\"logloss\",\n                                             random_state=0, verbose=0)),\n                  (\"LightGBM\", LGBMClassifier(n_estimators=300, num_leaves=31,\n                                              random_state=0, verbose=-1)),\n                  (\"CatBoost \", CatBoostClassifier(iterations=300, depth=6,\n                                                   random_state=0, verbose=0))]:\n    clf.fit(X_tr, y_tr)\n    print(f\"{name}  test acc {accuracy_score(y_te, clf.predict(X_te)):.3f}\")",
+          "code": "import numpy as np\nfrom xgboost import XGBClassifier\n# Import LightGBM, CatBoost, splitter, accuracy metric, and dataset\nfrom lightgbm import LGBMClassifier\nfrom catboost import CatBoostClassifier\nfrom sklearn.model_selection import train_test_split\n# Import test accuracy metric and breast cancer dataset loader\nfrom sklearn.metrics import accuracy_score\nfrom sklearn.datasets import load_breast_cancer\n\n# Load breast cancer data and create a shared stratified split\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\n# Train and evaluate all three gradient boosting libraries on identical splits\nfor name, clf in [(\"XGBoost \", XGBClassifier(n_estimators=300, max_depth=4,\n                                             eval_metric=\"logloss\",\n                                             random_state=0, verbose=0)),\n                  # Configure LightGBM leaf-wise booster with 31 leaves\n                  (\"LightGBM\", LGBMClassifier(n_estimators=300, num_leaves=31,\n                                              random_state=0, verbose=-1)),\n                  # Configure CatBoost symmetric-tree booster of depth 6\n                  (\"CatBoost \", CatBoostClassifier(iterations=300, depth=6,\n                                                   random_state=0, verbose=0))]:\n    clf.fit(X_tr, y_tr)\n    print(f\"{name}  test acc {accuracy_score(y_te, clf.predict(X_te)):.3f}\")",
           "lang": "python",
           "label": "the three boosters side by side",
           "out": "XGBoost   test acc 0.958\nLightGBM  test acc 0.951\nCatBoost   test acc 0.958"
@@ -1167,7 +1167,7 @@ registerChapter({
           "h": "CatBoost's killer feature: raw categoricals in, leakage-free"
         },
         {
-          "code": "import numpy as np, pandas as pd\nfrom catboost import CatBoostClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import accuracy_score\n\nrng = np.random.default_rng(0)\nn = 3000\ncity = rng.choice([\"Mumbai\", \"Delhi\", \"Pune\", \"Jaipur\", \"Kolkata\"], n)\nplan = rng.choice([\"free\", \"basic\", \"pro\"], n)\ntenure = rng.integers(1, 60, n)\n# hidden rule: pro users churn less, some cities churn more\nchurn = ((plan == \"free\") | ((city == \"Jaipur\") & (rng.random(n) < 0.7)) |\n         (tenure < 6)).astype(int)\n\ndf = pd.DataFrame({\"city\": city, \"plan\": plan, \"tenure\": tenure})\ny = churn\nX_tr, X_te, y_tr, y_te = train_test_split(df, y, stratify=y, random_state=0)\n\ncat = CatBoostClassifier(iterations=400, depth=6, verbose=0,\n                         random_state=0).fit(X_tr, y_tr,\n                         cat_features=[\"city\", \"plan\"])\nprint(\"test acc:\", round(accuracy_score(y_te, cat.predict(X_te)), 3))",
+          "code": "import numpy as np, pandas as pd\nfrom catboost import CatBoostClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import accuracy_score\n\n# Synthesize churn dataset mixing categorical strings and numeric tenure\nrng = np.random.default_rng(0)\nn = 3000\ncity = rng.choice([\"Mumbai\", \"Delhi\", \"Pune\", \"Jaipur\", \"Kolkata\"], n)\n# Sample subscription plan and customer tenure in months\nplan = rng.choice([\"free\", \"basic\", \"pro\"], n)\ntenure = rng.integers(1, 60, n)\n# hidden rule: pro users churn less, some cities churn more\nchurn = ((plan == \"free\") | ((city == \"Jaipur\") & (rng.random(n) < 0.7)) |\n         (tenure < 6)).astype(int)\n\ndf = pd.DataFrame({\"city\": city, \"plan\": plan, \"tenure\": tenure})\ny = churn\nX_tr, X_te, y_tr, y_te = train_test_split(df, y, stratify=y, random_state=0)\n\n# Pass raw categorical columns directly to CatBoost's ordered target statistics\ncat = CatBoostClassifier(iterations=400, depth=6, verbose=0,\n                         random_state=0).fit(X_tr, y_tr,\n                         cat_features=[\"city\", \"plan\"])\nprint(\"test acc:\", round(accuracy_score(y_te, cat.predict(X_te)), 3))",
           "lang": "python",
           "label": "no manual encoding — pass cat_features",
           "out": "test acc: 0.964"
@@ -1189,7 +1189,7 @@ registerChapter({
           "h": "LightGBM's num_leaves: the overfit dial that replaces depth"
         },
         {
-          "code": "import numpy as np\nfrom lightgbm import LGBMClassifier\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)\n\nfor leaves, depth in [(15, 4), (31, 4), (63, 6), (127, 8), (255, 8)]:\n    m = LGBMClassifier(num_leaves=leaves, max_depth=depth,\n                       n_estimators=200, random_state=0, verbose=-1)\n    s = cross_val_score(m, X, y, cv=5)\n    print(f\"num_leaves={leaves:4d} depth={depth}  CV acc {s.mean():.3f} ± {s.std():.3f}\")",
+          "code": "import numpy as np\nfrom lightgbm import LGBMClassifier\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)\n\n# Sweep num_leaves alongside max_depth to prevent LightGBM leaf-wise overfitting\nfor leaves, depth in [(15, 4), (31, 4), (63, 6), (127, 8), (255, 8)]:\n    # Fit LightGBM with candidate leaf/depth cap and score via 5-fold CV\n    m = LGBMClassifier(num_leaves=leaves, max_depth=depth,\n                       n_estimators=200, random_state=0, verbose=-1)\n    s = cross_val_score(m, X, y, cv=5)\n    print(f\"num_leaves={leaves:4d} depth={depth}  CV acc {s.mean():.3f} ± {s.std():.3f}\")",
           "lang": "python",
           "label": "leaf-wise growth needs leaf-count discipline",
           "out": "num_leaves=  15 depth=4  CV acc 0.974 ± 0.012\nnum_leaves=  31 depth=4  CV acc 0.974 ± 0.012\nnum_leaves=  63 depth=6  CV acc 0.972 ± 0.017\nnum_leaves= 127 depth=8  CV acc 0.967 ± 0.015\nnum_leaves= 255 depth=8  CV acc 0.967 ± 0.015"
@@ -1292,13 +1292,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 9,
+        "line": 12,
         "guide": {
-          "8": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
-          "9": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
-          "11": "Bind (name, clf) to each item of [('XGBoost ', XGBClassifier(n_estimators=300, max_depth=4, eval…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "18": "Call clf.fit and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "11": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "12": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "15": "Bind (name, clf) to each item of [('XGBoost ', XGBClassifier(n_estimators=300, max_depth=4, eval…. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "24": "Call clf.fit and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1332,7 +1332,7 @@ registerChapter({
           "h": "sklearn's StackingClassifier — the whole architecture in 10 lines"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.ensemble import StackingClassifier, RandomForestClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.model_selection import train_test_split, cross_val_score\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\nstack = StackingClassifier(\n    estimators=[\n        (\"rf\",  RandomForestClassifier(n_estimators=300, random_state=0)),\n        (\"knn\", make_pipeline(StandardScaler(),\n                              KNeighborsClassifier(n_neighbors=25))),\n        (\"lr\",  make_pipeline(StandardScaler(),\n                              LogisticRegression(max_iter=2000))),\n    ],\n    final_estimator=LogisticRegression(), cv=5)\n\ns_single = cross_val_score(RandomForestClassifier(n_estimators=300,\n                          random_state=0), X_tr, y_tr, cv=5)\ns_stack = cross_val_score(stack, X_tr, y_tr, cv=5)\nprint(\"best single (rf):  %.3f ± %.3f\" % (s_single.mean(), s_single.std()))\nprint(\"stack of three:    %.3f ± %.3f\" % (s_stack.mean(), s_stack.std()))",
+          "code": "import numpy as np\nfrom sklearn.ensemble import StackingClassifier, RandomForestClassifier\n# Import diverse base estimators, pipeline helpers, CV, and dataset\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import make_pipeline\n# Import feature scaler, splitting/CV utilities, and breast cancer dataset\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.model_selection import train_test_split, cross_val_score\nfrom sklearn.datasets import load_breast_cancer\n\n# Load breast cancer dataset and hold out a test set\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\n# Combine tree, distance, and linear base learners under a logistic meta-learner\nstack = StackingClassifier(\n    estimators=[\n        (\"rf\",  RandomForestClassifier(n_estimators=300, random_state=0)),\n        # Wrap distance- and margin-based learners with StandardScaler\n        (\"knn\", make_pipeline(StandardScaler(),\n                              KNeighborsClassifier(n_neighbors=25))),\n        (\"lr\",  make_pipeline(StandardScaler(),\n                              LogisticRegression(max_iter=2000))),\n    ],\n    final_estimator=LogisticRegression(), cv=5)\n\n# Compare 5-fold CV accuracy of the best single learner vs the stacked ensemble\ns_single = cross_val_score(RandomForestClassifier(n_estimators=300,\n                          random_state=0), X_tr, y_tr, cv=5)\ns_stack = cross_val_score(stack, X_tr, y_tr, cv=5)\n# Print mean ± std CV accuracy for single Random Forest and 3-model stack\nprint(\"best single (rf):  %.3f ± %.3f\" % (s_single.mean(), s_single.std()))\nprint(\"stack of three:    %.3f ± %.3f\" % (s_stack.mean(), s_stack.std()))",
           "lang": "python",
           "label": "three diverse bases + logistic meta",
           "out": "best single (rf):  0.955 ± 0.015\nstack of three:    0.981 ± 0.019"
@@ -1405,7 +1405,7 @@ registerChapter({
           "h": "A hand-rolled blend you can debug — and the honest verdict"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.model_selection import StratifiedKFold, train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import accuracy_score\nfrom sklearn.datasets import load_breast_cancer\n\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\nskf = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)\ndef make_oof(model_fn):\n    oof = np.zeros(len(y_tr))\n    for tr, va in skf.split(X_tr, y_tr):\n        m = model_fn().fit(X_tr[tr], y_tr[tr])\n        oof[va] = m.predict_proba(X_tr[va])[:, 1]\n    return oof\n\noof_rf  = make_oof(lambda: RandomForestClassifier(n_estimators=300, random_state=0))\noof_knn = make_oof(lambda: make_pipeline(StandardScaler(),\n                     KNeighborsClassifier(25)))\noof_lr  = make_oof(lambda: make_pipeline(StandardScaler(),\n                     LogisticRegression(max_iter=2000)))\n\nmeta = LogisticRegression().fit(np.column_stack([oof_rf, oof_knn, oof_lr]), y_tr)\nprint(\"meta weights:\", meta.coef_.round(2))\n\nf_rf  = RandomForestClassifier(n_estimators=300, random_state=0).fit(X_tr, y_tr)\nf_knn = make_pipeline(StandardScaler(), KNeighborsClassifier(25)).fit(X_tr, y_tr)\nf_lr  = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000)).fit(X_tr, y_tr)\nP_te = np.column_stack([f_rf.predict_proba(X_te)[:, 1],\n                        f_knn.predict_proba(X_te)[:, 1],\n                        f_lr.predict_proba(X_te)[:, 1]])\nprint(\"manual stack test acc:\", round(accuracy_score(y_te, meta.predict(P_te)), 3))",
+          "code": "import numpy as np\nfrom sklearn.ensemble import RandomForestClassifier\n# Import linear/KNN learners, stratified CV, scaling, metrics, and dataset\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.model_selection import StratifiedKFold, train_test_split\n# Import scaler, pipeline helper, accuracy metric, and dataset loader\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import accuracy_score\nfrom sklearn.datasets import load_breast_cancer\n\n# Split dataset and define shared 5-fold stratified CV for out-of-fold predictions\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\nskf = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)\ndef make_oof(model_fn):\n    # Generate leak-free out-of-fold predicted probabilities on the training pool\n    oof = np.zeros(len(y_tr))\n    for tr, va in skf.split(X_tr, y_tr):\n        # Fit base model on 4 folds and predict positive-class probabilities on fold 5\n        m = model_fn().fit(X_tr[tr], y_tr[tr])\n        oof[va] = m.predict_proba(X_tr[va])[:, 1]\n    return oof\n\n# Build OOF meta-features from three diverse model families\noof_rf  = make_oof(lambda: RandomForestClassifier(n_estimators=300, random_state=0))\n# Generate scaled KNN and LogisticRegression OOF probability columns\noof_knn = make_oof(lambda: make_pipeline(StandardScaler(),\n                     KNeighborsClassifier(25)))\noof_lr  = make_oof(lambda: make_pipeline(StandardScaler(),\n                     LogisticRegression(max_iter=2000)))\n\n# Fit logistic regression meta-learner on OOF predictions and inspect learned weights\nmeta = LogisticRegression().fit(np.column_stack([oof_rf, oof_knn, oof_lr]), y_tr)\nprint(\"meta weights:\", meta.coef_.round(2))\n\n# Refit each base model on all training data to score held-out test rows\nf_rf  = RandomForestClassifier(n_estimators=300, random_state=0).fit(X_tr, y_tr)\nf_knn = make_pipeline(StandardScaler(), KNeighborsClassifier(25)).fit(X_tr, y_tr)\nf_lr  = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000)).fit(X_tr, y_tr)\n# Stack base test-set probabilities into meta-feature matrix and score with meta\nP_te = np.column_stack([f_rf.predict_proba(X_te)[:, 1],\n                        f_knn.predict_proba(X_te)[:, 1],\n                        f_lr.predict_proba(X_te)[:, 1]])\nprint(\"manual stack test acc:\", round(accuracy_score(y_te, meta.predict(P_te)), 3))",
           "lang": "python",
           "label": "manual OOF stacking with numpy only",
           "out": "meta weights: [[2.85 2.35 3.62]]\nmanual stack test acc: 0.958"
@@ -1463,15 +1463,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 24,
+        "line": 30,
         "guide": {
-          "9": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
-          "10": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
-          "12": "Evaluate the arguments to StackingClassifier and call it before binding stack. Check the returned type. A function that mutates in place may return None.",
-          "22": "Evaluate the arguments to cross_val_score and call it before binding s_single. Check the returned type. A function that mutates in place may return None.",
-          "24": "Evaluate the arguments to cross_val_score and call it before binding s_stack. Check the returned type. A function that mutates in place may return None.",
-          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "12": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate the arguments to StackingClassifier and call it before binding stack. Check the returned type. A function that mutates in place may return None.",
+          "28": "Evaluate the arguments to cross_val_score and call it before binding s_single. Check the returned type. A function that mutates in place may return None.",
+          "30": "Evaluate the arguments to cross_val_score and call it before binding s_stack. Check the returned type. A function that mutates in place may return None.",
+          "32": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "33": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1515,7 +1515,7 @@ registerChapter({
           "setup": "ensembles"
         },
         {
-          "code": "from statistics import mean\na = [2,-2,2,-2]\nfor name, b in {\"B\":a, \"C\":[2,2,-2,-2]}.items():\n    pairs = list(zip(a,b,strict=True))\n    shared = mean(x*y for x,y in pairs)\n    mse = mean(((x+y)/2)**2 for x,y in pairs)\n    assert mse == (4+4+2*shared)/4\n    print(name, \"cross term mean\", shared, \"ensemble MSE\", mse)",
+          "code": "from statistics import mean\n# Compare averaging identical errors (B) vs opposite-sign errors (C)\na = [2,-2,2,-2]\nfor name, b in {\"B\":a, \"C\":[2,2,-2,-2]}.items():\n    pairs = list(zip(a,b,strict=True))\n    # Compute error covariance term and resulting average-prediction MSE\n    shared = mean(x*y for x,y in pairs)\n    mse = mean(((x+y)/2)**2 for x,y in pairs)\n    # Verify variance-covariance identity: MSE((a+b)/2) = (Var(a)+Var(b)+2*Cov)/4\n    assert mse == (4+4+2*shared)/4\n    print(name, \"cross term mean\", shared, \"ensemble MSE\", mse)",
           "lang": "python",
           "label": "lab_ensembles.py",
           "out": "B cross term mean 4 ensemble MSE 4.0\nC cross term mean 0 ensemble MSE 2.0"
@@ -1567,15 +1567,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate [2, -2, 2, -2] before assigning a. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Bind (name, b) to each item of {'B': a, 'C': [2, 2, -2, -2]}.items(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "3": "Evaluate the arguments to list and call it before binding pairs. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to mean and call it before binding shared. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to mean and call it before binding mse. Check the returned type. A function that mutates in place may return None.",
-          "6": "The invariant is mse == (4 + 4 + 2 * shared) / 4. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "2": "Evaluate [2, -2, 2, -2] before assigning a. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Bind (name, b) to each item of {'B': a, 'C': [2, 2, -2, -2]}.items(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "4": "Evaluate the arguments to list and call it before binding pairs. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to mean and call it before binding shared. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to mean and call it before binding mse. Check the returned type. A function that mutates in place may return None.",
+          "9": "The invariant is mse == (4 + 4 + 2 * shared) / 4. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     }

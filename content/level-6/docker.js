@@ -55,7 +55,7 @@ registerChapter({
         {
           "lang": "powershell",
           "label": "Prerequisite · Docker Engine or Docker Desktop using Linux containers",
-          "code": "docker version\ndocker context show\ndocker run --rm python:3.13-slim python --version"
+          "code": "# Verify Docker Engine/context and run a disposable Python container\ndocker version\ndocker context show\ndocker run --rm python:3.13-slim python --version"
         },
         {
           "stage": "ADVANCED"
@@ -106,7 +106,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -155,7 +155,7 @@ registerChapter({
         {
           "lang": "powershell",
           "label": "Run in a disposable Docker environment",
-          "code": "docker run --name marker-demo python:3.13-slim python -c \"open('/tmp/run','w').write('ok')\"\ndocker diff marker-demo\ndocker start -a marker-demo\ndocker run --rm python:3.13-slim python -c \"import os; print(os.path.exists('/tmp/run'))\""
+          "code": "# Write a file inside a named container and inspect its layer diff\ndocker run --name marker-demo python:3.13-slim python -c \"open('/tmp/run','w').write('ok')\"\ndocker diff marker-demo\n# Restart existing container vs running a fresh container without /tmp/run\ndocker start -a marker-demo\ndocker run --rm python:3.13-slim python -c \"import os; print(os.path.exists('/tmp/run'))\""
         },
         {
           "stage": "ADVANCED"
@@ -206,7 +206,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -355,7 +355,7 @@ registerChapter({
         {
           "lang": "powershell",
           "label": "QueueWise directory · use a free host port",
-          "code": "docker build -t queuewise:local .\ndocker run -d --rm --name qw-demo -p 127.0.0.1:8001:8000 queuewise:local\ndocker logs qw-demo\nInvoke-RestMethod http://127.0.0.1:8001/ready\nInvoke-RestMethod http://127.0.0.1:8001/v1/predict -Method Post -ContentType application/json -Body '{\"wait_minutes\":42,\"repeats\":2}'\ndocker stop qw-demo"
+          "code": "# Build local image and run detached container on host port 8001\ndocker build -t queuewise:local .\ndocker run -d --rm --name qw-demo -p 127.0.0.1:8001:8000 queuewise:local\n# Check logs, test /ready and /v1/predict endpoints, then stop\ndocker logs qw-demo\nInvoke-RestMethod http://127.0.0.1:8001/ready\n# Send sample JSON prediction request and stop detached container\nInvoke-RestMethod http://127.0.0.1:8001/v1/predict -Method Post -ContentType application/json -Body '{\"wait_minutes\":42,\"repeats\":2}'\ndocker stop qw-demo"
         },
         {
           "stage": "ADVANCED"
@@ -406,7 +406,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -455,7 +455,7 @@ registerChapter({
         {
           "lang": "powershell",
           "label": "Two temporary containers sharing a named volume",
-          "code": "docker volume create qw-demo-data\ndocker run --rm -v qw-demo-data:/data python:3.13-slim python -c \"open('/data/version','w').write('qw-1')\"\ndocker run --rm -v qw-demo-data:/data:ro python:3.13-slim python -c \"print(open('/data/version').read())\"\ndocker volume inspect qw-demo-data"
+          "code": "# Create a named volume and persist a version file from a writer\ndocker volume create qw-demo-data\ndocker run --rm -v qw-demo-data:/data python:3.13-slim python -c \"open('/data/version','w').write('qw-1')\"\n# Mount the volume read-only in another container and inspect metadata\ndocker run --rm -v qw-demo-data:/data:ro python:3.13-slim python -c \"print(open('/data/version').read())\"\ndocker volume inspect qw-demo-data"
         },
         {
           "stage": "ADVANCED"
@@ -506,7 +506,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 3,
+        "line": 5,
         "guide": {}
       }
     },
@@ -555,7 +555,7 @@ registerChapter({
         {
           "lang": "powershell",
           "label": "Use the image built earlier · wait until Uvicorn starts",
-          "code": "docker network create qw-lab-network\ndocker run --rm -d --name qw-api --network qw-lab-network queuewise:local\ndocker logs qw-api\ndocker run --rm --network qw-lab-network python:3.13-slim python -c \"import urllib.request as u; print(u.urlopen('http://qw-api:8000/ready',timeout=3).read())\"\ndocker stop qw-api"
+          "code": "# Create an isolated bridge network and attach the API container\ndocker network create qw-lab-network\ndocker run --rm -d --name qw-api --network qw-lab-network queuewise:local\n# Reach qw-api by container DNS from a sibling container, then stop\ndocker logs qw-api\ndocker run --rm --network qw-lab-network python:3.13-slim python -c \"import urllib.request as u; print(u.urlopen('http://qw-api:8000/ready',timeout=3).read())\"\ndocker stop qw-api"
         },
         {
           "stage": "ADVANCED"
@@ -606,7 +606,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -655,7 +655,7 @@ registerChapter({
         {
           "lang": "powershell",
           "label": "Run beside the supplied compose.yaml",
-          "code": "docker compose config\ndocker compose up --build -d\ndocker compose ps -a\ndocker compose logs api smoke\ndocker compose down"
+          "code": "# Validate Compose file, build images, and start services detached\ndocker compose config\ndocker compose up --build -d\n# Inspect service status, view API/smoke logs, and tear down\ndocker compose ps -a\ndocker compose logs api smoke\ndocker compose down"
         },
         {
           "stage": "ADVANCED"
@@ -706,7 +706,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -863,7 +863,7 @@ registerChapter({
         {
           "lang": "powershell",
           "label": "Optional external publication · use only your own approved repository",
-          "code": "$account = \"YOUR_DOCKER_HUB_ACCOUNT\"\n$release = \"$account/queuewise:qw-1\"\ndocker image history queuewise:local\ndocker tag queuewise:local $release\ndocker login\ndocker push $release\ndocker image inspect $release --format '{{json .RepoDigests}}'"
+          "code": "# Inspect local image layers and tag for your Docker Hub repository\n$account = \"YOUR_DOCKER_HUB_ACCOUNT\"\n$release = \"$account/queuewise:qw-1\"\n# Inspect image layer history before tagging for registry push\ndocker image history queuewise:local\ndocker tag queuewise:local $release\n# Authenticate, push image tag, and inspect immutable RepoDigests\ndocker login\ndocker push $release\ndocker image inspect $release --format '{{json .RepoDigests}}'"
         },
         {
           "stage": "ADVANCED"
@@ -914,7 +914,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -960,7 +960,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "lab_docker.py",
-          "code": "def rebuild(plan,changed):\n    invalid = False\n    total = 0\n    for inputs,cost in plan:\n        invalid = invalid or bool(inputs & changed)\n        if invalid:\n            total += cost\n    return total\na = [({\"app\",\"requirements\"},2),(set(),80),(set(),2)]\nb = [({\"requirements\"},1),(set(),80),({\"app\"},1),(set(),2)]\nfor change in [{\"app\"},{\"requirements\"}]:\n    print(next(iter(change)),rebuild(a,change),rebuild(b,change))\nassert rebuild(b,{\"app\"})==3",
+          "code": "# Simulate Docker layer cache invalidation across ordered build steps\ndef rebuild(plan,changed):\n    invalid = False\n    total = 0\n    # Invalidate current and downstream layers once any input changes\n    for inputs,cost in plan:\n        invalid = invalid or bool(inputs & changed)\n        # Accumulate rebuild cost for every step after cache invalidation\n        if invalid:\n            total += cost\n    return total\n# Compare naive COPY . (plan a) vs dependency-first layering (plan b)\na = [({\"app\",\"requirements\"},2),(set(),80),(set(),2)]\nb = [({\"requirements\"},1),(set(),80),({\"app\"},1),(set(),2)]\n# Print rebuild cost comparison when app vs requirements changes\nfor change in [{\"app\"},{\"requirements\"}]:\n    print(next(iter(change)),rebuild(a,change),rebuild(b,change))\nassert rebuild(b,{\"app\"})==3",
           "out": "app 84 3\nrequirements 84 84"
         },
         {
@@ -1009,20 +1009,20 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "8": "Evaluate [({'app', 'requirements'}, 2), (set(), 80), (set(), 2)] before assigning a. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "9": "Evaluate [({'requirements'}, 1), (set(), 80), ({'app'}, 1), (set(), 2)] before assigning b. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "10": "Bind change to each item of [{'app'}, {'requirements'}]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "12": "The invariant is rebuild(b, {'app'}) == 3. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "1": "Evaluate False before assigning invalid. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Evaluate 0 before assigning total. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "3": "Bind (inputs, cost) to each item of plan. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "7": "Return total to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "4": "Evaluate invalid or bool(inputs & changed) before assigning invalid. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "5": "Enter this branch only if invalid is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "6": "Update total using cost. Compare before and after. Mutable objects may also change through another reference."
+          "12": "Evaluate [({'app', 'requirements'}, 2), (set(), 80), (set(), 2)] before assigning a. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "13": "Evaluate [({'requirements'}, 1), (set(), 80), ({'app'}, 1), (set(), 2)] before assigning b. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Bind change to each item of [{'app'}, {'requirements'}]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "17": "The invariant is rebuild(b, {'app'}) == 3. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "2": "Evaluate False before assigning invalid. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Evaluate 0 before assigning total. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Bind (inputs, cost) to each item of plan. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "10": "Return total to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Evaluate invalid or bool(inputs & changed) before assigning invalid. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Enter this branch only if invalid is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "9": "Update total using cost. Compare before and after. Mutable objects may also change through another reference."
         }
       }
     }

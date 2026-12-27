@@ -39,7 +39,7 @@ registerChapter({
           "h": "Install & configure once"
         },
         {
-          "code": "\nwinget install -e --id Git.Git\n# reopen terminal, then:\ngit --version                      # git version 2.5x (Git for Windows)\ngit config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\"     # use your GitHub email\ngit config --global init.defaultBranch main\ngit config --global core.editor \"code --wait\"        # VS Code writes commit msgs\ngit config --global --list                          # verify everything\n",
+          "code": "\n# Install Git on Windows via winget\nwinget install -e --id Git.Git\n# reopen terminal, then:\ngit --version                      # git version 2.5x (Git for Windows)\n# Set global commit author identity used on every commit\ngit config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\"     # use your GitHub email\n# Default new repositories to 'main' and open VS Code for commit messages\ngit config --global init.defaultBranch main\ngit config --global core.editor \"code --wait\"        # VS Code writes commit msgs\ngit config --global --list                          # verify everything\n",
           "lang": "powershell",
           "label": "PowerShell — one-time setup"
         },
@@ -54,7 +54,7 @@ registerChapter({
           "h": "Your first repository"
         },
         {
-          "code": "\ncd C:\\code\\my-first-repo\ngit init                              # birth: creates .git (hidden folder)\ngit status                            # \"nothing to commit\" — clean start\n\n# create a file, then:\ngit status                            # red: \"Untracked files: hello.py\"\ngit add hello.py                      # stage it\ngit status                            # green: \"Changes to be committed\"\ngit commit -m \"Add hello script\"      # permanent snapshot\ngit log --oneline                     # see the history\n",
+          "code": "\n# Enter the project folder and initialize an empty Git repository\ncd C:\\code\\my-first-repo\ngit init                              # birth: creates .git (hidden folder)\ngit status                            # \"nothing to commit\" — clean start\n\n# create a file, then:\ngit status                            # red: \"Untracked files: hello.py\"\n# Stage hello.py into the index and confirm it is ready to commit\ngit add hello.py                      # stage it\ngit status                            # green: \"Changes to be committed\"\n# Record the staged snapshot and view the single-line commit log\ngit commit -m \"Add hello script\"      # permanent snapshot\ngit log --oneline                     # see the history\n",
           "lang": "powershell",
           "label": "init → add → commit — the daily trinity"
         },
@@ -76,7 +76,7 @@ registerChapter({
           ]
         },
         {
-          "code": "\ngit log --oneline --graph --all       # pretty one-line graph of every branch\ngit show HEAD                         # last commit + its diff\ngit show a1b2c3d                      # any commit by hash\n",
+          "code": "\n# Display a compact ASCII branch graph across all branches\ngit log --oneline --graph --all       # pretty one-line graph of every branch\n# Inspect the metadata and diff of HEAD or a specific commit hash\ngit show HEAD                         # last commit + its diff\ngit show a1b2c3d                      # any commit by hash\n",
           "lang": "powershell",
           "label": "Inspecting history"
         },
@@ -166,7 +166,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -193,7 +193,7 @@ registerChapter({
           "h": "Reading history"
         },
         {
-          "code": "\ngit log --oneline --graph --all --decorate    # the map of everything\ngit log -p src/train.py                       # full diffs, one file's story\ngit diff                                      # working dir vs staging\ngit diff --staged                             # staging vs last commit (what commit will capture)\ngit diff HEAD                                 # working dir vs last commit\ngit show HEAD~2                               # what the commit 2 back looked like\n",
+          "code": "\n# Show compact commit graph with branch pointers and per-commit diffs for train.py\ngit log --oneline --graph --all --decorate    # the map of everything\ngit log -p src/train.py                       # full diffs, one file's story\n# Compare working tree vs. staging area, and staging area vs. last commit\ngit diff                                      # working dir vs staging\ngit diff --staged                             # staging vs last commit (what commit will capture)\n# Compare working tree against HEAD and inspect the grandparent commit\ngit diff HEAD                                 # working dir vs last commit\ngit show HEAD~2                               # what the commit 2 back looked like\n",
           "lang": "powershell",
           "label": "log + diff — the archaeology tools"
         },
@@ -261,7 +261,7 @@ registerChapter({
           "h": "amend — correcting the unpushed last commit"
         },
         {
-          "code": "\n# forgot a file:\ngit add forgotten.py\ngit commit --amend --no-edit                  # same message, new snapshot\n\n# fix the message itself:\ngit commit --amend -m \"feat: add tokenizer caching\"\n",
+          "code": "\n# forgot a file:\ngit add forgotten.py\n# Fold the newly staged file into the previous commit without changing its message\ngit commit --amend --no-edit                  # same message, new snapshot\n\n# fix the message itself:\ngit commit --amend -m \"feat: add tokenizer caching\"\n",
           "lang": "powershell",
           "label": "Two common uses"
         },
@@ -269,7 +269,7 @@ registerChapter({
           "h": "restore/reset/revert — pick the right undo"
         },
         {
-          "code": "\ngit restore file.py                    # trash uncommitted edits (working dir)\ngit restore --staged file.py           # unstage only\ngit reset --soft HEAD~1                # uncommit, keep work staged\ngit reset HEAD~1                       # uncommit, work back in working dir\ngit revert abc1234                     # published? NEVER reset — revert\n",
+          "code": "\n# Discard working-tree changes or unstage file.py without losing edits\ngit restore file.py                    # trash uncommitted edits (working dir)\ngit restore --staged file.py           # unstage only\n# Undo the last commit while keeping changes staged or unstaged locally\ngit reset --soft HEAD~1                # uncommit, keep work staged\ngit reset HEAD~1                       # uncommit, work back in working dir\n# Create a new inverse commit for shared/pushed history\ngit revert abc1234                     # published? NEVER reset — revert\n",
           "lang": "powershell",
           "label": "The decision tree as commands"
         },
@@ -283,7 +283,7 @@ registerChapter({
           "p": "Git records every movement of <b>HEAD</b> (the 'you are here' pointer) in the reflog — including resets, amends and merges. Commits are not deleted by reset; they are merely unreferenced and stay recoverable for ~90 days."
         },
         {
-          "code": "\ngit reset --hard HEAD~2                # oops — lost two commits\ngit reflog                             # find them, e.g. HEAD@{1}: commit: feat: ...\ngit reset --hard HEAD@{1}              # everything back. git does not lose committed work\n",
+          "code": "\n# Simulate accidentally discarding two commits with a hard reset\ngit reset --hard HEAD~2                # oops — lost two commits\n# Query the local reflog to locate the previous HEAD position and restore it\ngit reflog                             # find them, e.g. HEAD@{1}: commit: feat: ...\ngit reset --hard HEAD@{1}              # everything back. git does not lose committed work\n",
           "lang": "powershell",
           "label": "the rescue sequence"
         },
@@ -334,7 +334,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -366,7 +366,7 @@ registerChapter({
           "h": "Branch commands"
         },
         {
-          "code": "\ngit branch                              # list (star = current)\ngit switch -c feature/score-fix         # create + switch (modern form)\ngit switch main                         # switch back\ngit branch -d feature/score-fix         # delete after merge\ngit branch -D feature/abandoned         # force-delete unmerged work\n\n# legacy (still everywhere): git checkout -b feature/score-fix\n",
+          "code": "\n# List local branches, then create and switch to a new feature branch\ngit branch                              # list (star = current)\ngit switch -c feature/score-fix         # create + switch (modern form)\n# Return to main and delete merged or unmerged branches\ngit switch main                         # switch back\ngit branch -d feature/score-fix         # delete after merge\ngit branch -D feature/abandoned         # force-delete unmerged work\n\n# legacy (still everywhere): git checkout -b feature/score-fix\n",
           "lang": "powershell",
           "label": "create · switch · list · delete"
         },
@@ -392,7 +392,7 @@ registerChapter({
           "h": "Merging — fast-forward vs merge commit"
         },
         {
-          "code": "\ngit switch main\ngit merge feature/score-fix        # if main never moved: fast-forward\ngit merge --no-ff feature/idea     # force a merge commit (keeps the branch visible in history)\ngit log --oneline --graph          # always eyeball the result\n",
+          "code": "\n# Switch to main and integrate the feature branch (fast-forward if main is unchanged)\ngit switch main\ngit merge feature/score-fix        # if main never moved: fast-forward\n# Force an explicit merge commit and inspect the resulting branch graph\ngit merge --no-ff feature/idea     # force a merge commit (keeps the branch visible in history)\ngit log --oneline --graph          # always eyeball the result\n",
           "lang": "powershell",
           "label": "bring feature work into main"
         },
@@ -471,7 +471,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -503,7 +503,7 @@ registerChapter({
           "h": "Anatomy of the markers"
         },
         {
-          "code": "learning_rate = 1e-4      # ← HEAD / CURRENT / \"ours\"  (the branch you're ON)\n<<<<<<< HEAD\nepochs = 5\n=======\nepochs = 10\n>>>>>>> feature/tune\n#                  ↑ the incoming branch / \"theirs\"\n",
+          "code": "# Unconflicted parameter shared by both branches\nlearning_rate = 1e-4      # ← HEAD / CURRENT / \"ours\"  (the branch you're ON)\n# Conflict markers delimit the differing epochs values between HEAD and feature/tune\n<<<<<<< HEAD\nepochs = 5\n=======\nepochs = 10\n>>>>>>> feature/tune\n#                  ↑ the incoming branch / \"theirs\"\n",
           "lang": "python",
           "label": "config.py — mid-conflict"
         },
@@ -529,7 +529,7 @@ registerChapter({
           "h": "ours vs theirs — which side am I?"
         },
         {
-          "code": "\ngit merge feature/tune            # conflict!\n# ours   = the branch you are ON (main)\n# theirs = the branch you are merging IN (feature/tune)\n\ngit checkout --ours config.py     # take main's version wholesale\ngit checkout --theirs config.py   # take feature's version wholesale\ngit add config.py\n\ngit merge --abort                 # nuke the whole merge, try again calmer\ngit mergetool                     # Windows opens VS Code's 3-way view\n",
+          "code": "\n# Attempt a merge that produces a conflict in config.py\ngit merge feature/tune            # conflict!\n# ours   = the branch you are ON (main)\n# theirs = the branch you are merging IN (feature/tune)\n\n# Pick one side entirely and mark config.py resolved in the staging area\ngit checkout --ours config.py     # take main's version wholesale\ngit checkout --theirs config.py   # take feature's version wholesale\ngit add config.py\n\n# Or abort the merge cleanly or launch the configured 3-way merge tool\ngit merge --abort                 # nuke the whole merge, try again calmer\ngit mergetool                     # Windows opens VS Code's 3-way view\n",
           "lang": "powershell",
           "label": "during a merge"
         },
@@ -629,7 +629,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 4,
         "guide": {}
       }
     },
@@ -662,7 +662,7 @@ registerChapter({
           "h": "Connect and publish — HTTPS route (simplest on Windows)"
         },
         {
-          "code": "\ncd C:\\code\\my-first-repo\ngit remote add origin https://github.com/<you>/my-first-repo.git\ngit remote -v                              # verify\ngit push -u origin main                    # -u links this branch to origin/main\ngit push                                   # every next time: just push\n",
+          "code": "\n# Enter the local repository and register the GitHub remote URL as 'origin'\ncd C:\\code\\my-first-repo\ngit remote add origin https://github.com/<you>/my-first-repo.git\ngit remote -v                              # verify\n# Push main and set upstream tracking so future pushes need no arguments\ngit push -u origin main                    # -u links this branch to origin/main\ngit push                                   # every next time: just push\n",
           "lang": "powershell",
           "label": "first push of a local repo"
         },
@@ -677,7 +677,7 @@ registerChapter({
           "h": "clone, fetch, pull — and how they differ"
         },
         {
-          "code": "\ngit clone https://github.com/you/repo.git    # full copy + history + origin wired\ngit fetch origin                             # download new commits ONLY — safe look\ngit log origin/main --oneline -5             # inspect what came in\ngit pull origin main                         # fetch + merge into your current branch\n",
+          "code": "\n# Clone a remote repository or fetch new commits without modifying local branches\ngit clone https://github.com/you/repo.git    # full copy + history + origin wired\ngit fetch origin                             # download new commits ONLY — safe look\n# Inspect incoming commits on origin/main, or fetch and merge in one step\ngit log origin/main --oneline -5             # inspect what came in\ngit pull origin main                         # fetch + merge into your current branch\n",
           "lang": "powershell",
           "label": "the remote verbs"
         },
@@ -695,7 +695,7 @@ registerChapter({
           "h": "SSH keys — the no-popup route"
         },
         {
-          "code": "\nssh-keygen -t ed25519 -C \"you@example.com\"    # Enter ×3 → saved in C:\\Users\\you\\.ssh\\\ntype $env:USERPROFILE\\.ssh\\id_ed25519.pub | clip   # copy the PUBLIC key\n# github.com → Settings → SSH and GPG keys → New SSH key → paste → Add\n\nssh -T git@github.com                          # test → \"Hi <you>! You've successfully authenticated.\"\ngit remote set-url origin git@github.com:you/my-first-repo.git   # switch the remote to SSH\n",
+          "code": "\n# Generate an Ed25519 SSH keypair and copy the public key to the clipboard\nssh-keygen -t ed25519 -C \"you@example.com\"    # Enter ×3 → saved in C:\\Users\\you\\.ssh\\\ntype $env:USERPROFILE\\.ssh\\id_ed25519.pub | clip   # copy the PUBLIC key\n# github.com → Settings → SSH and GPG keys → New SSH key → paste → Add\n\n# Test SSH authentication against GitHub and update origin to use the SSH URL\nssh -T git@github.com                          # test → \"Hi <you>! You've successfully authenticated.\"\ngit remote set-url origin git@github.com:you/my-first-repo.git   # switch the remote to SSH\n",
           "lang": "powershell",
           "label": "generate + register on Windows"
         },
@@ -713,7 +713,7 @@ registerChapter({
           "h": "Remote-tracking and a clean sync loop"
         },
         {
-          "code": "\ngit branch -vv                    # local branches + what they track\n# main abc1234 [origin/main: ahead 2] feat: ...   ← you have 2 unpushed commits\n\ngit fetch origin\ngit status                        # \"Your branch is behind 'origin/main'\"\ngit rebase origin/main            # linear update (your unpushed work replays on top)\ngit push\n",
+          "code": "\n# Show local branches alongside their upstream tracking branch and ahead/behind counts\ngit branch -vv                    # local branches + what they track\n# main abc1234 [origin/main: ahead 2] feat: ...   ← you have 2 unpushed commits\n\n# Fetch remote updates, inspect divergence, replay local commits on top, and push\ngit fetch origin\ngit status                        # \"Your branch is behind 'origin/main'\"\ngit rebase origin/main            # linear update (your unpushed work replays on top)\ngit push\n",
           "lang": "powershell",
           "label": "understanding origin/main"
         },
@@ -763,7 +763,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -955,7 +955,7 @@ registerChapter({
           "h": "Un-tracking files that are already committed"
         },
         {
-          "code": "\ngit rm --cached .env          # remove from index; file stays on disk\ngit commit -m \"chore: stop tracking .env\"\ngit push\n\ngit rm --cached -r --ignored .   # mass-untrack everything now ignored\ngit add .\ngit commit -m \"chore: apply gitignore retroactively\"\n",
+          "code": "\n# Stop tracking .env in Git without deleting the local file on disk\ngit rm --cached .env          # remove from index; file stays on disk\ngit commit -m \"chore: stop tracking .env\"\ngit push\n\n# Untrack all currently ignored files, restage remaining files, and commit\ngit rm --cached -r --ignored .   # mass-untrack everything now ignored\ngit add .\ngit commit -m \"chore: apply gitignore retroactively\"\n",
           "lang": "powershell",
           "label": "stop tracking but keep locally"
         },
@@ -1066,7 +1066,7 @@ registerChapter({
           "h": "Your first workflow — lint + tests on a Windows runner"
         },
         {
-          "code": "name: CI\n\non:                    # when to run\n  push:\n    branches: [main]\n  pull_request:        # every PR — this is where CI earns its keep\n\njobs:\n  lint:\n    runs-on: windows-latest          # ← Windows VM, matching this book\n    steps:\n      - uses: actions/checkout@v4    # step 1: clone the repo\n\n      - uses: actions/setup-python@v5   # step 2: install Python\n        with:\n          python-version: \"3.15\"\n\n      - name: Install dependencies\n        run: |\n          py -m pip install --upgrade pip\n          py -m pip install ruff -r requirements.txt\n\n      - name: Lint\n        run: ruff check .\n\n  test:\n    runs-on: windows-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.15\"\n      - run: py -m pip install -e . pytest\n      - name: Run tests\n        run: py -m pytest -v\n",
+          "code": "# Workflow display name shown in the GitHub Actions tab\nname: CI\n\n# Trigger CI on pushes to main and on every pull request\non:                    # when to run\n  push:\n    branches: [main]\n  pull_request:        # every PR — this is where CI earns its keep\n\n# Define independent lint and test jobs that run on Windows runners\njobs:\n  lint:\n    runs-on: windows-latest          # ← Windows VM, matching this book\n    steps:\n      # Check out repository code into the runner workspace\n      - uses: actions/checkout@v4    # step 1: clone the repo\n\n      # Provision Python 3.15 on the Windows runner\n      - uses: actions/setup-python@v5   # step 2: install Python\n        with:\n          python-version: \"3.15\"\n\n      # Upgrade pip and install ruff plus project dependencies\n      - name: Install dependencies\n        run: |\n          py -m pip install --upgrade pip\n          py -m pip install ruff -r requirements.txt\n\n      # Run ruff linter across the entire repository\n      - name: Lint\n        run: ruff check .\n\n  # Second job runs the pytest suite in a clean environment\n  test:\n    runs-on: windows-latest\n    steps:\n      # Check out code and install Python 3.15\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.15\"\n      # Install the package in editable mode with pytest, then run verbose tests\n      - run: py -m pip install -e . pytest\n      - name: Run tests\n        run: py -m pytest -v\n",
           "lang": "yaml",
           "label": ".github/workflows/ci.yml"
         },
@@ -1094,7 +1094,7 @@ registerChapter({
           "h": "Matrix builds and caching"
         },
         {
-          "code": "jobs:\n  test:\n    runs-on: windows-latest\n    strategy:\n      matrix:\n        python-version: [\"3.14\", \"3.15\"]     # one job per version, parallel\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: ${{ matrix.python-version }}\n          cache: pip                          # caches wheels between runs\n      - run: py -m pip install -e . pytest\n      - run: py -m pytest -v\n",
+          "code": "# Define a matrix test job across multiple Python versions\njobs:\n  test:\n    runs-on: windows-latest\n    # Spawn parallel jobs for Python 3.14 and 3.15\n    strategy:\n      matrix:\n        python-version: [\"3.14\", \"3.15\"]     # one job per version, parallel\n    steps:\n      # Check out repo and configure Python with pip wheel caching\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: ${{ matrix.python-version }}\n          cache: pip                          # caches wheels between runs\n      # Install package with pytest and execute tests\n      - run: py -m pip install -e . pytest\n      - run: py -m pytest -v\n",
           "lang": "yaml",
           "label": "test across versions + cache pip"
         },
@@ -1102,7 +1102,7 @@ registerChapter({
           "h": "Secrets — env vars the safe way"
         },
         {
-          "code": "# Settings → Secrets and variables → Actions → New repository secret\n# Name: HF_TOKEN   (never paste real tokens into the YAML — it's public!)\n- name: Download dataset\n  env:\n    HF_TOKEN: ${{ secrets.HF_TOKEN }}\n  run: py scripts/pull_data.py\n",
+          "code": "# Settings → Secrets and variables → Actions → New repository secret\n# Name: HF_TOKEN   (never paste real tokens into the YAML — it's public!)\n# Inject the encrypted HF_TOKEN secret as an environment variable for this step\n- name: Download dataset\n  env:\n    HF_TOKEN: ${{ secrets.HF_TOKEN }}\n  run: py scripts/pull_data.py\n",
           "lang": "yaml",
           "label": "using a repo secret"
         },
@@ -1167,7 +1167,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 5,
+        "line": 7,
         "guide": {}
       }
     },
@@ -1350,7 +1350,7 @@ registerChapter({
           "setup": "git"
         },
         {
-          "code": "scores = [.94, .94, .92, .91, .81, .83, .81, .79]\nrevs = \"ABCDEFGH\"\nlo, hi = 0, len(scores) - 1\nassert scores[lo] >= .90 > scores[hi]\nwhile hi - lo > 1:\n    mid = (lo + hi) // 2\n    passed = scores[mid] >= .90\n    print(revs[mid], \"pass\" if passed else \"fail\")\n    if passed:\n        lo = mid\n    else:\n        hi = mid\nassert revs[hi] == \"E\"\nprint(\"Inspect\", revs[hi])",
+          "code": "# Simulated evaluation scores across 8 commits (A-H) where E drops below 0.90\nscores = [.94, .94, .92, .91, .81, .83, .81, .79]\nrevs = \"ABCDEFGH\"\n# Initialize binary-search bounds with lo passing (>=0.90) and hi failing (<0.90)\nlo, hi = 0, len(scores) - 1\nassert scores[lo] >= .90 > scores[hi]\n# Narrow the interval until lo and hi are adjacent commits\nwhile hi - lo > 1:\n    mid = (lo + hi) // 2\n    passed = scores[mid] >= .90\n    print(revs[mid], \"pass\" if passed else \"fail\")\n    # Advance lo when mid passes, otherwise pull hi back to mid\n    if passed:\n        lo = mid\n    else:\n        hi = mid\n# Verify hi points to commit E, the first regression\nassert revs[hi] == \"E\"\nprint(\"Inspect\", revs[hi])",
           "lang": "python",
           "label": "lab_git.py",
           "out": "D pass\nF fail\nE fail\nInspect E"
@@ -1405,21 +1405,21 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate [0.94, 0.94, 0.92, 0.91, 0.81, 0.83, 0.81, 0.79] before assigning scores. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Evaluate 'ABCDEFGH' before assigning revs. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Evaluate (0, len(scores) - 1) before assigning (lo, hi). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "3": "The invariant is scores[lo] >= 0.9 > scores[hi]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "4": "Recheck hi - lo > 1 before every iteration. Identify the update or exit that guarantees termination.",
-          "12": "The invariant is revs[hi] == 'E'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "5": "Compute lo + hi and 2 before applying FloorDiv. Track units or tensor dimensions, then write the result beside mid.",
-          "6": "Evaluate scores[mid] >= 0.9 before assigning passed. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Enter this branch only if passed is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "9": "Bind lo to the same object as mid. Rebinding one name and changing a shared object have different effects.",
-          "11": "Bind hi to the same object as mid. Rebinding one name and changing a shared object have different effects."
+          "1": "Evaluate [0.94, 0.94, 0.92, 0.91, 0.81, 0.83, 0.81, 0.79] before assigning scores. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate 'ABCDEFGH' before assigning revs. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "4": "Evaluate (0, len(scores) - 1) before assigning (lo, hi). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "The invariant is scores[lo] >= 0.9 > scores[hi]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "7": "Recheck hi - lo > 1 before every iteration. Identify the update or exit that guarantees termination.",
+          "17": "The invariant is revs[hi] == 'E'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "8": "Compute lo + hi and 2 before applying FloorDiv. Track units or tensor dimensions, then write the result beside mid.",
+          "9": "Evaluate scores[mid] >= 0.9 before assigning passed. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "12": "Enter this branch only if passed is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "13": "Bind lo to the same object as mid. Rebinding one name and changing a shared object have different effects.",
+          "15": "Bind hi to the same object as mid. Rebinding one name and changing a shared object have different effects."
         }
       }
     }

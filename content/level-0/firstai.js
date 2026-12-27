@@ -21,7 +21,7 @@ registerChapter({
     ],
     "give": "Submit your six-row trace, one counterexample and a recommendation for a team with capacity for only three reviews.",
     "review": "Margin one sends three to review and removes the urgent miss on this fixture. A calm but urgent message with a low count can still fail. A review is pending work and must not be counted as an automatic success.",
-    "code": "\"\"\"Triage, with a human review zone. No dependencies.\"\"\"\ncases = [(1,0), (4,1), (5,0), (6,1), (7,0), (9,1)]\ndef classify(n, margin):\n    if abs(n - 5) <= margin:\n        return None\n    return int(n > 5)\nfor margin in (0,1,2):\n    deferred = wrong = missed = 0\n    for count, label in cases:\n        result = classify(count, margin)\n        if result is None:\n            deferred += 1\n        elif result != label:\n            wrong += 1\n            if label == 1:\n                missed += 1\n    print(\"margin\", margin, \"to human\", deferred,\n          \"wrong automatic\", wrong, \"urgent misses\", missed)",
+    "code": "\"\"\"Triage, with a human review zone. No dependencies.\"\"\"\n# Labeled evaluation cases as (message_count, urgent_label)\ncases = [(1,0), (4,1), (5,0), (6,1), (7,0), (9,1)]\n# Defer to human review (None) when within margin of the boundary 5\ndef classify(n, margin):\n    if abs(n - 5) <= margin:\n        return None\n    # Otherwise classify counts above 5 as urgent (1) and below as routine (0)\n    return int(n > 5)\n# Sweep margin widths 0, 1, and 2 to measure human workload vs. errors\nfor margin in (0,1,2):\n    deferred = wrong = missed = 0\n    for count, label in cases:\n        result = classify(count, margin)\n        # Track deferred cases separately from wrong automatic decisions\n        if result is None:\n            deferred += 1\n        elif result != label:\n            wrong += 1\n            # Flag false negatives where an urgent case (1) was labeled routine\n            if label == 1:\n                missed += 1\n    # Report deferral count, automatic mistakes, and missed urgent tickets\n    print(\"margin\", margin, \"to human\", deferred,\n          \"wrong automatic\", wrong, \"urgent misses\", missed)",
     "out": "margin 0 to human 1 wrong automatic 2 urgent misses 1\nmargin 1 to human 3 wrong automatic 1 urgent misses 0\nmargin 2 to human 4 wrong automatic 0 urgent misses 0"
   },
   "lessons": [
@@ -61,7 +61,7 @@ registerChapter({
           "h": "Predict the result"
         },
         {
-          "code": "value = \"2\"\nprint(type(value))\nprint(int(value) + 3)\nprint(value + str(3))",
+          "code": "# Store a numeric digit as a string rather than an int\nvalue = \"2\"\n# Inspect the runtime type (<class 'str'>)\nprint(type(value))\n# Convert text to an integer before arithmetic addition\nprint(int(value) + 3)\n# Convert the integer to a string to concatenate instead of adding\nprint(value + str(3))",
           "lang": "python",
           "label": "Read from top to bottom",
           "out": "<class 'str'>\n5\n23"
@@ -105,12 +105,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 0,
+        "line": 1,
         "guide": {
-          "0": "Evaluate '2' before assigning value. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate '2' before assigning value. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -150,7 +150,7 @@ registerChapter({
           "h": "Predict the result"
         },
         {
-          "code": "line = \"billing:invoice:late\"\nprint(line.split(\":\"))\nprint(line.split(\":\", 1))\nprint(\"unknown\".split(\":\", 1))",
+          "code": "# Define a colon-delimited log string with three segments\nline = \"billing:invoice:late\"\n# Split on every colon into a three-element list\nprint(line.split(\":\"))\n# Limit to one split so only the prefix is separated\nprint(line.split(\":\", 1))\n# Return a one-element list when the delimiter is absent\nprint(\"unknown\".split(\":\", 1))",
           "lang": "python",
           "label": "Read from top to bottom",
           "out": "['billing', 'invoice', 'late']\n['billing', 'invoice:late']\n['unknown']"
@@ -194,12 +194,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 0,
+        "line": 1,
         "guide": {
-          "0": "Evaluate 'billing:invoice:late' before assigning line. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "2": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate 'billing:invoice:late' before assigning line. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -239,7 +239,7 @@ registerChapter({
           "h": "Predict the result"
         },
         {
-          "code": "routine = 2\nurgent = 8\nnew = 7\na = abs(new - routine)\nb = abs(new - urgent)\nprint(a, b)\nif a == b:\n    print(\"review\")\nelif a < b:\n    print(\"routine\")\nelse:\n    print(\"urgent\")",
+          "code": "# Set reference centroids for routine (2) and urgent (8) tickets\nroutine = 2\nurgent = 8\nnew = 7\n# Compute absolute distances from the new count to each class center\na = abs(new - routine)\nb = abs(new - urgent)\nprint(a, b)\n# Route equidistant inputs to human review, otherwise pick the closer class\nif a == b:\n    print(\"review\")\nelif a < b:\n    print(\"routine\")\nelse:\n    print(\"urgent\")",
           "lang": "python",
           "label": "Read from top to bottom",
           "out": "5 1\nurgent"
@@ -283,19 +283,19 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate 2 before assigning routine. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Evaluate 8 before assigning urgent. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Evaluate 7 before assigning new. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "3": "Evaluate the arguments to abs and call it before binding a. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to abs and call it before binding b. Check the returned type. A function that mutates in place may return None.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "6": "Enter this branch only if a == b is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "1": "Evaluate 2 before assigning routine. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Evaluate 8 before assigning urgent. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Evaluate 7 before assigning new. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Evaluate the arguments to abs and call it before binding a. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to abs and call it before binding b. Check the returned type. A function that mutates in place may return None.",
           "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "8": "Enter this branch only if a < b is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "9": "Enter this branch only if a == b is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Enter this branch only if a < b is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -396,7 +396,7 @@ registerChapter({
         },
         {
           "lang": "python",
-          "code": "row = (6, 1)\ncount, actual = row\nroutine_distance = abs(count - 2)\nurgent_distance = abs(count - 8)\ncloser = urgent_distance < routine_distance\npredicted = int(closer)\nprint(count, actual, closer, predicted)\nprint(int(predicted == actual))",
+          "code": "# Represent one labeled example as (message_count, actual_class)\nrow = (6, 1)\ncount, actual = row\n# Measure distance from this example to the routine (2) and urgent (8) centers\nroutine_distance = abs(count - 2)\nurgent_distance = abs(count - 8)\n# Predict class 1 (urgent) only when urgent_distance is strictly smaller\ncloser = urgent_distance < routine_distance\npredicted = int(closer)\n# Print raw features, predicted label, and 1 if the prediction matches actual\nprint(count, actual, closer, predicted)\nprint(int(predicted == actual))",
           "label": "One row, one point",
           "out": "6 1 True 1\n1"
         },
@@ -410,7 +410,7 @@ registerChapter({
         },
         {
           "lang": "python",
-          "code": "count = 5\nleft = abs(count - 2)\nright = abs(count - 8)\nprint(left, right)\nprint(\"review\" if left == right else \"choose the nearer class\")\nprint(\"urgent\" if right < left else \"routine\")\nassert left == right and not right < left",
+          "code": "# Test the tie case where count=5 is equidistant from 2 and 8\ncount = 5\nleft = abs(count - 2)\nright = abs(count - 8)\n# Verify both distances equal 3 before applying the tie-breaking rule\nprint(left, right)\nprint(\"review\" if left == right else \"choose the nearer class\")\n# Strict inequality defaults ties to routine when not handled separately\nprint(\"urgent\" if right < left else \"routine\")\nassert left == right and not right < left",
           "label": "Tie policy · read the value before if as the result when true",
           "out": "3 3\nreview\nroutine"
         },
@@ -421,7 +421,7 @@ registerChapter({
           "setup": "firstai"
         },
         {
-          "code": "routine, urgent = 2, 8\ntests = [(1,0),(3,0),(6,1),(7,0),(9,1)]\ncorrect = 0\nbaseline = 0\nfor count, actual in tests:\n    predicted = int(abs(count-urgent) < abs(count-routine))\n    correct += int(predicted == actual)\n    baseline += int(actual == 0)\n    print(count, predicted, actual)\nprint(\"model\", correct, \"baseline\", baseline)",
+          "code": "# Set class centers and a small test set of (count, actual_label) pairs\nroutine, urgent = 2, 8\ntests = [(1,0),(3,0),(6,1),(7,0),(9,1)]\n# Initialize accuracy counters for the nearest-center model and an all-zero baseline\ncorrect = 0\nbaseline = 0\nfor count, actual in tests:\n    # Predict 1 if closer to urgent, then update model and always-routine hit counts\n    predicted = int(abs(count-urgent) < abs(count-routine))\n    correct += int(predicted == actual)\n    baseline += int(actual == 0)\n    print(count, predicted, actual)\n# Compare total correct predictions against the majority-class baseline\nprint(\"model\", correct, \"baseline\", baseline)",
           "lang": "python",
           "label": "Reference solution · run and modify",
           "out": "1 0 0\n3 0 0\n6 1 1\n7 1 0\n9 1 1\nmodel 4 baseline 3"
@@ -471,16 +471,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate (6, 1) before assigning row. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Bind (count, actual) to the same object as row. Rebinding one name and changing a shared object have different effects.",
-          "2": "Evaluate the arguments to abs and call it before binding routine_distance. Check the returned type. A function that mutates in place may return None.",
-          "3": "Evaluate the arguments to abs and call it before binding urgent_distance. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate urgent_distance < routine_distance before assigning closer. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "5": "Evaluate the arguments to int and call it before binding predicted. Check the returned type. A function that mutates in place may return None.",
-          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate (6, 1) before assigning row. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind (count, actual) to the same object as row. Rebinding one name and changing a shared object have different effects.",
+          "4": "Evaluate the arguments to abs and call it before binding routine_distance. Check the returned type. A function that mutates in place may return None.",
+          "5": "Evaluate the arguments to abs and call it before binding urgent_distance. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate urgent_distance < routine_distance before assigning closer. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Evaluate the arguments to int and call it before binding predicted. Check the returned type. A function that mutates in place may return None.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     }

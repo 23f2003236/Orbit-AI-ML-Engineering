@@ -55,7 +55,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Time a local request with httpx",
-          "code": "import httpx, time\nwith httpx.Client(base_url=\"http://127.0.0.1:8000\", timeout=3) as client:\n    for _ in range(3):\n        start = time.perf_counter()\n        r = client.get(\"/ready\")\n        print(r.status_code, round(1000*(time.perf_counter()-start),2),\n              r.headers.get(\"x-handler-ms\"))"
+          "code": "# Reuse one HTTP connection pool to time three /ready GET requests\nimport httpx, time\nwith httpx.Client(base_url=\"http://127.0.0.1:8000\", timeout=3) as client:\n    for _ in range(3):\n        # Measure round-trip client latency alongside server x-handler-ms\n        start = time.perf_counter()\n        r = client.get(\"/ready\")\n        # Log HTTP status, client elapsed ms, and server handler time\n        print(r.status_code, round(1000*(time.perf_counter()-start),2),\n              r.headers.get(\"x-handler-ms\"))"
         },
         {
           "stage": "ADVANCED"
@@ -106,12 +106,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "2": "Bind _ to each item of range(3). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "3": "Evaluate the arguments to time.perf_counter and call it before binding start. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to client.get and call it before binding r. Check the returned type. A function that mutates in place may return None.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "3": "Bind _ to each item of range(3). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "5": "Evaluate the arguments to time.perf_counter and call it before binding start. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to client.get and call it before binding r. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -260,7 +260,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Illustrative retry decision for a replay-safe operation",
-          "code": "from random import Random\nrng = Random(12)\ndef delay(status, attempt, remaining):\n    if status not in {429,502,503,504} or attempt >= 3:\n        return None\n    wait = rng.uniform(0,min(4,0.25*2**attempt))\n    return wait if wait < remaining else None\n\nprint(delay(503,0,2), delay(422,0,2))"
+          "code": "# Compute jittered exponential backoff for transient 429/5xx statuses\nfrom random import Random\nrng = Random(12)\ndef delay(status, attempt, remaining):\n    # Stop retrying on non-retryable codes, attempt limit, or low budget\n    if status not in {429,502,503,504} or attempt >= 3:\n        return None\n    # Apply full-jitter exponential backoff capped at 4 seconds\n    wait = rng.uniform(0,min(4,0.25*2**attempt))\n    return wait if wait < remaining else None\n\nprint(delay(503,0,2), delay(422,0,2))"
         },
         {
           "stage": "ADVANCED"
@@ -311,14 +311,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate the arguments to Random and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Enter this branch only if status not in {429, 502, 503, 504} or attempt >= 3 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "5": "Evaluate the arguments to rng.uniform and call it before binding wait. Check the returned type. A function that mutates in place may return None.",
-          "6": "Return wait if wait < remaining else None to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "4": "Return None to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "2": "Evaluate the arguments to Random and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Enter this branch only if status not in {429, 502, 503, 504} or attempt >= 3 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "8": "Evaluate the arguments to rng.uniform and call it before binding wait. Check the returned type. A function that mutates in place may return None.",
+          "9": "Return wait if wait < remaining else None to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "6": "Return None to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     },
@@ -367,7 +367,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "QueueWise client · requires httpx",
-          "code": "import httpx\nr = httpx.post(\"http://127.0.0.1:8000/v1/predict\",\n    json={\"wait_minutes\":42,\"repeats\":2},\n    headers={\"Accept\":\"application/json\"}, timeout=3)\nr.raise_for_status()\nassert r.headers[\"content-type\"].split(\";\")[0]==\"application/json\"\ndata = r.json()\nassert type(data[\"review\"]) is bool\nprint(r.headers[\"x-request-id\"], data)"
+          "code": "# POST JSON ticket payload with explicit Accept header and 3s timeout\nimport httpx\nr = httpx.post(\"http://127.0.0.1:8000/v1/predict\",\n    json={\"wait_minutes\":42,\"repeats\":2},\n    # Send explicit JSON Accept header and 3-second request timeout\n    headers={\"Accept\":\"application/json\"}, timeout=3)\n# Verify 2xx status, JSON Content-Type, boolean field, and trace ID\nr.raise_for_status()\nassert r.headers[\"content-type\"].split(\";\")[0]==\"application/json\"\ndata = r.json()\n# Verify boolean schema field and print server X-Request-ID\nassert type(data[\"review\"]) is bool\nprint(r.headers[\"x-request-id\"], data)"
         },
         {
           "stage": "ADVANCED"
@@ -418,14 +418,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate the arguments to httpx.post and call it before binding r. Check the returned type. A function that mutates in place may return None.",
-          "4": "Call r.raise_for_status and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "5": "The invariant is r.headers['content-type'].split(';')[0] == 'application/json'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "6": "Evaluate the arguments to r.json and call it before binding data. Check the returned type. A function that mutates in place may return None.",
-          "7": "The invariant is type(data['review']) is bool. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "2": "Evaluate the arguments to httpx.post and call it before binding r. Check the returned type. A function that mutates in place may return None.",
+          "7": "Call r.raise_for_status and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "8": "The invariant is r.headers['content-type'].split(';')[0] == 'application/json'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "9": "Evaluate the arguments to r.json and call it before binding data. Check the returned type. A function that mutates in place may return None.",
+          "11": "The invariant is type(data['review']) is bool. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -574,7 +574,7 @@ registerChapter({
         {
           "lang": "javascript",
           "label": "Postman · Scripts → Post-response for the valid case",
-          "code": "pm.test(\"Known ticket\", function () {\n  pm.response.to.have.status(200);\n  const value = pm.response.json();\n  pm.expect(value.score).to.be.closeTo(0.33644, 0.00001);\n  pm.expect(value.review).to.eql(true);\n  pm.expect(value.version).to.eql(\"qw-1\");\n  pm.expect(pm.response.headers.has(\"X-Request-ID\")).to.eql(true);\n});"
+          "code": "// Assert status, score tolerance, review flag, version, and trace header\npm.test(\"Known ticket\", function () {\n  pm.response.to.have.status(200);\n  const value = pm.response.json();\n  // Verify numeric score tolerance and correlation header presence\n  pm.expect(value.score).to.be.closeTo(0.33644, 0.00001);\n  pm.expect(value.review).to.eql(true);\n  // Assert expected model version and X-Request-ID response header\n  pm.expect(value.version).to.eql(\"qw-1\");\n  pm.expect(pm.response.headers.has(\"X-Request-ID\")).to.eql(true);\n});"
         },
         {
           "stage": "ADVANCED"
@@ -625,7 +625,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 2,
+        "line": 3,
         "guide": {}
       }
     },
@@ -674,7 +674,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Inspect the live local OpenAPI document",
-          "code": "import httpx\ndoc = httpx.get(\"http://127.0.0.1:8000/openapi.json\",timeout=3).json()\noperation = doc[\"paths\"][\"/v1/predict\"][\"post\"]\nprint(doc[\"info\"][\"version\"], sorted(operation[\"responses\"]))\nprint(doc[\"components\"][\"schemas\"][\"Ticket\"][\"required\"])"
+          "code": "# Fetch live OpenAPI schema to inspect API version, responses, and fields\nimport httpx\ndoc = httpx.get(\"http://127.0.0.1:8000/openapi.json\",timeout=3).json()\noperation = doc[\"paths\"][\"/v1/predict\"][\"post\"]\n# Print documented response codes and required Ticket schema properties\nprint(doc[\"info\"][\"version\"], sorted(operation[\"responses\"]))\nprint(doc[\"components\"][\"schemas\"][\"Ticket\"][\"required\"])"
         },
         {
           "stage": "ADVANCED"
@@ -725,12 +725,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate the arguments to httpx.get('http://127.0.0.1:8000/openapi.json', timeout=3).json and call it before binding doc. Check the returned type. A function that mutates in place may return None.",
-          "2": "Evaluate doc['paths']['/v1/predict']['post'] before assigning operation. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "3": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "2": "Evaluate the arguments to httpx.get('http://127.0.0.1:8000/openapi.json', timeout=3).json and call it before binding doc. Check the returned type. A function that mutates in place may return None.",
+          "3": "Evaluate doc['paths']['/v1/predict']['post'] before assigning operation. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -779,7 +779,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Token bucket simulation · time in seconds",
-          "code": "tokens, last = 3.0, 0.0\nfor now in [0,0,0,0,1]:\n    tokens = min(3.0,tokens+(now-last))\n    last = now\n    allowed = tokens >= 1\n    if allowed:\n        tokens -= 1\n    print(now, allowed, tokens)"
+          "code": "# Simulate a token-bucket rate limiter (capacity 3, refill 1 token/sec)\ntokens, last = 3.0, 0.0\nfor now in [0,0,0,0,1]:\n    # Refill bucket up to 3.0 capacity based on elapsed seconds\n    tokens = min(3.0,tokens+(now-last))\n    last = now\n    # Consume one token per admitted request and print remaining balance\n    allowed = tokens >= 1\n    if allowed:\n        tokens -= 1\n    # Emit timestamp, admission decision, and remaining token count\n    print(now, allowed, tokens)"
         },
         {
           "stage": "ADVANCED"
@@ -830,16 +830,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate (3.0, 0.0) before assigning (tokens, last). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Bind now to each item of [0, 0, 0, 0, 1]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "2": "Evaluate the arguments to min and call it before binding tokens. Check the returned type. A function that mutates in place may return None.",
-          "3": "Bind last to the same object as now. Rebinding one name and changing a shared object have different effects.",
-          "4": "Evaluate tokens >= 1 before assigning allowed. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "5": "Enter this branch only if allowed is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "6": "Update tokens using 1. Compare before and after. Mutable objects may also change through another reference."
+          "1": "Evaluate (3.0, 0.0) before assigning (tokens, last). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind now to each item of [0, 0, 0, 0, 1]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "4": "Evaluate the arguments to min and call it before binding tokens. Check the returned type. A function that mutates in place may return None.",
+          "5": "Bind last to the same object as now. Rebinding one name and changing a shared object have different effects.",
+          "7": "Evaluate tokens >= 1 before assigning allowed. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "8": "Enter this branch only if allowed is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Update tokens using 1. Compare before and after. Mutable objects may also change through another reference."
         }
       }
     },
@@ -885,7 +885,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "lab_rest.py",
-          "code": "import json\nreceipts = {}\ndef submit(owner,key,body):\n    identity = (owner,key)\n    payload = json.dumps(body,sort_keys=True,allow_nan=False)\n    if identity in receipts:\n        old,job = receipts[identity]\n        return (200,job) if old==payload else (409,None)\n    job = len(receipts)+1\n    receipts[identity] = payload,job\n    return 201,job\n\nresults = [submit(\"a\",17,{\"file\":\"A\"}),submit(\"a\",17,{\"file\":\"A\"}),\n           submit(\"a\",17,{\"file\":\"B\"}),submit(\"b\",17,{\"file\":\"A\"})]\nassert results==[(201,1),(200,1),(409,None),(201,2)]\nprint(results)",
+          "code": "# Implement idempotent job submission keyed by (owner, idempotency_key)\nimport json\nreceipts = {}\n# Canonicalize JSON body deterministically for conflict comparison\ndef submit(owner,key,body):\n    identity = (owner,key)\n    payload = json.dumps(body,sort_keys=True,allow_nan=False)\n    # Return 200 on exact replay or 409 if the same key carries new body\n    if identity in receipts:\n        old,job = receipts[identity]\n        return (200,job) if old==payload else (409,None)\n    # Generate sequential job ID for unseen (owner, key) requests\n    job = len(receipts)+1\n    # Assign job ID on first submission and verify tenant/conflict cases\n    receipts[identity] = payload,job\n    return 201,job\n\n# Test initial create, exact replay, body conflict, and second tenant\nresults = [submit(\"a\",17,{\"file\":\"A\"}),submit(\"a\",17,{\"file\":\"A\"}),\n           submit(\"a\",17,{\"file\":\"B\"}),submit(\"b\",17,{\"file\":\"A\"})]\n# Verify expected HTTP status codes and assigned job IDs\nassert results==[(201,1),(200,1),(409,None),(201,2)]\nprint(results)",
           "out": "[(201, 1), (200, 1), (409, None), (201, 2)]"
         },
         {
@@ -934,20 +934,20 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate {} before assigning receipts. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "12": "Evaluate [submit('a', 17, {'file': 'A'}), submit('a', 17, {'file': 'A'})… before assigning results. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "14": "The invariant is results == [(201, 1), (200, 1), (409, None), (201, 2)]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Evaluate (owner, key) before assigning identity. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Evaluate the arguments to json.dumps and call it before binding payload. Check the returned type. A function that mutates in place may return None.",
-          "5": "Enter this branch only if identity in receipts is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "8": "Compute len(receipts) and 1 before applying Add. Track units or tensor dimensions, then write the result beside job.",
-          "9": "Evaluate (payload, job) before assigning receipts[identity]. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "10": "Return (201, job) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "6": "Evaluate receipts[identity] before assigning (old, job). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "7": "Return (200, job) if old == payload else (409, None) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
+          "2": "Evaluate {} before assigning receipts. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Evaluate [submit('a', 17, {'file': 'A'}), submit('a', 17, {'file': 'A'})… before assigning results. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "21": "The invariant is results == [(201, 1), (200, 1), (409, None), (201, 2)]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "22": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Evaluate (owner, key) before assigning identity. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Evaluate the arguments to json.dumps and call it before binding payload. Check the returned type. A function that mutates in place may return None.",
+          "8": "Enter this branch only if identity in receipts is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "12": "Compute len(receipts) and 1 before applying Add. Track units or tensor dimensions, then write the result beside job.",
+          "14": "Evaluate (payload, job) before assigning receipts[identity]. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "15": "Return (201, job) to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "9": "Evaluate receipts[identity] before assigning (old, job). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Return (200, job) if old == payload else (409, None) to the caller. Execution leaves this function immediately. Which input would take a different exit?"
         }
       }
     }

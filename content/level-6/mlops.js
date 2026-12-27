@@ -158,7 +158,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Optional · install mlflow and run from QueueWise",
-          "code": "import json, mlflow\nfrom pathlib import Path\nmlflow.set_tracking_uri(\"sqlite:///runs.db\")\nmlflow.set_experiment(\"queuewise-lab\")\nm = json.loads(Path(\"model.json\").read_text())\nwith mlflow.start_run(run_name=\"seed-29\"):\n    mlflow.log_params({\"seed\":29, \"cutoff\":m[\"cutoff\"]})\n    mlflow.set_tag(\"dataset\",\"synthetic-v1\")\n    mlflow.log_metrics(m[\"report\"][\"validation\"])\n    mlflow.log_artifact(\"model.json\")"
+          "code": "# Point MLflow tracking to local SQLite store and load saved model JSON\nimport json, mlflow\nfrom pathlib import Path\nmlflow.set_tracking_uri(\"sqlite:///runs.db\")\n# Select MLflow experiment and load local model metrics\nmlflow.set_experiment(\"queuewise-lab\")\nm = json.loads(Path(\"model.json\").read_text())\n# Log hyperparameters, dataset tag, validation metrics, and artifact\nwith mlflow.start_run(run_name=\"seed-29\"):\n    mlflow.log_params({\"seed\":29, \"cutoff\":m[\"cutoff\"]})\n    mlflow.set_tag(\"dataset\",\"synthetic-v1\")\n    # Record validation metrics and attach model.json as run artifact\n    mlflow.log_metrics(m[\"report\"][\"validation\"])\n    mlflow.log_artifact(\"model.json\")"
         },
         {
           "stage": "ADVANCED"
@@ -210,15 +210,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 4,
+        "line": 6,
         "guide": {
-          "2": "Call mlflow.set_tracking_uri and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "3": "Call mlflow.set_experiment and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "4": "Evaluate the arguments to json.loads and call it before binding m. Check the returned type. A function that mutates in place may return None.",
-          "6": "Call mlflow.log_params and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "7": "Call mlflow.set_tag and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "8": "Call mlflow.log_metrics and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "9": "Call mlflow.log_artifact and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "3": "Call mlflow.set_tracking_uri and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "5": "Call mlflow.set_experiment and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Evaluate the arguments to json.loads and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "9": "Call mlflow.log_params and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "10": "Call mlflow.set_tag and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Call mlflow.log_metrics and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Call mlflow.log_artifact and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       }
     },
@@ -267,7 +267,7 @@ registerChapter({
         {
           "lang": "powershell",
           "label": "Optional · use a fresh Git repository with DVC installed",
-          "code": "git init\ndvc init\nSet-Content -Path tickets.csv -Value @(\"wait_minutes,repeats\",\"42,2\",\"10,0\")\ndvc add tickets.csv\ngit status --short\ngit add tickets.csv.dvc .gitignore\n# After configuring a permitted DVC remote:\n# dvc push\n# On a fresh checkout with access:\n# dvc pull"
+          "code": "# Initialize Git and DVC, then create a sample CSV dataset\ngit init\ndvc init\nSet-Content -Path tickets.csv -Value @(\"wait_minutes,repeats\",\"42,2\",\"10,0\")\n# Track tickets.csv with DVC and stage .dvc pointer and .gitignore\ndvc add tickets.csv\ngit status --short\ngit add tickets.csv.dvc .gitignore\n# After configuring a permitted DVC remote:\n# dvc push\n# On a fresh checkout with access:\n# dvc pull"
         },
         {
           "stage": "ADVANCED"
@@ -318,7 +318,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 2,
+        "line": 3,
         "guide": {}
       }
     },
@@ -367,7 +367,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "MLflow example · requires a configured registry and existing version",
-          "code": "from mlflow import MlflowClient\nclient = MlflowClient()\n# Example only in an authorized development registry:\n# client.set_registered_model_alias(\"queuewise\",\"candidate\",\"12\")\nm = client.get_model_version_by_alias(\"queuewise\",\"candidate\")\nprint(m.name, m.version, m.run_id)"
+          "code": "# Connect to MLflow Registry and fetch version aliased as \"candidate\"\nfrom mlflow import MlflowClient\nclient = MlflowClient()\n# Example only in an authorized development registry:\n# client.set_registered_model_alias(\"queuewise\",\"candidate\",\"12\")\n# Resolve alias to concrete version number and source run ID\nm = client.get_model_version_by_alias(\"queuewise\",\"candidate\")\nprint(m.name, m.version, m.run_id)"
         },
         {
           "stage": "ADVANCED"
@@ -418,11 +418,11 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate the arguments to MlflowClient and call it before binding client. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to client.get_model_version_by_alias and call it before binding m. Check the returned type. A function that mutates in place may return None.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "2": "Evaluate the arguments to MlflowClient and call it before binding client. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to client.get_model_version_by_alias and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -471,7 +471,7 @@ registerChapter({
         {
           "lang": "yaml",
           "label": "Repository root · .github/workflows/test.yml",
-          "code": "name: QueueWise checks\non: [push, pull_request]\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.13\"\n      - run: python -m pip install -r requirements-test.txt\n      - run: python -m unittest -v\n      - run: docker build -t queuewise:test ."
+          "code": "# Trigger read-only CI workflow on pushes and pull requests\nname: QueueWise checks\non: [push, pull_request]\n# Restrict GITHUB_TOKEN permissions to read-only contents\npermissions:\n  contents: read\njobs:\n  # Check out repository and configure Python 3.13 on Ubuntu runner\n  test:\n    runs-on: ubuntu-latest\n    # Check out repository sources before configuring Python\n    steps:\n      - uses: actions/checkout@v4\n      # Pin Python 3.13 toolchain in the CI workflow job\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.13\"\n      # Install test dependencies, run unit tests, and build Docker image\n      - run: python -m pip install -r requirements-test.txt\n      - run: python -m unittest -v\n      - run: docker build -t queuewise:test ."
         },
         {
           "stage": "ADVANCED"
@@ -522,7 +522,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -571,7 +571,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Two-bin drift calculation · standard library",
-          "code": "def tv(a,b):\n    if min(a+b)<0 or not sum(a) or not sum(b):\n        raise ValueError(\"Need two nonempty histograms\")\n    p,q = sum(a),sum(b)\n    return sum(abs(x/p-y/q) for x,y in zip(a,b,strict=True))/2\nprint(round(tv([80,20],[50,50]),2))\nprint(tv([80,20],[160,40]))"
+          "code": "# Compute total variation distance between two non-empty histograms\ndef tv(a,b):\n    if min(a+b)<0 or not sum(a) or not sum(b):\n        raise ValueError(\"Need two nonempty histograms\")\n    # Normalize counts to probabilities and sum half the L1 difference\n    p,q = sum(a),sum(b)\n    return sum(abs(x/p-y/q) for x,y in zip(a,b,strict=True))/2\n# Test shifted distribution vs identical scale-invariant proportions\nprint(round(tv([80,20],[50,50]),2))\nprint(tv([80,20],[160,40]))"
         },
         {
           "stage": "ADVANCED"
@@ -604,7 +604,7 @@ registerChapter({
           "p": "Run a scheduled job after each label delivery. Reconcile late data against the same feature query and training cutoff. Trigger a candidate only after the minimum number of mature labels is present. Pause on schema drift and route performance drops to investigation. A retraining trigger does not grant release approval."
         },
         {
-          "code": "def schedule(revision, trained, schema_ok, mature, loss_delta):\n    if not schema_ok:\n        return \"quarantine\"\n    if revision in trained or mature < 100:\n        return \"wait\"\n    return \"shadow retrain\" if loss_delta > .05 else \"monitor\"\nfor args in [(\"v2\",False,120,.2),(\"v2\",True,99,.2),(\"v2\",True,120,.2),(\"v1\",True,120,.2)]:\n    print(schedule(args[0],{\"v1\"},*args[1:]))",
+          "code": "# Choose retraining action from schema validity, maturity, and drift\ndef schedule(revision, trained, schema_ok, mature, loss_delta):\n    if not schema_ok:\n        return \"quarantine\"\n    # Hold retraining if revision is already trained or sample is small\n    if revision in trained or mature < 100:\n        return \"wait\"\n    return \"shadow retrain\" if loss_delta > .05 else \"monitor\"\n# Exercise quarantine, wait, shadow retrain, and monitor branches\nfor args in [(\"v2\",False,120,.2),(\"v2\",True,99,.2),(\"v2\",True,120,.2),(\"v1\",True,120,.2)]:\n    print(schedule(args[0],{\"v1\"},*args[1:]))",
           "label": "Automate a retraining decision",
           "lang": "python",
           "verify": "run",
@@ -639,14 +639,14 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "1": "Enter this branch only if min(a + b) < 0 or not sum(a) or (not sum(b)) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "3": "Evaluate (sum(a), sum(b)) before assigning (p, q). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Return sum((abs(x / p - y / q) for x, y in zip(a, b, strict=True))) / 2 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "2": "Stop the normal path with ValueError('Need two nonempty histograms'). Follow the nearest matching handler and check what state has already been written."
+          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "2": "Enter this branch only if min(a + b) < 0 or not sum(a) or (not sum(b)) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "5": "Evaluate (sum(a), sum(b)) before assigning (p, q). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Return sum((abs(x / p - y / q) for x, y in zip(a, b, strict=True))) / 2 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "3": "Stop the normal path with ValueError('Need two nonempty histograms'). Follow the nearest matching handler and check what state has already been written."
         }
       },
       "appliedQuiz": true
@@ -696,7 +696,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Count bad requests against an illustrative objective",
-          "code": "from fractions import Fraction\neligible = 20000\nallowed = int(eligible*Fraction(5,1000))\nbad = 50+30-10\nprint(\"Allowed\",allowed,\"remaining\",allowed-bad)\nprint(\"Good fraction\",1-bad/eligible)"
+          "code": "# Compute 99.5% SLO error budget and remaining allowance exactly\nfrom fractions import Fraction\neligible = 20000\nallowed = int(eligible*Fraction(5,1000))\n# Subtract overlapping failures and report remaining budget and good rate\nbad = 50+30-10\nprint(\"Allowed\",allowed,\"remaining\",allowed-bad)\nprint(\"Good fraction\",1-bad/eligible)"
         },
         {
           "stage": "ADVANCED"
@@ -747,13 +747,13 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "1": "Evaluate 20000 before assigning eligible. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "2": "Evaluate the arguments to int and call it before binding allowed. Check the returned type. A function that mutates in place may return None.",
-          "3": "Compute 50 + 30 and 10 before applying Sub. Track units or tensor dimensions, then write the result beside bad.",
-          "4": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "2": "Evaluate 20000 before assigning eligible. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "3": "Evaluate the arguments to int and call it before binding allowed. Check the returned type. A function that mutates in place may return None.",
+          "5": "Compute 50 + 30 and 10 before applying Sub. Track units or tensor dimensions, then write the result beside bad.",
+          "6": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -802,7 +802,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "Run in QueueWise after generating model.json",
-          "code": "from pathlib import Path\nimport hashlib, json, platform\nfrom model import score\nraw = Path(\"model.json\").read_bytes()\nm = json.loads(raw)\nresult = score(m,42,2)\nassert abs(result[\"score\"]-0.33644)<1e-5\nassert result[\"review\"] and result[\"version\"]==\"qw-1\"\nprint(platform.python_version(), hashlib.sha256(raw).hexdigest())\nprint(result)"
+          "code": "# Read raw artifact bytes for deterministic SHA-256 and score checks\nfrom pathlib import Path\nimport hashlib, json, platform\nfrom model import score\n# Read raw artifact bytes to hash exact serialized contents\nraw = Path(\"model.json\").read_bytes()\nm = json.loads(raw)\n# Assert reference prediction parity and print Python version + digest\nresult = score(m,42,2)\nassert abs(result[\"score\"]-0.33644)<1e-5\nassert result[\"review\"] and result[\"version\"]==\"qw-1\"\n# Output Python runtime version and SHA-256 artifact checksum\nprint(platform.python_version(), hashlib.sha256(raw).hexdigest())\nprint(result)"
         },
         {
           "stage": "ADVANCED"
@@ -853,15 +853,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 3,
+        "line": 5,
         "guide": {
-          "3": "Evaluate the arguments to Path('model.json').read_bytes and call it before binding raw. Check the returned type. A function that mutates in place may return None.",
-          "4": "Evaluate the arguments to json.loads and call it before binding m. Check the returned type. A function that mutates in place may return None.",
-          "5": "Evaluate the arguments to score and call it before binding result. Check the returned type. A function that mutates in place may return None.",
-          "6": "The invariant is abs(result['score'] - 0.33644) < 1e-05. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "7": "The invariant is result['review'] and result['version'] == 'qw-1'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Evaluate the arguments to Path('model.json').read_bytes and call it before binding raw. Check the returned type. A function that mutates in place may return None.",
+          "6": "Evaluate the arguments to json.loads and call it before binding m. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to score and call it before binding result. Check the returned type. A function that mutates in place may return None.",
+          "9": "The invariant is abs(result['score'] - 0.33644) < 1e-05. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "10": "The invariant is result['review'] and result['version'] == 'qw-1'. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -907,7 +907,7 @@ registerChapter({
         {
           "lang": "python",
           "label": "lab_mlops.py",
-          "code": "import math\ndef review(record):\n    failures = []\n    for key,limit in [(\"cost\",55),(\"p95_ms\",200)]:\n        x = record.get(key)\n        if type(x) not in (int,float) or not math.isfinite(x) or x<0:\n            failures.append(\"invalid \"+key)\n        elif x>limit:\n            failures.append(\"limit \"+key)\n    if record.get(\"parity\") is not True:\n        failures.append(\"parity\")\n    return failures\n\nfor ms in [220,None,180,float(\"nan\")]:\n    result = review(dict(cost=50,p95_ms=ms,parity=True))\n    print(ms,result or \"eligible\")\nassert review(dict(cost=50,p95_ms=180,parity=True))==[]",
+          "code": "# Validate numeric metrics, upper limits, and parity before promotion\nimport math\ndef review(record):\n    failures = []\n    # Iterate over required numeric metrics and upper thresholds\n    for key,limit in [(\"cost\",55),(\"p95_ms\",200)]:\n        # Reject missing, non-numeric, negative, NaN/Inf, or over-limit metrics\n        x = record.get(key)\n        if type(x) not in (int,float) or not math.isfinite(x) or x<0:\n            failures.append(\"invalid \"+key)\n        # Flag metrics exceeding allowed cost or p95 latency ceiling\n        elif x>limit:\n            failures.append(\"limit \"+key)\n    # Require exact True serving parity before clearing promotion\n    if record.get(\"parity\") is not True:\n        failures.append(\"parity\")\n    return failures\n\n# Test latency breach, None, valid candidate, and NaN rejection\nfor ms in [220,None,180,float(\"nan\")]:\n    result = review(dict(cost=50,p95_ms=ms,parity=True))\n    print(ms,result or \"eligible\")\n# Confirm a valid candidate produces an empty failure list\nassert review(dict(cost=50,p95_ms=180,parity=True))==[]",
           "out": "220 ['limit p95_ms']\nNone ['invalid p95_ms']\n180 eligible\nnan ['invalid p95_ms']"
         },
         {
@@ -956,22 +956,22 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 2,
+        "line": 3,
         "guide": {
-          "13": "Bind ms to each item of [220, None, 180, float('nan')]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "16": "The invariant is review(dict(cost=50, p95_ms=180, parity=True)) == []. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "2": "Evaluate [] before assigning failures. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "3": "Bind (key, limit) to each item of [('cost', 55), ('p95_ms', 200)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "9": "Enter this branch only if record.get('parity') is not True is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "11": "Return failures to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "14": "Evaluate the arguments to review and call it before binding result. Check the returned type. A function that mutates in place may return None.",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "4": "Evaluate the arguments to record.get and call it before binding x. Check the returned type. A function that mutates in place may return None.",
-          "5": "Enter this branch only if type(x) not in (int, float) or not math.isfinite(x) or x < 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "10": "Call failures.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "6": "Call failures.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "7": "Enter this branch only if x > limit is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "8": "Call failures.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "19": "Bind ms to each item of [220, None, 180, float('nan')]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "23": "The invariant is review(dict(cost=50, p95_ms=180, parity=True)) == []. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "3": "Evaluate [] before assigning failures. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "5": "Bind (key, limit) to each item of [('cost', 55), ('p95_ms', 200)]. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "14": "Enter this branch only if record.get('parity') is not True is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "16": "Return failures to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "20": "Evaluate the arguments to review and call it before binding result. Check the returned type. A function that mutates in place may return None.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "7": "Evaluate the arguments to record.get and call it before binding x. Check the returned type. A function that mutates in place may return None.",
+          "8": "Enter this branch only if type(x) not in (int, float) or not math.isfinite(x) or x < 0 is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "15": "Call failures.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Call failures.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "11": "Enter this branch only if x > limit is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "12": "Call failures.append and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       }
     }

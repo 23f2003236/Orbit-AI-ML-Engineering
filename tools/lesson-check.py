@@ -11,10 +11,12 @@ import tempfile
 
 
 def compare(actual, expected, numeric):
+    """Compare actual stdout to expected output, allowing numeric tolerance when tagged."""
     if actual == expected:
         return True
     if not numeric:
         return False
+    # Split surrounding text and numeric tokens so strings match exactly while floats compare with tolerance.
     numbers = re.compile(r"(-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)")
     a, b = numbers.split(actual), numbers.split(expected)
     return len(a) == len(b) and a[::2] == b[::2] and all(
@@ -24,23 +26,28 @@ def compare(actual, expected, numeric):
 
 
 def main():
+    # Parse CLI option to run either full labs/projects or only tagged regression snippets.
     parser = argparse.ArgumentParser()
     parser.add_argument("--tagged", action="store_true", help="Only curriculum regression examples")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     count = 0
+    # Execute all scripts inside an isolated temp directory so generated files never pollute the repo.
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder) / "practice"
         work.mkdir()
         for file in sorted((root / "content").glob("level-*/*.js")):
+            # Strip the registerChapter(...) wrapper to decode the embedded chapter JSON payload.
             source = file.read_text(encoding="utf-8")
             chapter = json.JSONDecoder().raw_decode(source[source.index("{"):])[0]
             examples = {}
+            # Each chapter's final lesson is its worked lab; collect it and optional level project.
             lab = next(b for b in chapter["lessons"][-1]["blocks"] if "code" in b)
             if not args.tagged:
                 examples["lab_" + file.stem] = lab
                 if "project" in chapter:
                     examples["project_" + file.stem] = chapter["project"]
+            # Collect individual lesson code blocks annotated with verify metadata ('run', 'numeric', 'smoke').
             for i, lesson in enumerate(chapter["lessons"]):
                 for j, block in enumerate(lesson["blocks"]):
                     if block.get("verify") not in {"run", "numeric", "smoke"}:
@@ -48,6 +55,7 @@ def main():
                     if block is lab and not args.tagged:
                         continue
                     examples[f"{file.stem}_{i}_{j}"] = block
+            # Run each extracted snippet in a fresh deterministic subprocess with bounded threads.
             for name, example in examples.items():
                 path = work / (name + ".py")
                 path.write_text(example["code"], encoding="utf-8")
@@ -58,6 +66,7 @@ def main():
                                       timeout=120, env=env)
                 if proc.returncode:
                     raise RuntimeError(f"{name}\n{proc.stderr}")
+                # Check chapter lab output contract or compare recorded stdout against expected text/numbers.
                 if name == "lab_machine":
                     assert proc.stdout.splitlines()[-2:] == ["practice", path.name]
                 elif example.get("verify") != "smoke":
@@ -65,6 +74,7 @@ def main():
                     if not compare(got, want, example.get("verify") == "numeric"):
                         raise AssertionError(f"{name}\nExpected {want}\nReceived {got}")
                 count += 1
+    # Summarize total passing scripts once all chapters finish.
     print(f"Passed {count} executable examples")
 
 

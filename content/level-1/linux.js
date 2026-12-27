@@ -32,7 +32,7 @@ registerChapter({
           "h": "Install WSL — five minutes, one command"
         },
         {
-          "code": "\nwsl --install                 # installs WSL2 + Ubuntu (default distro) + requires restart\nwsl --update                  # keep the WSL engine current\nwsl --status                  # verify: Default Version: 2\n\nwsl --list --verbose          # see installed distros\nwsl --install -d Ubuntu-24.04 # optional: pin a specific distro\n",
+          "code": "\n# Install WSL2 with Ubuntu, update the WSL kernel, and verify version 2\nwsl --install                 # installs WSL2 + Ubuntu (default distro) + requires restart\nwsl --update                  # keep the WSL engine current\nwsl --status                  # verify: Default Version: 2\n\n# List installed Linux distributions and optionally install Ubuntu 24.04\nwsl --list --verbose          # see installed distros\nwsl --install -d Ubuntu-24.04 # optional: pin a specific distro\n",
           "lang": "powershell",
           "label": "PowerShell as Administrator"
         },
@@ -57,7 +57,7 @@ registerChapter({
           "h": "First commands — the universal five"
         },
         {
-          "code": "\nwhoami        # your Linux username\npwd           # print working directory — where am I?  (/home/<you>)\necho \"hi\"     # print text\nls            # list files here\nman ls        # the manual — press q to quit (the most important command)\n",
+          "code": "\n# Identify the active user, working directory, and print a test message\nwhoami        # your Linux username\npwd           # print working directory — where am I?  (/home/<you>)\necho \"hi\"     # print text\n# List directory contents and open the ls manual page\nls            # list files here\nman ls        # the manual — press q to quit (the most important command)\n",
           "lang": "bash",
           "label": "inside WSL (Ubuntu)"
         },
@@ -86,7 +86,7 @@ registerChapter({
           "h": "Windows ↔ Linux interop — the WSL superpower"
         },
         {
-          "code": "\ncd /mnt/c/code/mlproject     # C:\\code\\mlproject from inside Linux\nls                            # same files, Linux view\n\n# and from PowerShell, Linux files live here:\n# \\\\wsl$\\Ubuntu\\home\\<you>\\\n\nexplorer.exe .                # open the current Linux folder in Windows Explorer\ncode .                        # open it in VS Code (Remote-WSL auto-connects)\n",
+          "code": "\n# Navigate to the Windows C: drive mount inside WSL and list its files\ncd /mnt/c/code/mlproject     # C:\\code\\mlproject from inside Linux\nls                            # same files, Linux view\n\n# and from PowerShell, Linux files live here:\n# \\\\wsl$\\Ubuntu\\home\\<you>\\\n\n# Launch Windows Explorer or VS Code Remote-WSL on the current Linux directory\nexplorer.exe .                # open the current Linux folder in Windows Explorer\ncode .                        # open it in VS Code (Remote-WSL auto-connects)\n",
           "lang": "bash",
           "label": "your Windows files are right there"
         },
@@ -146,7 +146,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 8,
-        "line": 2,
+        "line": 3,
         "guide": {}
       }
     },
@@ -178,7 +178,7 @@ registerChapter({
           "h": "Navigation — cd, ls, pwd"
         },
         {
-          "code": "\npwd                    # /home/you\ncd projects            # relative — into a child\ncd /etc                # absolute — anywhere, instantly\ncd ..                  # up one level\ncd ~                   # home (/home/you) — also just: cd\ncd -                   # previous directory (toggle between two spots)\n\nls                     # names\nls -l                  # long: permissions, owner, size, date\nls -a                  # ALL — including hidden (dot) files: .bashrc, .git/\nls -lah                # human-readable sizes — the everyday combo\nls -lah ~/projects/ml  # any path, fully specified\n",
+          "code": "\n# Print current directory, then navigate using relative, absolute, parent, home, and previous paths\npwd                    # /home/you\ncd projects            # relative — into a child\ncd /etc                # absolute — anywhere, instantly\ncd ..                  # up one level\ncd ~                   # home (/home/you) — also just: cd\ncd -                   # previous directory (toggle between two spots)\n\n# List files in compact, long-metadata, hidden-included, and human-readable forms\nls                     # names\nls -l                  # long: permissions, owner, size, date\nls -a                  # ALL — including hidden (dot) files: .bashrc, .git/\nls -lah                # human-readable sizes — the everyday combo\nls -lah ~/projects/ml  # any path, fully specified\n",
           "lang": "bash",
           "label": "move around like you own the place"
         },
@@ -193,7 +193,7 @@ registerChapter({
           "h": "Hidden files and the dot convention"
         },
         {
-          "code": "\nls -a                  # .bashrc  .gitconfig  .ssh/  .venv/\ncat ~/.bashrc          # your shell's startup config (aliases live here)\n",
+          "code": "\n# Reveal hidden dotfiles in the current directory and inspect bash startup config\nls -a                  # .bashrc  .gitconfig  .ssh/  .venv/\ncat ~/.bashrc          # your shell's startup config (aliases live here)\n",
           "lang": "bash",
           "label": "dotfiles configure everything"
         },
@@ -300,7 +300,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -326,7 +326,7 @@ registerChapter({
           "h": "copy · move · rename · delete"
         },
         {
-          "code": "\ncp a.txt b.txt              # copy file\ncp -r src/ backup/          # copy a whole directory (recursive!)\nmv a.txt b.txt              # rename\nmv a.txt /tmp/              # move (across folders — no separate 'move')\nrm a.txt                    # delete file\nrm -r old/                  # delete directory (recursive)\nmkdir -p data/raw/2026      # create nested dirs in one shot\ntouch notes.md              # create empty file / update timestamp\n",
+          "code": "\n# Copy files or directories, and move/rename items with mv\ncp a.txt b.txt              # copy file\ncp -r src/ backup/          # copy a whole directory (recursive!)\nmv a.txt b.txt              # rename\nmv a.txt /tmp/              # move (across folders — no separate 'move')\n# Delete files or directories, create nested folders, and create/touch an empty file\nrm a.txt                    # delete file\nrm -r old/                  # delete directory (recursive)\nmkdir -p data/raw/2026      # create nested dirs in one shot\ntouch notes.md              # create empty file / update timestamp\n",
           "lang": "bash",
           "label": "the core quartet"
         },
@@ -341,7 +341,7 @@ registerChapter({
           "h": "Look inside files — cat, less, head, tail, wc"
         },
         {
-          "code": "\ncat notes.md               # dump whole file (small files only)\nless +F train.log          # pager: arrows/space scroll, /search, q quit\nhead -n 20 data.csv        # first 20 lines — dataset sanity check\ntail -n 20 train.log       # last 20 lines — what happened lately?\ntail -f train.log          # FOLLOW a growing log — the ML training companion\nwc -l data.csv             # count lines (rows!)\n",
+          "code": "\n# Print small files or stream/page through larger files and logs\ncat notes.md               # dump whole file (small files only)\nless +F train.log          # pager: arrows/space scroll, /search, q quit\n# Inspect the first/last 20 lines, follow live log appends, and count total lines\nhead -n 20 data.csv        # first 20 lines — dataset sanity check\ntail -n 20 train.log       # last 20 lines — what happened lately?\ntail -f train.log          # FOLLOW a growing log — the ML training companion\nwc -l data.csv             # count lines (rows!)\n",
           "lang": "bash",
           "label": "reading without opening an editor"
         },
@@ -359,7 +359,7 @@ registerChapter({
           "h": "find — locate anything"
         },
         {
-          "code": "\nfind . -name \"*.csv\"                 # every CSV under here\nfind /home/you -name \"*.py\" -mtime -7   # Python files changed in last 7 days\nfind . -size +100M                   # files over 100 MB (disk hogs)\nfind . -name \"*.tmp\" -delete         # delete matches (verify find output FIRST!)\n",
+          "code": "\n# Recursively locate files by name pattern, recent modification time, or size\nfind . -name \"*.csv\"                 # every CSV under here\nfind /home/you -name \"*.py\" -mtime -7   # Python files changed in last 7 days\n# Find files larger than 100 MB, or delete matching temporary files directly\nfind . -size +100M                   # files over 100 MB (disk hogs)\nfind . -name \"*.tmp\" -delete         # delete matches (verify find output FIRST!)\n",
           "lang": "bash",
           "label": "find by name, size, age"
         },
@@ -367,7 +367,7 @@ registerChapter({
           "h": "links, size and disk usage"
         },
         {
-          "code": "\nln -s /mnt/d/datasets data        # symlink: 'data' points at the big drive\nls -l                             # data -> /mnt/d/datasets\n\ndu -sh .                          # how big is this folder? (-h human)\ndu -sh */ | sort -h               # biggest folders first\ndf -h                             # free space per mount\n",
+          "code": "\n# Create a symbolic link to an external dataset drive and verify the target\nln -s /mnt/d/datasets data        # symlink: 'data' points at the big drive\nls -l                             # data -> /mnt/d/datasets\n\n# Summarize directory sizes sorted ascending and check available filesystem disk space\ndu -sh .                          # how big is this folder? (-h human)\ndu -sh */ | sort -h               # biggest folders first\ndf -h                             # free space per mount\n",
           "lang": "bash",
           "label": "symlinks + disk math"
         },
@@ -385,7 +385,7 @@ registerChapter({
           "h": "Globbing — the shell's wildcard language"
         },
         {
-          "code": "\nls *.csv                 # all CSVs\ncp results_?.txt old/    # ? = exactly one char\nrm run_2026-*.log        # * = any chars — check with ls FIRST, then rm\nls train_{a,b}.py        # brace expansion → train_a.py train_b.py\n",
+          "code": "\n# Demonstrate shell globbing (*, ?) and brace expansion before commands execute\nls *.csv                 # all CSVs\ncp results_?.txt old/    # ? = exactly one char\n# Expand wildcard logs or brace alternatives into multiple filenames\nrm run_2026-*.log        # * = any chars — check with ls FIRST, then rm\nls train_{a,b}.py        # brace expansion → train_a.py train_b.py\n",
           "lang": "bash",
           "label": "wildcards expand BEFORE the command runs"
         },
@@ -432,7 +432,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 16,
-        "line": 2,
+        "line": 3,
         "guide": {}
       }
     },
@@ -464,7 +464,7 @@ registerChapter({
           "h": "chmod — the two notations"
         },
         {
-          "code": "\nchmod +x script.sh          # add execute for everyone (the everyday one)\nchmod u+x script.sh         # add execute for the user only\nchmod go-w notes.md         # remove write from group+others\n\nchmod 755 script.sh         # rwx r-x r-x — programs/dirs, the classic\nchmod 644 notes.md          # rw- r-- r-- — data files, the classic\nchmod 600 ~/.ssh/id_ed25519 # rw- --- --- — keys MUST be this (SSH enforces!)\n",
+          "code": "\n# Adjust execute and write bits using symbolic chmod notation\nchmod +x script.sh          # add execute for everyone (the everyday one)\nchmod u+x script.sh         # add execute for the user only\nchmod go-w notes.md         # remove write from group+others\n\n# Set exact octal permission masks for executables, data files, and private SSH keys\nchmod 755 script.sh         # rwx r-x r-x — programs/dirs, the classic\nchmod 644 notes.md          # rw- r-- r-- — data files, the classic\nchmod 600 ~/.ssh/id_ed25519 # rw- --- --- — keys MUST be this (SSH enforces!)\n",
           "lang": "bash",
           "label": "symbolic and numeric"
         },
@@ -514,7 +514,7 @@ registerChapter({
           "h": "sudo — power with a paper trail"
         },
         {
-          "code": "\nsudo apt update             # one command as root (asks YOUR password)\nsudo -i                     # a root shell — exit when done\nsudo !!                     # rerun the last command with sudo (the classic)\n",
+          "code": "\n# Run a single command as root, open an interactive root shell, or replay last command with sudo\nsudo apt update             # one command as root (asks YOUR password)\nsudo -i                     # a root shell — exit when done\nsudo !!                     # rerun the last command with sudo (the classic)\n",
           "lang": "bash",
           "label": "elevate deliberately"
         },
@@ -532,7 +532,7 @@ registerChapter({
           "h": "chown and the real-world failure modes"
         },
         {
-          "code": "\nsudo chown you:you model.pkl      # take ownership (user:group)\n\n# the classics:\n# ./run.sh: Permission denied        → chmod +x run.sh\n# WARNING: UNPROTECTED PRIVATE KEY   → chmod 600 ~/.ssh/key\n# Permission denied writing /etc/... → it's system config: use sudo (or it's not yours)\n",
+          "code": "\n# Transfer file ownership to user and group 'you'\nsudo chown you:you model.pkl      # take ownership (user:group)\n\n# the classics:\n# ./run.sh: Permission denied        → chmod +x run.sh\n# WARNING: UNPROTECTED PRIVATE KEY   → chmod 600 ~/.ssh/key\n# Permission denied writing /etc/... → it's system config: use sudo (or it's not yours)\n",
           "lang": "bash",
           "label": "ownership + the errors you'll actually hit"
         },
@@ -540,7 +540,7 @@ registerChapter({
           "h": "Executable scripts — the full loop"
         },
         {
-          "code": "\ncat > hello.sh <<'EOF'\n#!/usr/bin/env bash        # shebang: which interpreter runs this\necho \"hello $USER\"\nEOF\nchmod +x hello.sh\n./hello.sh                 # run it — the ./ is required (cwd isn't on PATH)\n",
+          "code": "\n# Write a two-line executable script via a quoted heredoc\ncat > hello.sh <<'EOF'\n#!/usr/bin/env bash        # shebang: which interpreter runs this\necho \"hello $USER\"\nEOF\n# Grant execute permission and invoke the script using explicit ./ path\nchmod +x hello.sh\n./hello.sh                 # run it — the ./ is required (cwd isn't on PATH)\n",
           "lang": "bash",
           "label": "make it run"
         },
@@ -551,7 +551,7 @@ registerChapter({
           "h": "umask — default permissions for new files"
         },
         {
-          "code": "\numask              # 0002 → subtract from defaults\n# default file 666 − 002 = 664;  default dir 777 − 002 = 775\numask 022          # tighten: files 644, dirs 755 (set in ~/.bashrc)\n",
+          "code": "\n# Inspect the current umask and tighten it to 022 so group/others cannot write new files\numask              # 0002 → subtract from defaults\n# default file 666 − 002 = 664;  default dir 777 − 002 = 775\numask 022          # tighten: files 644, dirs 755 (set in ~/.bashrc)\n",
           "lang": "bash",
           "label": "why new files are 644 not 666"
         },
@@ -598,7 +598,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -624,7 +624,7 @@ registerChapter({
           "h": "Looking at processes"
         },
         {
-          "code": "\nps aux | head -15         # snapshot: every process (a=all, u=users, x=detached)\nps aux | grep python      # find your Python jobs\n\ntop                       # live dashboard — P sorts by CPU, M by memory, q quits\n# htop: prettier top — sudo apt install htop\n",
+          "code": "\n# Snapshot active processes and filter for Python jobs\nps aux | head -15         # snapshot: every process (a=all, u=users, x=detached)\nps aux | grep python      # find your Python jobs\n\n# Launch the live interactive process monitor\ntop                       # live dashboard — P sorts by CPU, M by memory, q quits\n# htop: prettier top — sudo apt install htop\n",
           "lang": "bash",
           "label": "ps and the live view"
         },
@@ -658,7 +658,7 @@ registerChapter({
           "h": "Background, foreground, and surviving disconnects"
         },
         {
-          "code": "\npython train.py &          # run in background now\njobs                        # list my background jobs\nfg %1                       # bring job 1 back to foreground\nCtrl+Z                      # pause the current foreground job\nbg %1                       # resume it in the background\n\nnohup python train.py > train.log 2>&1 &   # immune to terminal close\n#      log file ←————————┘  └ stderr joined into it\n",
+          "code": "\n# Launch training in the background, inspect jobs, and move jobs between foreground/background\npython train.py &          # run in background now\njobs                        # list my background jobs\nfg %1                       # bring job 1 back to foreground\nCtrl+Z                      # pause the current foreground job\nbg %1                       # resume it in the background\n\n# Detach from SIGHUP and redirect both stdout and stderr to train.log\nnohup python train.py > train.log 2>&1 &   # immune to terminal close\n#      log file ←————————┘  └ stderr joined into it\n",
           "lang": "bash",
           "label": "job control"
         },
@@ -673,7 +673,7 @@ registerChapter({
           "h": "Killing processes — with escalating force"
         },
         {
-          "code": "\nkill 12345                 # SIGTERM — polite: process may clean up\nkill -9 12345              # SIGKILL — force, no cleanup (last resort)\npkill -f train.py          # kill by pattern (all matching processes)\nkillall python             # kill by exact name\n",
+          "code": "\n# Request graceful termination (SIGTERM) first; escalate to SIGKILL (-9) or pattern kills\nkill 12345                 # SIGTERM — polite: process may clean up\nkill -9 12345              # SIGKILL — force, no cleanup (last resort)\npkill -f train.py          # kill by pattern (all matching processes)\nkillall python             # kill by exact name\n",
           "lang": "bash",
           "label": "SIGTERM first, SIGKILL last"
         },
@@ -715,7 +715,7 @@ registerChapter({
           "h": "tmux — sessions that outlive terminals"
         },
         {
-          "code": "\nsudo apt install tmux\ntmux new -s training       # named session — you're 'inside' it\npython train.py            # start the long job\n\n# Ctrl+B, then D   → detach (job KEEPS RUNNING server-side)\ntmux ls                     # list sessions\ntmux attach -t training     # reattach from anywhere — even after SSH drop\n# inside tmux: Ctrl+B % split · Ctrl+B arrows move panes · Ctrl+B d detach\n",
+          "code": "\n# Install tmux and start a named persistent session for training\nsudo apt install tmux\ntmux new -s training       # named session — you're 'inside' it\npython train.py            # start the long job\n\n# Ctrl+B, then D   → detach (job KEEPS RUNNING server-side)\n# List active tmux sessions and reattach to the training session\ntmux ls                     # list sessions\ntmux attach -t training     # reattach from anywhere — even after SSH drop\n# inside tmux: Ctrl+B % split · Ctrl+B arrows move panes · Ctrl+B d detach\n",
           "lang": "bash",
           "label": "the training companion"
         },
@@ -733,7 +733,7 @@ registerChapter({
           "h": "Priorities and services"
         },
         {
-          "code": "\nnice -n 10 python infer.py        # lower priority (nicer to other jobs)\nrenice -n 5 -p 12345              # change a running process's priority\n\nsystemctl status ssh              # services = managed processes\nsudo systemctl restart nginx      # start/stop/restart/status/enable\njournalctl -u nginx -n 50         # service logs, last 50 lines\n",
+          "code": "\n# Lower scheduling priority at launch or adjust priority of a running PID\nnice -n 10 python infer.py        # lower priority (nicer to other jobs)\nrenice -n 5 -p 12345              # change a running process's priority\n\n# Inspect, restart, and tail systemd service logs\nsystemctl status ssh              # services = managed processes\nsudo systemctl restart nginx      # start/stop/restart/status/enable\njournalctl -u nginx -n 50         # service logs, last 50 lines\n",
           "lang": "bash",
           "label": "nice values + systemd in one breath"
         },
@@ -777,7 +777,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 13,
-        "line": 7,
+        "line": 9,
         "guide": {}
       }
     },
@@ -809,7 +809,7 @@ registerChapter({
           "h": "grep — search inside files"
         },
         {
-          "code": "\ngrep \"ERROR\" train.log              # lines containing ERROR\ngrep -i \"error\" train.log           # case-insensitive\ngrep -n \"epoch\" train.log           # show line numbers\ngrep -r \"learning_rate\" src/        # recursive — search a whole codebase\ngrep -v \"DEBUG\" run.log             # invert: everything EXCEPT DEBUG\ngrep -c \"OOM\" train.log             # just count matches\ngrep -E \"epoch (10|20)\" train.log   # extended regex\n",
+          "code": "\n# Search logs for matching lines (exact, case-insensitive, numbered, or recursive)\ngrep \"ERROR\" train.log              # lines containing ERROR\ngrep -i \"error\" train.log           # case-insensitive\ngrep -n \"epoch\" train.log           # show line numbers\ngrep -r \"learning_rate\" src/        # recursive — search a whole codebase\n# Invert matches, count occurrences, or match with extended regex alternation\ngrep -v \"DEBUG\" run.log             # invert: everything EXCEPT DEBUG\ngrep -c \"OOM\" train.log             # just count matches\ngrep -E \"epoch (10|20)\" train.log   # extended regex\n",
           "lang": "bash",
           "label": "the everyday forms"
         },
@@ -824,7 +824,7 @@ registerChapter({
           "h": "sed — edit streams and files"
         },
         {
-          "code": "\nsed 's/2025/2026/' report.txt            # first match per line → stdout only\nsed 's/2025/2026/g' report.txt           # every match per line\nsed -i 's/bert-base/bert-large/g' cfg.py # -i edits the file IN PLACE\nsed -n '10,20p' train.log                # print lines 10-20\nsed '/^#/d' script.sh                    # delete comment lines\n",
+          "code": "\n# Replace text in a stream (first match vs. global) or edit a file in-place\nsed 's/2025/2026/' report.txt            # first match per line → stdout only\nsed 's/2025/2026/g' report.txt           # every match per line\nsed -i 's/bert-base/bert-large/g' cfg.py # -i edits the file IN PLACE\n# Print a specific line range or strip comment lines starting with #\nsed -n '10,20p' train.log                # print lines 10-20\nsed '/^#/d' script.sh                    # delete comment lines\n",
           "lang": "bash",
           "label": "substitute (s) with global flag (g)"
         },
@@ -835,7 +835,7 @@ registerChapter({
           "h": "awk — columns and math"
         },
         {
-          "code": "\nawk '{print $1}' data.txt                 # first column\nawk -F',' '{print $2, $5}' data.csv       # CSV: comma separator, cols 2 & 5\nawk -F',' 'NR>1 {sum+=$3} END {print sum}' data.csv   # skip header, sum col 3\nawk -F',' '$4 > 0.9 {print $1}' preds.csv # filter rows by a column value\nawk '{print NF}' data.txt                 # how many fields per line\n",
+          "code": "\n# Extract whitespace- or comma-delimited columns using awk field variables\nawk '{print $1}' data.txt                 # first column\nawk -F',' '{print $2, $5}' data.csv       # CSV: comma separator, cols 2 & 5\n# Sum column 3 skipping the header row, filter rows by threshold, or count fields\nawk -F',' 'NR>1 {sum+=$3} END {print sum}' data.csv   # skip header, sum col 3\nawk -F',' '$4 > 0.9 {print $1}' preds.csv # filter rows by a column value\nawk '{print NF}' data.txt                 # how many fields per line\n",
           "lang": "bash",
           "label": "awk thinks in fields: $1, $2 … NF, NR"
         },
@@ -843,7 +843,7 @@ registerChapter({
           "h": "The full pipeline — a real log triage"
         },
         {
-          "code": "\ngrep -E \"ERROR|WARN\" train.log \\\n  | awk '{print $3}' \\            # 3rd field = error class\n  | sort | uniq -c | sort -nr \\   # count, biggest first\n  | head -5                        # top 5\n\n# one-liner dataset peek: average of CSV column 4, skipping header\nawk -F',' 'NR>1 {s+=$4; n++} END {print s/n}' preds.csv\n",
+          "code": "\n# Filter ERROR/WARN lines, tally the 3rd field by frequency descending, and take top 5\ngrep -E \"ERROR|WARN\" train.log \\\n  | awk '{print $3}' \\            # 3rd field = error class\n  | sort | uniq -c | sort -nr \\   # count, biggest first\n  | head -5                        # top 5\n\n# one-liner dataset peek: average of CSV column 4, skipping header\nawk -F',' 'NR>1 {s+=$4; n++} END {print s/n}' preds.csv\n",
           "lang": "bash",
           "label": "top-5 error types from a training log"
         },
@@ -932,7 +932,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 12,
-        "line": 2,
+        "line": 3,
         "guide": {}
       }
     },
@@ -964,12 +964,12 @@ registerChapter({
           "h": "Keys — passwordless, done right"
         },
         {
-          "code": "\nssh-keygen -t ed25519 -C \"you@windows\"    # Enter ×3 → C:\\Users\\you\\.ssh\\\ntype $env:USERPROFILE\\.ssh\\id_ed25519.pub    # the .pub is PUBLIC — share freely\n",
+          "code": "\n# Generate an Ed25519 SSH keypair and print the public key to copy to servers\nssh-keygen -t ed25519 -C \"you@windows\"    # Enter ×3 → C:\\Users\\you\\.ssh\\\ntype $env:USERPROFILE\\.ssh\\id_ed25519.pub    # the .pub is PUBLIC — share freely\n",
           "lang": "powershell",
           "label": "PowerShell — generate the key pair"
         },
         {
-          "code": "\nmkdir -p ~/.ssh && chmod 700 ~/.ssh\necho \"ssh-ed25519 AAAA... you@windows\" >> ~/.ssh/authorized_keys\nchmod 600 ~/.ssh/authorized_keys\n# from Windows now: ssh user@gpu-box — no password asked\n",
+          "code": "\n# Create ~/.ssh with strict permissions and append the Windows public key to authorized_keys\nmkdir -p ~/.ssh && chmod 700 ~/.ssh\necho \"ssh-ed25519 AAAA... you@windows\" >> ~/.ssh/authorized_keys\nchmod 600 ~/.ssh/authorized_keys\n# from Windows now: ssh user@gpu-box — no password asked\n",
           "lang": "bash",
           "label": "WSL/remote — install the public key on the server"
         },
@@ -984,7 +984,7 @@ registerChapter({
           "h": "Everyday SSH"
         },
         {
-          "code": "\nssh user@gpu-box                      # basic login\nssh -p 2222 user@gpu-box              # custom port\n\nscp local.csv user@gpu-box:~/data/    # push a file up\nscp user@gpu-box:~/results.json .     # pull a file down\nscp -r checkpoints/ user@gpu-box:~/   # recursive — whole folder\n",
+          "code": "\n# Open an interactive SSH shell (default or custom port) and copy files with scp\nssh user@gpu-box                      # basic login\nssh -p 2222 user@gpu-box              # custom port\n\n# Upload a file, download a file, or recursively copy a checkpoints directory\nscp local.csv user@gpu-box:~/data/    # push a file up\nscp user@gpu-box:~/results.json .     # pull a file down\nscp -r checkpoints/ user@gpu-box:~/   # recursive — whole folder\n",
           "lang": "bash",
           "label": "connect and move files"
         },
@@ -1030,7 +1030,7 @@ registerChapter({
           }
         },
         {
-          "code": "\nssh -L 8888:localhost:8888 gpu-box       # terminal 1: tunnel + login\ntmux new -s jupyter                      # inside: session survives disconnects\njupyter notebook --no-browser --port=8888\n# Windows browser: http://localhost:8888  ← the remote notebook\n",
+          "code": "\n# Forward local port 8888 to the GPU box and run headless Jupyter inside tmux\nssh -L 8888:localhost:8888 gpu-box       # terminal 1: tunnel + login\ntmux new -s jupyter                      # inside: session survives disconnects\njupyter notebook --no-browser --port=8888\n# Windows browser: http://localhost:8888  ← the remote notebook\n",
           "lang": "bash",
           "label": "the full remote-notebook ritual"
         },
@@ -1085,7 +1085,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -1117,7 +1117,7 @@ registerChapter({
           "h": "apt — the system layer"
         },
         {
-          "code": "\nsudo apt update                 # refresh package index (metadata only)\nsudo apt upgrade                # upgrade installed packages\napt search ffmpeg               # find packages\nsudo apt install ffmpeg build-essential   # the AI-dev essentials\nsudo apt remove ffmpeg          # uninstall\napt list --installed | grep cuda\n",
+          "code": "\n# Refresh apt metadata, upgrade installed packages, and search for ffmpeg\nsudo apt update                 # refresh package index (metadata only)\nsudo apt upgrade                # upgrade installed packages\napt search ffmpeg               # find packages\n# Install build tools, remove a package, or query installed CUDA packages\nsudo apt install ffmpeg build-essential   # the AI-dev essentials\nsudo apt remove ffmpeg          # uninstall\napt list --installed | grep cuda\n",
           "lang": "bash",
           "label": "the everyday apt loop"
         },
@@ -1142,7 +1142,7 @@ registerChapter({
           }
         },
         {
-          "code": "\nsudo apt install python3-pip python3-venv     # system layer: the tools\npython3 -m venv .venv && source .venv/bin/activate\npip install numpy pandas                       # project layer: inside the venv\n",
+          "code": "\n# Install Python venv tooling via apt, create/activate .venv, then install project packages via pip\nsudo apt install python3-pip python3-venv     # system layer: the tools\npython3 -m venv .venv && source .venv/bin/activate\npip install numpy pandas                       # project layer: inside the venv\n",
           "lang": "bash",
           "label": "the correct layering"
         },
@@ -1150,7 +1150,7 @@ registerChapter({
           "h": "uv on Linux — same tool as your Windows projects"
         },
         {
-          "code": "\ncurl -LsSf https://astral.sh/uv/install.sh | sh    # one-line installer\nuv init && uv add torch --index-url https://download.pytorch.org/whl/cu128\nuv run train.py                                     # locked, fast, no activation\n",
+          "code": "\n# Install uv, initialize a project with CUDA 12.8 PyTorch wheels, and run train.py in the locked env\ncurl -LsSf https://astral.sh/uv/install.sh | sh    # one-line installer\nuv init && uv add torch --index-url https://download.pytorch.org/whl/cu128\nuv run train.py                                     # locked, fast, no activation\n",
           "lang": "bash",
           "label": "install + everyday"
         },
@@ -1225,7 +1225,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -1250,7 +1250,7 @@ registerChapter({
           "h": "Anatomy of a script"
         },
         {
-          "code": "#!/usr/bin/env bash        # shebang — which interpreter runs this file\n\n# variables: no spaces around =\nNAME=\"ml-pipeline\"\nVERSION=2\n\necho \"running $NAME v$VERSION\"       # $VAR expands; \"${NAME}\" braces are safer\necho \"the date is $(date)\"           # $( ) = command substitution\n",
+          "code": "#!/usr/bin/env bash        # shebang — which interpreter runs this file\n\n# variables: no spaces around =\nNAME=\"ml-pipeline\"\nVERSION=2\n\n# Expand variables and embed subcommand output using $()\necho \"running $NAME v$VERSION\"       # $VAR expands; \"${NAME}\" braces are safer\necho \"the date is $(date)\"           # $( ) = command substitution\n",
           "lang": "bash",
           "label": "hello.sh — run with: chmod +x hello.sh && ./hello.sh"
         },
@@ -1265,7 +1265,7 @@ registerChapter({
           "h": "Decisions and loops"
         },
         {
-          "code": "#!/usr/bin/env bash\nif [ $# -lt 1 ]; then               # [ ] is the test command\n  echo \"usage: $0 <dataset>\" >&2    # >&2 sends to stderr\n  exit 1                            # non-zero = failure\nfi\n\nDATA=$1\nfor f in data/*.csv; do             # glob loop\n  echo \"processing $f\"\ndone\n\nfor i in 1 2 3; do echo \"epoch $i\"; done\nwhile read -r line; do echo \"got: $line\"; done < names.txt\n",
+          "code": "#!/usr/bin/env bash\n# Guard against missing positional arguments by printing usage to stderr and exiting 1\nif [ $# -lt 1 ]; then               # [ ] is the test command\n  echo \"usage: $0 <dataset>\" >&2    # >&2 sends to stderr\n  exit 1                            # non-zero = failure\nfi\n\n# Store first CLI argument and iterate over all CSV files in data/\nDATA=$1\nfor f in data/*.csv; do             # glob loop\n  echo \"processing $f\"\ndone\n\n# Loop over explicit tokens and read lines safely from a file\nfor i in 1 2 3; do echo \"epoch $i\"; done\nwhile read -r line; do echo \"got: $line\"; done < names.txt\n",
           "lang": "bash",
           "label": "if / for / while"
         },
@@ -1276,7 +1276,7 @@ registerChapter({
           "h": "set -euo pipefail — make failures fatal"
         },
         {
-          "code": "#!/usr/bin/env bash\nset -euo pipefail\n#  -e   stop on the first failing command (default: bash ignores errors!)\n#  -u   error on unset variables (typos become crashes, not silent empties)\n#  -o pipefail   a pipe fails if ANY stage fails (not just the last)\n\nDATA_DIR=${1:-\"data/\"}      # ${1:-default} — arg with fallback\necho \"using $DATA_DIR\"\n",
+          "code": "#!/usr/bin/env bash\n# Enable strict mode: fail on nonzero exit, unset variables, and pipe failures\nset -euo pipefail\n#  -e   stop on the first failing command (default: bash ignores errors!)\n#  -u   error on unset variables (typos become crashes, not silent empties)\n#  -o pipefail   a pipe fails if ANY stage fails (not just the last)\n\n# Default DATA_DIR to 'data/' when $1 is unset or empty\nDATA_DIR=${1:-\"data/\"}      # ${1:-default} — arg with fallback\necho \"using $DATA_DIR\"\n",
           "lang": "bash",
           "label": "the pro header — explain each flag"
         },
@@ -1291,7 +1291,7 @@ registerChapter({
           "h": "A real pipeline script"
         },
         {
-          "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nDATA=${1:-\"data/raw\"}\nOUT=${2:-\"data/processed\"}\nLOG=\"logs/run_$(date +%Y%m%d_%H%M%S).log\"\n\nmkdir -p \"$OUT\" logs\n\n{\n  echo \"=== pipeline start $(date) ===\"\n  echo \"[1/3] downloading…\"\n  curl -sSfL \"https://example.com/ds.zip\" -o \"$DATA/ds.zip\"\n\n  echo \"[2/3] preprocessing…\"\n  python preprocess.py --in \"$DATA\" --out \"$OUT\"\n\n  echo \"[3/3] training…\"\n  python train.py --data \"$OUT\" --epochs 5\n\n  echo \"=== done $(date) ===\"\n} 2>&1 | tee \"$LOG\"                      # screen + log file\n\necho \"log saved: $LOG\"\n",
+          "code": "#!/usr/bin/env bash\n# Abort on errors, unset vars, or pipeline failures\nset -euo pipefail\n\n# Read optional positional paths with defaults and build a timestamped log path\nDATA=${1:-\"data/raw\"}\nOUT=${2:-\"data/processed\"}\nLOG=\"logs/run_$(date +%Y%m%d_%H%M%S).log\"\n\n# Ensure output and log directories exist before running stages\nmkdir -p \"$OUT\" logs\n\n# Group all pipeline steps and tee combined stdout/stderr to the log file\n{\n  echo \"=== pipeline start $(date) ===\"\n  echo \"[1/3] downloading…\"\n  # Download the raw dataset archive silently with fail-on-HTTP-error\n  curl -sSfL \"https://example.com/ds.zip\" -o \"$DATA/ds.zip\"\n\n  echo \"[2/3] preprocessing…\"\n  # Transform raw inputs into processed artifacts\n  python preprocess.py --in \"$DATA\" --out \"$OUT\"\n\n  echo \"[3/3] training…\"\n  # Train the model for 5 epochs against the processed dataset\n  python train.py --data \"$OUT\" --epochs 5\n\n  echo \"=== done $(date) ===\"\n} 2>&1 | tee \"$LOG\"                      # screen + log file\n\n# Print final confirmation of where the run log was written\necho \"log saved: $LOG\"\n",
           "lang": "bash",
           "label": "run_pipeline.sh — the daily driver pattern"
         },
@@ -1302,12 +1302,12 @@ registerChapter({
           "h": "Scheduling and quoting mastery"
         },
         {
-          "code": "\ncrontab -e                # edit my scheduled jobs\n# ┌─ minute ─ hour ─ day ─ month ─ weekday\n# 0 2 * * *   /home/you/pipelines/run_pipeline.sh   # every night 02:00\ncrontab -l                # verify\n",
+          "code": "\n# Open the user crontab editor and verify scheduled cron entries\ncrontab -e                # edit my scheduled jobs\n# ┌─ minute ─ hour ─ day ─ month ─ weekday\n# 0 2 * * *   /home/you/pipelines/run_pipeline.sh   # every night 02:00\ncrontab -l                # verify\n",
           "lang": "bash",
           "label": "cron — the scheduler that never forgets"
         },
         {
-          "code": "\necho \"$USER\"          # double quotes: expand variables\necho '$USER'          # single quotes: literal $USER\necho \"path: ${HOME}/data\"   # braces delimit variable names\npython train.py --out \"$OUT_DIR\"   # ALWAYS quote variables holding paths\n",
+          "code": "\n# Contrast variable expansion in double quotes vs. literal preservation in single quotes\necho \"$USER\"          # double quotes: expand variables\necho '$USER'          # single quotes: literal $USER\n# Use braces around variable names and quote paths to survive spaces\necho \"path: ${HOME}/data\"   # braces delimit variable names\npython train.py --out \"$OUT_DIR\"   # ALWAYS quote variables holding paths\n",
           "lang": "bash",
           "label": "quoting rules in 30 seconds"
         },
@@ -1351,7 +1351,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 1,
+        "line": 2,
         "guide": {}
       }
     },
@@ -1395,7 +1395,7 @@ registerChapter({
           "setup": "linux"
         },
         {
-          "code": "import io, json, math\n\ndef summarize(lines, errors):\n    count, total = 0, 0.0\n    for i, line in enumerate(lines, 1):\n        try:\n            x = json.loads(line)[\"loss\"]\n            if type(x) not in (int, float) or not math.isfinite(x):\n                raise ValueError()\n        except (ValueError, TypeError, KeyError, OverflowError):\n            print(\"Rejected row\", i, file=errors)\n            continue\n        total += x\n        count += 1\n    return {\"mean\": total / count if count else None, \"count\": count}\n\nerrors = io.StringIO()\nrows = ['{\"loss\":0.2}', 'broken', '{\"loss\":0.6}']\nreport = summarize(rows, errors)\nassert report == {\"mean\": 0.4, \"count\": 2}\nprint(json.dumps(report))\nprint(errors.getvalue().strip())",
+          "code": "# Import StringIO, JSON parser, and math finiteness check\nimport io, json, math\n\n# Stream JSONL rows, rejecting malformed JSON or non-finite numeric losses\ndef summarize(lines, errors):\n    count, total = 0, 0.0\n    for i, line in enumerate(lines, 1):\n        # Parse loss and reject booleans, strings, NaN, and Infinity\n        try:\n            x = json.loads(line)[\"loss\"]\n            if type(x) not in (int, float) or not math.isfinite(x):\n                raise ValueError()\n        except (ValueError, TypeError, KeyError, OverflowError):\n            print(\"Rejected row\", i, file=errors)\n            continue\n        # Accumulate valid losses and track accepted row count\n        total += x\n        count += 1\n    return {\"mean\": total / count if count else None, \"count\": count}\n\n# Exercise summarize() against two valid rows and one malformed line\nerrors = io.StringIO()\nrows = ['{\"loss\":0.2}', 'broken', '{\"loss\":0.6}']\nreport = summarize(rows, errors)\n# Assert exact summary metrics and inspect stderr-captured rejection messages\nassert report == {\"mean\": 0.4, \"count\": 2}\nprint(json.dumps(report))\nprint(errors.getvalue().strip())",
           "lang": "python",
           "label": "lab_linux.py",
           "out": "{\"mean\": 0.4, \"count\": 2}\nRejected row 2"
@@ -1447,23 +1447,23 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 3,
+        "line": 5,
         "guide": {
-          "16": "Evaluate the arguments to io.StringIO and call it before binding errors. Check the returned type. A function that mutates in place may return None.",
-          "17": "Evaluate ['{\"loss\":0.2}', 'broken', '{\"loss\":0.6}'] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "18": "Evaluate the arguments to summarize and call it before binding report. Check the returned type. A function that mutates in place may return None.",
-          "19": "The invariant is report == {'mean': 0.4, 'count': 2}. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "3": "Evaluate (0, 0.0) before assigning (count, total). Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "4": "Bind (i, line) to each item of enumerate(lines, 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "14": "Return {'mean': total / count if count else None, 'count': count} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "12": "Update total using x. Compare before and after. Mutable objects may also change through another reference.",
-          "13": "Update count using 1. Compare before and after. Mutable objects may also change through another reference.",
-          "6": "Evaluate json.loads(line)['loss'] before assigning x. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "7": "Enter this branch only if type(x) not in (int, float) or not math.isfinite(x) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
-          "8": "Stop the normal path with ValueError(). Follow the nearest matching handler and check what state has already been written.",
-          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "21": "Evaluate the arguments to io.StringIO and call it before binding errors. Check the returned type. A function that mutates in place may return None.",
+          "22": "Evaluate ['{\"loss\":0.2}', 'broken', '{\"loss\":0.6}'] before assigning rows. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "23": "Evaluate the arguments to summarize and call it before binding report. Check the returned type. A function that mutates in place may return None.",
+          "25": "The invariant is report == {'mean': 0.4, 'count': 2}. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "26": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "5": "Evaluate (0, 0.0) before assigning (count, total). Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "6": "Bind (i, line) to each item of enumerate(lines, 1). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "18": "Return {'mean': total / count if count else None, 'count': count} to the caller. Execution leaves this function immediately. Which input would take a different exit?",
+          "16": "Update total using x. Compare before and after. Mutable objects may also change through another reference.",
+          "17": "Update count using 1. Compare before and after. Mutable objects may also change through another reference.",
+          "9": "Evaluate json.loads(line)['loss'] before assigning x. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "10": "Enter this branch only if type(x) not in (int, float) or not math.isfinite(x) is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
+          "11": "Stop the normal path with ValueError(). Follow the nearest matching handler and check what state has already been written.",
+          "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     }

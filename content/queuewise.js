@@ -1,3 +1,4 @@
+// Pre-fitted logistic regression weights and synthetic validation tickets used by the interactive browser QueueWise widget.
 const QW = {
   "weights": [
     -1.2539493807614046,

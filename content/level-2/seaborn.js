@@ -58,7 +58,7 @@ registerChapter({
           "h": "set_theme — the one-line upgrade"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\n\nsns.set_theme(style=\"whitegrid\", context=\"notebook\",\n              palette=\"deep\")\n\ndf = pd.DataFrame({\"week\": range(1, 8),\n                   \"sessions\": [12, 19, 15, 26, 31, 28, 34]})\n\nfig, ax = plt.subplots(figsize=(6.5, 3.8))\nax.plot(df[\"week\"], df[\"sessions\"], marker=\"o\")\nax.set_title(\"one call changed everything\", loc=\"left\")\nplt.show()\n\nprint(\"current style:\", sns.axes_style()[\"axes.grid\"])",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\n\n# Apply global seaborn whitegrid theme, notebook scale, and deep palette\nsns.set_theme(style=\"whitegrid\", context=\"notebook\",\n              palette=\"deep\")\n\n# Build weekly session counts DataFrame\ndf = pd.DataFrame({\"week\": range(1, 8),\n                   \"sessions\": [12, 19, 15, 26, 31, 28, 34]})\n\n# Plot using matplotlib on top of the active seaborn theme\nfig, ax = plt.subplots(figsize=(6.5, 3.8))\nax.plot(df[\"week\"], df[\"sessions\"], marker=\"o\")\nax.set_title(\"one call changed everything\", loc=\"left\")\nplt.show()\n\nprint(\"current style:\", sns.axes_style()[\"axes.grid\"])",
           "lang": "python",
           "label": "the same chart, themed",
           "out": "current style: True"
@@ -111,7 +111,7 @@ registerChapter({
           "h": "despine — the two-second cleanup"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\n\nsns.set_theme(style=\"ticks\")\ndf = pd.DataFrame({\"x\": range(5), \"y\": [3, 8, 6, 11, 9]})\n\nfig, ax = plt.subplots(figsize=(5.8, 3.6))\nsns.lineplot(data=df, x=\"x\", y=\"y\", marker=\"o\", ax=ax)\n\nsns.despine(ax=ax, offset=6)          # kill top/right, nudge away\nplt.show()\nprint(\"visible spines:\", sum(1 for s in ax.spines.values() if s.get_visible()))",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\n\n# Switch to ticks style and prepare a 5-point DataFrame\nsns.set_theme(style=\"ticks\")\ndf = pd.DataFrame({\"x\": range(5), \"y\": [3, 8, 6, 11, 9]})\n\n# Draw lineplot onto explicit Axes, then trim and offset spines\nfig, ax = plt.subplots(figsize=(5.8, 3.6))\nsns.lineplot(data=df, x=\"x\", y=\"y\", marker=\"o\", ax=ax)\n\nsns.despine(ax=ax, offset=6)          # kill top/right, nudge away\nplt.show()\nprint(\"visible spines:\", sum(1 for s in ax.spines.values() if s.get_visible()))",
           "lang": "python",
           "label": "ticks style + despine + offset",
           "out": "visible spines: 2"
@@ -130,7 +130,7 @@ registerChapter({
           "h": "Theme for a dark-mode product"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\n\nsns.set_theme(style=\"dark\", rc={\n    \"figure.facecolor\": \"#0a0a0a\",\n    \"axes.facecolor\":   \"#0a0a0a\",\n    \"text.color\":       \"#e8e8e8\",\n    \"axes.labelcolor\":  \"#e8e8e8\",\n    \"xtick.color\":      \"#999999\",\n    \"ytick.color\":      \"#999999\",\n    \"grid.color\":       \"#1f1f1f\",\n})\n\ndf = pd.DataFrame({\"day\": pd.date_range(\"2026-03-01\", periods=12, freq=\"D\"),\n                   \"load\": [42, 55, 48, 61, 59, 72, 66, 78, 81, 74, 88, 92]})\n\nfig, ax = plt.subplots(figsize=(6.8, 3.8))\nsns.lineplot(data=df, x=\"day\", y=\"load\", color=\"#38bdf8\", ax=ax)\nax.set_title(\"dark theme, seaborn defaults\", loc=\"left\")\nplt.show()\nplt.rcParams.update(plt.rcParamsDefault)\nsns.set_theme()\nprint(\"restored\")",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\n\n# Apply dark theme with custom rc overrides for figure, axes, and text colors\nsns.set_theme(style=\"dark\", rc={\n    \"figure.facecolor\": \"#0a0a0a\",\n    \"axes.facecolor\":   \"#0a0a0a\",\n    \"text.color\":       \"#e8e8e8\",\n    \"axes.labelcolor\":  \"#e8e8e8\",\n    \"xtick.color\":      \"#999999\",\n    \"ytick.color\":      \"#999999\",\n    \"grid.color\":       \"#1f1f1f\",\n})\n\n# Create 12-day system load time series\ndf = pd.DataFrame({\"day\": pd.date_range(\"2026-03-01\", periods=12, freq=\"D\"),\n                   \"load\": [42, 55, 48, 61, 59, 72, 66, 78, 81, 74, 88, 92]})\n\n# Render lineplot on dark canvas, then reset matplotlib/seaborn defaults\nfig, ax = plt.subplots(figsize=(6.8, 3.8))\nsns.lineplot(data=df, x=\"day\", y=\"load\", color=\"#38bdf8\", ax=ax)\nax.set_title(\"dark theme, seaborn defaults\", loc=\"left\")\nplt.show()\n# Restore global defaults so later plots are unaffected\nplt.rcParams.update(plt.rcParamsDefault)\nsns.set_theme()\nprint(\"restored\")",
           "lang": "python",
           "label": "this book's look, in seaborn",
           "out": "restored"
@@ -167,7 +167,7 @@ registerChapter({
           }
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\nrng = np.random.default_rng(2)\ndf = pd.DataFrame({\"x\": rng.normal(size=120), \"group\": [\"A\", \"B\"] * 60})\ndf[\"y\"] = df[\"x\"] * 0.8 + rng.normal(0, 1, 120) + df[\"group\"].map({\"A\": 1.2, \"B\": -0.4})\n\n# axes-level — fits into any figure you own:\nfig, ax = plt.subplots(figsize=(6.4, 3.8))\nsns.scatterplot(data=df, x=\"x\", y=\"y\", hue=\"group\", ax=ax)\nplt.show()\n\n# figure-level — owns the figure + faceting:\ng = sns.relplot(data=df, x=\"x\", y=\"y\", col=\"group\", height=3)\nprint(type(g).__name__)",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\n# Generate 120 correlated points split across groups A and B with an offset\nrng = np.random.default_rng(2)\ndf = pd.DataFrame({\"x\": rng.normal(size=120), \"group\": [\"A\", \"B\"] * 60})\ndf[\"y\"] = df[\"x\"] * 0.8 + rng.normal(0, 1, 120) + df[\"group\"].map({\"A\": 1.2, \"B\": -0.4})\n\n# axes-level — fits into any figure you own:\nfig, ax = plt.subplots(figsize=(6.4, 3.8))\nsns.scatterplot(data=df, x=\"x\", y=\"y\", hue=\"group\", ax=ax)\nplt.show()\n\n# figure-level — owns the figure + faceting:\ng = sns.relplot(data=df, x=\"x\", y=\"y\", col=\"group\", height=3)\nprint(type(g).__name__)",
           "lang": "python",
           "label": "same plot, two levels",
           "out": "FacetGrid"
@@ -221,15 +221,15 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 7,
+        "line": 9,
         "guide": {
-          "4": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "7": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "10": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
-          "11": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "12": "Call ax.set_title and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "13": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "9": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "13": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "14": "Call ax.plot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Call ax.set_title and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "16": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -263,7 +263,7 @@ registerChapter({
           "h": "histplot — the EDA default"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\n\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(5)\nscores = np.clip(rng.normal(64, 13, 400), 0, 100)\n\nfig, ax = plt.subplots(figsize=(7, 4))\nsns.histplot(x=scores, bins=22, kde=True, color=\"#38bdf8\", ax=ax)\nax.set_xlabel(\"score\")\nplt.show()\nprint(\"mean %.1f | sd %.1f\" % (scores.mean(), scores.std()))",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\n\n# Set whitegrid theme and simulate 400 clipped exam scores\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(5)\nscores = np.clip(rng.normal(64, 13, 400), 0, 100)\n\n# Plot 22-bin histogram with smooth KDE overlay\nfig, ax = plt.subplots(figsize=(7, 4))\nsns.histplot(x=scores, bins=22, kde=True, color=\"#38bdf8\", ax=ax)\nax.set_xlabel(\"score\")\nplt.show()\n# Report sample mean and standard deviation\nprint(\"mean %.1f | sd %.1f\" % (scores.mean(), scores.std()))",
           "lang": "python",
           "label": "hist with a KDE overlay",
           "out": "mean 63.3 | sd 12.5"
@@ -279,7 +279,7 @@ registerChapter({
           "h": "hue — compare groups without writing loops"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(6)\ndf = pd.DataFrame({\n    \"time\": np.r_[rng.normal(58, 8, 300), rng.normal(52, 6, 300)],\n    \"group\": [\"control\"] * 300 + [\"treatment\"] * 300,\n})\n\nfig, ax = plt.subplots(figsize=(7.4, 4))\nsns.histplot(data=df, x=\"time\", hue=\"group\",\n             bins=24, element=\"step\", stat=\"density\",\n             common_norm=False, ax=ax)\nplt.show()\nprint(df.groupby(\"group\")[\"time\"].mean().round(1).to_dict())",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\n# Simulate response times for control and treatment arms\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(6)\ndf = pd.DataFrame({\n    \"time\": np.r_[rng.normal(58, 8, 300), rng.normal(52, 6, 300)],\n    \"group\": [\"control\"] * 300 + [\"treatment\"] * 300,\n})\n\n# Normalize each group's density independently (common_norm=False) as step outlines\nfig, ax = plt.subplots(figsize=(7.4, 4))\nsns.histplot(data=df, x=\"time\", hue=\"group\",\n             bins=24, element=\"step\", stat=\"density\",\n             common_norm=False, ax=ax)\nplt.show()\n# Print per-group sample means\nprint(df.groupby(\"group\")[\"time\"].mean().round(1).to_dict())",
           "lang": "python",
           "label": "two groups, layered automatically",
           "out": "{'control': 58.2, 'treatment': 51.7}"
@@ -298,7 +298,7 @@ registerChapter({
           "mcap": "Kernel density estimate: place a small smooth bump K (Gaussian) on every data point, scale by bandwidth h, and sum. Larger h → smoother curve (over-smoothing hides modes); smaller h → spiky (overfits noise). seaborn exposes it as bw_adjust — start at 1.0 and move ±0.3."
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\n\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(7)\ndata = np.r_[rng.normal(-2, 0.6, 500), rng.normal(2.2, 0.7, 400)]\n\nfig, axs = plt.subplots(1, 3, figsize=(11.5, 3.3), sharey=True)\nfor ax, bw in zip(axs, [0.35, 1.0, 2.2]):\n    sns.kdeplot(x=data, bw_adjust=bw, fill=True, ax=ax, color=\"#a78bfa\")\n    ax.set_title(\"bw_adjust=%.1f\" % bw, fontsize=11)\nplt.show()\nprint(\"true modes: -2.0 and +2.2 (bimodal)\")",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\n\n# Generate a bimodal mixture with modes at -2.0 and +2.2\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(7)\ndata = np.r_[rng.normal(-2, 0.6, 500), rng.normal(2.2, 0.7, 400)]\n\n# Sweep KDE bandwidth multiplier from undersmoothed (0.35) to oversmoothed (2.2)\nfig, axs = plt.subplots(1, 3, figsize=(11.5, 3.3), sharey=True)\nfor ax, bw in zip(axs, [0.35, 1.0, 2.2]):\n    sns.kdeplot(x=data, bw_adjust=bw, fill=True, ax=ax, color=\"#a78bfa\")\n    ax.set_title(\"bw_adjust=%.1f\" % bw, fontsize=11)\nplt.show()\n# Recall ground-truth mixture modes\nprint(\"true modes: -2.0 and +2.2 (bimodal)\")",
           "lang": "python",
           "label": "bandwidth changes the story",
           "out": "true modes: -2.0 and +2.2 (bimodal)"
@@ -310,7 +310,7 @@ registerChapter({
           "h": "ecdfplot — no bins, no bandwidth, no excuses"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\n\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(9)\nlatency = rng.lognormal(mean=3.8, sigma=0.5, size=500)\n\nfig, ax = plt.subplots(figsize=(6.8, 3.9))\nsns.ecdfplot(x=latency, ax=ax, color=\"#22c55e\")\nsns.ecdfplot(x=latency, ax=ax, complementary=True,\n             color=\"#fb7185\", ls=\"--\")\nax.set_xlabel(\"latency (ms)\"); ax.set_ylabel(\"proportion\")\nplt.show()\nprint(\"p50 %.0f | p95 %.0f\" % (np.percentile(latency, 50),\n                               np.percentile(latency, 95)))",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\n\n# Simulate 500 right-skewed log-normal latency values\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(9)\nlatency = rng.lognormal(mean=3.8, sigma=0.5, size=500)\n\n# Plot empirical CDF alongside its complement (tail survival 1 - ECDF)\nfig, ax = plt.subplots(figsize=(6.8, 3.9))\nsns.ecdfplot(x=latency, ax=ax, color=\"#22c55e\")\nsns.ecdfplot(x=latency, ax=ax, complementary=True,\n             color=\"#fb7185\", ls=\"--\")\nax.set_xlabel(\"latency (ms)\"); ax.set_ylabel(\"proportion\")\nplt.show()\n# Report median (p50) and 95th percentile (p95)\nprint(\"p50 %.0f | p95 %.0f\" % (np.percentile(latency, 50),\n                               np.percentile(latency, 95)))",
           "lang": "python",
           "label": "the empirical CDF",
           "out": "p50 46 | p95 101"
@@ -329,7 +329,7 @@ registerChapter({
           "h": "multiple= and stacked distributions"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(11)\ndf = pd.DataFrame({\n    \"value\": np.r_[rng.normal(0, 1, 400), rng.normal(1.2, 1, 400)],\n    \"kind\": [\"A\"] * 400 + [\"B\"] * 400,\n})\n\nfig, axs = plt.subplots(1, 3, figsize=(12, 3.4))\nfor ax, mult in zip(axs, [\"layer\", \"stack\", \"fill\"]):\n    sns.histplot(data=df, x=\"value\", hue=\"kind\",\n                 multiple=mult, bins=25, ax=ax, legend=False)\n    ax.set_title(\"multiple='%s'\" % mult, fontsize=11)\nplt.show()\nprint(\"A mean %.1f | B mean %.1f\" %\n      (df[df.kind == \"A\"].value.mean(), df[df.kind == \"B\"].value.mean()))",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\n# Create two shifted normal distributions labeled A and B\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(11)\ndf = pd.DataFrame({\n    \"value\": np.r_[rng.normal(0, 1, 400), rng.normal(1.2, 1, 400)],\n    \"kind\": [\"A\"] * 400 + [\"B\"] * 400,\n})\n\n# Compare overlaid ('layer'), stacked ('stack'), and proportion-normalized ('fill') bars\nfig, axs = plt.subplots(1, 3, figsize=(12, 3.4))\nfor ax, mult in zip(axs, [\"layer\", \"stack\", \"fill\"]):\n    sns.histplot(data=df, x=\"value\", hue=\"kind\",\n                 multiple=mult, bins=25, ax=ax, legend=False)\n    ax.set_title(\"multiple='%s'\" % mult, fontsize=11)\nplt.show()\n# Print sample means for groups A and B\nprint(\"A mean %.1f | B mean %.1f\" %\n      (df[df.kind == \"A\"].value.mean(), df[df.kind == \"B\"].value.mean()))",
           "lang": "python",
           "label": "layer, stack, fill, dodge",
           "out": "A mean 0.0 | B mean 1.2"
@@ -386,16 +386,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 6,
+        "line": 7,
         "guide": {
-          "4": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to np.clip and call it before binding scores. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
-          "9": "Call sns.histplot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "10": "Call ax.set_xlabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "11": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "12": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to np.clip and call it before binding scores. Check the returned type. A function that mutates in place may return None.",
+          "10": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "11": "Call sns.histplot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "12": "Call ax.set_xlabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "13": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -429,7 +429,7 @@ registerChapter({
           "h": "countplot — occurrences per category"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\n\nsns.set_theme(style=\"whitegrid\")\ndf = pd.DataFrame({\"city\": [\"Delhi\", \"Mumbai\", \"Delhi\", \"Chennai\",\n                            \"Delhi\", \"Mumbai\", \"Delhi\", \"Kolkata\"]})\n\norder = df[\"city\"].value_counts().index          # biggest first\n\nfig, ax = plt.subplots(figsize=(6.8, 3.8))\nsns.countplot(data=df, x=\"city\", order=order,\n              color=\"#38bdf8\", ax=ax)\nfor c in ax.containers:                          # value labels\n    ax.bar_label(c)\nplt.show()\nprint(df[\"city\"].value_counts().to_dict())",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\n\n# Set theme and build city occurrence table\nsns.set_theme(style=\"whitegrid\")\ndf = pd.DataFrame({\"city\": [\"Delhi\", \"Mumbai\", \"Delhi\", \"Chennai\",\n                            \"Delhi\", \"Mumbai\", \"Delhi\", \"Kolkata\"]})\n\norder = df[\"city\"].value_counts().index          # biggest first\n\n# Plot frequency-sorted countplot and attach bar count labels\nfig, ax = plt.subplots(figsize=(6.8, 3.8))\nsns.countplot(data=df, x=\"city\", order=order,\n              color=\"#38bdf8\", ax=ax)\nfor c in ax.containers:                          # value labels\n    ax.bar_label(c)\nplt.show()\nprint(df[\"city\"].value_counts().to_dict())",
           "lang": "python",
           "label": "counts, ordered by frequency",
           "out": "{'Delhi': 4, 'Mumbai': 2, 'Chennai': 1, 'Kolkata': 1}"
@@ -442,7 +442,7 @@ registerChapter({
           "mcap": "sns.barplot shows the group MEAN with a 95% confidence interval (±1.96 standard errors). It aggregates, it does not count. For raw counts use countplot; the #1 barplot misuse in the wild is using it as a frequency chart."
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(13)\ndf = pd.DataFrame({\n    \"plan\": np.repeat([\"basic\", \"plus\", \"pro\"], 200),\n    \"revenue\": np.r_[rng.normal(20, 6, 200),\n                     rng.normal(35, 9, 200),\n                     rng.normal(60, 18, 200)],\n})\n\nfig, ax = plt.subplots(figsize=(6.8, 4))\nsns.barplot(data=df, x=\"plan\", y=\"revenue\",\n            estimator=\"mean\", errorbar=(\"ci\", 95), ax=ax)\nplt.show()\nprint(df.groupby(\"plan\")[\"revenue\"].mean().round(1).to_dict())",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\n# Simulate revenue samples across three subscription tiers\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(13)\ndf = pd.DataFrame({\n    \"plan\": np.repeat([\"basic\", \"plus\", \"pro\"], 200),\n    \"revenue\": np.r_[rng.normal(20, 6, 200),\n                     rng.normal(35, 9, 200),\n                     rng.normal(60, 18, 200)],\n})\n\n# Plot mean revenue per tier with bootstrapped 95% confidence intervals\nfig, ax = plt.subplots(figsize=(6.8, 4))\nsns.barplot(data=df, x=\"plan\", y=\"revenue\",\n            estimator=\"mean\", errorbar=(\"ci\", 95), ax=ax)\nplt.show()\n# Verify per-tier sample means numerically\nprint(df.groupby(\"plan\")[\"revenue\"].mean().round(1).to_dict())",
           "lang": "python",
           "label": "barplot = mean + CI per group",
           "out": "{'basic': 20.5, 'plus': 34.4, 'pro': 61.9}"
@@ -465,7 +465,7 @@ registerChapter({
           "mcap": "Tukey's fences: points beyond these are drawn as individual fliers. The 1.5 multiplier is a convention (≈3σ for normal data), not a law — whis=3 or whis=[5, 95] changes it consciously (e.g. percentile whiskers in finance)."
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(15)\ndf = pd.DataFrame({\n    \"plan\": np.repeat([\"basic\", \"plus\", \"pro\"], 150),\n    \"revenue\": np.r_[rng.normal(20, 5, 150),\n                     rng.normal(35, 9, 150),\n                     np.r_[rng.normal(60, 10, 148), [130, 160]]],  # outliers\n})\n\nfig, axs = plt.subplots(1, 3, figsize=(12.5, 3.9))\nsns.boxplot(data=df, x=\"plan\", y=\"revenue\", ax=axs[0], color=\"#38bdf8\")\naxs[0].set_title(\"boxplot\", loc=\"left\")\nsns.violinplot(data=df, x=\"plan\", y=\"revenue\", ax=axs[1],\n               color=\"#a78bfa\", inner=\"quartile\")\naxs[1].set_title(\"violinplot\", loc=\"left\")\nsns.stripplot(data=df, x=\"plan\", y=\"revenue\", ax=axs[2],\n              color=\"#eab308\", alpha=0.45, size=3.4, jitter=0.25)\naxs[2].set_title(\"stripplot (raw points)\", loc=\"left\")\nplt.show()\nprint(\"pro skew: %.2f\" % (df[df.plan == \"pro\"].revenue.skew()))",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\n# Simulate tier revenues with two high outliers in the 'pro' plan\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(15)\ndf = pd.DataFrame({\n    \"plan\": np.repeat([\"basic\", \"plus\", \"pro\"], 150),\n    \"revenue\": np.r_[rng.normal(20, 5, 150),\n                     rng.normal(35, 9, 150),\n                     np.r_[rng.normal(60, 10, 148), [130, 160]]],  # outliers\n})\n\n# Draw side-by-side boxplot, violinplot, and jittered stripplot\nfig, axs = plt.subplots(1, 3, figsize=(12.5, 3.9))\nsns.boxplot(data=df, x=\"plan\", y=\"revenue\", ax=axs[0], color=\"#38bdf8\")\naxs[0].set_title(\"boxplot\", loc=\"left\")\n# Violinplot shows density shape plus internal quartile lines\nsns.violinplot(data=df, x=\"plan\", y=\"revenue\", ax=axs[1],\n               color=\"#a78bfa\", inner=\"quartile\")\naxs[1].set_title(\"violinplot\", loc=\"left\")\n# Stripplot reveals every raw observation with horizontal jitter\nsns.stripplot(data=df, x=\"plan\", y=\"revenue\", ax=axs[2],\n              color=\"#eab308\", alpha=0.45, size=3.4, jitter=0.25)\naxs[2].set_title(\"stripplot (raw points)\", loc=\"left\")\nplt.show()\nprint(\"pro skew: %.2f\" % (df[df.plan == \"pro\"].revenue.skew()))",
           "lang": "python",
           "label": "box vs violin vs strip — three views of one truth",
           "out": "pro skew: 3.24"
@@ -523,7 +523,7 @@ registerChapter({
           "h": "catplot — the categorical facet machine"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(17)\nn = 240\ndf = pd.DataFrame({\n    \"plan\": rng.choice([\"basic\", \"pro\"], n),\n    \"channel\": rng.choice([\"web\", \"app\"], n),\n    \"revenue\": rng.normal(40, 12, n) + rng.normal(0, 4, n),\n})\ndf[\"revenue\"] += df[\"plan\"].eq(\"pro\") * 15 + df[\"channel\"].eq(\"app\") * 5\n\ng = sns.catplot(data=df, x=\"plan\", y=\"revenue\",\n                col=\"channel\", kind=\"box\",\n                height=3.4, aspect=1.1)\ng.figure.suptitle(\"revenue by plan × channel\", y=1.04)\nplt.show()\nprint(g.figure.axes[0].get_title(), \"|\", g.figure.axes[1].get_title())",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\n# Simulate revenue by plan and acquisition channel\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(17)\nn = 240\ndf = pd.DataFrame({\n    \"plan\": rng.choice([\"basic\", \"pro\"], n),\n    \"channel\": rng.choice([\"web\", \"app\"], n),\n    \"revenue\": rng.normal(40, 12, n) + rng.normal(0, 4, n),\n})\n# Add systematic plan and channel effects to revenue\ndf[\"revenue\"] += df[\"plan\"].eq(\"pro\") * 15 + df[\"channel\"].eq(\"app\") * 5\n\n# Facet boxplots across acquisition channels in one figure-level call\ng = sns.catplot(data=df, x=\"plan\", y=\"revenue\",\n                col=\"channel\", kind=\"box\",\n                height=3.4, aspect=1.1)\ng.figure.suptitle(\"revenue by plan × channel\", y=1.04)\nplt.show()\nprint(g.figure.axes[0].get_title(), \"|\", g.figure.axes[1].get_title())",
           "lang": "python",
           "label": "one call: split by two more dimensions",
           "out": "channel = app | channel = web"
@@ -580,17 +580,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 5,
+        "line": 6,
         "guide": {
-          "4": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "5": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate df['city'].value_counts().index before assigning order. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "10": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
-          "11": "Call sns.countplot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "13": "Bind c to each item of ax.containers. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "15": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "14": "Call ax.bar_label and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "5": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "9": "Evaluate df['city'].value_counts().index before assigning order. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "12": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "13": "Call sns.countplot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "15": "Bind c to each item of ax.containers. Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "17": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "16": "Call ax.bar_label and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       }
     },
@@ -628,7 +628,7 @@ registerChapter({
           "mcap": "Pearson r: covariance normalised by both standard deviations — always in [−1, 1]. It measures LINEAR association only; r≈0 can still hide a strong curve (plot the scatter before trusting the number)."
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\nimport pandas as pd\n\nsns.set_theme(style=\"white\")\nrng = np.random.default_rng(3)\ndf = pd.DataFrame({\n    \"age\":    rng.integers(21, 60, 400),\n    \"hours\":  rng.normal(6, 2.2, 400),\n    \"score\":  0.0,\n})\ndf[\"score\"] = 40 + 3.1 * df[\"hours\"] + 0.25 * df[\"age\"] + rng.normal(0, 6, 400)\ndf[\"score\"] = df[\"score\"].round(1)\n\ncorr = df.corr(numeric_only=True).round(2)\nprint(corr.to_string())\n\nmask = np.triu(np.ones_like(corr, dtype=bool))   # hide upper triangle\n\nfig, ax = plt.subplots(figsize=(6.2, 5))\nsns.heatmap(corr, mask=mask, annot=True, fmt=\".2f\",\n            cmap=\"coolwarm\", center=0, vmin=-1, vmax=1,\n            square=True, linewidths=0.6,\n            cbar_kws={\"shrink\": 0.75}, ax=ax)\nplt.show()",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\nimport pandas as pd\n\n# Generate synthetic age, study hours, and linearly dependent score columns\nsns.set_theme(style=\"white\")\nrng = np.random.default_rng(3)\ndf = pd.DataFrame({\n    \"age\":    rng.integers(21, 60, 400),\n    \"hours\":  rng.normal(6, 2.2, 400),\n    \"score\":  0.0,\n})\n# Compute score with linear contributions from hours and age plus noise\ndf[\"score\"] = 40 + 3.1 * df[\"hours\"] + 0.25 * df[\"age\"] + rng.normal(0, 6, 400)\ndf[\"score\"] = df[\"score\"].round(1)\n\n# Compute pairwise Pearson correlation matrix\ncorr = df.corr(numeric_only=True).round(2)\nprint(corr.to_string())\n\nmask = np.triu(np.ones_like(corr, dtype=bool))   # hide upper triangle\n\n# Render lower-triangle annotated correlation heatmap centered at 0\nfig, ax = plt.subplots(figsize=(6.2, 5))\nsns.heatmap(corr, mask=mask, annot=True, fmt=\".2f\",\n            cmap=\"coolwarm\", center=0, vmin=-1, vmax=1,\n            square=True, linewidths=0.6,\n            cbar_kws={\"shrink\": 0.75}, ax=ax)\nplt.show()",
           "lang": "python",
           "label": "the canonical feature-correlation exhibit",
           "out": "        age  hours  score\nage    1.00  -0.06   0.24\nhours -0.06   1.00   0.68\nscore  0.24   0.68   1.00"
@@ -644,7 +644,7 @@ registerChapter({
           "h": "Any matrix, not just correlations"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\nsns.set_theme(style=\"white\")\nrng = np.random.default_rng(8)\ndays = pd.date_range(\"2026-01-01\", periods=28, freq=\"D\")\ndf = pd.DataFrame({\n    \"day\": np.repeat(days, 6),\n    \"hour\": np.tile(np.arange(9, 15), 28),\n    \"orders\": rng.integers(4, 40, 28 * 6),\n})\nmat = df.pivot_table(index=df[\"day\"].dt.dayofweek,\n                     columns=\"hour\", values=\"orders\", aggfunc=\"mean\")\n\nfig, ax = plt.subplots(figsize=(7.2, 4))\nsns.heatmap(mat, cmap=\"Blues\", annot=True, fmt=\".0f\",\n            linewidths=0.5, ax=ax,\n            cbar_kws={\"label\": \"avg orders\"})\nax.set_ylabel(\"weekday (0=Mon)\")\nplt.show()\nprint(\"busiest cell:\", int(mat.to_numpy().max()))",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\n# Simulate hourly order counts across 28 days\nsns.set_theme(style=\"white\")\nrng = np.random.default_rng(8)\ndays = pd.date_range(\"2026-01-01\", periods=28, freq=\"D\")\ndf = pd.DataFrame({\n    \"day\": np.repeat(days, 6),\n    \"hour\": np.tile(np.arange(9, 15), 28),\n    \"orders\": rng.integers(4, 40, 28 * 6),\n})\n# Reshape into a weekday-by-hour matrix of mean order counts\nmat = df.pivot_table(index=df[\"day\"].dt.dayofweek,\n                     columns=\"hour\", values=\"orders\", aggfunc=\"mean\")\n\n# Plot annotated activity heatmap and report the peak cell\nfig, ax = plt.subplots(figsize=(7.2, 4))\nsns.heatmap(mat, cmap=\"Blues\", annot=True, fmt=\".0f\",\n            linewidths=0.5, ax=ax,\n            cbar_kws={\"label\": \"avg orders\"})\nax.set_ylabel(\"weekday (0=Mon)\")\nplt.show()\nprint(\"busiest cell:\", int(mat.to_numpy().max()))",
           "lang": "python",
           "label": "activity heatmap from a pivot table",
           "out": "busiest cell: 29"
@@ -656,7 +656,7 @@ registerChapter({
           "h": "The missing-data map — pandas meets heatmap"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\nimport pandas as pd\n\nsns.set_theme(style=\"white\")\nrng = np.random.default_rng(21)\nn = 60\ndf = pd.DataFrame({\n    \"age\": rng.normal(35, 8, n),\n    \"income\": rng.normal(50, 15, n),\n    \"city\": rng.choice([\"Delhi\", \"Mumbai\", \"Pune\"], n),\n})\ndf.loc[rng.choice(n, 14, replace=False), \"income\"] = np.nan\ndf.loc[rng.choice(n, 6,  replace=False), \"age\"] = np.nan\n\nfig, ax = plt.subplots(figsize=(7, 4))\nsns.heatmap(df.isna(), cbar=False, cmap=\"viridis\", ax=ax)\nax.set_title(\"yellow = missing · each row = one record\", loc=\"left\")\nplt.show()\nprint(df.isna().sum().to_dict())",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\nimport pandas as pd\n\n# Build a 60-row table and inject random NaNs into income and age\nsns.set_theme(style=\"white\")\nrng = np.random.default_rng(21)\nn = 60\ndf = pd.DataFrame({\n    \"age\": rng.normal(35, 8, n),\n    \"income\": rng.normal(50, 15, n),\n    \"city\": rng.choice([\"Delhi\", \"Mumbai\", \"Pune\"], n),\n})\n# Randomly mask 14 income cells and 6 age cells as missing\ndf.loc[rng.choice(n, 14, replace=False), \"income\"] = np.nan\ndf.loc[rng.choice(n, 6,  replace=False), \"age\"] = np.nan\n\n# Visualize boolean missingness matrix (True=1 highlights gaps)\nfig, ax = plt.subplots(figsize=(7, 4))\nsns.heatmap(df.isna(), cbar=False, cmap=\"viridis\", ax=ax)\nax.set_title(\"yellow = missing · each row = one record\", loc=\"left\")\nplt.show()\nprint(df.isna().sum().to_dict())",
           "lang": "python",
           "label": "where are the gaps?",
           "out": "{'age': 6, 'income': 14, 'city': 0}"
@@ -671,7 +671,7 @@ registerChapter({
           "h": "Diverging centre and clustered heatmaps"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\nimport pandas as pd\n\nsns.set_theme(style=\"white\")\nrng = np.random.default_rng(25)\ndf = pd.DataFrame(rng.normal(size=(12, 6)),\n                  columns=list(\"ABCDEF\"))\nz = (df - df.mean()) / df.std()        # z-score the matrix\n\nfig, ax = plt.subplots(figsize=(7, 4.6))\nsns.heatmap(z, cmap=\"vlag\", center=0, annot=False,\n            linewidths=0.4, ax=ax,\n            cbar_kws={\"label\": \"z-score\"})\nax.set_title(\"row-standardised values, centred at 0\", loc=\"left\")\nplt.show()\nprint(\"z range: %.1f .. %.1f\" % (z.to_numpy().min(), z.to_numpy().max()))",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\nimport pandas as pd\n\n# Generate a 12x6 Gaussian matrix with columns A..F\nsns.set_theme(style=\"white\")\nrng = np.random.default_rng(25)\ndf = pd.DataFrame(rng.normal(size=(12, 6)),\n                  columns=list(\"ABCDEF\"))\nz = (df - df.mean()) / df.std()        # z-score the matrix\n\n# Plot diverging heatmap centered at zero so positive/negative z-scores contrast\nfig, ax = plt.subplots(figsize=(7, 4.6))\nsns.heatmap(z, cmap=\"vlag\", center=0, annot=False,\n            linewidths=0.4, ax=ax,\n            cbar_kws={\"label\": \"z-score\"})\n# Add title and verify min/max standardized bounds\nax.set_title(\"row-standardised values, centred at 0\", loc=\"left\")\nplt.show()\nprint(\"z range: %.1f .. %.1f\" % (z.to_numpy().min(), z.to_numpy().max()))",
           "lang": "python",
           "label": "center=0 done right, plus clustermap in one line",
           "out": "z range: -1.8 .. 2.0"
@@ -732,19 +732,19 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 18,
+        "line": 21,
         "guide": {
-          "5": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "6": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "12": "Compute 40 + 3.1 * df['hours'] + 0.25 * df['age'] and rng.normal(0, 6, 400) before applying Add. Track units or tensor dimensions, then write the result beside df['score'].",
-          "13": "Evaluate the arguments to df['score'].round and call it before binding df['score']. Check the returned type. A function that mutates in place may return None.",
-          "15": "Evaluate the arguments to df.corr(numeric_only=True).round and call it before binding corr. Check the returned type. A function that mutates in place may return None.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "18": "Evaluate the arguments to np.triu and call it before binding mask. Check the returned type. A function that mutates in place may return None.",
-          "20": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
-          "21": "Call sns.heatmap and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "25": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
+          "6": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "14": "Compute 40 + 3.1 * df['hours'] + 0.25 * df['age'] and rng.normal(0, 6, 400) before applying Add. Track units or tensor dimensions, then write the result beside df['score'].",
+          "15": "Evaluate the arguments to df['score'].round and call it before binding df['score']. Check the returned type. A function that mutates in place may return None.",
+          "18": "Evaluate the arguments to df.corr(numeric_only=True).round and call it before binding corr. Check the returned type. A function that mutates in place may return None.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "21": "Evaluate the arguments to np.triu and call it before binding mask. Check the returned type. A function that mutates in place may return None.",
+          "24": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "25": "Call sns.heatmap and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "29": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
       }
     },
@@ -778,7 +778,7 @@ registerChapter({
           "h": "pairplot — the whole EDA in one call"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\nsns.set_theme(style=\"ticks\")\nrng = np.random.default_rng(4)\nn = 180\ndf = pd.DataFrame({\n    \"hours\":  rng.uniform(1, 9, n),\n    \"sleep\":  rng.normal(7, 1.1, n),\n    \"score\":  0.0,\n})\ndf[\"score\"] = 20 + 6.5 * df[\"hours\"] + 2.0 * df[\"sleep\"] + rng.normal(0, 5, n)\n\ng = sns.pairplot(df, corner=True,\n                 diag_kind=\"kde\",\n                 plot_kws={\"s\": 18, \"alpha\": 0.6})\ng.figure.suptitle(\"study habits vs score\", y=1.02)\nplt.show()\nprint(\"corr(hours, score): %.2f\" %\n      df[[\"hours\", \"score\"]].corr().iloc[0, 1])",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\n# Simulate study hours, sleep duration, and exam score\nsns.set_theme(style=\"ticks\")\nrng = np.random.default_rng(4)\nn = 180\ndf = pd.DataFrame({\n    \"hours\":  rng.uniform(1, 9, n),\n    \"sleep\":  rng.normal(7, 1.1, n),\n    \"score\":  0.0,\n})\n# Construct score from hours and sleep plus Gaussian noise\ndf[\"score\"] = 20 + 6.5 * df[\"hours\"] + 2.0 * df[\"sleep\"] + rng.normal(0, 5, n)\n\n# Draw lower-triangle pairplot with KDE diagonals\ng = sns.pairplot(df, corner=True,\n                 diag_kind=\"kde\",\n                 plot_kws={\"s\": 18, \"alpha\": 0.6})\ng.figure.suptitle(\"study habits vs score\", y=1.02)\nplt.show()\n# Check pairwise correlation between hours and score\nprint(\"corr(hours, score): %.2f\" %\n      df[[\"hours\", \"score\"]].corr().iloc[0, 1])",
           "lang": "python",
           "label": "three features, one grid",
           "out": "corr(hours, score): 0.93"
@@ -794,7 +794,7 @@ registerChapter({
           "h": "hue — one grid, all groups"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\nsns.set_theme(style=\"ticks\")\nrng = np.random.default_rng(6)\nn = 90\ndf = pd.DataFrame({\n    \"x1\": np.r_[rng.normal(-1.4, 0.8, n // 2), rng.normal(1.4, 0.8, n // 2)],\n    \"x2\": np.r_[rng.normal(-1.2, 0.7, n // 2), rng.normal(1.1, 0.7, n // 2)],\n    \"x3\": rng.normal(0, 1, n),\n})\ndf[\"class\"] = [\"A\"] * (n // 2) + [\"B\"] * (n // 2)\n\ng = sns.pairplot(df, hue=\"class\", diag_kind=\"kde\",\n                 vars=[\"x1\", \"x2\", \"x3\"],\n                 plot_kws={\"s\": 20, \"alpha\": 0.65})\nplt.show()\nprint(\"means by class:\\n\", df.groupby(\"class\")[[\"x1\", \"x2\"]].mean().round(1))",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\n# Generate two separated 3D feature clusters for classes A and B\nsns.set_theme(style=\"ticks\")\nrng = np.random.default_rng(6)\nn = 90\ndf = pd.DataFrame({\n    \"x1\": np.r_[rng.normal(-1.4, 0.8, n // 2), rng.normal(1.4, 0.8, n // 2)],\n    \"x2\": np.r_[rng.normal(-1.2, 0.7, n // 2), rng.normal(1.1, 0.7, n // 2)],\n    \"x3\": rng.normal(0, 1, n),\n})\n# Assign binary class labels A and B\ndf[\"class\"] = [\"A\"] * (n // 2) + [\"B\"] * (n // 2)\n\n# Plot class-colored pairwise scatter/KDE matrix across x1, x2, x3\ng = sns.pairplot(df, hue=\"class\", diag_kind=\"kde\",\n                 vars=[\"x1\", \"x2\", \"x3\"],\n                 plot_kws={\"s\": 20, \"alpha\": 0.65})\nplt.show()\n# Print class centroids for x1 and x2\nprint(\"means by class:\\n\", df.groupby(\"class\")[[\"x1\", \"x2\"]].mean().round(1))",
           "lang": "python",
           "label": "colour every cell by group",
           "out": "means by class:\n         x1   x2\nclass          \nA     -1.3 -1.3\nB      1.3  1.2"
@@ -809,7 +809,7 @@ registerChapter({
           "h": "jointplot — one pair, marginals included"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\n\nsns.set_theme(style=\"white\")\nrng = np.random.default_rng(9)\nx = rng.normal(0, 1, 500)\ny = 0.7 * x + rng.normal(0, 0.9, 500)\n\ng = sns.jointplot(x=x, y=y, kind=\"kde\",\n                  fill=True, cmap=\"Blues\", height=5)\ng.plot_joint(sns.kdeplot, levels=4, color=\"#38bdf8\")\ng.set_axis_labels(\"feature x\", \"feature y\")\nplt.show()\nprint(\"corr %.2f\" % np.corrcoef(x, y)[0, 1])",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\n\n# Draw 500 correlated (x, y) pairs\nsns.set_theme(style=\"white\")\nrng = np.random.default_rng(9)\nx = rng.normal(0, 1, 500)\ny = 0.7 * x + rng.normal(0, 0.9, 500)\n\n# Render filled 2D KDE joint plot with marginal densities and contour lines\ng = sns.jointplot(x=x, y=y, kind=\"kde\",\n                  fill=True, cmap=\"Blues\", height=5)\ng.plot_joint(sns.kdeplot, levels=4, color=\"#38bdf8\")\n# Label axes, display figure, and print empirical correlation\ng.set_axis_labels(\"feature x\", \"feature y\")\nplt.show()\nprint(\"corr %.2f\" % np.corrcoef(x, y)[0, 1])",
           "lang": "python",
           "label": "scatter + KDE marginals",
           "out": "corr 0.62"
@@ -858,7 +858,7 @@ registerChapter({
           "h": "PairGrid — when the defaults are not enough"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(12)\ndf = pd.DataFrame({\"a\": rng.normal(0, 1, 160),\n                   \"b\": rng.normal(3, 2, 160)})\ndf[\"b\"] = df[\"b\"] + 0.5 * df[\"a\"]\ndf[\"c\"] = df[\"a\"] * rng.normal(1, 0.4, 160)\n\ng = sns.PairGrid(df, vars=[\"a\", \"b\", \"c\"], diag_sharey=False)\ng.map_upper(sns.scatterplot, s=16, alpha=0.5)\ng.map_lower(sns.kdeplot, fill=True, cmap=\"Blues\")\ng.map_diag(sns.histplot)\ng.add_legend(frameon=False)\nplt.show()\nprint(\"grid cells per row:\", len(g.axes))",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\n# Build three correlated continuous columns a, b, c\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(12)\ndf = pd.DataFrame({\"a\": rng.normal(0, 1, 160),\n                   \"b\": rng.normal(3, 2, 160)})\n# Introduce linear and multiplicative dependencies on column a\ndf[\"b\"] = df[\"b\"] + 0.5 * df[\"a\"]\ndf[\"c\"] = df[\"a\"] * rng.normal(1, 0.4, 160)\n\n# Customize upper, lower, and diagonal PairGrid panels independently\ng = sns.PairGrid(df, vars=[\"a\", \"b\", \"c\"], diag_sharey=False)\ng.map_upper(sns.scatterplot, s=16, alpha=0.5)\ng.map_lower(sns.kdeplot, fill=True, cmap=\"Blues\")\n# Fill diagonal panels with histograms and attach legend\ng.map_diag(sns.histplot)\ng.add_legend(frameon=False)\nplt.show()\nprint(\"grid cells per row:\", len(g.axes))",
           "lang": "python",
           "label": "different plot per grid region",
           "out": "grid cells per row: 3"
@@ -915,17 +915,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 18,
+        "line": 21,
         "guide": {
-          "5": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "6": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate 180 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "8": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "13": "Compute 20 + 6.5 * df['hours'] + 2.0 * df['sleep'] and rng.normal(0, 5, n) before applying Add. Track units or tensor dimensions, then write the result beside df['score'].",
-          "15": "Evaluate the arguments to sns.pairplot and call it before binding g. Check the returned type. A function that mutates in place may return None.",
-          "18": "Call g.figure.suptitle and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "19": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "6": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate 180 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "9": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "15": "Compute 20 + 6.5 * df['hours'] + 2.0 * df['sleep'] and rng.normal(0, 5, n) before applying Add. Track units or tensor dimensions, then write the result beside df['score'].",
+          "18": "Evaluate the arguments to sns.pairplot and call it before binding g. Check the returned type. A function that mutates in place may return None.",
+          "21": "Call g.figure.suptitle and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "22": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -963,7 +963,7 @@ registerChapter({
           "mcap": "The least-squares slope: covariance of x and y divided by the variance of x — the line that minimises squared errors. The Full treatment lives in Core ML; here it is the line regplot draws."
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\n\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(10)\nhours = rng.uniform(0.5, 9, 160)\nscore = 22 + 6.2 * hours + rng.normal(0, 7, 160)\n\nfig, ax = plt.subplots(figsize=(7, 4.4))\nsns.regplot(x=hours, y=score,\n            scatter_kws={\"s\": 22, \"alpha\": 0.55, \"color\": \"#94a3b8\"},\n            line_kws={\"color\": \"#38bdf8\", \"linewidth\": 2.2},\n            ci=95, ax=ax)\nax.set_xlabel(\"hours studied\"); ax.set_ylabel(\"score\")\nplt.show()\nprint(\"slope %.2f\" % np.polyfit(hours, score, 1)[0])",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\n\n# Generate 160 noisy linear observations of hours vs score\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(10)\nhours = rng.uniform(0.5, 9, 160)\nscore = 22 + 6.2 * hours + rng.normal(0, 7, 160)\n\n# Plot scatter points with OLS regression line and 95% bootstrap CI band\nfig, ax = plt.subplots(figsize=(7, 4.4))\nsns.regplot(x=hours, y=score,\n            scatter_kws={\"s\": 22, \"alpha\": 0.55, \"color\": \"#94a3b8\"},\n            line_kws={\"color\": \"#38bdf8\", \"linewidth\": 2.2},\n            ci=95, ax=ax)\n# Label axes, render figure, and print fitted OLS slope\nax.set_xlabel(\"hours studied\"); ax.set_ylabel(\"score\")\nplt.show()\nprint(\"slope %.2f\" % np.polyfit(hours, score, 1)[0])",
           "lang": "python",
           "label": "hours → score, with the band",
           "out": "slope 6.06"
@@ -979,7 +979,7 @@ registerChapter({
           "h": "When straight is wrong — order, logistic, lowess"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\n\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(11)\nx = rng.uniform(0, 10, 200)\ny = -0.9 * (x - 5)**2 + 30 + rng.normal(0, 3, 200)   # upside-down U\n\nfig, axs = plt.subplots(1, 2, figsize=(11, 3.9), sharey=True)\nsns.regplot(x=x, y=y, ci=None, ax=axs[0],\n            line_kws={\"color\": \"#fb7185\"})\naxs[0].set_title(\"linear fit — wrong model\", loc=\"left\")\nsns.regplot(x=x, y=y, order=2, ci=None, ax=axs[1],\n            line_kws={\"color\": \"#22c55e\"})\naxs[1].set_title(\"order=2 — matches\", loc=\"left\")\nplt.show()\nr1 = np.corrcoef(x, y)[0, 1]\nprint(\"corr %.2f — near zero, but the fit is real\" % r1)",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\n\n# Generate symmetric parabolic data where linear correlation is near zero\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(11)\nx = rng.uniform(0, 10, 200)\ny = -0.9 * (x - 5)**2 + 30 + rng.normal(0, 3, 200)   # upside-down U\n\n# Compare degree-1 linear fit against degree-2 polynomial fit\nfig, axs = plt.subplots(1, 2, figsize=(11, 3.9), sharey=True)\nsns.regplot(x=x, y=y, ci=None, ax=axs[0],\n            line_kws={\"color\": \"#fb7185\"})\naxs[0].set_title(\"linear fit — wrong model\", loc=\"left\")\n# Fit quadratic regression (order=2) to capture the inverted-U curvature\nsns.regplot(x=x, y=y, order=2, ci=None, ax=axs[1],\n            line_kws={\"color\": \"#22c55e\"})\naxs[1].set_title(\"order=2 — matches\", loc=\"left\")\nplt.show()\n# Confirm Pearson r is near zero despite strong quadratic relationship\nr1 = np.corrcoef(x, y)[0, 1]\nprint(\"corr %.2f — near zero, but the fit is real\" % r1)",
           "lang": "python",
           "label": "curved data needs order=2",
           "out": "corr 0.11 — near zero, but the fit is real"
@@ -994,7 +994,7 @@ registerChapter({
           "h": "lmplot — regplot with facets and hue"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(13)\nn = 220\ndf = pd.DataFrame({\n    \"hours\": rng.uniform(0.5, 8, n),\n    \"mode\": rng.choice([\"online\", \"cohort\"], n),\n})\ndf[\"score\"] = (18 + 5.5 * df[\"hours\"]\n               + df[\"mode\"].map({\"online\": 2.0, \"cohort\": 7.0})\n               + rng.normal(0, 6, n))\n\ng = sns.lmplot(data=df, x=\"hours\", y=\"score\", hue=\"mode\",\n               height=4.2, ci=95,\n               scatter_kws={\"s\": 20, \"alpha\": 0.5})\ng.set_axis_labels(\"hours\", \"score\")\nplt.show()\nprint(df.groupby(\"mode\")[\"score\"].mean().round(1).to_dict())",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\n# Simulate study hours across online and cohort learning modes\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(13)\nn = 220\ndf = pd.DataFrame({\n    \"hours\": rng.uniform(0.5, 8, n),\n    \"mode\": rng.choice([\"online\", \"cohort\"], n),\n})\n# Add mode-specific intercept (+2 online vs +7 cohort) to score\ndf[\"score\"] = (18 + 5.5 * df[\"hours\"]\n               + df[\"mode\"].map({\"online\": 2.0, \"cohort\": 7.0})\n               + rng.normal(0, 6, n))\n\n# Fit separate OLS lines and 95% CI bands per mode via lmplot\ng = sns.lmplot(data=df, x=\"hours\", y=\"score\", hue=\"mode\",\n               height=4.2, ci=95,\n               scatter_kws={\"s\": 20, \"alpha\": 0.5})\ng.set_axis_labels(\"hours\", \"score\")\nplt.show()\n# Compare mean scores across modes\nprint(df.groupby(\"mode\")[\"score\"].mean().round(1).to_dict())",
           "lang": "python",
           "label": "one fit per group, side by side",
           "out": "{'cohort': 49.8, 'online': 44.2}"
@@ -1009,7 +1009,7 @@ registerChapter({
           "h": "residplot — the chart that judges the model"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\n\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(15)\nx = rng.uniform(0, 10, 200)\ny_lin = 5 + 1.2 * x + rng.normal(0, 2, 200)\ny_cur = 5 + 0.5 * x**2 + rng.normal(0, 2, 200)\n\nfig, axs = plt.subplots(1, 2, figsize=(11, 3.7), sharey=True)\nsns.residplot(x=x, y=y_lin, ax=axs[0],\n              scatter_kws={\"s\": 16, \"alpha\": 0.5})\naxs[0].axhline(0, color=\"#888888\", lw=1)\naxs[0].set_title(\"linear truth → residuals random\", loc=\"left\")\nsns.residplot(x=x, y=y_cur, lowess=True, ax=axs[1],\n              line_kws={\"color\": \"#fb7185\"},\n              scatter_kws={\"s\": 16, \"alpha\": 0.5})\naxs[1].axhline(0, color=\"#888888\", lw=1)\naxs[1].set_title(\"curved truth → structure leaks\", loc=\"left\")\nplt.show()\nprint(\"residual std: linear %.1f | curved %.1f\" %\n      ((y_lin - np.polyval(np.polyfit(x, y_lin, 1), x)).std(),\n       (y_cur - np.polyval(np.polyfit(x, y_cur, 1), x)).std()))",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\n\n# Simulate one linear dataset and one quadratic dataset\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(15)\nx = rng.uniform(0, 10, 200)\ny_lin = 5 + 1.2 * x + rng.normal(0, 2, 200)\ny_cur = 5 + 0.5 * x**2 + rng.normal(0, 2, 200)\n\n# Plot linear-model residuals on both datasets to diagnose misspecification\nfig, axs = plt.subplots(1, 2, figsize=(11, 3.7), sharey=True)\nsns.residplot(x=x, y=y_lin, ax=axs[0],\n              scatter_kws={\"s\": 16, \"alpha\": 0.5})\naxs[0].axhline(0, color=\"#888888\", lw=1)\naxs[0].set_title(\"linear truth → residuals random\", loc=\"left\")\n# Add a LOWESS smoother to highlight systematic U-shaped residual bias\nsns.residplot(x=x, y=y_cur, lowess=True, ax=axs[1],\n              line_kws={\"color\": \"#fb7185\"},\n              scatter_kws={\"s\": 16, \"alpha\": 0.5})\naxs[1].axhline(0, color=\"#888888\", lw=1)\naxs[1].set_title(\"curved truth → structure leaks\", loc=\"left\")\nplt.show()\n# Compare residual standard deviation between well-specified and curved fits\nprint(\"residual std: linear %.1f | curved %.1f\" %\n      ((y_lin - np.polyval(np.polyfit(x, y_lin, 1), x)).std(),\n       (y_cur - np.polyval(np.polyfit(x, y_cur, 1), x)).std()))",
           "lang": "python",
           "label": "residuals should look like noise",
           "out": "residual std: linear 2.0 | curved 4.2"
@@ -1066,17 +1066,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 14,
+        "line": 17,
         "guide": {
-          "4": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to rng.uniform and call it before binding hours. Check the returned type. A function that mutates in place may return None.",
-          "7": "Compute 22 + 6.2 * hours and rng.normal(0, 7, 160) before applying Add. Track units or tensor dimensions, then write the result beside score.",
-          "9": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
-          "10": "Call sns.regplot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "14": "Call ax.set_ylabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "15": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "16": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "5": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "6": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "7": "Evaluate the arguments to rng.uniform and call it before binding hours. Check the returned type. A function that mutates in place may return None.",
+          "8": "Compute 22 + 6.2 * hours and rng.normal(0, 7, 160) before applying Add. Track units or tensor dimensions, then write the result beside score.",
+          "11": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "12": "Call sns.regplot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "17": "Call ax.set_ylabel and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "18": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1110,7 +1110,7 @@ registerChapter({
           "h": "relplot — faceting without a loop"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(3)\ndf = pd.DataFrame({\n    \"week\": np.tile(np.arange(1, 13), 2),\n    \"sales\": np.r_[rng.normal(100, 8, 12).cumsum(),\n                   rng.normal(140, 8, 12).cumsum()],\n    \"channel\": [\"web\"] * 12 + [\"app\"] * 12,\n})\n\ng = sns.relplot(data=df, x=\"week\", y=\"sales\",\n                col=\"channel\", kind=\"line\",\n                height=3.2, aspect=1.1, marker=\"o\")\ng.set_axis_labels(\"week\", \"cumulative sales\")\ng.set_titles(\"channel = {col_name}\")\nplt.show()\nprint(\"finals:\", df.groupby(\"channel\")[\"sales\"].last().round(0).to_dict())",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\n# Simulate 12 weeks of cumulative sales for web and app channels\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(3)\ndf = pd.DataFrame({\n    \"week\": np.tile(np.arange(1, 13), 2),\n    \"sales\": np.r_[rng.normal(100, 8, 12).cumsum(),\n                   rng.normal(140, 8, 12).cumsum()],\n    \"channel\": [\"web\"] * 12 + [\"app\"] * 12,\n})\n\n# Render faceted line plots split by channel column\ng = sns.relplot(data=df, x=\"week\", y=\"sales\",\n                col=\"channel\", kind=\"line\",\n                height=3.2, aspect=1.1, marker=\"o\")\n# Set shared axis labels and facet title template\ng.set_axis_labels(\"week\", \"cumulative sales\")\ng.set_titles(\"channel = {col_name}\")\nplt.show()\n# Print week-12 cumulative totals per channel\nprint(\"finals:\", df.groupby(\"channel\")[\"sales\"].last().round(0).to_dict())",
           "lang": "python",
           "label": "two channels, two panels, one call",
           "out": "finals: {'app': 1682.0, 'web': 1190.0}"
@@ -1126,7 +1126,7 @@ registerChapter({
           "h": "The long way — FacetGrid by hand"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(7)\nn = 300\ndf = pd.DataFrame({\n    \"value\": rng.gamma(2.0, 2.0, n),\n    \"group\": rng.choice([\"A\", \"B\", \"C\", \"D\"], n),\n})\n\ng = sns.FacetGrid(df, col=\"group\", col_wrap=2,\n                  height=2.8, aspect=1.25)\ng.map_dataframe(sns.histplot, x=\"value\", bins=18,\n                color=\"#38bdf8\")\ng.set_axis_labels(\"value\", \"count\")\ng.set_titles(\"{col_name}\")\nplt.show()\nprint(\"groups:\", sorted(df[\"group\"].unique()))",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\n# Draw 300 skewed Gamma observations across four groups A..D\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(7)\nn = 300\ndf = pd.DataFrame({\n    \"value\": rng.gamma(2.0, 2.0, n),\n    \"group\": rng.choice([\"A\", \"B\", \"C\", \"D\"], n),\n})\n\n# Create a 2x2 wrapped FacetGrid and map histplot onto each subset\ng = sns.FacetGrid(df, col=\"group\", col_wrap=2,\n                  height=2.8, aspect=1.25)\ng.map_dataframe(sns.histplot, x=\"value\", bins=18,\n                color=\"#38bdf8\")\n# Standardize axis labels and facet titles\ng.set_axis_labels(\"value\", \"count\")\ng.set_titles(\"{col_name}\")\nplt.show()\n# List sorted unique group names\nprint(\"groups:\", sorted(df[\"group\"].unique()))",
           "lang": "python",
           "label": "FacetGrid + map_dataframe",
           "out": "groups: ['A', 'B', 'C', 'D']"
@@ -1141,7 +1141,7 @@ registerChapter({
           "h": "Per-panel control — the g.axes / g.map pattern"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(11)\ndf = pd.DataFrame({\n    \"x\": rng.uniform(0, 10, 240),\n    \"y\": 0.0, \"team\": np.repeat([\"alpha\", \"beta\", \"gamma\"], 80),\n})\ndf[\"y\"] = 10 + 1.8 * df[\"x\"] + rng.normal(0, 3, 240)\n\ng = sns.relplot(data=df, x=\"x\", y=\"y\", col=\"team\",\n                height=3, aspect=1.0)\nfor ax, (team, sub) in zip(g.axes.flat, df.groupby(\"team\")):\n    slope = np.polyfit(sub[\"x\"], sub[\"y\"], 1)[0]\n    ax.set_title(\"%s · slope %.1f\" % (team, slope), fontsize=11)\n    ax.axhline(sub[\"y\"].mean(), ls=\":\", lw=1.2, color=\"#fb7185\")\nplt.show()\nprint(\"slopes close:\", True)",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\n# Simulate three teams sharing a ~1.8 linear slope\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(11)\ndf = pd.DataFrame({\n    \"x\": rng.uniform(0, 10, 240),\n    \"y\": 0.0, \"team\": np.repeat([\"alpha\", \"beta\", \"gamma\"], 80),\n})\ndf[\"y\"] = 10 + 1.8 * df[\"x\"] + rng.normal(0, 3, 240)\n\n# Plot faceted scatter panels by team\ng = sns.relplot(data=df, x=\"x\", y=\"y\", col=\"team\",\n                height=3, aspect=1.0)\n# Loop over each panel's Axes and subgroup to annotate slope and mean line\nfor ax, (team, sub) in zip(g.axes.flat, df.groupby(\"team\")):\n    slope = np.polyfit(sub[\"x\"], sub[\"y\"], 1)[0]\n    ax.set_title(\"%s · slope %.1f\" % (team, slope), fontsize=11)\n    ax.axhline(sub[\"y\"].mean(), ls=\":\", lw=1.2, color=\"#fb7185\")\n# Display faceted figure\nplt.show()\nprint(\"slopes close:\", True)",
           "lang": "python",
           "label": "annotate each panel with its own stat",
           "out": "slopes close: True"
@@ -1159,7 +1159,7 @@ registerChapter({
           "h": "Order, hue inside facets, and the sharey trap"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(19)\ndf = pd.DataFrame({\n    \"day\": rng.choice([\"Mon\", \"Tue\", \"Wed\", \"Thu\"], 400),\n    \"trips\": rng.normal(40, 10, 400),\n})\ndf[\"trips\"] += df[\"day\"].map({\"Mon\": 8, \"Tue\": 4, \"Wed\": 0, \"Thu\": -6})\n\norder = [\"Mon\", \"Tue\", \"Wed\", \"Thu\"]\n\ng = sns.catplot(data=df, x=\"day\", y=\"trips\",\n                col=\"day\", order=order, col_order=order,\n                col_wrap=4, kind=\"box\", height=2.7, aspect=0.75,\n                sharey=True)\ng.set_titles(\"{col_name}\")\ng.set(xlabel=\"\")\nplt.show()\nprint(df.groupby(\"day\")[\"trips\"].mean().round(1).to_dict())",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\nimport numpy as np\n\n# Simulate weekday trip counts with a Mon-to-Thu downward shift\nsns.set_theme(style=\"whitegrid\")\nrng = np.random.default_rng(19)\ndf = pd.DataFrame({\n    \"day\": rng.choice([\"Mon\", \"Tue\", \"Wed\", \"Thu\"], 400),\n    \"trips\": rng.normal(40, 10, 400),\n})\ndf[\"trips\"] += df[\"day\"].map({\"Mon\": 8, \"Tue\": 4, \"Wed\": 0, \"Thu\": -6})\n\n# Lock weekday ordering instead of alphabetical sorting\norder = [\"Mon\", \"Tue\", \"Wed\", \"Thu\"]\n\n# Render 4-column faceted boxplots sharing the same y-scale\ng = sns.catplot(data=df, x=\"day\", y=\"trips\",\n                col=\"day\", order=order, col_order=order,\n                col_wrap=4, kind=\"box\", height=2.7, aspect=0.75,\n                sharey=True)\n# Clean redundant subplot titles and x-axis labels\ng.set_titles(\"{col_name}\")\ng.set(xlabel=\"\")\nplt.show()\nprint(df.groupby(\"day\")[\"trips\"].mean().round(1).to_dict())",
           "lang": "python",
           "label": "controlled order + free scales when honest",
           "out": "{'Mon': 48.7, 'Thu': 34.8, 'Tue': 44.1, 'Wed': 37.5}"
@@ -1220,16 +1220,16 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 5,
+        "line": 6,
         "guide": {
-          "5": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "6": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
-          "7": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "14": "Evaluate the arguments to sns.relplot and call it before binding g. Check the returned type. A function that mutates in place may return None.",
-          "17": "Call g.set_axis_labels and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "18": "Call g.set_titles and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "19": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "6": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "7": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
+          "8": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
+          "16": "Evaluate the arguments to sns.relplot and call it before binding g. Check the returned type. A function that mutates in place may return None.",
+          "20": "Call g.set_axis_labels and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Call g.set_titles and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "22": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1263,7 +1263,7 @@ registerChapter({
           "h": "The palette lifecycle — inspect, use, own"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\nimport pandas as pd\n\n# 1. inspect a built-in\npal = sns.color_palette(\"deep\", 4)\nprint(\"deep:\", [tuple(round(v, 2) for v in c) for c in pal])\n\n# 2. brand / custom colours as a palette\nbrand = sns.color_palette([\"#38bdf8\", \"#22c55e\", \"#eab308\"])\n\n# 3. use them everywhere\nsns.set_theme(style=\"whitegrid\", palette=brand)\ndf = pd.DataFrame({\"g\": [\"A\", \"B\", \"C\"],\n                   \"v\": [42, 31, 27]})\nfig, ax = plt.subplots(figsize=(6.2, 3.6))\nsns.barplot(data=df, x=\"g\", y=\"v\", hue=\"g\", legend=False, ax=ax)\nplt.show()\nsns.set_theme()\nprint(\"reset\")",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\nimport pandas as pd\n\n# 1. inspect a built-in\npal = sns.color_palette(\"deep\", 4)\nprint(\"deep:\", [tuple(round(v, 2) for v in c) for c in pal])\n\n# 2. brand / custom colours as a palette\nbrand = sns.color_palette([\"#38bdf8\", \"#22c55e\", \"#eab308\"])\n\n# 3. use them everywhere\nsns.set_theme(style=\"whitegrid\", palette=brand)\ndf = pd.DataFrame({\"g\": [\"A\", \"B\", \"C\"],\n                   \"v\": [42, 31, 27]})\n# Plot bars using the active custom palette and restore default theme\nfig, ax = plt.subplots(figsize=(6.2, 3.6))\nsns.barplot(data=df, x=\"g\", y=\"v\", hue=\"g\", legend=False, ax=ax)\nplt.show()\nsns.set_theme()\nprint(\"reset\")",
           "lang": "python",
           "label": "from set_theme to brand colours",
           "out": "deep: [(0.3, 0.45, 0.69), (0.87, 0.52, 0.32), (0.33, 0.66, 0.41), (0.77, 0.31, 0.32)]\nreset"
@@ -1309,7 +1309,7 @@ registerChapter({
           "h": "Per-chart palette + hue order"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\n\nsns.set_theme(style=\"whitegrid\")\ndf = pd.DataFrame({\"env\": [\"prod\", \"staging\", \"dev\"],\n                   \"uptime\": [99.2, 97.8, 94.1]})\n\nsem = {\"prod\": \"#22c55e\", \"staging\": \"#eab308\", \"dev\": \"#ef4444\"}\n\nfig, ax = plt.subplots(figsize=(6.4, 3.6))\nsns.barplot(data=df, x=\"env\", y=\"uptime\", hue=\"env\",\n            palette=sem, hue_order=[\"prod\", \"staging\", \"dev\"],\n            legend=False, ax=ax)\nax.set_ylim(90, 100)\nax.axhline(99, ls=\":\", color=\"#888888\")\nplt.show()\nprint(\"order enforced:\", list(sem.keys()))",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\n\n# Define environment uptime metrics for prod, staging, and dev\nsns.set_theme(style=\"whitegrid\")\ndf = pd.DataFrame({\"env\": [\"prod\", \"staging\", \"dev\"],\n                   \"uptime\": [99.2, 97.8, 94.1]})\n\n# Map green/amber/red semantically to environment tiers\nsem = {\"prod\": \"#22c55e\", \"staging\": \"#eab308\", \"dev\": \"#ef4444\"}\n\n# Plot semantic bars in fixed order without a redundant legend\nfig, ax = plt.subplots(figsize=(6.4, 3.6))\nsns.barplot(data=df, x=\"env\", y=\"uptime\", hue=\"env\",\n            palette=sem, hue_order=[\"prod\", \"staging\", \"dev\"],\n            legend=False, ax=ax)\n# Zoom y-axis to 90-100% and mark the 99% uptime target\nax.set_ylim(90, 100)\nax.axhline(99, ls=\":\", color=\"#888888\")\nplt.show()\nprint(\"order enforced:\", list(sem.keys()))",
           "lang": "python",
           "label": "semantic colours: red = bad, by design",
           "out": "order enforced: ['prod', 'staging', 'dev']"
@@ -1328,7 +1328,7 @@ registerChapter({
           "h": "colorblind=True — the parameter teams mandate"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\nimport pandas as pd\n\ncb = sns.color_palette(\"colorblind\", 3)\nprint(\"colorblind trio:\", [tuple(round(v, 2) for v in c) for c in cb])\n\nsns.set_theme(style=\"whitegrid\", palette=\"colorblind\")\nrng = np.random.default_rng(2)\ndf = pd.DataFrame({\n    \"x\": np.tile(np.arange(6), 3),\n    \"y\": np.r_[rng.normal(20, 2, 6).cumsum(),\n               rng.normal(24, 2, 6).cumsum(),\n               rng.normal(28, 2, 6).cumsum()],\n    \"variant\": np.repeat([\"A\", \"B\", \"C\"], 6),\n})\nfig, ax = plt.subplots(figsize=(6.6, 3.6))\nsns.lineplot(data=df, x=\"x\", y=\"y\", hue=\"variant\",\n             marker=\"o\", ax=ax)\nplt.show()\nsns.set_theme()\nprint(\"blue/orange/green survive all common CVD types\")",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\nimport pandas as pd\n\n# Inspect RGB values of seaborn's colorblind-safe palette\ncb = sns.color_palette(\"colorblind\", 3)\nprint(\"colorblind trio:\", [tuple(round(v, 2) for v in c) for c in cb])\n\n# Activate colorblind palette globally and simulate three cumulative variants\nsns.set_theme(style=\"whitegrid\", palette=\"colorblind\")\nrng = np.random.default_rng(2)\ndf = pd.DataFrame({\n    \"x\": np.tile(np.arange(6), 3),\n    \"y\": np.r_[rng.normal(20, 2, 6).cumsum(),\n               rng.normal(24, 2, 6).cumsum(),\n               rng.normal(28, 2, 6).cumsum()],\n    \"variant\": np.repeat([\"A\", \"B\", \"C\"], 6),\n})\n# Plot multi-line chart using CVD-safe colors\nfig, ax = plt.subplots(figsize=(6.6, 3.6))\nsns.lineplot(data=df, x=\"x\", y=\"y\", hue=\"variant\",\n             marker=\"o\", ax=ax)\nplt.show()\n# Restore default palette after plotting\nsns.set_theme()\nprint(\"blue/orange/green survive all common CVD types\")",
           "lang": "python",
           "label": "same categories, safe colours",
           "out": "colorblind trio: [(0.0, 0.45, 0.7), (0.87, 0.56, 0.02), (0.01, 0.62, 0.45)]\nblue/orange/green survive all common CVD types"
@@ -1343,7 +1343,7 @@ registerChapter({
           "h": "Diverging palettes with a custom centre"
         },
         {
-          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\nimport pandas as pd\n\ncmap = sns.diverging_palette(250, 15, as_cmap=True)  # blue→grey→orange\nprint(\"diverging cmap:\", cmap.name)\n\nsns.set_theme(style=\"white\")\nrng = np.random.default_rng(9)\nz = rng.normal(0, 1.2, (5, 6))\ndf = pd.DataFrame(z, columns=list(\"ABCDEF\"))\n\nfig, ax = plt.subplots(figsize=(7, 4))\nsns.heatmap(df, cmap=cmap, center=0,\n            annot=True, fmt=\".1f\", ax=ax,\n            cbar_kws={\"label\": \"z-score\"})\nplt.show()\nprint(\"range %.1f .. %.1f\" % (df.to_numpy().min(), df.to_numpy().max()))",
+          "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nimport numpy as np\nimport pandas as pd\n\ncmap = sns.diverging_palette(250, 15, as_cmap=True)  # blue→grey→orange\nprint(\"diverging cmap:\", cmap.name)\n\n# Set white theme and generate a 5x6 z-score matrix\nsns.set_theme(style=\"white\")\nrng = np.random.default_rng(9)\nz = rng.normal(0, 1.2, (5, 6))\ndf = pd.DataFrame(z, columns=list(\"ABCDEF\"))\n\n# Draw annotated heatmap centered at 0 with the custom diverging colormap\nfig, ax = plt.subplots(figsize=(7, 4))\nsns.heatmap(df, cmap=cmap, center=0,\n            annot=True, fmt=\".1f\", ax=ax,\n            cbar_kws={\"label\": \"z-score\"})\n# Render heatmap and inspect data bounds\nplt.show()\nprint(\"range %.1f .. %.1f\" % (df.to_numpy().min(), df.to_numpy().max()))",
           "lang": "python",
           "label": "brand colours → diverging cmap → heatmap",
           "out": "diverging cmap: blend\nrange -2.4 .. 3.0"
@@ -1407,11 +1407,11 @@ registerChapter({
           "10": "Evaluate the arguments to sns.color_palette and call it before binding brand. Check the returned type. A function that mutates in place may return None.",
           "13": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
           "14": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
-          "16": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
-          "17": "Call sns.barplot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "18": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "19": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "20": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "17": "Evaluate the arguments to plt.subplots and call it before binding (fig, ax). Check the returned type. A function that mutates in place may return None.",
+          "18": "Call sns.barplot and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "19": "Call plt.show and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "20": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "21": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1458,7 +1458,7 @@ registerChapter({
           "setup": "seaborn"
         },
         {
-          "code": "data = {\"A\":[(81,90),(4,10)], \"B\":[(10,10),(54,90)]}\nfor name, pairs in data.items():\n    rates = [hits/n for hits,n in pairs]\n    raw = sum(h for h,n in pairs)/sum(n for h,n in pairs)\n    fixed = sum(rates)/2\n    print(name, \"pooled\", round(raw,2), \"balanced\", round(fixed,2))\n    for group, rate in zip([\"easy\",\"hard\"],rates):\n        print(group, \"#\" * round(rate*20), f\"{rate:.0%}\")\n    assert fixed == {\"A\":.65,\"B\":.8}[name]",
+          "code": "# Paired (hits, trials) per variant across easy and hard strata (Simpson's paradox)\ndata = {\"A\":[(81,90),(4,10)], \"B\":[(10,10),(54,90)]}\nfor name, pairs in data.items():\n    # Compute within-stratum rates, raw pooled rate, and equal-weight balanced rate\n    rates = [hits/n for hits,n in pairs]\n    raw = sum(h for h,n in pairs)/sum(n for h,n in pairs)\n    fixed = sum(rates)/2\n    print(name, \"pooled\", round(raw,2), \"balanced\", round(fixed,2))\n    # Render ASCII bar chart per difficulty stratum\n    for group, rate in zip([\"easy\",\"hard\"],rates):\n        print(group, \"#\" * round(rate*20), f\"{rate:.0%}\")\n    # Assert balanced stratum-equalized rate reverses the pooled ranking\n    assert fixed == {\"A\":.65,\"B\":.8}[name]",
           "lang": "python",
           "label": "lab_seaborn.py",
           "out": "A pooled 0.85 balanced 0.65\neasy ################## 90%\nhard ######## 40%\nB pooled 0.64 balanced 0.8\neasy #################### 100%\nhard ############ 60%"
@@ -1510,17 +1510,17 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 1,
+        "line": 2,
         "guide": {
-          "0": "Evaluate {'A': [(81, 90), (4, 10)], 'B': [(10, 10), (54, 90)]} before assigning data. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "1": "Bind (name, pairs) to each item of data.items(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "2": "Build rates by iterating over pairs. Follow one retained item through each filter and into the output.",
-          "3": "Compute sum((h for h, n in pairs)) and sum((n for h, n in pairs)) before applying Div. Track units or tensor dimensions, then write the result beside raw.",
-          "4": "Compute sum(rates) and 2 before applying Div. Track units or tensor dimensions, then write the result beside fixed.",
-          "5": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "6": "Bind (group, rate) to each item of zip(['easy', 'hard'], rates). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "8": "The invariant is fixed == {'A': 0.65, 'B': 0.8}[name]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
-          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "1": "Evaluate {'A': [(81, 90), (4, 10)], 'B': [(10, 10), (54, 90)]} before assigning data. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "2": "Bind (name, pairs) to each item of data.items(). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "4": "Build rates by iterating over pairs. Follow one retained item through each filter and into the output.",
+          "5": "Compute sum((h for h, n in pairs)) and sum((n for h, n in pairs)) before applying Div. Track units or tensor dimensions, then write the result beside raw.",
+          "6": "Compute sum(rates) and 2 before applying Div. Track units or tensor dimensions, then write the result beside fixed.",
+          "7": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "9": "Bind (group, rate) to each item of zip(['easy', 'hard'], rates). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "12": "The invariant is fixed == {'A': 0.65, 'B': 0.8}[name]. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
+          "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     }
