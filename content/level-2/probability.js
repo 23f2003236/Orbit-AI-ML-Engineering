@@ -180,7 +180,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 2,
+        "line": 6,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "3": "Evaluate 200000 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
@@ -658,7 +658,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 2,
+        "line": 7,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "3": "Evaluate 100000 before assigning sessions. Record its type and locate the first subsequent read. What shape or range does that read require?",
@@ -946,7 +946,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 2,
+        "line": 4,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "3": "Evaluate 1000000 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
@@ -1162,7 +1162,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 2,
+        "line": 3,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "3": "Evaluate 200000 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
@@ -1328,7 +1328,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 2,
+        "line": 6,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "3": "Evaluate 2000000 before assigning N. Record its type and locate the first subsequent read. What shape or range does that read require?",

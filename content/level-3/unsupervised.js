@@ -183,7 +183,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 4,
+        "line": 15,
         "guide": {
           "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "5": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
@@ -1330,7 +1330,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 3,
+        "line": 5,
         "guide": {
           "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",

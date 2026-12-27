@@ -378,7 +378,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 7,
-        "line": 3,
+        "line": 9,
         "guide": {
           "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate the arguments to np.arange and call it before binding epoch. Check the returned type. A function that mutates in place may return None.",
@@ -554,7 +554,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 3,
+        "line": 12,
         "guide": {
           "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate the arguments to rng.uniform and call it before binding hours. Check the returned type. A function that mutates in place may return None.",
@@ -904,7 +904,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 3,
+        "line": 11,
         "guide": {
           "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate the arguments to rng.normal and call it before binding data. Check the returned type. A function that mutates in place may return None.",
@@ -1077,7 +1077,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 3,
+        "line": 4,
         "guide": {
           "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate {'height': rng.normal(170, 9, 500), 'weight': rng.normal(68, 12… before assigning cols. Record its type and locate the first subsequent read. What shape or range does that read require?",

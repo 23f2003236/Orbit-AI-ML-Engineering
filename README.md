@@ -4,6 +4,14 @@
 
 Orbit runs as a static site. GitHub Pages publishes the root of main. No dependencies or build step are required to read the book.
 
+## Fresher paths and practice
+
+Open Learning path to choose ML Engineer or AI / GenAI Engineer. Progress follows stable lesson IDs across both routes. Tested coding tasks download a Python file containing your solution and local tests. Run it with Python 3.13, then import its JSON report under Tasks and results. Read status, passed tasks and independent project evidence are tracked separately. Local results are for practice.
+
+The Projects tab includes three [independent builds](field/BUILDS.md). The two new chapters cover dataset quality and model diagnosis. Use the chapter lab with the original UCI bank-full.csv for the full audit.
+
+Run `python tools/lesson-check.py` in an environment with Python 3.13, pandas, scikit-learn, NumPy, torch, matplotlib, FastAPI and httpx to check chapter and project downloads plus tagged examples. Use --tagged to run only the curated teaching regressions. Examples that need external data or previous cells are marked optional or extension.
+
 ## V5 study tools
 
 Each lesson includes a line reconstruction, scratchpad and self-assessment. Numeric cases are shared by chapter. The first exercise compares text with outer whitespace trimmed. Python walkthroughs use generated notes for selected statements. Use Export JSON before switching sites. Version 5 reads V2–V4 progress and leaves old backups intact.

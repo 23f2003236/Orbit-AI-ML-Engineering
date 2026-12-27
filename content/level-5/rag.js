@@ -186,7 +186,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 3,
+        "line": 16,
         "guide": {
           "3": "Evaluate the arguments to SentenceTransformer and call it before binding model. Check the returned type. A function that mutates in place may return None.",
           "5": "Evaluate ['Refunds are credited within 5-7 business days after approval.… before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",
@@ -433,7 +433,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 12,
-        "line": 4,
+        "line": 21,
         "guide": {
           "4": "Evaluate the arguments to SentenceTransformer and call it before binding EM. Check the returned type. A function that mutates in place may return None.",
           "5": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
@@ -830,7 +830,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 3,
+        "line": 39,
         "guide": {
           "3": "Evaluate the arguments to SentenceTransformer and call it before binding EM. Check the returned type. A function that mutates in place may return None.",
           "5": "Evaluate [('policy_refund', 'Refund Policy. Full refunds are available w… before assigning DOCS. Record its type and locate the first subsequent read. What shape or range does that read require?",
@@ -876,7 +876,7 @@ registerChapter({
           "h": "From chunks to a persistent, restartable index"
         },
         {
-          "code": "import chromadb, shutil, hashlib\nfrom sentence_transformers import SentenceTransformer\n\nEM = SentenceTransformer('all-MiniLM-L6-v2')\nshutil.rmtree('/tmp/rag_index', ignore_errors=True)\nclient = chromadb.PersistentClient(path='/tmp/rag_index')\ncol = client.get_or_create_collection('kb_v1', metadata={'hnsw:space': 'cosine'})\n\nchunks = [\n    'Refunds > Eligibility — Full refunds within 30 days if the item is unused and in original packaging.',\n    'Refunds > Digital goods — Ebooks and software licences are non-refundable once downloaded.',\n    'Refunds > Timeline — Approved refunds are credited within 5-7 business days.',\n    'Shipping > SLA — Standard delivery 3-5 business days (metro), express within 24 hours.',\n    'Payment > COD — Cash on delivery is available up to 10000 rupees.',\n    'Warranty > Scope — 12-month limited warranty covers manufacturing defects only.',\n]\n\nBATCH = 4\nfor i in range(0, len(chunks), BATCH):\n    batch = chunks[i:i + BATCH]\n    ids = [hashlib.sha1(c.encode()).hexdigest()[:16] for c in batch]   # stable content-hash IDs\n    col.upsert(ids=ids, documents=batch,\n               metadatas=[{'section': c.split(' — ')[0], 'v': 1} for c in batch],\n               embeddings=EM.encode(batch).tolist())\nprint('indexed:', col.count(), 'chunks')\n\n# restart-proof: a 'new process' reopens the same path\nclient2 = chromadb.PersistentClient(path='/tmp/rag_index')\ncol2 = client2.get_collection('kb_v1')\nr = col2.query(query_embeddings=EM.encode(['when does my money come back']).tolist(),\n               n_results=2, include=['documents', 'distances'])\nfor d, dist in zip(r['documents'][0], r['distances'][0]):\n    print(f'  dist={dist:.3f}  {d[:60]}')",
+          "code": "import chromadb, shutil, hashlib\nfrom sentence_transformers import SentenceTransformer\n\nEM = SentenceTransformer('all-MiniLM-L6-v2')\nfrom tempfile import mkdtemp\nindex_path = mkdtemp(prefix='orbit-index-')\nclient = chromadb.PersistentClient(path=index_path)\ncol = client.get_or_create_collection('kb_v1', metadata={'hnsw:space': 'cosine'})\n\nchunks = [\n    'Refunds > Eligibility — Full refunds within 30 days if the item is unused and in original packaging.',\n    'Refunds > Digital goods — Ebooks and software licences are non-refundable once downloaded.',\n    'Refunds > Timeline — Approved refunds are credited within 5-7 business days.',\n    'Shipping > SLA — Standard delivery 3-5 business days (metro), express within 24 hours.',\n    'Payment > COD — Cash on delivery is available up to 10000 rupees.',\n    'Warranty > Scope — 12-month limited warranty covers manufacturing defects only.',\n]\n\nBATCH = 4\nfor i in range(0, len(chunks), BATCH):\n    batch = chunks[i:i + BATCH]\n    ids = [hashlib.sha1(c.encode()).hexdigest()[:16] for c in batch]   # stable content-hash IDs\n    col.upsert(ids=ids, documents=batch,\n               metadatas=[{'section': c.split(' — ')[0], 'v': 1} for c in batch],\n               embeddings=EM.encode(batch).tolist())\nprint('indexed:', col.count(), 'chunks')\n\n# restart-proof: a 'new process' reopens the same path\nclient2 = chromadb.PersistentClient(path=index_path)\ncol2 = client2.get_collection('kb_v1')\nr = col2.query(query_embeddings=EM.encode(['when does my money come back']).tolist(),\n               n_results=2, include=['documents', 'distances'])\nfor d, dist in zip(r['documents'][0], r['distances'][0]):\n    print(f'  dist={dist:.3f}  {d[:60]}')",
           "lang": "python",
           "label": "index build with hash-ID upserts + restart",
           "out": "indexed: 6 chunks\n  dist=0.532  Refunds > Eligibility — Full refunds within 30 days if the i\n  dist=0.538  Refunds > Timeline — Approved refunds are credited within 5-"
@@ -1021,24 +1021,20 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 3,
+        "line": 20,
         "guide": {
-          "3": "Evaluate the arguments to SentenceTransformer and call it before binding EM. Check the returned type. A function that mutates in place may return None.",
-          "4": "Call shutil.rmtree and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "5": "Evaluate the arguments to chromadb.PersistentClient and call it before binding client. Check the returned type. A function that mutates in place may return None.",
-          "6": "Evaluate the arguments to client.get_or_create_collection and call it before binding col. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate ['Refunds > Eligibility — Full refunds within 30 days if the it… before assigning chunks. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "17": "Evaluate 4 before assigning BATCH. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "18": "Bind i to each item of range(0, len(chunks), BATCH). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "24": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "27": "Evaluate the arguments to chromadb.PersistentClient and call it before binding client2. Check the returned type. A function that mutates in place may return None.",
-          "28": "Evaluate the arguments to client2.get_collection and call it before binding col2. Check the returned type. A function that mutates in place may return None.",
-          "29": "Evaluate the arguments to col2.query and call it before binding r. Check the returned type. A function that mutates in place may return None.",
-          "31": "Bind (d, dist) to each item of zip(r['documents'][0], r['distances'][0]). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
-          "19": "Evaluate chunks[i:i + BATCH] before assigning batch. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "20": "Build ids by iterating over batch. Follow one retained item through each filter and into the output.",
-          "21": "Call col.upsert and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "32": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "9": "Evaluate ['Refunds > Eligibility — Full refunds within 30 days if the it… before assigning chunks. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "18": "Evaluate 4 before assigning BATCH. Record its type and locate the first subsequent read. What shape or range does that read require?",
+          "19": "Bind i to each item of range(0, len(chunks), BATCH). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
+          "28": "Open the same isolated directory for a second client.",
+          "29": "Evaluate the arguments to client2.get_collection and call it before binding col2. Check the returned type. A function that mutates in place may return None.",
+          "30": "Evaluate the arguments to col2.query and call it before binding r. Check the returned type. A function that mutates in place may return None.",
+          "32": "Bind (d, dist) to each item of zip(r['documents'][0], r['distances'][0]). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
+          "20": "Slice a batch of at most BATCH items. The final slice may be shorter.",
+          "21": "Build ids by iterating over batch. Follow one retained item through each filter and into the output.",
+          "22": "Call col.upsert and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
+          "33": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
       }
     },
@@ -1183,7 +1179,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 4,
+        "line": 21,
         "guide": {
           "4": "Evaluate the arguments to SentenceTransformer and call it before binding EM. Check the returned type. A function that mutates in place may return None.",
           "5": "Evaluate ['Refunds are credited within 5-7 business days after approval.… before assigning corpus. Record its type and locate the first subsequent read. What shape or range does that read require?",
@@ -1208,7 +1204,7 @@ registerChapter({
     {
       "title": "RAG Evaluation — RAGAS",
       "definition": "RAG evaluation separates the quality of retrieved evidence from the correctness and support of generated claims.",
-      "mins": 15,
+      "mins": 25,
       "tags": [
         "rag evaluation",
         "golden set",
@@ -1373,6 +1369,23 @@ registerChapter({
             "Extend the containment checker to your domain: currency amounts, date ranges, and section references. Construct one faithful and one drifted answer and prove the checker separates them.",
             "Wire the trap-question suite: 5 questions whose answers are NOT in your corpus. Run your RAG and report refusal rate — then add one system-prompt change and measure the delta."
           ]
+        },
+        {
+          "h": "Measure multilingual retrieval without translation leakage"
+        },
+        {
+          "p": "Group Hindi, English and Hinglish paraphrases by the underlying question before splitting. Keep development and final intent families separate. Run multilingual.py from the field kit. It prints both supporting IDs and unsupported selections. Compare the optional local multilingual encoder on the same IDs and retain every refusal."
+        },
+        {
+          "code": "rows = [(\"hi\",\"refund\",[\"refund\"]),(\"en\",\"refund\",[\"delivery\",\"refund\"]),\n        (\"mix\",\"refund\",[]),(\"mix\",None,[\"refund\"])]\nfor lang in sorted(set(r[0] for r in rows)):\n    cases = [(g,h) for l,g,h in rows if l==lang]\n    gold = [(g,h) for g,h in cases if g is not None]\n    print(lang,\"hits@2\",sum(g in h[:2] for g,h in gold),\"of\",len(gold),\n          \"unsupported picks\",sum(g is None and bool(h) for g,h in cases))",
+          "label": "Measure multilingual retrieval without translation leakage",
+          "lang": "python",
+          "verify": "run",
+          "out": "en hits@2 1 of 1 unsupported picks 0\nhi hits@2 1 of 1 unsupported picks 0\nmix hits@2 0 of 1 unsupported picks 1"
+        },
+        {
+          "task": "The right passage appears second but the model cites the wrong document. Which score catches it?",
+          "solution": "Recall@2 counts a hit. Score citation correctness and sentence-level support separately. Ask a fluent reviewer to inspect the original mixed-language question."
         }
       ],
       "check": [
@@ -1383,17 +1396,17 @@ registerChapter({
         0
       ],
       "quiz": [
-        "RAG Evaluation — RAGAS",
+        "The correct passage ranks second but the answer cites an unrelated document. Which assessment catches this?",
         [
-          "Retrieval augments a request with external information selected for the current question.",
-          "A RAG system has an ingestion path that prepares knowledge and a query path that selects and uses it.",
-          "RAG evaluation separates the quality of retrieved evidence from the correctness and support of generated claims."
+          "The number of indexed chunks.",
+          "Recall at five alone.",
+          "Citation correctness."
         ],
         2
       ],
       "workshop": {
         "block": 3,
-        "line": 3,
+        "line": 30,
         "guide": {
           "3": "Evaluate the arguments to SentenceTransformer and call it before binding EM. Check the returned type. A function that mutates in place may return None.",
           "6": "Evaluate ['c0: Refunds are credited within 5-7 business days after appro… before assigning chunks. Record its type and locate the first subsequent read. What shape or range does that read require?",
@@ -1410,7 +1423,8 @@ registerChapter({
           "32": "Enter this branch only if gold_id in order[:k] is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
           "33": "Update hits[k] using 1. Compare before and after. Mutable objects may also change through another reference."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "Advanced RAG Patterns",
@@ -1602,7 +1616,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 4,
+        "line": 18,
         "guide": {
           "4": "Evaluate the arguments to SentenceTransformer and call it before binding EM. Check the returned type. A function that mutates in place may return None.",
           "5": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",

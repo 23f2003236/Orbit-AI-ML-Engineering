@@ -453,7 +453,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 13,
         "guide": {
           "1": "Evaluate '1' before assigning os.environ['HF_HUB_OFFLINE']. Record its type and locate the first subsequent read. What shape or range does that read require?",
           "4": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
@@ -888,7 +888,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 1,
+        "line": 16,
         "guide": {
           "1": "Evaluate '1' before assigning os.environ['HF_HUB_OFFLINE']. Record its type and locate the first subsequent read. What shape or range does that read require?",
           "5": "Evaluate 'HuggingFaceTB/SmolLM2-135M-Instruct' before assigning M. Record its type and locate the first subsequent read. What shape or range does that read require?",
@@ -1074,7 +1074,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 91,
         "guide": {
           "1": "Evaluate '1' before assigning os.environ['HF_HUB_OFFLINE']. Record its type and locate the first subsequent read. What shape or range does that read require?",
           "6": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
@@ -1561,7 +1561,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 21,
         "guide": {
           "1": "Evaluate '1' before assigning os.environ['HF_HUB_OFFLINE']. Record its type and locate the first subsequent read. What shape or range does that read require?",
           "6": "Call torch.manual_seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",

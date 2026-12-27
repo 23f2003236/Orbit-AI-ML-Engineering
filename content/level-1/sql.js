@@ -646,7 +646,7 @@ registerChapter({
     {
       "title": "Window Functions",
       "definition": "A window function computes across related rows while retaining each individual row.",
-      "mins": 27,
+      "mins": 37,
       "tags": [
         "OVER",
         "PARTITION BY",
@@ -790,6 +790,23 @@ registerChapter({
           "hw": [
             "Write: rank employees per department (all three rank functions, compare outputs), salary raise vs previous hire (LAG + COALESCE), running payroll total, and top-2 per department — all on company.db."
           ]
+        },
+        {
+          "h": "Cohort report with tied events"
+        },
+        {
+          "p": "A support lead wants the latest status as of day 5, grouped by opening day. Filter events before ranking, break ties with a sequence number and retain cases with no events. Filtering the right side after the left join would erase the pending cases."
+        },
+        {
+          "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE cases(id,opened);\nINSERT INTO cases VALUES (1,1),(2,1),(3,2);\nCREATE TABLE events(id,day,seq,status);\nINSERT INTO events VALUES (1,2,1,'open'),(1,2,2,'ok'),(2,6,1,'ok');\n\"\"\")\nquery = \"\"\"\nWITH ranked AS (\n SELECT *,ROW_NUMBER() OVER(PARTITION BY id ORDER BY day DESC,seq DESC) rn\n FROM events WHERE day<=5)\nSELECT opened, COUNT(*), SUM(CASE WHEN status='ok' THEN 1 ELSE 0 END)\nFROM cases LEFT JOIN ranked ON cases.id=ranked.id AND rn=1\nWHERE opened<=5 GROUP BY opened ORDER BY opened\"\"\"\nprint(db.execute(query).fetchall())",
+          "label": "Cohort report with tied events",
+          "lang": "python",
+          "verify": "run",
+          "out": "[(1, 2, 1), (2, 1, 0)]"
+        },
+        {
+          "task": "Move the cutoff to day six. Which cohort changes?",
+          "solution": "Day one now has two successes. Day two still has one pending case. For multiple tenants partition and join by tenant and case ID."
         }
       ],
       "check": [
@@ -800,11 +817,11 @@ registerChapter({
         0
       ],
       "quiz": [
-        "Window Functions",
+        "Two status updates have the same timestamp. How do you make a latest-row report deterministic?",
         [
-          "SELECT describes which values to return from a relation. Each result row follows the selected expressions.",
-          "A document database stores nested records. Design document boundaries around access and update patterns.",
-          "A window function computes across related rows while retaining each individual row."
+          "Use MAX(status) alphabetically.",
+          "Rank by time alone.",
+          "Rank by timestamp and a unique sequence."
         ],
         2
       ],
@@ -812,7 +829,8 @@ registerChapter({
         "block": 4,
         "line": 9,
         "guide": {}
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "Indexes & Speed",

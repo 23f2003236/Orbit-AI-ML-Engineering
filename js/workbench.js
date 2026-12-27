@@ -19,6 +19,7 @@
    const fold=(title,body)=>'<details><summary>'+title+'</summary>'+body+'</details>';
    const snippet=(i,hide)=>'<pre>'+lines.map((x,n)=>n===i?'<mark>'+esc(hide?x.replace(target,()=> '⟪ missing line ⟫'):x)+'</mark>':esc(x)).join('\n')+'</pre>';
    dialog('Code practice · '+topicName(k),'<section class="workpad" id="bench">'+
+    '<div class="tools"><button data-coding>Tested coding tasks</button>'+(codingTasks[k]?'<button data-challenge="'+k+'">Solve · '+esc(codingTasks[k][0])+'</button>':'')+'</div>'+
     (prior?'<div class="tools"><button data-visit="'+prior+'">'+(state.wrong[prior]?'Repair a missed prerequisite':'Warm up first')+' · '+esc(topicName(prior))+'</button></div>':'')+
     (trace?'<h3>Step through the state</h3><pre id="traceState"></pre><div class="tools"><button id="backStep">Previous</button><button id="nextStep">Next step</button></div>':'')+
     '<p id="practiceState"></p><h3>1 · Restore the missing line</h3><p>'+esc(b.label)+' · '+esc(b.lang)+' · line '+(w.line+1)+'</p>'+

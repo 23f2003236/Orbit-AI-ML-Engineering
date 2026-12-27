@@ -17,13 +17,13 @@ registerChapter({
       "mins": 26,
       "tags": [
         "Windows 11",
-        "Python 3.15",
+        "Python 3.13",
         "PowerShell 7.7",
         "winget"
       ],
       "blocks": [
         {
-          "p": "Start with a saved file and one visible result. The interpreter is the program that reads your Python file. Use the same command for running the file and checking its version. The optional section at the end can wait until you have studied functions and modules."
+          "p": "Start with a saved file and one visible result. The interpreter is the program that reads your Python file. Use the same command for running the file and checking its version. The optional section at the end can wait until you have studied functions and modules. Use Python 3.13.x for the labs and field kit. Skip optional 3.14+ and 3.15+ syntax on this interpreter. With uv, use uv run --python 3.13 hello.py instead of the py launcher."
         },
         {
           "stage": "BEGINNER"
@@ -45,12 +45,12 @@ registerChapter({
           "steps": [
             "Choose one installation method below. Python 3.13 is the practice environment used for the main labs.",
             "<b>Close and reopen</b> the terminal (PATH refresh is required) — this step is not optional.",
-            "Verify with <code>py --version</code>. You should see Python 3.15.x.",
-            "Run the smoke test <code>py -c \"print('hello')\"</code>."
+            "Verify with <code>py -3.13 --version</code>. You should see Python 3.13.x.",
+            "Run the smoke test <code>py -3.13 -c \"print('hello')\"</code>."
           ]
         },
         {
-          "code": "py --version\npy -c \"import sys; print(sys.executable)\"",
+          "code": "py -3.13 --version\npy -3.13 -c \"import sys; print(sys.executable)\"",
           "lang": "powershell",
           "label": "PowerShell · check an existing installation"
         },
@@ -74,17 +74,17 @@ registerChapter({
             "rows": [
               [
                 "Python install manager",
-                "<code>py install 3.15</code>",
+                "<code>py install 3.13</code>",
                 "When the Windows Python install manager is available"
               ],
               [
                 "Python for Windows",
                 "<a href=\"https://www.python.org/downloads/windows/\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--acc)\">Python downloads</a>",
-                "Install the Python install manager, then reopen PowerShell and run <code>py install 3.15</code>"
+                "Install the Python install manager, then reopen PowerShell and run <code>py install 3.13</code>"
               ],
               [
                 "uv-managed Python",
-                "<code>uv python install 3.15</code>",
+                "<code>uv python install 3.13</code>",
                 "Pro workflow — per-project Pythons, no PATH fights (uv 0.14, Dec 2026)"
               ]
             ],
@@ -104,7 +104,7 @@ registerChapter({
           "out": "Hello, Ada\nYou completed 2 lessons."
         },
         {
-          "code": "\nSet-Location ([Environment]::GetFolderPath('Desktop'))\npy hello.py\n",
+          "code": "\nSet-Location ([Environment]::GetFolderPath('Desktop'))\npy -3.13 hello.py\n",
           "lang": "powershell",
           "label": "PowerShell — run it"
         },
@@ -835,7 +835,7 @@ registerChapter({
     {
       "title": "Functions",
       "definition": "A function is a named operation. Parameters receive inputs and return hands a result to the caller.",
-      "mins": 24,
+      "mins": 34,
       "tags": [
         "def",
         "*args/**kwargs",
@@ -1023,6 +1023,23 @@ registerChapter({
             "Build <code>make_multiplier(n)</code> returning a closure; then reproduce the late-binding loop trap and its <code>i=i</code> fix.",
             "Take any three functions you have written and add: full type hints, keyword-only flags, and docstrings. Run Pylance until clean."
           ]
+        },
+        {
+          "h": "Refactor a reconciliation job"
+        },
+        {
+          "p": "A support export contains quoted commas, repeated rows and zero-padded identifiers. Separate parsing from reconciliation so each step can be tested without touching disk. Define a conflict before writing code. Here repeats are safe only when the payload matches. A revision system would need a sequence number."
+        },
+        {
+          "code": "import csv, io\ndef reconcile(source):\n    rows = csv.DictReader(source)\n    if rows.fieldnames != [\"id\",\"queue\"]:\n        raise ValueError(\"header\")\n    seen = {}\n    for r in rows:\n        key, name = r[\"id\"], r[\"queue\"]\n        if not key or not name or None in r:\n            raise ValueError(rows.line_num)\n        if seen.setdefault(key, name) != name:\n            raise ValueError(f\"conflict on line {rows.line_num}\")\n    return seen\ndata = 'id,queue\\n001,\"sales, east\"\\n001,\"sales, east\"\\n'\nassert reconcile(io.StringIO(data)) == {\"001\":\"sales, east\"}\nprint(reconcile(io.StringIO(data)))",
+          "label": "Refactor a reconciliation job",
+          "lang": "python",
+          "verify": "run",
+          "out": "{'001': 'sales, east'}"
+        },
+        {
+          "task": "Replace the second queue with support. Where should a reviewer look?",
+          "solution": "The second delivery conflicts at physical line three. Keep the first record and log a rejected revision in a production import. Add a test for duplicate headers."
         }
       ],
       "check": [
@@ -1033,11 +1050,11 @@ registerChapter({
         0
       ],
       "quiz": [
-        "Functions",
+        "A repeated ID has a changed queue. What should reconciliation do?",
         [
-          "A function is a named operation. Parameters receive inputs and return hands a result to the caller.",
-          "Control flow decides which instructions run. Use if for decisions and for to repeat work over records.",
-          "An interpreter reads your program. Syntax is the grammar it accepts. Indented lines form a block."
+          "Report a conflict with the source line.",
+          "Silently keep the last value.",
+          "Count both deliveries as new customers."
         ],
         0
       ],
@@ -1052,7 +1069,8 @@ registerChapter({
           "2": "Return f'{greeting}, {name}!' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
           "9": "Compute 1 and 1 before applying Add. Track units or tensor dimensions, then write the result beside x."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "Data Structures",
@@ -1682,7 +1700,7 @@ registerChapter({
           "h": "pyproject.toml — the modern project file"
         },
         {
-          "code": "[project]\nname = \"mlproject\"\nversion = \"0.1.0\"\nrequires-python = \">=3.15\"\ndependencies = [\n    \"numpy>=2.3\",\n    \"pandas>=2.3\",\n]\n\n[project.optional-dependencies]\ndev = [\"ruff>=0.14\", \"pytest>=9\"]\n\n[tool.ruff]\nline-length = 100\n",
+          "code": "[project]\nname = \"mlproject\"\nversion = \"0.1.0\"\nrequires-python = \">=3.13\"\ndependencies = [\n    \"numpy>=2.3\",\n    \"pandas>=2.3\",\n]\n\n[project.optional-dependencies]\ndev = [\"ruff>=0.14\", \"pytest>=9\"]\n\n[tool.ruff]\nline-length = 100\n",
           "lang": "text",
           "label": "pyproject.toml"
         },
@@ -1696,7 +1714,7 @@ registerChapter({
           "p": "<b>uv</b> (Astral, version 0.14.0 as of 17 December 2026) is a Rust-based drop-in replacement for pip + venv + pyenv that is 10-100× faster and manages Python versions too. Startups and most new ML repos in 2026 default to uv. Learn pip first (it is universal), then move to uv."
         },
         {
-          "code": "\npowershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/install.ps1 | iex\"\n\ncd C:\\code\\mlproject\nuv init                      # creates pyproject.toml + .venv for you\nuv add pandas scikit-learn   # resolves + installs + writes lockfile (uv.lock)\nuv run train.py              # runs IN the project venv, no activation needed\nuv python install 3.15       # even manages Python versions\n",
+          "code": "\npowershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/install.ps1 | iex\"\n\ncd C:\\code\\mlproject\nuv init --python 3.13        # create project metadata for the practice version\nuv add pandas scikit-learn   # resolves + installs + writes lockfile (uv.lock)\nuv run train.py              # runs IN the project venv, no activation needed\nuv python install 3.13       # even manages Python versions\n",
           "lang": "powershell",
           "label": "uv on Windows"
         },
@@ -1731,7 +1749,7 @@ registerChapter({
               [
                 "Manage Pythons",
                 "winget / installer per version",
-                "<code>uv python install 3.15</code>"
+                "<code>uv python install 3.13</code>"
               ],
               [
                 "Speed",
@@ -2558,9 +2576,10 @@ registerChapter({
           "p": "When your code calls an API, the CPU sits idle for 300 ms waiting for the network. Sequential code waits 300 ms × 100 calls = 30 s. Async code <b>switches to other work during every wait</b> — 100 calls finish in barely more than the slowest one. It is a scheduling trick for <i>waiting</i>, not a speed boost for computation."
         },
         {
-          "code": "import asyncio, time\n\nasync def fetch(i):                       # async def → a coroutine\n    await asyncio.sleep(1)                # stands in for a network call\n    return f\"done {i}\"\n\n# sequential: ~3 s\nt0 = time.perf_counter()\nr1 = await fetch(1) if False else None    # (in a script use asyncio.run)\nprint(f\"sequential: {time.perf_counter() - t0:.1f}s\")\n\n# concurrent: ~1 s — gather runs them together\nasync def main():\n    t0 = time.perf_counter()\n    results = await asyncio.gather(fetch(1), fetch(2), fetch(3))\n    print(results, f\"{time.perf_counter() - t0:.1f}s\")\n\nasyncio.run(main())                        # done 1 done 2 done 3 — 1.0s\n",
+          "code": "import asyncio, time\n\nasync def fetch(i):\n    await asyncio.sleep(1)\n    return f\"done {i}\"\n\nasync def main():\n    t0 = time.perf_counter()\n    serial = [await fetch(i) for i in range(3)]\n    print(serial, f\"sequential {time.perf_counter()-t0:.1f}s\")\n    t0 = time.perf_counter()\n    results = await asyncio.gather(*(fetch(i) for i in range(3)))\n    print(results, f\"concurrent {time.perf_counter()-t0:.1f}s\")\n    assert results == serial\n\nasyncio.run(main())",
           "lang": "python",
-          "label": "sync vs async — the same 3 fetches"
+          "label": "sync vs async — the same 3 fetches",
+          "verify": "smoke"
         },
         {
           "note": {
@@ -2722,16 +2741,10 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 4,
+        "line": 11,
         "guide": {
-          "7": "Evaluate the arguments to time.perf_counter and call it before binding t0. Check the returned type. A function that mutates in place may return None.",
-          "8": "Evaluate await fetch(1) if False else None before assigning r1. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
-          "17": "Call asyncio.run and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
-          "4": "Return f'done {i}' to the caller. Execution leaves this function immediately. Which input would take a different exit?",
-          "13": "Evaluate the arguments to time.perf_counter and call it before binding t0. Check the returned type. A function that mutates in place may return None.",
-          "14": "Evaluate await asyncio.gather(fetch(1), fetch(2), fetch(3)) before assigning results. Record its type and locate the first subsequent read. What shape or range does that read require?",
-          "15": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
+          "8": "Await one operation before starting the next. Expect about three seconds.",
+          "11": "Schedule all three waits together. Results preserve input order even if completion order changes."
         }
       }
     },

@@ -3,7 +3,7 @@ let interviewFilter=-1,ivec=[],cursor=0;
 function prep(){
  const ratings=state.ratings||{};
  const marked=Object.values(ratings).filter(x=>x===1).length;
- dialog('Interview studio',hubNav()+'<p>223 practice prompts across 18 areas, adapted from the supplied interview guide. Answer aloud before revealing the notes. Score your own response. Give a mechanism, a concrete example and a limitation. For project questions, use your own evidence.</p><div class="tools"><button data-mock>10 mock interviews</button><button data-reviewwork>Portfolio review</button><button data-round="-1">All 223</button><button data-round="-2">Retry · '+marked+'</button><button data-round="-3">Unseen · '+(223-Object.keys(ratings).length)+'</button></div>'+sessions.map(([n,t],i)=>{
+ dialog('Interview studio',hubNav()+'<p>223 practice prompts across 18 areas, adapted from the supplied interview guide. Answer aloud before revealing the notes. Score your own response. Give a mechanism, a concrete example and a limitation. For project questions, use your own evidence.</p><div class="tools"><button data-screens>Readiness assessment</button><button data-mock>'+mockRounds.length+' mock interviews</button><button data-reviewwork>Portfolio review</button><button data-round="-1">All 223</button><button data-round="-2">Retry · '+marked+'</button><button data-round="-3">Unseen · '+(223-Object.keys(ratings).length)+'</button></div>'+sessions.map(([n,t],i)=>{
  let end=(sessions[i+1]?.[0]||224)-1, done=0;for(let j=n;j<=end;j++)if(ratings[j]===2)done++;
  return '<button class="rowlink" data-round="'+i+'"><small>'+pad2(i+1)+'</small><span>'+esc(t)+'</span><em>'+done+' / '+(end-n+1)+' ready</em> →</button>'
  }).join(''));

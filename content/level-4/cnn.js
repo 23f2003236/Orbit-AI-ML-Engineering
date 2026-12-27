@@ -849,7 +849,7 @@ registerChapter({
     {
       "title": "Transfer Learning",
       "definition": "Transfer learning starts from previously learned features and adapts them to a new task.",
-      "mins": 16,
+      "mins": 26,
       "tags": [
         "transfer learning",
         "pretrained",
@@ -986,6 +986,23 @@ registerChapter({
             "Measure the transfer gap: train the same head from scratch (random backbone) vs pretrained on 200 images, and report final val accuracy. That delta is the value of pretraining, quantified on your data.",
             "Export your fine-tuned model to ONNX (pytorch:7 code) and measure single-image inference latency CPU vs the original 1000-class model — head swap changes almost nothing; deployment cost lives in the backbone."
           ]
+        },
+        {
+          "h": "Compare two image classifiers fairly"
+        },
+        {
+          "p": "Use the field kit vision.py experiment. Start with --smoke and then --fashion. Fit the linear baseline and CNN on identical training rows. Use validation to choose epochs and keep the test hidden. Repeat with a second seed. Compare per-class recalls before choosing a more expensive backbone. The sample below analyzes a three-class confusion matrix whose rows are true classes."
+        },
+        {
+          "code": "matrix = [[40,8,2],[6,30,4],[2,3,5]]\nfor i,row in enumerate(matrix):\n    errors = [(count,j) for j,count in enumerate(row) if j!=i]\n    print(i, \"recall\", row[i]/sum(row), \"largest confusion\", max(errors))\nprint(\"accuracy\",sum(row[i] for i,row in enumerate(matrix))/sum(map(sum,matrix)))",
+          "label": "Compare two image classifiers fairly",
+          "lang": "python",
+          "verify": "run",
+          "out": "0 recall 0.8 largest confusion (8, 1)\n1 recall 0.75 largest confusion (6, 0)\n2 recall 0.5 largest confusion (3, 1)\naccuracy 0.75"
+        },
+        {
+          "task": "Which class should receive more investigation?",
+          "solution": "Class two has recall 0.5 despite 75% overall accuracy. Inspect its errors, support and label consistency. Test augmentation on training rows only and compare the same class again."
         }
       ],
       "check": [
@@ -996,11 +1013,11 @@ registerChapter({
         1
       ],
       "quiz": [
-        "Transfer Learning",
+        "A newly replaced output layer has random weights. Which parameters should a frozen-backbone baseline update?",
         [
-          "Segmentation assigns a prediction to each pixel to describe object regions.",
-          "Transfer learning starts from previously learned features and adapts them to a new task.",
-          "Padding adds border positions. Stride is the step between adjacent filter positions."
+          "Only the frozen layers.",
+          "The new classification head.",
+          "All parameters except the head."
         ],
         1
       ],
@@ -1023,7 +1040,8 @@ registerChapter({
           "16": "Evaluate True before assigning p.requires_grad. Record its type and locate the first subsequent read. What shape or range does that read require?",
           "25": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "Data Augmentation",

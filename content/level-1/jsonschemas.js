@@ -75,7 +75,8 @@ registerChapter({
           "code": "import json\nfrom datetime import date\n\n# Trap 1: Python allows NaN/Infinity by default, which is INVALID standard JSON!\ntry:\n    bad = json.dumps({\"score\": float(\"nan\")}, allow_nan=False)\nexcept ValueError as exc:\n    print(\"caught non-standard float:\", exc)\n\n# Trap 2: Non-JSON types (date, Path, set) fail unless a serializer is supplied\npayload = {\"day\": date(2026, 5, 1), \"note\": \"café\"}\ntext = json.dumps(payload, ensure_ascii=False, default=str)\nprint(\"utf8 json:\", text)\n\n# Trap 3: UTF-8 BOM in Windows files breaks json.loads unless utf-8-sig is used\nsample = \"\\ufeff{\\\"ok\\\": true}\"\nprint(\"without sig fails?\", sample.startswith(\"\\ufeff\"))\nprint(\"stripped:\", json.loads(sample.lstrip(\"\\ufeff\")))",
           "lang": "python",
           "label": "json traps: allow_nan=False, ensure_ascii=False, default=str, BOM",
-          "out": "caught non-standard float: Out of range float values are not JSON compliant: nan\nutf8 json: {\"day\": \"2026-05-01\", \"note\": \"café\"}\nwithout sig fails? True\nstripped: {'ok': True}"
+          "out": "caught non-standard float: Out of range float values are not JSON compliant: nan\nutf8 json: {\"day\": \"2026-05-01\", \"note\": \"café\"}\nwithout sig fails? True\nstripped: {'ok': True}",
+          "verify": "run"
         },
         {
           "note": {
@@ -174,10 +175,11 @@ registerChapter({
           "h": "Schema enforcement vs semantic validation"
         },
         {
-          "code": "SCHEMA = {\n    \"type\": \"object\",\n    \"additionalProperties\": False,\n    \"required\": [\"intent\", \"confidence\", \"ticket_id\"],\n    \"properties\": {\n        \"intent\": {\"type\": \"string\", \"enum\": [\"refund\", \"shipping\", \"password\"]},\n        \"confidence\": {\"type\": \"number\", \"minimum\": 0.0, \"maximum\": 1.0},\n        \"ticket_id\": {\"type\": \"string\", \"pattern\": r\"^TKT-\\d{4}$\"}\n    }\n}\n\ndef check_contract(obj):\n    allowed = set(SCHEMA[\"properties\"])\n    if not isinstance(obj, dict): return \"root must be object\"\n    if set(obj) != set(SCHEMA[\"required\"]): return \"missing or extra keys\"\n    if obj[\"intent\"] not in SCHEMA[\"properties\"][\"intent\"][\"enum\"]: return \"bad enum\"\n    if not (0.0 <= float(obj[\"confidence\"]) <= 1.0): return \"bad confidence\"\n    return \"ok\"\n\nprint(check_contract({\"intent\": \"refund\", \"confidence\": 0.9, \"ticket_id\": \"TKT-1024\"}))\nprint(check_contract({\"intent\": \"refund\", \"confidence\": 0.9, \"ticket_id\": \"TKT-1024\", \"extra\": 1}))",
+          "code": "SCHEMA = {\n    \"type\": \"object\",\n    \"additionalProperties\": False,\n    \"required\": [\"intent\", \"confidence\", \"ticket_id\"],\n    \"properties\": {\n        \"intent\": {\"type\": \"string\", \"enum\": [\"refund\", \"shipping\", \"password\"]},\n        \"confidence\": {\"type\": \"number\", \"minimum\": 0.0, \"maximum\": 1.0},\n        \"ticket_id\": {\"type\": \"string\", \"pattern\": r\"^TKT-\\d{4}$\"}\n    }\n}\n\ndef check_contract(obj):\n    import re\n    if not isinstance(obj, dict): return \"root must be object\"\n    if set(obj) != set(SCHEMA[\"required\"]): return \"missing or extra keys\"\n    if obj[\"intent\"] not in SCHEMA[\"properties\"][\"intent\"][\"enum\"]: return \"bad enum\"\n    ticket = obj[\"ticket_id\"]\n    if type(ticket) is not str or not re.fullmatch(SCHEMA[\"properties\"][\"ticket_id\"][\"pattern\"], ticket):\n        return \"bad ticket\"\n    if type(obj[\"confidence\"]) not in (float, int) or not (0 <= obj[\"confidence\"] <= 1): return \"bad confidence\"\n    return \"ok\"\n\nprint(check_contract({\"intent\": \"refund\", \"confidence\": 0.9, \"ticket_id\": \"TKT-1024\"}))\nprint(check_contract({\"intent\": \"refund\", \"confidence\": 0.9, \"ticket_id\": \"TKT-1024\", \"extra\": 1}))\nvalid = dict(intent=\"refund\", confidence=.8, ticket_id=\"TKT-1234\")\nfor change in [dict(ticket_id=\"wrong\"), dict(confidence=\"0.8\"), dict(confidence=True)]:\n    assert check_contract(valid | change) != \"ok\"",
           "lang": "python",
           "label": "strict JSON Schema properties and manual contract check",
-          "out": "ok\nmissing or extra keys"
+          "out": "ok\nmissing or extra keys",
+          "verify": "run"
         },
         {
           "stage": "ADVANCED"
@@ -218,11 +220,11 @@ registerChapter({
         0
       ],
       "quiz": [
-        "JSON Schema & Contract Validation",
+        "A strict number field receives the JSON string “0.8”. What should happen?",
         [
-          "JSON Schema is a declarative JSON format describing required properties, types, enums, bounds and whether unknown fields are permitted.",
-          "JSONL stores one independent JSON value per line.",
-          "A linter checks source code formatting without validating runtime HTTP payloads."
+          "Reject the string.",
+          "Silently cast it to a float.",
+          "Replace it with the maximum allowed value."
         ],
         0
       ],
@@ -230,11 +232,10 @@ registerChapter({
         "block": 5,
         "line": 14,
         "guide": {
-          "13": "Ensure the parsed payload is a JSON object before inspecting keys.",
-          "14": "Reject both missing required keys and unexpected extra keys by comparing exact key sets.",
-          "15": "Check that the intent string belongs to the allowed enum values."
+          "14": "Compare the received fields with the exact required set."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "Pydantic v2 Models & Validators",
@@ -267,7 +268,8 @@ registerChapter({
           "code": "from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator\n\nclass ToolAction(BaseModel):\n    model_config = ConfigDict(extra=\"forbid\", strict=True, str_strip_whitespace=True)\n    op: str = Field(min_length=1, max_length=64)\n    amount_cents: int = Field(gt=0, le=100_000)\n    confirmed: bool = False\n\n    @field_validator(\"op\")\n    @classmethod\n    def safe_op(cls, v: str) -> str:\n        if \" \" in v: raise ValueError(\"op cannot contain spaces\")\n        return v\n\n    @model_validator(mode=\"after\")\n    def require_confirm_for_large(self):\n        if self.amount_cents > 10_000 and not self.confirmed:\n            raise ValueError(\"amounts over $100 require explicit confirmation\")\n        return self\n\naction = ToolAction.model_validate_json('{\"op\":\"refund_1\",\"amount_cents\":500}')\nprint(action.model_dump())",
           "lang": "python",
           "label": "Pydantic v2 strict validation + cross-field invariant",
-          "out": "{'op': 'refund_1', 'amount_cents': 500, 'confirmed': False}"
+          "out": "{'op': 'refund_1', 'amount_cents': 500, 'confirmed': False}",
+          "verify": "run"
         },
         {
           "table": {
@@ -584,7 +586,8 @@ registerChapter({
           "code": "import json\n\nLINES = [\n    '{\"id\": \"e1\", \"ms\": 42, \"ok\": true}',\n    '',\n    '{\"id\": \"e2\", \"ms\": \"42\", \"ok\": true}',\n    '{\"id\": \"e3\", \"ms\": 15, \"ok\": false, \"extra\": 1}',\n    '{broken',\n    '{\"id\": \"e4\", \"ms\": 19, \"ok\": true}'\n]\n\ndef validate_row(raw):\n    obj = json.loads(raw)\n    if not isinstance(obj, dict) or set(obj) != {\"id\", \"ms\", \"ok\"}:\n        raise ValueError(\"schema mismatch\")\n    if type(obj[\"ms\"]) is not int or type(obj[\"ok\"]) is not bool:\n        raise TypeError(\"strict type mismatch\")\n    return obj\n\naccepted, errors = [], []\nfor idx, line in enumerate(LINES, 1):\n    if not line.strip(): continue\n    try: accepted.append(validate_row(line))\n    except Exception as e: errors.append((idx, type(e).__name__))\nprint(\"accepted:\", len(accepted), \"errors:\", errors)",
           "lang": "python",
           "label": "Reference lab · strict JSONL event stream validator",
-          "out": "accepted: 2 errors: [(3, 'ValueError'), (4, 'ValueError'), (5, 'JSONDecodeError')]"
+          "out": "accepted: 2 errors: [(3, 'TypeError'), (4, 'ValueError'), (5, 'JSONDecodeError')]",
+          "verify": "run"
         },
         {
           "task": "Why did line 3 fail even though '42' can be converted to int('42')?",

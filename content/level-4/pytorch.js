@@ -799,7 +799,7 @@ registerChapter({
     {
       "title": "The Training Loop",
       "definition": "Each training step predicts, computes loss, calculates gradients and updates parameters.",
-      "mins": 17,
+      "mins": 27,
       "tags": [
         "training loop",
         "checkpointing",
@@ -902,6 +902,23 @@ registerChapter({
             "Implement resume_or_train(): if checkpoint.pt exists, load model/optimizer/epoch/rng and continue; else start fresh. Crash it mid-run (KeyboardInterrupt after 3 epochs), restart, and verify the loss curve continues smoothly.",
             "Log grad-norm per layer (hooks from pytorch:2) for 10 epochs on the moons task; identify which layer's gradients are largest at init and whether clipping ever activates. Health metrics beat guessing."
           ]
+        },
+        {
+          "h": "Debug by memorizing 32 examples"
+        },
+        {
+          "p": "Before training for hours, freeze one batch and remove augmentation and dropout. Overfit that batch and inspect its predictions. If the loss stays flat, check labels, input scale, gradient norms and whether the optimizer references the actual parameters. A passing check establishes that the pipeline can fit this fixture."
+        },
+        {
+          "code": "import torch\ntorch.set_num_threads(1)\ntorch.manual_seed(7)\nx = torch.eye(32)\ny = torch.arange(32)%4\nmodel = torch.nn.Linear(32,4)\nopt = torch.optim.SGD(model.parameters(),lr=1)\nfor step in range(150):\n    opt.zero_grad()\n    loss = torch.nn.functional.cross_entropy(model(x),y)\n    loss.backward()\n    opt.step()\nmodel.eval()\nwith torch.no_grad():\n    print(\"correct\",int((model(x).argmax(1)==y).sum()),\"of\",len(y))",
+          "label": "Debug by memorizing 32 examples",
+          "lang": "python",
+          "verify": "run",
+          "out": "correct 32 of 32"
+        },
+        {
+          "task": "Now give the same input two conflicting labels. Can a deterministic classifier get both right?",
+          "solution": "No. Inspect duplicates and annotation conflicts before changing optimizer settings. Compare with vision.py in the field kit on real image data."
         }
       ],
       "check": [
@@ -912,11 +929,11 @@ registerChapter({
         0
       ],
       "quiz": [
-        "The Training Loop",
+        "A small network fails to fit 32 distinct training examples. What is the first useful experiment?",
         [
-          "Tensor operations change values or layouts. A view may share the same underlying storage.",
-          "A device determines where data and computation live. Tensors in a computation generally need compatible placement.",
-          "Each training step predicts, computes loss, calculates gradients and updates parameters."
+          "Increase data augmentation immediately.",
+          "Run a larger final test.",
+          "Freeze the batch and check labels and gradient flow."
         ],
         2
       ],
@@ -956,7 +973,8 @@ registerChapter({
           "40": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "43": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "GPU — CUDA & device",
@@ -1147,7 +1165,7 @@ registerChapter({
     {
       "title": "Save & Load Models",
       "definition": "A state dictionary maps parameter and persistent buffer names to tensor values for restoration.",
-      "mins": 14,
+      "mins": 24,
       "tags": [
         "save load",
         "state_dict",
@@ -1276,6 +1294,23 @@ registerChapter({
             "Export the moons model to ONNX with dynamic batch axes, then run it with onnxruntime (pip install onnxruntime) on a batch of 7 inputs and verify outputs match PyTorch to 1e-5. That gap — framework-free inference — is what production serving wants.",
             "Add atomic checkpointing to the pytorch:5 loop: write to tmp, os.replace to final, keep best.pt + last.pt. Kill the process mid-epoch twice and prove last.pt is never corrupt."
           ]
+        },
+        {
+          "h": "Recover an interrupted optimizer"
+        },
+        {
+          "p": "A model state restores predictions. A faithful training resume also needs optimizer moments, update count, scheduler, random generator and sampler position. Test a boundary after a completed step. The following deterministic one-batch example compares the very next update."
+        },
+        {
+          "code": "import torch, copy\ntorch.manual_seed(1)\ndef make():\n    model = torch.nn.Linear(1,1)\n    return model, torch.optim.Adam(model.parameters(),lr=.01)\ndef step(m,opt):\n    opt.zero_grad()\n    (m(torch.ones(1,1))-2).square().mean().backward()\n    opt.step()\nm,o = make()\nstep(m,o)\nsnapshot = copy.deepcopy((m.state_dict(),o.state_dict()))\nn,p = make()\nn.load_state_dict(snapshot[0])\np.load_state_dict(snapshot[1])\nstep(m,o)\nstep(n,p)\ntorch.testing.assert_close(m.weight,n.weight)\nprint(\"next update matched\")",
+          "label": "Recover an interrupted optimizer",
+          "lang": "python",
+          "verify": "run",
+          "out": "next update matched"
+        },
+        {
+          "task": "What breaks under dropout?",
+          "solution": "Restore the random generator state immediately before the corresponding next forward pass. Also reproduce data order and augmentation randomness."
         }
       ],
       "check": [
@@ -1286,11 +1321,11 @@ registerChapter({
         1
       ],
       "quiz": [
-        "Save & Load Models",
+        "A resumed Adam run has matching logits but a different next update. What should you inspect?",
         [
-          "A tensor is a multidimensional array with a shape, dtype and device.",
-          "A state dictionary maps parameter and persistent buffer names to tensor values for restoration.",
-          "Gradient accumulation adds contributions from several microbatches before one update. Their sizes determine correct weighting."
+          "The number of test classes only.",
+          "Restored optimizer moments and step count.",
+          "The presentation chart."
         ],
         1
       ],
@@ -1312,7 +1347,8 @@ registerChapter({
           "17": "Call os.remove and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
           "14": "Evaluate the arguments to same and call it before binding out. Check the returned type. A function that mutates in place may return None."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "Accumulate gradients across unequal batches",

@@ -193,7 +193,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 2,
+        "line": 6,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "3": "Build users by iterating over range(200). Follow one retained item through each filter and into the output.",
@@ -542,7 +542,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 9,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "3": "Evaluate the arguments to pd.DataFrame and call it before binding events. Check the returned type. A function that mutates in place may return None.",
@@ -726,7 +726,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 22,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate the arguments to np.array and call it before binding R. Check the returned type. A function that mutates in place may return None.",
@@ -916,7 +916,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 19,
+        "line": 26,
         "guide": {
           "19": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "20": "Evaluate the arguments to rng.normal and call it before binding E_items. Check the returned type. A function that mutates in place may return None.",
@@ -1425,7 +1425,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 4,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "3": "Evaluate (500, 300) before assigning (n_users, n_items). Record its type and locate the first subsequent read. What shape or range does that read require?",

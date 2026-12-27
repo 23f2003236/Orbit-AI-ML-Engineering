@@ -202,7 +202,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 11,
-        "line": 3,
+        "line": 13,
         "guide": {
           "3": "Evaluate the arguments to SentenceTransformer and call it before binding model. Check the returned type. A function that mutates in place may return None.",
           "5": "Evaluate ['I loved this movie, the acting was incredible.', 'This film i… before assigning sents. Record its type and locate the first subsequent read. What shape or range does that read require?",
@@ -604,7 +604,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 2,
+        "line": 7,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "3": "Compute rng.normal(size=384) and 3.0 before applying Mult. Track units or tensor dimensions, then write the result beside q.",
@@ -813,7 +813,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 10,
-        "line": 2,
+        "line": 5,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "3": "Evaluate (100000, 384) before assigning (N, D). Record its type and locate the first subsequent read. What shape or range does that read require?",
@@ -1169,7 +1169,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 2,
+        "line": 23,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "3": "Evaluate (50000, 384, 200) before assigning (N, D, K). Record its type and locate the first subsequent read. What shape or range does that read require?",
@@ -1380,7 +1380,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 4,
+        "line": 26,
         "guide": {
           "4": "Evaluate the arguments to SentenceTransformer and call it before binding model. Check the returned type. A function that mutates in place may return None.",
           "5": "Evaluate the arguments to QdrantClient and call it before binding qc. Check the returned type. A function that mutates in place may return None.",
@@ -1571,7 +1571,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 8,
-        "line": 3,
+        "line": 15,
         "guide": {
           "3": "Evaluate the arguments to SentenceTransformer and call it before binding model. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate [('d0', 'refunds', 'Refunds are processed within 5-7 business d… before assigning docs. Record its type and locate the first subsequent read. What shape or range does that read require?",

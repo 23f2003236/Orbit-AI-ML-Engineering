@@ -289,6 +289,23 @@ registerChapter({
         },
         {
           "sources6": "<a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model.html\">docs.aws.amazon.com ↗</a>"
+        },
+        {
+          "h": "Replay an interrupted batch"
+        },
+        {
+          "p": "Batch and API paths should call one scoring function and agree on units, missing values and model version. Simulate an interrupted import by replaying a subset. Treat the same key with changed data as a conflict. For durable work persist the input and output atomically."
+        },
+        {
+          "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE results (rev, id, x, p, PRIMARY KEY(rev,id))\")\ndef score(x):\n    return round(x/(x+10),6)\ndef process(rows):\n    with db:\n        for rev,key,x in rows:\n            db.execute(\"INSERT OR IGNORE INTO results VALUES (?,?,?,?)\",(rev,key,x,score(x)))\n            saved = db.execute(\"SELECT x,p FROM results WHERE rev=? AND id=?\",(rev,key)).fetchone()\n            if saved != (x,score(x)):\n                raise ValueError(\"conflicting replay\")\nrows = [(\"v1\",\"a\",10),(\"v1\",\"b\",30)]\nprocess(rows[:1])\nprocess(rows)\nprint(db.execute(\"SELECT id,p FROM results ORDER BY id\").fetchall())",
+          "label": "Replay an interrupted batch",
+          "lang": "python",
+          "verify": "run",
+          "out": "[('a', 0.5), ('b', 0.75)]"
+        },
+        {
+          "task": "Change the input for b while keeping v1. How should a correction be represented?",
+          "solution": "Rollback the conflicting transaction and issue a new input revision. Include that revision in the durable key so original outputs remain auditable."
         }
       ],
       "tags": [
@@ -296,7 +313,7 @@ registerChapter({
         "streaming",
         "deduplication"
       ],
-      "mins": 8,
+      "mins": 18,
       "check": [
         "Which task naturally fits scheduled batch inference?",
         "Overnight scoring of an inventory snapshot",
@@ -305,11 +322,11 @@ registerChapter({
         1
       ],
       "quiz": [
-        "Batch vs Real-time",
+        "A replay changes input under an existing batch key. What should the service do?",
         [
-          "Batch inference processes groups of requests together. Online inference responds during an interaction.",
-          "Quantization represents some values with fewer bits to reduce resource needs, potentially changing accuracy.",
-          "Gradio connects input and output widgets to a callable for rapid model demonstrations."
+          "Reject the conflict and request a new revision.",
+          "Overwrite the old result.",
+          "Append a second charge."
         ],
         0
       ],
@@ -324,7 +341,8 @@ registerChapter({
           "7": "Evaluate the arguments to Ticket and call it before binding ticket. Check the returned type. A function that mutates in place may return None.",
           "8": "Evaluate the arguments to score and call it before binding out[key, m['version']]. Check the returned type. A function that mutates in place may return None."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "Streamlit Demos",

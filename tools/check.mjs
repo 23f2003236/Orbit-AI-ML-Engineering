@@ -35,6 +35,8 @@ const tags = chapterOrder.map(id=>{
 });
 load('js/catalog.js');
 load('content/study-plan.js');
+load('content/pathways.js');
+load('content/challenges.js');
 load('content/interviews.js');
 load('content/mock-interviews.js');
 const {CONTENT,INTRO,DEFS,QUIZ,CHECKS,PROJECTS,tracks,sessions,V3TRACKS} =
@@ -67,6 +69,20 @@ for (const chapter of chapters.filter(c=>c.level==='L8')) {
   }
 }
 V3TRACKS.forEach(t=>visit(t[1]));
+const {rolePaths, builds, codingTasks}=runInContext('({rolePaths,builds,codingTasks})',context);
+for (const [role,stages] of Object.entries(rolePaths)) {
+  const lessons=stages.flatMap(t=>t[3].split(' '));
+  lessons.forEach(visit);
+  assert.equal(new Set(lessons).size,lessons.length,'Duplicate path lesson in '+role);
+  for(const id of ['dataquality','supervised','sklearn','ensembles','diagnosis'])
+    assert(lessons.some(k=>k.startsWith(id+':')),role+' missing '+id);
+  console.log(role,lessons.length,'path lessons');
+}
+for(const project of Object.values(builds))visit(project.key);
+for(const [key,task] of Object.entries(codingTasks)){
+  visit(key);
+  assert(task[3].length>=2,key);
+}
 const total = Object.keys(CONTENT).length;
 const counts={Levels:levels.length,Chapters:paths.size,Lessons:total,Labs:paths.size};
 const original = read('index.html');

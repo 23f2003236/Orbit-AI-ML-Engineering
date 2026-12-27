@@ -604,7 +604,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 2,
+        "line": 7,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "3": "Evaluate the arguments to rng.exponential and call it before binding pop. Check the returned type. A function that mutates in place may return None.",
@@ -815,7 +815,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 3,
+        "line": 9,
         "guide": {
           "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate the arguments to rng.normal and call it before binding load. Check the returned type. A function that mutates in place may return None.",
@@ -987,7 +987,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 8,
-        "line": 3,
+        "line": 6,
         "guide": {
           "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate the arguments to rng.normal and call it before binding x. Check the returned type. A function that mutates in place may return None.",
@@ -1162,7 +1162,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 2,
+        "line": 8,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "3": "Evaluate the arguments to pd.DataFrame and call it before binding df. Check the returned type. A function that mutates in place may return None.",
@@ -1594,9 +1594,26 @@ registerChapter({
           "bridge": "evaluation:5",
           "name": "Cross-Validation Strategies",
           "source": null
+        },
+        {
+          "h": "Bootstrap the decision unit"
+        },
+        {
+          "p": "Two policies score the same customers. Build differences within customer first, then sample whole customers with replacement. If each customer generated many tickets, an independent ticket bootstrap would overstate the amount of independent evidence. Here positive values mean cost saved."
+        },
+        {
+          "code": "from random import Random\nr = Random(12)\nsavings = [4,1,-5,2,0,3,-2,1]\nmeans = sorted(sum(r.choices(savings,k=len(savings)))/len(savings) for _ in range(4000))\nprint(sum(savings)/len(savings),means[100],means[3899])",
+          "label": "Bootstrap the decision unit",
+          "lang": "python",
+          "verify": "run",
+          "out": "0.5 -1.5 2.25"
+        },
+        {
+          "task": "The interval crosses zero. What would you tell the reviewer?",
+          "solution": "The sample mean favors the candidate but these data permit a loss. Specify a practical margin and collect new representative customers before promotion."
         }
       ],
-      "mins": 14,
+      "mins": 24,
       "tags": [
         "Chapter lab",
         "resampling",
@@ -1611,11 +1628,11 @@ registerChapter({
         0
       ],
       "quiz": [
-        "Paired bootstrap for a model comparison",
+        "Each customer owns many tickets and sees both policies. What should a paired bootstrap sample?",
         [
-          "A paired bootstrap resamples matched examples together to estimate variability in a difference.",
-          "Selection bias arises when included observations systematically differ from the population of interest.",
-          "A p-value measures tail probability under a null model. Confidence intervals come from procedures with stated long-run coverage."
+          "Customers with both policy results together.",
+          "Independent tickets from opposite policy groups.",
+          "Only customers where the candidate won."
         ],
         0
       ],
@@ -1637,7 +1654,8 @@ registerChapter({
           "7": "The invariant is low < 0 < high. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
           "8": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
-      }
+      },
+      "appliedQuiz": true
     }
   ]
 });

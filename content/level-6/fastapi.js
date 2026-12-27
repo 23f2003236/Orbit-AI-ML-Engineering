@@ -937,6 +937,23 @@ registerChapter({
         },
         {
           "sources6": "<a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://fastapi.tiangolo.com/advanced/events/\">fastapi.tiangolo.com ↗</a>"
+        },
+        {
+          "h": "Verify serving parity in memory"
+        },
+        {
+          "p": "A scorer in a notebook consumes minutes. An HTTP adapter receiving seconds would silently corrupt scores without a strict contract. Share one feature transformation between both paths. Rehearse the test below with the trained model from campaign.py and a versioned feature schema."
+        },
+        {
+          "code": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, ConfigDict, Field\nclass Request(BaseModel):\n    model_config = ConfigDict(strict=True,extra=\"forbid\")\n    minutes: int = Field(ge=0,le=1440)\ndef score(minutes):\n    return minutes/(10+minutes)\napp = FastAPI()\n@app.post(\"/v1/predict\")\ndef predict(row:Request):\n    return {\"revision\":\"v1\",\"score\":score(row.minutes)}\nwith TestClient(app) as client:\n    for n in [0,10,1440]:\n        assert client.post(\"/v1/predict\",json={\"minutes\":n}).json()[\"score\"] == score(n)\n    print(client.post(\"/v1/predict\",json={\"seconds\":60}).status_code)",
+          "label": "Verify serving parity in memory",
+          "lang": "python",
+          "verify": "run",
+          "out": "422"
+        },
+        {
+          "task": "How could both paths agree and still be wrong?",
+          "solution": "Agreement cannot detect a shared bad formula. Add independent golden examples with hand-calculated answers and boundary failures."
         }
       ],
       "tags": [
@@ -944,7 +961,7 @@ registerChapter({
         "logistic regression",
         "training-serving parity"
       ],
-      "mins": 8,
+      "mins": 18,
       "check": [
         "Which split chooses the cutoff?",
         "The validation rows",
@@ -953,11 +970,11 @@ registerChapter({
         1
       ],
       "quiz": [
-        "Serve an ML Model",
+        "A client sends seconds to a route requiring minutes. Which behavior protects the contract?",
         [
-          "Model serving wraps preprocessing, prediction and response formatting in a stable interface.",
-          "An async handler can yield control while waiting for compatible nonblocking operations.",
-          "Path parameters identify a resource. Query parameters commonly control filters, sorting or pagination."
+          "Reject the unexpected field and missing input.",
+          "Treat seconds as minutes.",
+          "Set an absent value to zero."
         ],
         0
       ],
@@ -965,7 +982,8 @@ registerChapter({
         "block": 7,
         "line": 1,
         "guide": {}
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "Prove an API contract in memory",

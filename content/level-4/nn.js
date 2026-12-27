@@ -790,7 +790,7 @@ registerChapter({
     {
       "title": "Backpropagation",
       "definition": "Backpropagation computes how each parameter contributed locally to the loss through the chain rule.",
-      "mins": 17,
+      "mins": 27,
       "tags": [
         "backpropagation",
         "chain rule",
@@ -890,6 +890,23 @@ registerChapter({
             "Deliberately forget zero_grad() in a 50-step training loop and log loss each step. Plot or print the saw-tooth/explosion. Then fix it and compare — one line, completely different training.",
             "Use torch.autograd.gradcheck on your custom function f(x) = (x @ W).tanh().sum() with double precision tensors. Read the docs on gradcheck requirements (float64, small inputs) — this belongs in your personal utility belt."
           ]
+        },
+        {
+          "h": "Check backpropagation under saturation"
+        },
+        {
+          "p": "For binary cross-entropy with logits the output derivative simplifies to sigmoid(z) minus the target. Evaluating log(sigmoid(z)) separately can lose the signal at extreme inputs. Compare the stable fused loss gradient to the analytic answer and remember that a mean loss divides by batch size."
+        },
+        {
+          "code": "import torch\nz = torch.tensor([-1000.,0.,1000.],requires_grad=True)\ny = torch.tensor([1.,0.,0.])\nloss = torch.nn.functional.binary_cross_entropy_with_logits(z,y)\nloss.backward()\ntorch.testing.assert_close(z.grad,(z.detach().sigmoid()-y)/len(y))\nprint(torch.isfinite(z.grad).all().item(),z.grad.sign().tolist())",
+          "label": "Check backpropagation under saturation",
+          "lang": "python",
+          "verify": "run",
+          "out": "True [-1.0, 1.0, 1.0]"
+        },
+        {
+          "task": "What changes under reduction=\"sum\"?",
+          "solution": "Each example contributes its full gradient. The norm for this batch grows by a factor of three."
         }
       ],
       "check": [
@@ -900,11 +917,11 @@ registerChapter({
         1
       ],
       "quiz": [
-        "Backpropagation",
+        "A batch with four examples changes from mean loss to sum. What happens to the gradient for that batch?",
         [
-          "Stable cross-entropy computes loss from logits with a shifted log-sum-exp to avoid overflow.",
-          "A loss converts prediction errors into the objective minimized during learning.",
-          "Backpropagation computes how each parameter contributed locally to the loss through the chain rule."
+          "Only its sign changes.",
+          "It is divided by four.",
+          "It scales by four."
         ],
         2
       ],
@@ -944,7 +961,8 @@ registerChapter({
           "40": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "41": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "Optimizers — SGD & Adam",
@@ -1670,7 +1688,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 4,
+        "line": 37,
         "guide": {
           "4": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "5": "Evaluate the arguments to make_moons and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",

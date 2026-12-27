@@ -234,7 +234,7 @@ registerChapter({
     {
       "title": "Arrays & Strings",
       "definition": "An array indexes positions directly. A string is a sequence of characters and is immutable in Python.",
-      "mins": 22,
+      "mins": 32,
       "tags": [
         "two pointers",
         "sliding window",
@@ -327,6 +327,23 @@ registerChapter({
           "hw": [
             "Solve: max average of any k-length subarray (window), two-sum on a sorted array (pointers), and range-sum queries via prefix sums — then re-solve each brute-force and time both at n=10k."
           ]
+        },
+        {
+          "h": "Longest unique window"
+        },
+        {
+          "p": "Keep the last position of each character and a left boundary. A repeat inside the live window jumps that boundary past its earlier copy. A repeat outside the window must never pull the boundary backward. This invariant replaces a nested scan with expected linear time and memory proportional to the alphabet seen."
+        },
+        {
+          "code": "def longest(text):\n    left = best = 0\n    last = {}\n    for right, char in enumerate(text):\n        left = max(left, last.get(char,-1)+1)\n        best = max(best,right-left+1)\n        last[char] = right\n    return best\nprint([longest(s) for s in [\"\",\"abba\",\"pwwkew\"]])",
+          "label": "Longest unique window",
+          "lang": "python",
+          "verify": "run",
+          "out": "[0, 2, 3]"
+        },
+        {
+          "task": "Remove max around the new left boundary. Which case breaks?",
+          "solution": "In abba, the final a previously occurred before the active window. Jumping backward incorrectly admits both b characters."
         }
       ],
       "check": [
@@ -337,11 +354,11 @@ registerChapter({
         0
       ],
       "quiz": [
-        "Arrays & Strings",
+        "In abba, the last a refers to a position before the current window. What happens to left?",
         [
-          "Dynamic programming saves solutions to overlapping subproblems so each state needs solving only once.",
-          "An array indexes positions directly. A string is a sequence of characters and is immutable in Python.",
-          "A tree branches from a root. A search tree orders values so comparisons can eliminate subtrees."
+          "Move left back to 1.",
+          "Keep the current boundary.",
+          "Reset the entire window."
         ],
         1
       ],
@@ -357,7 +374,8 @@ registerChapter({
           "6": "Call '-'.join and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
           "7": "Call s.lower and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "Linked Lists",
@@ -1258,7 +1276,7 @@ registerChapter({
     {
       "title": "Sorting & Searching",
       "definition": "Sorting orders items. Binary search repeatedly halves a sorted search interval.",
-      "mins": 20,
+      "mins": 30,
       "tags": [
         "Timsort",
         "key=",
@@ -1396,6 +1414,23 @@ registerChapter({
           "hw": [
             "Implement lower_bound by hand and property-test it against bisect.bisect_left on 1000 random cases; solve min_eating_speed; sort users by age-desc/name-asc with ONE key function."
           ]
+        },
+        {
+          "h": "Two pointers on sorted scores"
+        },
+        {
+          "p": "Given sorted numbers, decide whether two positions sum to a target. If the endpoints sum too low, pairing the left value with any smaller right value cannot help. This proves that discarding the left position is safe. Mirror the argument for a sum above target."
+        },
+        {
+          "code": "def pair(a,target):\n    left,right = 0,len(a)-1\n    while left < right:\n        s = a[left]+a[right]\n        if s == target:\n            return True\n        if s < target:\n            left += 1\n        else:\n            right -= 1\n    return False\nprint(pair([2,2],4),pair([2],4),pair([-3,0,6],3))",
+          "label": "Two pointers on sorted scores",
+          "lang": "python",
+          "verify": "run",
+          "out": "True False True"
+        },
+        {
+          "task": "What if the input is unsorted and must remain unchanged?",
+          "solution": "Sort a copy in O(n log n) time, or track complements in a set with expected linear time and linear extra space. In either approach check that one position cannot be reused."
         }
       ],
       "check": [
@@ -1406,11 +1441,11 @@ registerChapter({
         0
       ],
       "quiz": [
-        "Sorting & Searching",
+        "On sorted input, the endpoint sum is below target. Which move is safe?",
         [
-          "Sorting orders items. Binary search repeatedly halves a sorted search interval.",
-          "An array indexes positions directly. A string is a sequence of characters and is immutable in Python.",
-          "A tree branches from a root. A search tree orders values so comparisons can eliminate subtrees."
+          "Advance the left index.",
+          "Decrease the right index.",
+          "Discard both endpoints."
         ],
         0
       ],
@@ -1428,7 +1463,8 @@ registerChapter({
           "9": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "Dynamic Programming",
@@ -1659,9 +1695,26 @@ registerChapter({
           "bridge": "recsys:6",
           "name": "Ranking & Metrics",
           "source": null
+        },
+        {
+          "h": "Keep only the winners"
+        },
+        {
+          "p": "A min-heap of k winners exposes the weakest accepted score at its root. Push until full, then replace the root only on improvement. A negative arrival index lets an earlier arrival win a tie. The extra tuple field also prevents comparison of arbitrary payload objects."
+        },
+        {
+          "code": "import heapq\ndef best(items,k):\n    heap = []\n    if k <= 0:\n        return []\n    for i,(name,score) in enumerate(items):\n        item = (score,-i,name)\n        if len(heap)<k:\n            heapq.heappush(heap,item)\n        elif item>heap[0]:\n            heapq.heapreplace(heap,item)\n    return [name for score,i,name in sorted(heap,reverse=True)]\nprint(best([(\"a\",4),(\"b\",8),(\"c\",4)],2))",
+          "label": "Keep only the winners",
+          "lang": "python",
+          "verify": "run",
+          "out": "['b', 'a']"
+        },
+        {
+          "task": "Compare with a full sort on a million events when k is 20.",
+          "solution": "Heap maintenance takes O(n log k) time and O(k) retained space. The final output costs O(k log k). Verify the selected IDs against a stable sort on smaller inputs."
         }
       ],
-      "mins": 14,
+      "mins": 24,
       "tags": [
         "Chapter lab",
         "min-heap",
@@ -1676,11 +1729,11 @@ registerChapter({
         0
       ],
       "quiz": [
-        "Keep the top k scores in a stream",
+        "A stream needs its ten largest scores. Which structure keeps the weakest winner accessible?",
         [
-          "A stack removes the newest item first. A queue serves the oldest first.",
-          "A bounded min-heap keeps the largest k values seen so far with the smallest survivor at the root.",
-          "Dynamic programming saves solutions to overlapping subproblems so each state needs solving only once."
+          "A FIFO buffer of the last ten.",
+          "A ten-entry min-heap.",
+          "A max-heap that always removes its largest."
         ],
         1
       ],
@@ -1709,7 +1762,8 @@ registerChapter({
           "10": "Enter this branch only if item > heap[0] is truthy. Find inputs on both sides. For a numeric comparison, check equality at the boundary.",
           "11": "Call heapq.heapreplace and discard its return value. Identify the lasting side effect or check whether the result should have been captured."
         }
-      }
+      },
+      "appliedQuiz": true
     }
   ]
 });

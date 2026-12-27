@@ -7,6 +7,11 @@ function normalizeProgress(raw) {
     throw Error('Expected an Orbit progress backup');
   const result={practice:{},done:{},saved:{},wrong:{},reviews:{},scores:{},pending:{},ratings:{},evidence:{},last:''};
   if (typeof raw.last==='string' && Object.hasOwn(CONTENT,raw.last)) result.last=raw.last;
+  result.role=raw.role==='ml'?'ml':'ai';
+  for(const [key,items] of Object.entries({solved:codingTasks,built:builds,screens})){
+    result[key]={};
+    for(const id of Object.keys(items))if(raw[key]?.[id]===true)result[key][id]=true;
+  }
   for(const k of ready){
     if(Number.isInteger(raw.practice?.[k]))result.practice[k]=raw.practice[k]&7;
     for(const field of ['done','saved']) if(raw[field][k]) result[field][k]=true;

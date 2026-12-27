@@ -793,6 +793,23 @@ registerChapter({
         },
         {
           "sources6": "<a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://docs.aws.amazon.com/sagemaker/latest/dg/your-algorithms-inference-code.html\">docs.aws.amazon.com ↗</a> · <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://docs.aws.amazon.com/cli/latest/reference/sagemaker-runtime/invoke-endpoint.html\">InvokeEndpoint ↗</a>"
+        },
+        {
+          "h": "Finish a deployment rehearsal"
+        },
+        {
+          "p": "Choose one provider. Estimate the budget, prepare a reversible revision and use an isolated test service. Send synthetic requests and compare the returned version and prediction with local output. Record the rollback command before the change. After the test stop compute, remove temporary storage and check the billing dashboard for retained resources."
+        },
+        {
+          "code": "def decide(version_ok, same_prediction, failure_count, monthly_estimate, budget):\n    if not version_ok or not same_prediction or failure_count:\n        return \"rollback\"\n    return \"stop and resize\" if monthly_estimate > budget else \"review\"\nprint(decide(True,True,0,45,30))\nprint(decide(True,False,0,20,30))",
+          "label": "Finish a deployment rehearsal",
+          "lang": "python",
+          "verify": "run",
+          "out": "stop and resize\nrollback"
+        },
+        {
+          "task": "What evidence distinguishes a real deployment from this simulation?",
+          "solution": "Record revision, sanitized request and response, timestamps, latency, actual resource inventory and cleanup confirmation. Never represent this local rule as a live service."
         }
       ],
       "tags": [
@@ -800,7 +817,7 @@ registerChapter({
         "ECR",
         "endpoint invocation"
       ],
-      "mins": 9,
+      "mins": 19,
       "check": [
         "What is the expected decision for the supplied 42-minute ticket with two repeats?",
         "Review under qw-1",

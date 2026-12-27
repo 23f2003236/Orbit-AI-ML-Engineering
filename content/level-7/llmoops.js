@@ -68,7 +68,8 @@ registerChapter({
           "code": "# Estimate continuous-batching KV block utilization vs contiguous over-allocation\nmax_ctx, actual_used, block_size = 8192, 520, 16\nstatic_blocks = max_ctx // block_size\npaged_blocks = (actual_used + block_size - 1) // block_size\nwasted_pct = 100 * (static_blocks - paged_blocks) / static_blocks\nprint(f\"static={static_blocks} blocks | paged={paged_blocks} blocks | saved={wasted_pct:.1f}%\")",
           "lang": "python",
           "label": "memory waste eliminated by PagedAttention block allocation",
-          "out": "static=512 blocks | paged=33 blocks | saved=93.6%"
+          "out": "static=512 blocks | paged=33 blocks | saved=93.6%",
+          "verify": "run"
         },
         {
           "stage": "ADVANCED"
@@ -196,7 +197,8 @@ registerChapter({
           "code": "import numpy as np\n\nw = np.array([-0.82, 0.14, 0.45, 7.90])  # 7.90 is a salient outlier weight!\nscale = np.max(np.abs(w)) / 7.0          # 4-bit signed range [-7, 7]\nq = np.round(w / scale).astype(int)\nw_hat = q * scale\nprint(\"max quantization error:\", round(float(np.max(np.abs(w - w_hat))), 4), \"dequantized:\", w_hat.round(3).tolist())",
           "lang": "python",
           "label": "how one large outlier stretches quantization step size",
-          "out": "max quantization error: 0.5643 dequantized: [-1.129, 0.0, 0.0, 7.9]"
+          "out": "max quantization error: 0.45 dequantized: [-1.129, 0.0, 0.0, 7.9]",
+          "verify": "run"
         },
         {
           "stage": "ADVANCED"
@@ -237,11 +239,11 @@ registerChapter({
         0
       ],
       "quiz": [
-        "Quantization Deep Dive (FP8, AWQ, GPTQ, GGUF)",
+        "Which original weight has the largest error after mapping −0.82, 0.14, 0.45 and 7.9 to −1.129, 0, 0 and 7.9?",
         [
-          "Quantization compresses weights (and optionally activations/KV cache) to fewer bits per value to fit larger models in VRAM and speed up bandwidth-bound decode.",
-          "GGUF is strictly faster than FP8 tensor cores on H100 clusters.",
-          "Perplexity alone guarantees zero regressions in JSON tool calling."
+          "0.45",
+          "7.9",
+          "−0.82"
         ],
         0
       ],
@@ -252,7 +254,8 @@ registerChapter({
           "3": "Compute the uniform quantization scale from the maximum magnitude.",
           "4": "Round and clip weights onto the discrete 4-bit integer grid."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "LLM-as-a-Judge & Eval Frameworks (RAGAS, DeepEval)",
@@ -284,10 +287,11 @@ registerChapter({
           "h": "Position-swap consistency and Cohen's kappa calibration"
         },
         {
-          "code": "def cohens_kappa(tp, fp, fn, tn):\n    total = tp + fp + fn + tn\n    po = (tp + tn) / total\n    pe = ((tp + fp) * (tp + fn) + (fn + tn) * (fp + tn)) / (total ** 2)\n    return (po - pe) / (1.0 - pe) if pe < 1.0 else 1.0\n\n# Lenient judge: catches 68/70 valid, passes 15/30 bad outputs!\nprint(\"raw acc:\", (68 + 15) / 100, \"kappa:\", round(cohens_kappa(68, 15, 2, 15), 3))\n# Calibrated judge: catches 66/70 valid, blocks 28/30 bad outputs\nprint(\"calibrated acc:\", (66 + 28) / 100, \"kappa:\", round(cohens_kappa(66, 2, 4, 28), 3))",
+          "code": "def cohens_kappa(tp, fp, fn, tn):\n    total = tp + fp + fn + tn\n    po = (tp + tn) / total\n    pe = ((tp + fp) * (tp + fn) + (fn + tn) * (fp + tn)) / (total ** 2)\n    return (po - pe) / (1.0 - pe) if pe < 1.0 else None\n\n# Lenient judge: catches 68/70 valid, passes 15/30 bad outputs!\nprint(\"raw acc:\", (68 + 15) / 100, \"kappa:\", round(cohens_kappa(68, 15, 2, 15), 3))\n# Calibrated judge: catches 66/70 valid, blocks 28/30 bad outputs\nprint(\"calibrated acc:\", (66 + 28) / 100, \"kappa:\", round(cohens_kappa(66, 2, 4, 28), 3))",
           "lang": "python",
           "label": "Cohen's kappa exposes lenient judges disguised by high raw accuracy",
-          "out": "raw acc: 0.83 kappa: 0.548\ncalibrated acc: 0.94 kappa: 0.862"
+          "out": "raw acc: 0.83 kappa: 0.538\ncalibrated acc: 0.94 kappa: 0.86",
+          "verify": "run"
         },
         {
           "stage": "ADVANCED"
@@ -328,11 +332,11 @@ registerChapter({
         0
       ],
       "quiz": [
-        "LLM-as-a-Judge & Eval Frameworks (RAGAS, DeepEval)",
+        "Both reviewers label every example positive. How should chance-corrected agreement be reported?",
         [
-          "LLM-as-a-Judge scores open-ended outputs against explicit rubrics, requiring bias controls and calibration against human adjudications.",
-          "Raw accuracy alone proves a judge catches rare unsafe outputs.",
-          "Longer verbose answers never bias LLM judges."
+          "Undefined because expected agreement is one.",
+          "Kappa is always zero.",
+          "Kappa is always one."
         ],
         0
       ],
@@ -343,7 +347,8 @@ registerChapter({
           "2": "Compute observed agreement po across all four confusion cells.",
           "3": "Compute chance agreement pe from marginal judge and human label rates."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "Observability & Tracing (Langfuse, Phoenix, OTel)",
@@ -375,7 +380,8 @@ registerChapter({
           "code": "def make_span(name: str, parent_id: str | None, attrs: dict):\n    # Standard OpenTelemetry GenAI semantic attributes (redacted, bounded)\n    safe = {k: v for k, v in attrs.items() if k not in {\"raw_pii\", \"api_key\"}}\n    return {\"span\": name, \"parent\": parent_id, \"attrs\": safe}\n\nroot = make_span(\"rag.answer\", None, {\"gen_ai.system\": \"openai\", \"prompt_ver\": \"p-12\"})\nret = make_span(\"retrieval\", \"rag.answer\", {\"top_k\": 5, \"index_rev\": \"idx-8\", \"hits\": 3})\nllm = make_span(\"gen_ai.chat\", \"rag.answer\", {\"gen_ai.usage.input_tokens\": 940, \"cached_tokens\": 600})\nprint(root)\nprint(ret)\nprint(llm)",
           "lang": "python",
           "label": "OpenTelemetry GenAI span structure with version tags",
-          "out": "{'span': 'rag.answer', 'parent': None, 'attrs': {'gen_ai.system': 'openai', 'prompt_ver': 'p-12'}}\n{'span': 'retrieval', 'parent': 'rag.answer', 'attrs': {'top_k': 5, 'index_rev': 'idx-8', 'hits': 3}}\n{'span': 'gen_ai.chat', 'parent': 'rag.answer', 'attrs': {'gen_ai.usage.input_tokens': 940, 'cached_tokens': 600}}"
+          "out": "{'span': 'rag.answer', 'parent': None, 'attrs': {'gen_ai.system': 'openai', 'prompt_ver': 'p-12'}}\n{'span': 'retrieval', 'parent': 'rag.answer', 'attrs': {'top_k': 5, 'index_rev': 'idx-8', 'hits': 3}}\n{'span': 'gen_ai.chat', 'parent': 'rag.answer', 'attrs': {'gen_ai.usage.input_tokens': 940, 'cached_tokens': 600}}",
+          "verify": "run"
         },
         {
           "stage": "ADVANCED"
@@ -464,7 +470,8 @@ registerChapter({
           "code": "# Voice AI end-to-end turn budget (target <= 800 ms user-perceived pause)\nstages_ms = {\n    \"vad_endpointing\": 180,   # detect user stopped speaking\n    \"streaming_asr\":   140,   # finalize last transcript tokens\n    \"llm_ttft\":        260,   # first sentence-ready tokens\n    \"streaming_tts\":   150,   # first audio frame synthesized\n}\ntotal_turn_pause = sum(stages_ms.values())\nprint(\"voice response delay ms:\", total_turn_pause, \"under 800ms target:\", total_turn_pause <= 800)",
           "lang": "python",
           "label": "realtime voice agent latency budget (VAD -> ASR -> LLM -> TTS)",
-          "out": "voice response delay ms: 730 under 800ms target: True"
+          "out": "voice response delay ms: 730 under 800ms target: True",
+          "verify": "run"
         },
         {
           "stage": "ADVANCED"
@@ -563,7 +570,8 @@ registerChapter({
           "code": "def release_gate(params_b: float, bits: int, kv_gb: float, vram_gb: float, kappa: float, slice_acc: float):\n    weights_gb = params_b * (bits / 8.0)\n    total_vram = weights_gb + kv_gb + 2.0  # +2 GB runtime/activation buffer\n    fits = total_vram <= vram_gb\n    judge_ok = kappa >= 0.75\n    quality_ok = slice_acc >= 0.90\n    return {\"total_vram_gb\": round(total_vram, 1), \"fits\": fits, \"ship\": fits and judge_ok and quality_ok}\n\nprint(\"FP16 on 24GB:\", release_gate(32, 16, 6.0, 24.0, 0.84, 0.95))\nprint(\"AWQ4 on 24GB:\", release_gate(32, 4, 6.0, 24.0, 0.84, 0.95))",
           "lang": "python",
           "label": "Reference lab · VRAM fit + calibrated judge + slice gate",
-          "out": "FP16 on 24GB: {'total_vram_gb': 72.0, 'fits': False, 'ship': False}\nAWQ4 on 24GB: {'total_vram_gb': 24.0, 'fits': True, 'ship': True}"
+          "out": "FP16 on 24GB: {'total_vram_gb': 72.0, 'fits': False, 'ship': False}\nAWQ4 on 24GB: {'total_vram_gb': 24.0, 'fits': True, 'ship': True}",
+          "verify": "run"
         },
         {
           "task": "If AWQ4 fits 24 GB VRAM and judge kappa is 0.84, what else must hold before shipping?",

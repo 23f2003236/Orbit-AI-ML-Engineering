@@ -17,9 +17,15 @@ function wrapLesson(k,lesson){
   html+=pos<0?rendered+checkBlock(k):rendered.slice(0,pos)+checkBlock(k)+rendered.slice(pos);
   if(!isLab){
     html+='<div class="pathbox"><small>Chapter lab</small><h3>'+esc(topicName(lab))+'</h3><button class="minilink" data-visit="'+lab+'">Open worked lab →</button></div>';
-  }else if(PROJECTS[id]){
-    html+='<div class="pathbox"><small>Level project</small><h3>'+esc(PROJECTS[id].title)+'</h3><button class="minilink" data-project="'+id+'">Read the brief →</button></div>';
+  }else {
+    const level=byId(id).level;
+    const owner=Object.keys(PROJECTS).find(key=>byId(key).level===level);
+    if(owner && (owner===id || listOf(+level.slice(1)).at(-1).id===id)){
+      html+='<div class="pathbox"><small>Level project</small><h3>'+esc(PROJECTS[owner].title)+'</h3><button class="minilink" data-project="'+owner+'">Read the brief →</button></div>';
+    }
   }
+  html+='<div id="planStep">'+planStep(k)+'</div>';
+  if(codingTasks[k])html+='<div class="tools"><button data-challenge="'+k+'">Solve with tests · '+esc(codingTasks[k][0])+'</button></div>';
   return html+controls(k);
 }
 function setupLesson(k){
@@ -61,7 +67,7 @@ function library(tab){
   let body='<div class="tools">'+Object.keys(names).map(x=>'<button data-library="'+x+'" class="'+(x===tab?'primary':'')+'">'+names[x]+(state[x]?' · '+ready.filter(k=>state[x][k]).length:'')+'</button>').join('')+'</div>';
   if(tab==='projects'||tab==='labs')body+=qwNav()+'<div class="tools"><button data-studio>10 portfolio briefs and timed practice</button><button data-fieldkit>Field kit ↓</button></div>';
   if(tab==='maps'){body+=mapLibrary()}else if(tab==='projects'){
-    body+='<h3>Integrated field projects</h3>'+['desk:0','operator:0','relay:0'].map(buttonList).join('')+'<div class="tools"><button data-visit="ship:1">Release rehearsal</button></div><p>One project for each level. Try the brief first, then check the runnable reference and explain your design choices.</p>';
+    body+=progressSummary()+buildList()+'<h3>Integrated field projects</h3>'+['desk:0','operator:0','relay:0'].map(buttonList).join('')+'<div class="tools"><button data-visit="ship:1">Release rehearsal</button></div><p>One project for each level. Try the brief first, then check the runnable reference and explain your design choices.</p>';
     Object.entries(PROJECTS).forEach(([id,p])=>{const lv=lvOf(byId(id));body+='<button class="rowlink" style="--acc:'+lv.color+'" data-project="'+id+'"><small>'+lv.num+'</small><span>'+esc(p.title)+'</span><em>'+esc(p.tags)+'</em>↗</button>'});
   }else if(tab==='labs'){
     body+='<p>Each lab starts with a small problem. Follow the diagram, predict the result, run the Python file and change one assumption.</p>';

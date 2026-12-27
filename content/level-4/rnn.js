@@ -309,7 +309,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 2,
+        "line": 14,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "3": "Evaluate (4, 8) before assigning (D, H). Record its type and locate the first subsequent read. What shape or range does that read require?",
@@ -1267,7 +1267,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 2,
+        "line": 14,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "3": "Evaluate 1000 before assigning T. Record its type and locate the first subsequent read. What shape or range does that read require?",

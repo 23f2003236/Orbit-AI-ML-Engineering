@@ -1105,7 +1105,7 @@ registerChapter({
     {
       "title": "Backprop Intuition",
       "definition": "Backpropagation reuses downstream derivatives while traversing a computation graph in reverse.",
-      "mins": 20,
+      "mins": 30,
       "tags": [
         "backpropagation",
         "vanishing gradients",
@@ -1232,6 +1232,23 @@ registerChapter({
           "hw": [
             "Retrain the hand-written numpy network with sigmoid activations instead of ReLU (and derivative σ(1−σ)). Compare final accuracy and gradient norms layer-wise; then add one residual-style skip (a1 + W·a0 scaled) and observe what changes. Write the 3-line conclusion."
           ]
+        },
+        {
+          "h": "Derive and check the logistic gradient"
+        },
+        {
+          "p": "For logit z = wx + b the loss is log(1 + exp(z)) − yz. Differentiating gives sigmoid(z) − y. The chain rule multiplies by x for the weight gradient. Compute a centered finite difference to catch a sign error. Use moderate logits here so the elementary formula remains safe."
+        },
+        {
+          "code": "import numpy as np\nx = np.array([-2.,1.,3.])\ny = np.array([0.,1.,1.])\ndef loss(w):\n    return np.mean(np.logaddexp(0,w*x)-y*w*x)\nw, eps = .4, 1e-5\np = 1/(1+np.exp(-w*x))\ngrad = np.mean((p-y)*x)\nfinite = (loss(w+eps)-loss(w-eps))/(2*eps)\nprint(round(float(grad),6),round(float(finite),6))\nassert abs(finite-grad)<1e-7 and loss(w-.1*grad)<loss(w)",
+          "label": "Derive and check the logistic gradient",
+          "lang": "python",
+          "verify": "run",
+          "out": "-0.57193 -0.57193"
+        },
+        {
+          "task": "Swap p−y for y−p. Which assertion detects it?",
+          "solution": "The numerical derivative keeps its original sign. A small subtraction of the reversed gradient also increases loss."
         }
       ],
       "check": [
@@ -1242,17 +1259,17 @@ registerChapter({
         0
       ],
       "quiz": [
-        "Backprop Intuition",
+        "For a positive label, unit input and p = 0.8, what is the binary log-loss weight gradient?",
         [
-          "The chain rule multiplies local derivatives along a composition and adds contributions from different paths.",
-          "Gradient descent adjusts parameters against the gradient to reduce a differentiable objective locally.",
-          "Backpropagation reuses downstream derivatives while traversing a computation graph in reverse."
+          "0.8",
+          "+0.2",
+          "−0.2"
         ],
         2
       ],
       "workshop": {
         "block": 5,
-        "line": 2,
+        "line": 16,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "3": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",
@@ -1276,7 +1293,8 @@ registerChapter({
           "26": "Evaluate the arguments to float and call it before binding acc. Check the returned type. A function that mutates in place may return None.",
           "27": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "Catch a broken gradient numerically",

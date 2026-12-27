@@ -1306,7 +1306,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 2,
+        "line": 5,
         "guide": {
           "2": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "3": "Evaluate the arguments to rng.normal and call it before binding A. Check the returned type. A function that mutates in place may return None.",

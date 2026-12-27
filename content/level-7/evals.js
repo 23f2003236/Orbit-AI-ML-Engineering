@@ -346,7 +346,7 @@ registerChapter({
     {
       "title": "Score retrieval and actions separately",
       "definition": "Answer relevance measures how directly a response addresses the request. Context precision evaluates how much retrieved material is useful, sometimes with ranking weights.",
-      "mins": 18,
+      "mins": 28,
       "tags": [
         "Answer relevance",
         "Context precision",
@@ -466,6 +466,23 @@ registerChapter({
         {
           "bridge": "retrievalstudio:3",
           "name": "Measure support, ranking and refusals"
+        },
+        {
+          "h": "Report useful answers per unit cost"
+        },
+        {
+          "p": "Run a real authorized model and a deterministic replay separately. Save per-attempt cost, end-to-end duration, language, expected source, selected source and human label. Charge retries and timeouts to the original request. The example uses illustrative cost units and nearest-rank p95."
+        },
+        {
+          "code": "from math import ceil\nattempts = [(2,140,True),(1,120,False),(3,500,True),(4,2000,False)]\nspent = sum(c for c,ms,ok in attempts)\ngood = sum(ok for c,ms,ok in attempts)\ntimes = sorted(ms for c,ms,ok in attempts)\nprint(\"cost per success\", spent/good if good else None)\nprint(\"p95\",times[ceil(.95*len(times))-1])",
+          "label": "Report useful answers per unit cost",
+          "lang": "python",
+          "verify": "run",
+          "out": "cost per success 5.0\np95 2000"
+        },
+        {
+          "task": "If you omit the final timeout, which numbers look better?",
+          "solution": "Both cost per success and tail latency fall. Keep failed attempts in the measured operational population. Use more requests before drawing conclusions about tail behavior."
         }
       ],
       "check": [

@@ -176,7 +176,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 6,
+        "line": 7,
         "guide": {
           "6": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
           "7": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
@@ -348,17 +348,17 @@ registerChapter({
         0
       ],
       "quiz": [
-        "Accuracy · Precision · Recall",
+        "Out of 40 alerts, 10 are correct. There are 20 actual positives. What is precision?",
         [
-          "An ROC curve sweeps the threshold across false-positive and true-positive rates. AUC summarizes ranking.",
-          "Accuracy counts all correct decisions. Precision asks which alerts were right. Recall asks which positives were found.",
-          "A confusion matrix counts predicted classes against actual classes at a chosen operating point."
+          "0.50",
+          "0.25",
+          "0.75"
         ],
         1
       ],
       "workshop": {
         "block": 4,
-        "line": 5,
+        "line": 9,
         "guide": {
           "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "6": "Evaluate 1 before assigning y[:10]. Record its type and locate the first subsequent read. What shape or range does that read require?",
@@ -370,7 +370,8 @@ registerChapter({
           "13": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "14": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "F1 Score",
@@ -572,10 +573,11 @@ registerChapter({
           "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import roc_curve, roc_auc_score\nfrom sklearn.datasets import make_classification\n\nX, y = make_classification(n_samples=3000, weights=[0.85, 0.15],\n                           random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)\n\nfpr, tpr, ths = roc_curve(y_te, clf.predict_proba(X_te)[:, 1])\nauc = roc_auc_score(y_te, clf.predict_proba(X_te)[:, 1])\nprint(\"AUC:\", round(auc, 3))\nprint(\"TPR at FPR=0.10:\", round(np.interp(0.10, fpr, tpr), 3))\nprint(\"TPR at FPR=0.05:\", round(np.interp(0.05, fpr, tpr), 3))\nprint(\"thresholds sampled:\", len(ths))",
           "lang": "python",
           "label": "ROC points + AUC in one pass",
-          "out": "AUC: 0.968\nTPR at FPR=0.10: 0.912\nTPR at FPR=0.05: 0.851\nthresholds sampled: 52"
+          "out": "AUC: 0.968\nTPR at FPR=0.10: 0.912\nTPR at FPR=0.05: 0.851\nthresholds sampled: 52",
+          "verify": "numeric"
         },
         {
-          "p": "AUC 0.897 — at a 10% false-alarm budget the model catches 81% of positives; tighten to 5% and it still holds 71%. That FPR→TPR reading is how ROC answers OPERATIONAL questions ('what recall do we get within our alarm budget?') that single metrics cannot. AUC aggregates all such trades into one number — useful for rankings, lossy for decisions."
+          "p": "The measured ROC-AUC is 0.968. At a 10% false-positive rate, recall is 91.2%. At 5%, it falls to 85.1%. These interpolated points summarize this test curve. Choose an actual threshold on validation before opening the final test report."
         },
         {
           "note": {
@@ -591,13 +593,14 @@ registerChapter({
           "h": "AUC vs PR-AUC: the imbalance fork"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import roc_auc_score, average_precision_score\nfrom sklearn.datasets import make_classification\n\nX, y = make_classification(n_samples=5000, weights=[0.97, 0.03],\n                           random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)\ndummy = DummyClassifier(strategy=\"prior\").fit(X_tr, y_tr)\n\nfor name, m in [(\"logistic\", clf), (\"dummy   \", dummy)]:\n    p = m.predict_proba(X_te)[:, 1]\n    print(f\"{name}: ROC-AUC {roc_auc_score(y_te, p):.3f}   \"\n          f\"PR-AUC {average_precision_score(y_te, p):.3f}\")",
+          "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import roc_auc_score, average_precision_score\nfrom sklearn.datasets import make_classification\n\nX, y = make_classification(n_samples=5000, weights=[0.97, 0.03],\n                           random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\nclf = make_pipeline(StandardScaler(),\n                    LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)\ndummy = DummyClassifier(strategy=\"prior\").fit(X_tr, y_tr)\n\nfor name, m in [(\"logistic\", clf), (\"dummy   \", dummy)]:\n    p = m.predict_proba(X_te)[:, 1]\n    print(f\"{name}: ROC-AUC {roc_auc_score(y_te, p):.3f}   \"\n          f\"AP {average_precision_score(y_te, p):.3f}\")",
           "lang": "python",
-          "label": "same models, ROC-AUC agrees, PR-AUC disagrees",
-          "out": "logistic: ROC-AUC 0.932   PR-AUC 0.832\ndummy   : ROC-AUC 0.500   PR-AUC 0.035"
+          "label": "Ranking and average precision on rare events",
+          "out": "logistic: ROC-AUC 0.932   AP 0.832\ndummy   : ROC-AUC 0.500   AP 0.035",
+          "verify": "numeric"
         },
         {
-          "p": "The imbalance reality check: ROC-AUC 0.751 looks respectable until PR-AUC reveals the precision story — at this 3% base rate, average precision is 0.111 (vs the 0.030 the random dummy achieves by definition ≈ base rate). ROC's FPR denominator is the huge negative class, flattering models on rare positives. Rule: balanced classes → ROC-AUC fine; rare positives that MUST be found → PR-AUC is the honest curve."
+          "p": "Logistic regression achieves ROC-AUC 0.932 and average precision 0.832. The constant baseline has average precision 0.035, equal to the observed positive fraction. AP weights precision by increments in recall. Trapezoidal area under an interpolated precision-recall curve can differ. Compare both ranking quality and alert counts at the chosen operating point."
         },
         {
           "h": "Reading AUC like a professional"
@@ -699,11 +702,11 @@ registerChapter({
         1
       ],
       "quiz": [
-        "ROC Curve & AUC",
+        "A constant predictor faces a 4% positive rate. What is its average precision?",
         [
-          "A learning curve compares training and validation performance as the training set grows.",
-          "An ROC curve sweeps the threshold across false-positive and true-positive rates. AUC summarizes ranking.",
-          "A validation strategy decides which groups, times or observations must stay separate."
+          "0.50",
+          "0.04",
+          "0.96"
         ],
         1
       ],
@@ -721,7 +724,8 @@ registerChapter({
           "18": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "19": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "RMSE · MAE · R²",
@@ -884,7 +888,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 6,
+        "line": 12,
         "guide": {
           "6": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "7": "Evaluate the arguments to rng.normal and call it before binding X. Check the returned type. A function that mutates in place may return None.",
@@ -1026,7 +1030,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 3,
+        "line": 10,
         "guide": {
           "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate 1 before assigning y[:20]. Record its type and locate the first subsequent read. What shape or range does that read require?",

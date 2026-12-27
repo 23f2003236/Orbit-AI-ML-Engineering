@@ -179,7 +179,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 6,
+        "line": 9,
         "guide": {
           "6": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
           "7": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
@@ -352,7 +352,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 6,
+        "line": 7,
         "guide": {
           "6": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
           "7": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
@@ -726,7 +726,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 6,
+        "line": 7,
         "guide": {
           "6": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
           "7": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
@@ -903,7 +903,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 3,
+        "line": 7,
         "guide": {
           "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate the arguments to rng.uniform and call it before binding X. Check the returned type. A function that mutates in place may return None.",
@@ -1093,7 +1093,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 6,
+        "line": 15,
         "guide": {
           "6": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
           "7": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_tmp, y_tr, y_tmp). Check the returned type. A function that mutates in place may return None.",
@@ -1292,7 +1292,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 8,
+        "line": 9,
         "guide": {
           "8": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
           "9": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
@@ -1463,7 +1463,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 9,
+        "line": 24,
         "guide": {
           "9": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
           "10": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",

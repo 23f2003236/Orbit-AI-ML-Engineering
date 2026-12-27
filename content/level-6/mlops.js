@@ -596,6 +596,23 @@ registerChapter({
         },
         {
           "sources6": "<a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://docs.cloud.google.com/vertex-ai/docs/model-monitoring/overview\">docs.cloud.google.com ↗</a>"
+        },
+        {
+          "h": "Automate a retraining decision"
+        },
+        {
+          "p": "Run a scheduled job after each label delivery. Reconcile late data against the same feature query and training cutoff. Trigger a candidate only after the minimum number of mature labels is present. Pause on schema drift and route performance drops to investigation. A retraining trigger does not grant release approval."
+        },
+        {
+          "code": "def schedule(revision, trained, schema_ok, mature, loss_delta):\n    if not schema_ok:\n        return \"quarantine\"\n    if revision in trained or mature < 100:\n        return \"wait\"\n    return \"shadow retrain\" if loss_delta > .05 else \"monitor\"\nfor args in [(\"v2\",False,120,.2),(\"v2\",True,99,.2),(\"v2\",True,120,.2),(\"v1\",True,120,.2)]:\n    print(schedule(args[0],{\"v1\"},*args[1:]))",
+          "label": "Automate a retraining decision",
+          "lang": "python",
+          "verify": "run",
+          "out": "quarantine\nwait\nshadow retrain\nwait"
+        },
+        {
+          "task": "Two workers try the same revision. What prevents duplicate runs?",
+          "solution": "Claim a unique key for dataset revision, training configuration and code version in a transaction. Retry abandoned work with a lease. Preserve the previous serving version until the measured release checks pass."
         }
       ],
       "tags": [
@@ -603,7 +620,7 @@ registerChapter({
         "concept drift",
         "total variation"
       ],
-      "mins": 8,
+      "mins": 18,
       "check": [
         "Does a large feature shift prove the model must be replaced?",
         "No",
@@ -612,11 +629,11 @@ registerChapter({
         0
       ],
       "quiz": [
-        "Drift — Data & Model",
+        "Mature labels fall below your predeclared minimum. What is the responsible automation step?",
         [
-          "Data drift changes input distributions. Concept drift changes the relationship between inputs and outcomes.",
-          "The ML lifecycle connects experimentation, validation, deployment, monitoring and subsequent changes.",
-          "Data versioning links a reproducible dataset snapshot to code without requiring large files in Git."
+          "Wait for additional evidence.",
+          "Auto-promote a retrained model.",
+          "Count pending outcomes as negatives."
         ],
         0
       ],
@@ -631,7 +648,8 @@ registerChapter({
           "4": "Return sum((abs(x / p - y / q) for x, y in zip(a, b, strict=True))) / 2 to the caller. Execution leaves this function immediately. Which input would take a different exit?",
           "2": "Stop the normal path with ValueError('Need two nonempty histograms'). Follow the nearest matching handler and check what state has already been written."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "Monitoring & Alerts",

@@ -180,7 +180,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 3,
+        "line": 8,
         "guide": {
           "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate the arguments to rng.uniform and call it before binding area. Check the returned type. A function that mutates in place may return None.",
@@ -385,7 +385,7 @@ registerChapter({
       ],
       "blocks": [
         {
-          "p": "The default first classifier in applied ML — not because it is fancy, but because it is honest: it outputs calibrated probabilities, its coefficients are readable as evidence, and it trains in milliseconds. Behind the calm interface sits a beautiful trick: squash a linear score through the sigmoid so outputs live in [0,1], then optimise log-loss, a loss designed for probabilities."
+          "p": "Logistic regression maps a linear score through a sigmoid to estimate a probability. Its coefficients describe changes in log odds. Check calibration on unseen examples before using the probabilities for decisions. Training minimizes log loss with a regularization penalty."
         },
         {
           "math": "p \\;=\\; \\sigma(z) \\;=\\; \\frac{1}{1 + e^{-z}}, \\qquad z = w^\\top x + b",
@@ -402,22 +402,24 @@ registerChapter({
           "h": "Fit it, read it as evidence"
         },
         {
-          "code": "import numpy as np\nfrom sklearn.linear_model import LogisticRegression\n\n# hours studied vs exam pass\nX = np.array([[0.5],[1],[1.5],[2],[2.5],[3],[3.5],[4],[4.5],[5],[5.5],[6]])\ny = np.array([0,0,0,0,0,1,0,1,0,1,1,1])\n\nclf = LogisticRegression(C=100.0).fit(X, y)\nxs = np.array([[2.0],[3.0],[4.0],[5.0]])\nprobs = clf.predict_proba(xs)[:, 1]\nprint(\"p(pass) at 2,3,4,5h:\", probs.round(3))\nprint(\"weights: w=%.2f b=%.2f\" % (clf.coef_[0,0], clf.intercept_[0]))",
+          "code": "import numpy as np\nfrom sklearn.linear_model import LogisticRegression\n\n# hours studied vs exam pass\nX = np.array([[0.5],[1],[1.5],[2],[2.5],[3],[3.5],[4],[4.5],[5],[5.5],[6]])\ny = np.array([0,0,0,0,0,1,0,1,0,1,1,1])\n\nclf = LogisticRegression(C=100.0).fit(X, y)\nxs = np.array([[2.0],[3.0],[4.0],[5.0]])\nprobs = clf.predict_proba(xs)[:, 1]\nprint(\"p(pass) at 2,3,4,5h:\", probs.round(3))\nprint(\"weights: w=%.2f b=%.2f\" % (clf.coef_[0,0], clf.intercept_[0]))\nprint(\"boundary\", round(float(-clf.intercept_[0]/clf.coef_[0,0]), 3))",
           "lang": "python",
           "label": "probabilities, not just labels",
-          "out": "p(pass) at 2,3,4,5h: [0.078 0.255 0.581 0.849]\nweights: w=1.40 b=-5.28"
+          "out": "p(pass) at 2,3,4,5h: [0.078 0.255 0.581 0.849]\nweights: w=1.40 b=-5.28\nboundary 3.766",
+          "verify": "numeric"
         },
         {
-          "p": "Each extra hour multiplies the ODDS of passing by e^1.39 ≈ 4.0. p=0.5 lands at 3 hours — the decision boundary is where z=0, i.e. where the odds flip. The model's curve is smooth and monotonic: no cliff, just a probability dial. Note C=100 (weak regularisation) for this toy; default C=1 would shrink w noticeably on 12 rows."
+          "p": "Each additional hour multiplies the fitted odds by about 4.1. At three hours the estimated probability is 0.255. To find the 0.5 boundary set the linear score to zero and solve for −b/w. Using unrounded coefficients gives 3.766 hours. A large C weakens regularization on this tiny dataset."
         },
         {
           "h": "The threshold is a BUSINESS decision"
         },
         {
-          "code": "import numpy as np\nprobs = np.array([0.19, 0.50, 0.81, 0.95])\n\nfor t in (0.3, 0.5, 0.9):\n    print(f\"threshold {t}: decisions {list(map(int, probs >= t))}\")",
+          "code": "import numpy as np\nprobs = np.array([0.078, 0.255, 0.581, 0.849])\n\nfor t in (0.3, 0.5, 0.9):\n    print(f\"threshold {t}: decisions {list(map(int, probs >= t))}\")",
           "lang": "python",
           "label": "same model, different operating points",
-          "out": "threshold 0.3: decisions [0, 1, 1, 1]\nthreshold 0.5: decisions [0, 1, 1, 1]\nthreshold 0.9: decisions [0, 0, 0, 1]"
+          "out": "threshold 0.3: decisions [0, 0, 1, 1]\nthreshold 0.5: decisions [0, 0, 1, 1]\nthreshold 0.9: decisions [0, 0, 0, 0]",
+          "verify": "numeric"
         },
         {
           "p": "predict() uses 0.5 internally, but production systems rarely should: a cancer screener drops the threshold (catch more cases, accept false alarms); an auto-blocker for fraud raises it (act only when near-certain). Probabilities in, thresholds chosen by cost — that separation is WHY logistic regression stays king of interpretable classification."
@@ -487,10 +489,11 @@ registerChapter({
           "code": "import numpy as np\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import brier_score_loss\nfrom sklearn.tree import DecisionTreeClassifier\n\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\nlr = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)\ndt = DecisionTreeClassifier(random_state=0).fit(X_tr, y_tr)\n\nprint(\"logreg brier:\", round(brier_score_loss(y_te, lr.predict_proba(X_te)[:,1]), 4))\nprint(\"deep tree brier:\", round(brier_score_loss(y_te, dt.predict_proba(X_te)[:,1]), 4))",
           "lang": "python",
           "label": "brier score + reliability intuition",
-          "out": "logreg brier: 0.0267\ndeep tree brier: 0.0979"
+          "out": "logreg brier: 0.0267\ndeep tree brier: 0.0979",
+          "verify": "numeric"
         },
         {
-          "p": "Brier score = mean squared error of the PROBABILITIES. The unpruned tree scores confidently wrong on its leaf minorities — its 0.8s are not 80% right. Logistic regression with its smooth sigmoid calibrates naturally. When a fancy model's probabilities must feed a cost calculation (credit risk, medical triage), add CalibratedClassifierCV on top — accuracy and calibration are different virtues."
+          "p": "The Brier score averages squared probability errors. A lower score indicates better probabilistic predictions on this split. To isolate calibration, bin held-out predictions, report the number of examples in each bin and compare average probability to observed frequency. Repeat on a later cohort."
         },
         {
           "note": {
@@ -507,7 +510,7 @@ registerChapter({
             },
             {
               "q": "A stakeholder asks what a coefficient of +1.39 on 'hours' means. Answer in one sentence, twice: for odds and for probability.",
-              "a": "Odds: each extra hour multiplies the odds of passing by e^1.39 ≈ 4.0. Probability: the effect SHRINKS as p approaches 1 — near p=0.5 one hour adds ~24 points of probability, near p=0.95 far less. Sigmoid flattens at both ends; never state a constant 'percentage points per hour'."
+              "a": "Odds: each extra hour multiplies the odds of passing by e^1.39 ≈ 4.0. Probability: the effect SHRINKS as p approaches 1 — near p=0.5 one hour adds ~30 points of probability, near p=0.95 far less. Sigmoid flattens at both ends; never state a constant 'percentage points per hour'."
             },
             {
               "q": "Why is the decision boundary of (un-regularised) logistic regression a straight line, and when does that become a feature rather than a bug?",
@@ -539,11 +542,11 @@ registerChapter({
         0
       ],
       "quiz": [
-        "Logistic Regression",
+        "A logistic model has w = 2 and b = −6. At what input is its probability 0.5?",
         [
-          "Logistic regression maps a linear score through a sigmoid to estimate a binary probability.",
-          "Linear regression predicts a numeric target as a weighted sum of inputs plus an intercept.",
-          "Nearest-neighbour prediction combines targets of nearby training examples under a chosen distance."
+          "3",
+          "0.5",
+          "−3"
         ],
         0
       ],
@@ -559,7 +562,8 @@ registerChapter({
           "10": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result.",
           "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "Decision Trees",
@@ -729,7 +733,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 3,
+        "line": 12,
         "guide": {
           "3": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate 300 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",
@@ -910,7 +914,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 5,
+        "line": 9,
         "guide": {
           "5": "Evaluate the arguments to load_breast_cancer and call it before binding (X, y). Check the returned type. A function that mutates in place may return None.",
           "6": "Evaluate the arguments to train_test_split and call it before binding (X_tr, X_te, y_tr, y_te). Check the returned type. A function that mutates in place may return None.",
@@ -1089,7 +1093,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 5,
+        "line": 6,
         "guide": {
           "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "6": "Evaluate the arguments to np.vstack and call it before binding X. Check the returned type. A function that mutates in place may return None.",
@@ -1454,7 +1458,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 5,
+        "line": 11,
         "guide": {
           "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
           "6": "Evaluate 200 before assigning n. Record its type and locate the first subsequent read. What shape or range does that read require?",

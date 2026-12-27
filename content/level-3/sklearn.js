@@ -41,7 +41,8 @@ registerChapter({
           "code": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\ndf = pd.DataFrame({\n    \"wait\": [10, 45, None, 5, 50, 38, 12, 60],\n    \"plan\": [\"free\", \"pro\", \"pro\", \"free\", \"ent\", \"pro\", \"free\", \"ent\"],\n    \"escalated\": [0, 1, 1, 0, 1, 1, 0, 1],\n})\nX, y = df[[\"wait\", \"plan\"]], df[\"escalated\"]\n\nprep = ColumnTransformer([\n    (\"num\", Pipeline([(\"imp\", SimpleImputer(strategy=\"median\")), (\"sc\", StandardScaler())]), [\"wait\"]),\n    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"]),\n])\npipe = Pipeline([(\"prep\", prep), (\"clf\", LogisticRegression())])\nscores = cross_val_score(pipe, X, y, cv=2, scoring=\"roc_auc\")\nprint(\"fold AUCs:\", scores.round(3))",
           "lang": "python",
           "label": "ColumnTransformer + Pipeline inside cross_val_score",
-          "out": "fold AUCs: [1. 1.]"
+          "out": "fold AUCs: [1. 1.]",
+          "verify": "numeric"
         },
         {
           "stage": "ADVANCED"
@@ -134,7 +135,8 @@ registerChapter({
           "code": "import numpy as np\nfrom sklearn.base import BaseEstimator, TransformerMixin\nfrom sklearn.utils.validation import check_is_fitted\n\nclass PercentileClipper(BaseEstimator, TransformerMixin):\n    def __init__(self, q=0.95):\n        self.q = q  # store __init__ args verbatim, no mutation!\n\n    def fit(self, X, y=None):\n        X = np.asarray(X, dtype=float)\n        self.upper_ = np.quantile(X, self.q, axis=0)\n        return self\n\n    def transform(self, X):\n        check_is_fitted(self, \"upper_\")\n        return np.minimum(np.asarray(X, dtype=float), self.upper_)\n\nc = PercentileClipper(q=0.9).fit([[10], [20], [30], [1000]])\nprint(\"upper_:\", c.upper_, \"clipped:\", c.transform([[5], [500]]).ravel().tolist())",
           "lang": "python",
           "label": "custom stateful transformer following BaseEstimator contract",
-          "out": "upper_: [709.] clipped: [5.0, 500.0]"
+          "out": "upper_: [709.] clipped: [5.0, 500.0]",
+          "verify": "numeric"
         },
         {
           "stage": "ADVANCED"
@@ -240,13 +242,14 @@ registerChapter({
           "stage": "INTERMEDIATE"
         },
         {
-          "h": "Adaptive tuning with Optuna vs exhaustive GridSearchCV"
+          "h": "Establish a manual depth-search baseline"
         },
         {
           "code": "import numpy as np\nfrom sklearn.datasets import make_classification\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import StratifiedGroupKFold, cross_val_score\n\nX, y = make_classification(n_samples=120, n_features=6, random_state=7)\ngroups = np.repeat(np.arange(20), 6)  # 20 distinct users/documents\ncv = StratifiedGroupKFold(n_splits=4)\n\nfor depth in [2, 5, 10]:\n    clf = RandomForestClassifier(max_depth=depth, n_estimators=40, random_state=7)\n    auc = cross_val_score(clf, X, y, cv=cv, groups=groups, scoring=\"roc_auc\").mean()\n    print(f\"max_depth={depth:<2} grouped AUC = {auc:.3f}\")",
           "lang": "python",
           "label": "StratifiedGroupKFold keeps all rows of a group in one fold",
-          "out": "max_depth=2  grouped AUC = 0.903\nmax_depth=5  grouped AUC = 0.922\nmax_depth=10 grouped AUC = 0.918"
+          "out": "max_depth=2  grouped AUC = 0.973\nmax_depth=5  grouped AUC = 0.979\nmax_depth=10 grouped AUC = 0.979",
+          "verify": "numeric"
         },
         {
           "stage": "ADVANCED"
@@ -277,6 +280,21 @@ registerChapter({
           "hw": [
             "Write an Optuna objective optimizing XGBoost/RandomForest hyperparameters inside StratifiedGroupKFold and compare best trial CV against a final held-out test split."
           ]
+        },
+        {
+          "h": "Run an Optuna study"
+        },
+        {
+          "p": "Install optuna in the same environment and append this block to the grouped depth search above. Freeze the four folds for every trial. The study reports a development score. Reserve new groups outside this experiment to assess the chosen settings."
+        },
+        {
+          "code": "import optuna\nfolds = list(cv.split(X,y,groups))\ndef objective(trial):\n    depth = trial.suggest_int(\"max_depth\", 2, 12)\n    leaf = trial.suggest_int(\"min_samples_leaf\", 1, 6)\n    forest = RandomForestClassifier(n_estimators=40, random_state=7,\n                                    max_depth=depth, min_samples_leaf=leaf)\n    return float(cross_val_score(forest, X, y, cv=folds, scoring=\"roc_auc\").mean())\nstudy = optuna.create_study(direction=\"maximize\", sampler=optuna.samplers.TPESampler(seed=7))\nstudy.optimize(objective, n_trials=15)\nprint(study.best_params, study.best_value)",
+          "label": "Extension · reuse X, y, groups and cv above",
+          "lang": "python",
+          "verify": "extension"
+        },
+        {
+          "sources6": "<a href=\"https://optuna.readthedocs.io/en/stable/reference/generated/optuna.create_study.html\">Optuna study reference</a>"
         }
       ],
       "check": [
@@ -335,7 +353,8 @@ registerChapter({
           "code": "import numpy as np\nfrom sklearn.calibration import CalibratedClassifierCV\nfrom sklearn.datasets import make_classification\nfrom sklearn.metrics import brier_score_loss\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.svm import LinearSVC\n\nX, y = make_classification(n_samples=600, weights=[0.9, 0.1], random_state=3)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=3)\n\n# LinearSVC has margins, not calibrated probabilities; wrap with CalibratedClassifierCV\ncal = CalibratedClassifierCV(LinearSVC(random_state=3), method=\"sigmoid\", cv=3)\ncal.fit(X_tr, y_tr)\nprobs = cal.predict_proba(X_te)[:, 1]\nprint(\"Brier score:\", round(brier_score_loss(y_te, probs), 4), \"mean prob:\", round(probs.mean(), 3))",
           "lang": "python",
           "label": "CalibratedClassifierCV + Brier score check",
-          "out": "Brier score: 0.0598 mean prob: 0.097"
+          "out": "Brier score: 0.0715 mean prob: 0.126",
+          "verify": "numeric"
         },
         {
           "stage": "ADVANCED"
@@ -425,7 +444,8 @@ registerChapter({
           "code": "import json\nfrom sklearn.linear_model import LogisticRegression\nimport numpy as np\n\nX = np.array([[0.0, 0.0], [1.0, 1.0], [2.0, 0.5], [0.1, 1.8]])\ny = np.array([0, 1, 1, 0])\nclf = LogisticRegression().fit(X, y)\n\n# Plain-data JSON export for linear models eliminates pickle RCE completely\nartifact = {\"coef\": clf.coef_[0].tolist(), \"intercept\": float(clf.intercept_[0])}\nloaded = json.loads(json.dumps(artifact))\n\nraw_logits = X @ np.array(loaded[\"coef\"]) + loaded[\"intercept\"]\nprobs = 1.0 / (1.0 + np.exp(-raw_logits))\nassert np.allclose(probs, clf.predict_proba(X)[:, 1], atol=1e-12)\nprint(\"max parity diff:\", float(np.max(np.abs(probs - clf.predict_proba(X)[:, 1]))))",
           "lang": "python",
           "label": "zero-pickle plain-data export + numerical parity assertion",
-          "out": "max parity diff: 0.0"
+          "out": "max parity diff: 0.0",
+          "verify": "numeric"
         },
         {
           "stage": "ADVANCED"
@@ -501,20 +521,20 @@ registerChapter({
         {
           "flow": [
             [
-              "Group split",
-              "Separate customers"
+              "Fit",
+              "Two folds"
             ],
             [
-              "Pipeline",
-              "Impute + encode"
+              "Calibrate",
+              "Third fold"
             ],
             [
-              "Fit once",
-              "Train fold only"
+              "Select",
+              "Fourth fold"
             ],
             [
-              "Threshold",
-              "Minimize error cost"
+              "Test",
+              "Last fold"
             ]
           ]
         },
@@ -522,37 +542,48 @@ registerChapter({
           "setup": "sklearn"
         },
         {
-          "code": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import GroupShuffleSplit\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\ndf = pd.DataFrame({\n    \"cust\": [1, 1, 2, 2, 3, 4, 5, 5, 6, 7],\n    \"wait\": [5, 8, 48, 52, None, 40, 7, 10, 55, 6],\n    \"tier\": [\"free\", \"free\", \"pro\", \"pro\", \"pro\", \"ent\", \"free\", \"free\", \"new_tier\", \"free\"],\n    \"y\":    [0, 0, 1, 1, 1, 1, 0, 0, 1, 0],\n})\ntrain_i, test_i = next(GroupShuffleSplit(n_splits=1, test_size=0.3, random_state=4).split(df, df[\"y\"], df[\"cust\"]))\nX_tr, y_tr = df.iloc[train_i][[\"wait\", \"tier\"]], df.iloc[train_i][\"y\"]\nX_te, y_te = df.iloc[test_i][[\"wait\", \"tier\"]], df.iloc[test_i][\"y\"]\n\npipe = Pipeline([\n    (\"prep\", ColumnTransformer([\n        (\"num\", Pipeline([(\"imp\", SimpleImputer(strategy=\"median\")), (\"sc\", StandardScaler())]), [\"wait\"]),\n        (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"tier\"]),\n    ])),\n    (\"clf\", LogisticRegression()),\n]).fit(X_tr, y_tr)\nprint(\"test probs:\", pipe.predict_proba(X_te)[:, 1].round(3).tolist())",
+          "code": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import brier_score_loss\nfrom sklearn.model_selection import StratifiedGroupKFold\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nrng = np.random.default_rng(4)\ngroups = np.repeat(np.arange(400), 3)\nwait = rng.integers(1, 61, len(groups)).astype(float)\ny = (wait + rng.normal(0, 18, len(groups)) > 46).astype(int)\nwait[::11] = np.nan\nX = pd.DataFrame({\"wait\":wait, \"tier\":rng.choice([\"free\",\"pro\"],len(y))})\ncv = StratifiedGroupKFold(5, shuffle=True, random_state=4)\nparts = [idx for _,idx in cv.split(X,y,groups)]\ntrain, cal, val, test = np.r_[parts[0],parts[1]], *parts[2:]\nassert len(set(groups[train]) | set(groups[cal]) | set(groups[val]) | set(groups[test])) == sum(\n    len(set(groups[idx])) for idx in (train,cal,val,test))\n# Deliberately simulate a new category at inference.\nX.loc[test[0], \"tier\"] = \"enterprise\"\nprint(\"unseen\", sorted(set(X.loc[test,\"tier\"])-set(X.loc[train,\"tier\"])))\nprep = ColumnTransformer([\n    (\"num\", make_pipeline(SimpleImputer(strategy=\"median\"),StandardScaler()), [\"wait\"]),\n    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"tier\"])])\nmodel = make_pipeline(prep, LogisticRegression()).fit(X.iloc[train],y[train])\ndef margin(idx):\n    return model.decision_function(X.iloc[idx]).reshape(-1,1)\nsigmoid = LogisticRegression().fit(margin(cal), y[cal])\ndef probability(idx):\n    return sigmoid.predict_proba(margin(idx))[:,1]\ndef cost(labels, scores, t):\n    fp = ((scores>=t) & (labels==0)).sum()\n    fn = ((scores<t) & (labels==1)).sum()\n    return int(fp+5*fn)\nvalid = probability(val)\nthreshold = min([i/100 for i in range(102)], key=lambda t: (cost(y[val],valid,t), -t))\nprint(\"threshold\", threshold)\nfinal = probability(test)\nraw = model.predict_proba(X.iloc[test])[:,1]\nprint(\"Brier before and after\", [round(float(brier_score_loss(y[test],s)),4) for s in [raw,final]])\nprint(\"test cost\", cost(y[test],final,threshold))",
           "lang": "python",
-          "label": "Reference lab · grouped split + Pipeline handling missing & unseen category",
-          "out": "test probs: [0.223, 0.273, 0.858, 0.888]"
+          "label": "Grouped fit, sigmoid calibration, policy selection and test",
+          "out": "unseen ['enterprise']\nthreshold 0.12\nBrier before and after [0.1576, 0.1584]\ntest cost 110",
+          "verify": "numeric"
         },
         {
-          "task": "Why did 'new_tier' in the test set not crash OneHotEncoder?",
-          "solution": "handle_unknown='ignore' encodes unseen categories as an all-zero vector instead of raising ValueError, while the numeric feature still carries predictive signal."
+          "task": "What keeps the injected enterprise category from breaking prediction?",
+          "solution": "The fitted encoder ignores unknown categories. Check the observed set difference. Monitor new category frequency because an all-zero representation can still harm predictions."
         },
         {
           "iq": [
             {
-              "q": "Why use GroupShuffleSplit on customer ID instead of random train_test_split?",
+              "q": "Why use StratifiedGroupKFold with customer IDs here?",
               "a": "Random splitting places the same customer in both train and test, letting the model overfit customer-specific habits instead of measuring performance on new customers."
             }
           ]
+        },
+        {
+          "p": "Compare baseline and calibrated Brier scores. Calibration can degrade a small sample. Select which approach to ship on development evidence. The threshold grid includes 1.01 to allow no alerts and breaks cost ties toward fewer reviews. A later test change requires a new untouched evaluation."
+        },
+        {
+          "note": {
+            "t": "info",
+            "title": "Interpret this run",
+            "text": "On Python 3.13 with scikit-learn 1.8.0 the validation threshold was 0.12. The test Brier score moved from 0.1576 to 0.1584. The extra calibration step slightly worsened this measure. Preserve the original decision and test any revised policy on new examples."
+          }
         }
       ],
       "check": [
-        "What happens if you replace GroupShuffleSplit with random train_test_split when customers have multiple rows?",
+        "What happens if you replace StratifiedGroupKFold with random train_test_split when customers have multiple rows?",
         "Customer-specific patterns leak from train into test",
         "All test rows automatically receive identical probabilities",
         "Splitting across shared customer IDs lets the estimator memorize customer-level features and inflates test scores.",
         0
       ],
       "quiz": [
-        "Lab · Leakage-Proof Calibrated Classifier",
+        "After fitting the calibrator, where is alert cost minimized to select the threshold?",
         [
-          "Combine ColumnTransformer, Pipeline, StratifiedGroupKFold and cost-based threshold selection into one reproducible workflow.",
-          "Drop all rows containing unseen categorical labels at inference time.",
-          "Impute missing numeric values using the combined train+test median."
+          "A disjoint validation fold.",
+          "The untouched final report fold.",
+          "The same in-sample predictions used to train the classifier."
         ],
         0
       ],
@@ -564,13 +595,12 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 19,
+        "line": 38,
         "guide": {
-          "14": "Split by customer group so repeated rows for one customer never cross train/test.",
-          "19": "Encapsulate preprocessing and model inside one Pipeline fit strictly on X_tr.",
-          "22": "Set handle_unknown='ignore' so unseen categories in X_te degrade gracefully."
+          "38": "Minimize validation cost and prefer the larger threshold on ties. Never search using test labels."
         }
-      }
+      },
+      "appliedQuiz": true
     }
   ]
 });

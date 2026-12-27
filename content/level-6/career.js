@@ -525,6 +525,23 @@ registerChapter({
         },
         {
           "sources6": "<a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://docs.pytest.org/en/stable/getting-started.html\">docs.pytest.org ↗</a>"
+        },
+        {
+          "h": "A take-home you can defend"
+        },
+        {
+          "p": "Set aside 150 minutes. Spend 15 clarifying the prediction boundary, 35 auditing and splitting, 40 fitting a baseline and a challenger, 30 investigating failures and 30 preparing a reproducible handoff. Show an idea that failed and why you rejected it. The example enforces a modest completeness check on the submission."
+        },
+        {
+          "code": "required = {\"data card\",\"split\",\"baseline\",\"error slices\",\"tests\",\"run command\"}\nsubmitted = {\"baseline\",\"split\",\"tests\",\"run command\"}\nprint(\"still missing\",sorted(required-submitted))",
+          "label": "A take-home you can defend",
+          "lang": "python",
+          "verify": "run",
+          "out": "still missing ['data card', 'error slices']"
+        },
+        {
+          "task": "Your reviewer halves capacity without warning. What must you revisit?",
+          "solution": "Choose a new operating point on development data. Explain the expected impact on misses and workload. Treat the old test report as historical evidence. Submit a pull request with an explicit decision and a failing fixture for a peer to review."
         }
       ],
       "tags": [
@@ -532,7 +549,7 @@ registerChapter({
         "timeboxing",
         "error analysis"
       ],
-      "mins": 8,
+      "mins": 18,
       "check": [
         "Where should feature selection using labels occur?",
         "Inside the training fold",

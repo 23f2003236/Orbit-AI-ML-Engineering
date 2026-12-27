@@ -771,7 +771,7 @@ registerChapter({
     {
       "title": "Text Classification",
       "definition": "Text classification assigns one or more predefined labels to a text.",
-      "mins": 15,
+      "mins": 25,
       "tags": [
         "text classification",
         "baseline",
@@ -906,6 +906,22 @@ registerChapter({
             "Implement a multi-label version: tickets tagged with BOTH \"bug\" and \"billing\" exist. Swap the head to BCEWithLogitsLoss, build 6 such examples, and write the per-label threshold logic. Report per-label F1 on a 4-sample eval set.",
             "Write a 200-word model-choice memo for a team with 800 labeled support tickets, 12 classes, and a 50ms latency budget — commit to one architecture, justify with the ladder table, and name the experiment that would change your mind."
           ]
+        },
+        {
+          "h": "Measure text classification on held-out posts"
+        },
+        {
+          "p": "Use a fixed training vocabulary and a held-out collection. The example uses the real 20 Newsgroups train and test partitions. Restrict to two categories for CPU practice and strip metadata that can reveal the answer. The first call downloads data. Inspect near-duplicates across splits before interpreting performance."
+        },
+        {
+          "code": "from sklearn.datasets import fetch_20newsgroups\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import classification_report\ndef load(part):\n    return fetch_20newsgroups(subset=part, categories=[\"sci.space\",\"rec.autos\"],\n                              remove=(\"headers\",\"footers\",\"quotes\"))\ntrain, test = load(\"train\"), load(\"test\")\nmodel = make_pipeline(TfidfVectorizer(min_df=2,ngram_range=(1,2)), LogisticRegression())\nmodel.fit(train.data, train.target)\npred = model.predict(test.data)\nprint(classification_report(test.target,pred,target_names=test.target_names))\nprint(\"first misses\", [i for i,y in enumerate(test.target) if pred[i]!=y][:5])",
+          "label": "Measure text classification on held-out posts",
+          "lang": "python",
+          "verify": "optional"
+        },
+        {
+          "task": "Why remove quoted replies?",
+          "solution": "They can repeat text from a different partition and inflate apparent generalization. Compare word and character features on validation before scoring a new test."
         }
       ],
       "check": [
@@ -916,11 +932,11 @@ registerChapter({
         0
       ],
       "quiz": [
-        "Text Classification",
+        "A test document contains an exact quotation of a training post. What should you investigate?",
         [
-          "Text classification assigns one or more predefined labels to a text.",
-          "A minimal pair changes one meaningful detail to isolate a model behaviour.",
-          "Word embeddings map words to learned numeric vectors that reflect patterns of use."
+          "Duplicate content and grouping across splits.",
+          "Whether macro F1 rounds to two decimals.",
+          "Whether vocabulary size can be increased on test."
         ],
         0
       ],
@@ -938,7 +954,8 @@ registerChapter({
           "30": "Bind ((t, gold), p) to each item of zip(test, pred). Trace one iteration and then an empty iterable. Check which variables survive the loop.",
           "31": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "Named Entity Recognition",

@@ -16,11 +16,11 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{if(e.target.closest('[data-reviewwork]'))evidenceReview()});
 
 function hubNav(){
- return '<div class="tools hubnav"><button data-track>'+ico('path')+' AI study plan</button><button data-concepts>'+ico('layers')+' 160 concepts</button><button data-sheets>'+ico('file')+' Cheat sheets</button><button data-drills>'+ico('target')+' Interview prep</button><button data-project="serving">'+ico('cube')+' PolicyDesk</button><button data-studio>'+ico('beaker')+' Practice studio</button></div>';
+ return '<div class="tools hubnav"><button data-track>'+ico('path')+' Study plans</button><button data-concepts>'+ico('layers')+' 160 concepts</button><button data-sheets>'+ico('file')+' Cheat sheets</button><button data-drills>'+ico('target')+' Interview prep</button><button data-project="serving">'+ico('cube')+' PolicyDesk</button><button data-studio>'+ico('beaker')+' Practice studio</button></div>';
 }
 function chapterIntro(c){
  const a=INTRO[c.id];
- return '<details class="learner" open><summary>Before you start</summary><p>'+esc(a[0])+'</p><p><b>Try this. </b>'+esc(a[1])+'</p><div class="tools">'+(a[3]?[a[3],a[4]].map(k=>'<button data-visit="'+k+'">Review '+esc(topicName(k))+'</button>').join(''):'')+'<button data-sheet="'+c.id+'">'+ico('file')+' Cheat sheet</button><button data-exam="'+c.id+'">Timed practice</button><button data-track>AI study plan</button></div></details>';
+ return '<details class="learner" open><summary>Before you start</summary><p>'+esc(a[0])+'</p><p><b>Try this. </b>'+esc(a[1])+'</p><div class="tools">'+(a[3]?[a[3],a[4]].map(k=>'<button data-visit="'+k+'">Review '+esc(topicName(k))+'</button>').join(''):'')+'<button data-sheet="'+c.id+'">'+ico('file')+' Cheat sheet</button><button data-exam="'+c.id+'">Timed practice</button><button data-track>Study plans</button></div></details>';
 }
 function lessonIntro(k){
  const [id,i]=k.split(':'),a=INTRO[id];
@@ -38,12 +38,16 @@ document.addEventListener('input',e=>{
  }
 });
 function plan(){
- let body=hubNav()+'<p>New to programming? Begin with the paper exercise in Start from zero. Work through one example, predict the result, run it and explain a failure. The nine milestones below prioritize AI application work. All nine curriculum levels remain available for deeper study.</p>';
- for(const [num,title,desc,keys,test] of tracks){
+ const ml=state.role==='ml';
+ let body=pathButtons()+progressSummary()+'<p>Both paths share five foundation milestones. Switch anytime without losing lesson progress. '+(ml?'Compare, diagnose and deploy predictive models.':'Build and evaluate retrieval and agent services.')+'</p>';
+ const milestones=rolePaths[state.role];
+ const pending=milestones.find(t=>t[3].split(' ').some(k=>!state.done[k]));
+ for(const row of milestones){
+  const [num,title,desc,keys,test]=row;
   const ks=keys.split(' '),next=ks.find(k=>!state.done[k]);
-  body+='<details class="milestone" '+(num==='00'?'open':'')+'><summary>'+num+' · '+title+' · '+completed(ks)+'/'+ks.length+'</summary><p>'+desc+'</p><div class="tools"><button class="primary" data-visit="'+(next||ks[0])+'">'+(next?'Next · '+esc(topicName(next)):'Review milestone')+' →</button></div><div class="trackRows">'+ks.map(buttonList).join('')+'</div><p><b>Ready to move on?</b> '+test+'</p></details>';
+  body+='<details class="milestone" '+(row===pending?'open':'')+'><summary>'+num+' · '+title+' · '+completed(ks)+'/'+ks.length+'</summary><p>'+desc+'</p><div class="tools"><button class="primary" data-visit="'+(next||ks[0])+'">'+(next?'Next · '+esc(topicName(next)):'Review milestone')+' →</button></div><div class="trackRows">'+ks.map(buttonList).join('')+'</div><p><b>Ready to move on?</b> '+test+'</p></details>';
  }
- dialog('AI engineering study plan',body+'<div class="tools"><button data-project="serving">Build PolicyDesk →</button><button data-reviewwork>Portfolio review</button><button data-road>All levels</button></div>');
+ dialog(ml?'ML Engineer study plan':'AI / GenAI Engineer study plan',body+buildList()+'<div class="tools"><button data-project="'+(ml?'career':'serving')+'">'+(ml?'QueueWise':'PolicyDesk')+' →</button><button data-reviewwork>Portfolio review</button><button data-road>All levels</button></div>');
 }
 function sheets(){
  dialog('Chapter cheat sheets',hubNav()+DATA.levels.map((lv,i)=>'<h3>'+lv.num+' · '+esc(lv.name)+'</h3>'+listOf(i).map(c=>'<button class="rowlink" data-sheet="'+c.id+'">'+mark(c)+'<small>'+chNum(c)+'</small><span>'+esc(c.name)+'</span>↗</button>').join('')).join(''));

@@ -2,6 +2,10 @@
 
 These exercises use local synthetic data. You can read the HTML book offline. Initial dependency installation and optional model downloads need internet access. Use Python 3.13. Keep the directory structure. Run commands from the extracted directory containing pyproject.toml. Do not put private data or production secrets into these demonstrations.
 
+## Independent projects
+
+Read [BUILDS.md](BUILDS.md) for the UCI campaign, image recognition and multilingual retrieval experiments. Use the independent builds in the Projects tab for acceptance criteria and the Readiness assessment for a timed defence.
+
 ## V5 practice sequence
 
 - Run `python interview_lab.py` and implement ten SQLite queries in my_queries.py as a list named answers. Match the displayed order and run `python interview_lab.py --attempt`. Compare query plans and vary the input after passing.

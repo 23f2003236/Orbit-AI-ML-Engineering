@@ -386,7 +386,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 5,
+        "line": 6,
         "guide": {
           "4": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
           "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
@@ -732,7 +732,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 6,
+        "line": 18,
         "guide": {
           "5": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
           "6": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
@@ -915,7 +915,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 6,
+        "line": 18,
         "guide": {
           "5": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
           "6": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
@@ -1066,7 +1066,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 5,
-        "line": 5,
+        "line": 14,
         "guide": {
           "4": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
           "5": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",
@@ -1220,7 +1220,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 6,
+        "line": 5,
         "guide": {
           "5": "Call sns.set_theme and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
           "6": "Evaluate the arguments to np.random.default_rng and call it before binding rng. Check the returned type. A function that mutates in place may return None.",

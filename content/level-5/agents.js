@@ -639,7 +639,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 47,
         "guide": {
           "1": "Evaluate '1' before assigning os.environ['HF_HUB_OFFLINE']. Record its type and locate the first subsequent read. What shape or range does that read require?",
           "5": "Evaluate 'HuggingFaceTB/SmolLM2-135M-Instruct' before assigning M. Record its type and locate the first subsequent read. What shape or range does that read require?",
@@ -863,7 +863,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 17,
         "guide": {
           "1": "Evaluate '1' before assigning os.environ['HF_HUB_OFFLINE']. Record its type and locate the first subsequent read. What shape or range does that read require?",
           "5": "Evaluate 'HuggingFaceTB/SmolLM2-135M-Instruct' before assigning M. Record its type and locate the first subsequent read. What shape or range does that read require?",
@@ -1072,7 +1072,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 32,
         "guide": {
           "1": "Evaluate '1' before assigning os.environ['HF_HUB_OFFLINE']. Record its type and locate the first subsequent read. What shape or range does that read require?",
           "5": "Evaluate 'HuggingFaceTB/SmolLM2-135M-Instruct' before assigning M. Record its type and locate the first subsequent read. What shape or range does that read require?",

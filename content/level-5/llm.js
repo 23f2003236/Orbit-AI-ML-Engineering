@@ -268,7 +268,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 14,
-        "line": 3,
+        "line": 12,
         "guide": {
           "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
@@ -662,7 +662,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 10,
-        "line": 2,
+        "line": 9,
         "guide": {
           "2": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate [{'role': 'system', 'content': 'You are a terse SQL expert.'}, … before assigning messages. Record its type and locate the first subsequent read. What shape or range does that read require?",
@@ -883,7 +883,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 3,
+        "line": 12,
         "guide": {
           "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
@@ -1084,7 +1084,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 3,
-        "line": 3,
+        "line": 10,
         "guide": {
           "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",
@@ -1741,7 +1741,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 6,
-        "line": 3,
+        "line": 9,
         "guide": {
           "3": "Evaluate the arguments to AutoTokenizer.from_pretrained and call it before binding tok. Check the returned type. A function that mutates in place may return None.",
           "4": "Evaluate the arguments to AutoModelForCausalLM.from_pretrained and call it before binding model. Check the returned type. A function that mutates in place may return None.",

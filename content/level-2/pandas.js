@@ -1629,9 +1629,26 @@ registerChapter({
           "bridge": "sql:2",
           "name": "Joins",
           "source": null
+        },
+        {
+          "h": "Find the first invalid transformation"
+        },
+        {
+          "p": "A teammate reports a tenfold jump in revenue. Capture row counts and totals before touching a plot. Validate the expected relationship inside the join so a future duplicate fails at the first broken boundary. Preserve unmatched IDs in a separate report."
+        },
+        {
+          "code": "import pandas as pd\norders = pd.DataFrame({\"id\":[\"01\",\"02\",\"03\"],\"amount\":[20,10,40]})\nhistory = pd.DataFrame({\"id\":[\"01\",\"01\",\"02\"],\"version\":[1,2,1]})\nassert not history.duplicated([\"id\",\"version\"]).any()\nlatest = history.sort_values(\"version\").drop_duplicates(\"id\",keep=\"last\")\njoined = orders.merge(latest,how=\"left\",on=\"id\",validate=\"many_to_one\",indicator=True)\nprint(joined.loc[joined._merge==\"left_only\",\"id\"].tolist(),joined.amount.sum())\nassert joined.amount.sum()==orders.amount.sum()",
+          "label": "Find the first invalid transformation",
+          "lang": "python",
+          "verify": "run",
+          "out": "['03'] 70"
+        },
+        {
+          "task": "A revision arrived tomorrow. Is selecting the maximum version still valid?",
+          "solution": "Filter to rows visible at decision time before version ranking. Exercise that boundary by appending a future update."
         }
       ],
-      "mins": 14,
+      "mins": 24,
       "tags": [
         "Chapter lab",
         "Pandas",
@@ -1646,11 +1663,11 @@ registerChapter({
         1
       ],
       "quiz": [
-        "Audit a join before trusting revenue",
+        "Two orders match three revisions each. How many rows does the unfiltered inner join emit?",
         [
-          "Grouping splits records by key, applies an operation to each group and combines the results.",
-          "A join audit checks counts, unmatched keys and totals before downstream reports use merged records.",
-          "A Series is a labelled one-dimensional collection. A DataFrame aligns several columns on one row index."
+          "Two.",
+          "Six.",
+          "Three."
         ],
         1
       ],
@@ -1675,7 +1692,8 @@ registerChapter({
           "10": "The invariant is missing == ['B']. Construct one failing input. Keep essential runtime validation outside assert because optimized Python can remove it.",
           "11": "Compute the arguments from left to right, then display them. Printing returns None. Predict the display before checking the recorded result."
         }
-      }
+      },
+      "appliedQuiz": true
     }
   ]
 });

@@ -41,7 +41,8 @@ registerChapter({
           "code": "# Simulated Streamlit rerun lifecycle (same pattern as real st.session_state)\nclass SessionState(dict):\n    pass\n\ndef render_turn(state: SessionState, new_msg: str | None):\n    if \"messages\" not in state:\n        state[\"messages\"] = []\n    if new_msg:\n        state[\"messages\"].append({\"role\": \"user\", \"content\": new_msg})\n        state[\"messages\"].append({\"role\": \"assistant\", \"content\": f\"Echo: {new_msg}\"})\n    return len(state[\"messages\"])\n\ntab_state = SessionState()\nprint(\"turn 1 msgs:\", render_turn(tab_state, \"hello\"))\nprint(\"turn 2 msgs:\", render_turn(tab_state, \"status?\"))",
           "lang": "python",
           "label": "idempotent session_state initialization across reruns",
-          "out": "turn 1 msgs: 2\nturn 2 msgs: 4"
+          "out": "turn 1 msgs: 2\nturn 2 msgs: 4",
+          "verify": "run"
         },
         {
           "stage": "ADVANCED"
@@ -82,11 +83,11 @@ registerChapter({
         0
       ],
       "quiz": [
-        "Streamlit Execution Model & Session State",
+        "A message appears twice on every UI rerun. What should you check?",
         [
-          "Streamlit executes the Python script top-to-bottom on every widget interaction, preserving per-browser-tab variables inside st.session_state.",
-          "Streamlit runs each widget click inside a brand-new OS container.",
-          "st.button stays True permanently across all future widget interactions."
+          "Whether appending is gated by a new submission.",
+          "Whether the model uses a larger context window.",
+          "Whether a longer request timeout helps."
         ],
         0
       ],
@@ -97,7 +98,8 @@ registerChapter({
           "5": "Initialize session state keys lazily only if absent so reruns do not wipe history.",
           "7": "Guard side-effecting message appends on an explicit non-empty new_msg input."
         }
-      }
+      },
+      "appliedQuiz": true
     },
     {
       "title": "Streamlit Chat UI, Streaming & Caching",
@@ -147,7 +149,8 @@ registerChapter({
           "code": "# Run with: streamlit run chat_app.py\n# import streamlit as st\ndef stream_tokens(prompt: str):\n    for word in [\"Verified \", \"policy: \", \"returns \", \"within \", \"30 days.\"]:\n        yield word\n\n# In Streamlit:\n# with st.chat_message(\"assistant\"):\n#     full_reply = st.write_stream(stream_tokens(user_prompt))\n# st.session_state.messages.append({\"role\": \"assistant\", \"content\": full_reply})\ncollected = \"\".join(stream_tokens(\"return policy\"))\nprint(\"final streamed reply:\", collected)",
           "lang": "python",
           "label": "generator pattern for st.write_stream returning final text",
-          "out": "final streamed reply: Verified policy: returns within 30 days."
+          "out": "final streamed reply: Verified policy: returns within 30 days.",
+          "verify": "run"
         },
         {
           "stage": "ADVANCED"
@@ -235,7 +238,8 @@ registerChapter({
           "code": "# Run with: python gradio_app.py (pip install gradio)\ndef reply_stream(message: str, history: list, session_budget: int):\n    if session_budget <= 0:\n        yield \"Session budget exhausted.\", session_budget\n        return\n    partial = \"\"\n    for word in [\"Checked\", \"your\", \"request:\", message]:\n        partial = (partial + \" \" + word).strip()\n        yield partial, session_budget - 1\n\nfor text, rem in reply_stream(\"refund\", [], 5):\n    pass\nprint(\"final:\", text, \"remaining budget:\", rem)",
           "lang": "python",
           "label": "Gradio streaming generator + per-session gr.State tuple",
-          "out": "final: Checked your request: refund remaining budget: 4"
+          "out": "final: Checked your request: refund remaining budget: 4",
+          "verify": "run"
         },
         {
           "stage": "ADVANCED"
@@ -346,7 +350,8 @@ registerChapter({
           "code": "MAX_BYTES = 2 * 1024 * 1024  # 2 MiB upload cap\n\ndef check_upload(filename: str, payload: bytes):\n    if not filename.lower().endswith((\".pdf\", \".txt\", \".md\")):\n        raise ValueError(\"unsupported file extension\")\n    if len(payload) > MAX_BYTES:\n        raise ValueError(\"file exceeds 2 MiB limit\")\n    return len(payload)\n\nprint(\"ok size:\", check_upload(\"policy.pdf\", b\"%PDF-1.4\"))",
           "lang": "python",
           "label": "bounding uploaded demo files before parsing in memory",
-          "out": "ok size: 8"
+          "out": "ok size: 8",
+          "verify": "run"
         },
         {
           "stage": "ADVANCED"
@@ -431,7 +436,8 @@ registerChapter({
           "code": "# nginx.conf snippet for LLM SSE streaming\n# location /events {\n#     proxy_pass http://127.0.0.1:8000;\n#     proxy_http_version 1.1;\n#     proxy_set_header Connection \"\";\n#     proxy_buffering off;\n#     proxy_cache off;\n#     proxy_read_timeout 120s;\n# }\n\n# Simulated Locust user calculating TTFT and total latency\nimport statistics\nttft_ms = [180, 210, 195, 420, 190, 980]\nsorted_t = sorted(ttft_ms)\np95 = sorted_t[int(0.95 * len(sorted_t))]\nprint(\"median TTFT:\", statistics.median(ttft_ms), \"p95 TTFT:\", p95)",
           "lang": "python",
           "label": "SSE proxy settings + TTFT p95 measurement",
-          "out": "median TTFT: 202.5 p95 TTFT: 980"
+          "out": "median TTFT: 202.5 p95 TTFT: 980",
+          "verify": "run"
         },
         {
           "stage": "ADVANCED"
@@ -526,7 +532,8 @@ registerChapter({
           "code": "def app_turn(sessions: dict, user_id: str, revision: str, cache: dict, text: str):\n    if revision not in cache:\n        cache[revision] = f\"model@{revision}\"\n    history = sessions.setdefault(user_id, [])\n    history.append((\"user\", text))\n    reply = f\"[{cache[revision]}] {text}\"\n    history.append((\"assistant\", reply))\n    headers = {\"Cache-Control\": \"no-cache\", \"X-Accel-Buffering\": \"no\"}\n    return reply, headers\n\nsessions, cache = {}, {}\nprint(app_turn(sessions, \"alice\", \"v1\", cache, \"hi\"))\nprint(app_turn(sessions, \"bob\", \"v2\", cache, \"status\"))\nassert len(sessions[\"alice\"]) == 2 and len(sessions[\"bob\"]) == 2",
           "lang": "python",
           "label": "Reference lab · isolated session state + revision-keyed cache + SSE headers",
-          "out": "('[model@v1] hi', {'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no'})\n('[model@v2] status', {'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no'})"
+          "out": "('[model@v1] hi', {'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no'})\n('[model@v2] status', {'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no'})",
+          "verify": "run"
         },
         {
           "task": "Why did alice and bob never see each other's messages or stale model revisions?",

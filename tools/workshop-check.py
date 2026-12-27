@@ -34,6 +34,6 @@ with sync_playwright() as pw:
           }
         }""")
         assert not errors,errors[:2]
-        print(width,"549 practice checks, transfer scoring, persistence passed")
+        print(width,page.evaluate("ready.length"),"practice checks, transfer scoring, persistence passed")
         page.close()
     browser.close()

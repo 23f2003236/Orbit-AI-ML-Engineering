@@ -1608,7 +1608,7 @@ registerChapter({
       ],
       "workshop": {
         "block": 4,
-        "line": 1,
+        "line": 63,
         "guide": {
           "1": "Evaluate '1' before assigning os.environ['HF_HUB_OFFLINE']. Record its type and locate the first subsequent read. What shape or range does that read require?",
           "9": "Call np.random.seed and discard its return value. Identify the lasting side effect or check whether the result should have been captured.",
